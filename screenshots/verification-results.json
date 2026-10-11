@@ -1,0 +1,47 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "capturedAt": "2026-10-11T07:16:39.963Z",
+  "results": [
+    {
+      "name": "All primary routes render with one h1 and no runtime errors",
+      "status": "PASS"
+    },
+    {
+      "name": "Node comparison supports zero/all selection, invalid IDs and browser back",
+      "status": "PASS"
+    },
+    {
+      "name": "Staking periods show sourced multipliers and cannot place a stake",
+      "status": "PASS"
+    },
+    {
+      "name": "Preserved guide search, filters, reset, grid, URL and empty state work",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy has 8 real reading pages, pending videos and local reading progress",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ can search and expand; inquiry sends no data; dashboard labels all samples",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown detail routes return 404",
+      "status": "PASS"
+    },
+    {
+      "name": "Desktop screenshots and WCAG A/AA automated audit",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile menu, keyboard escape and 320/390/768px responsive layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile screenshots and dark theme persist without overflow",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

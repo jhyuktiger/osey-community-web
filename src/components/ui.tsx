@@ -1,0 +1,26 @@
+import Link from 'next/link';
+import { ArrowUpRight, ArrowRight, BookOpen, Info } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { guides } from '@/data/content';
+import { safeExternalUrl } from '@/lib/safety';
+
+export function ButtonLink({ href, children, secondary = false }: { href: string; children: ReactNode; secondary?: boolean }) {
+  return <Link className={`button${secondary ? ' secondary' : ''}`} href={href}>{children}<ArrowRight size={18} aria-hidden="true" /></Link>;
+}
+export function PageIntro({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+  return <div className="page-intro"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="lead">{description}</p></div>;
+}
+export function SourceNote({ pages, children }: { pages: string; children?: ReactNode }) {
+  return <aside className="source-note"><Info size={18} aria-hidden="true" /><div><strong>V5 발표자료 {pages}쪽 기준</strong><p>{children || '자료에 제시된 조건이며 현재 운영·적용 여부는 별도 확인이 필요합니다.'}</p><a href={`/sources/odyssey-v5.pdf#page=${pages.match(/\d+/)?.[0] || '1'}`} target="_blank" rel="noopener noreferrer">원문 확인 <ArrowUpRight size={14} aria-hidden="true" /></a></div></aside>;
+}
+export function GuideLink({ id, label }: { id: string; label?: string }) {
+  const guide = guides.find(item => item.id === id);
+  return guide ? <Link href={`/guides/${id}`} className="resource-link"><BookOpen size={18} aria-hidden="true" /><span>{label || guide.title}</span><ArrowUpRight size={18} aria-hidden="true" /></Link> : null;
+}
+export function ExternalResource({ href, children }: { href: string; children: ReactNode }) {
+  const safe = safeExternalUrl(href);
+  return safe ? <a className="resource-link" href={safe} target="_blank" rel="noopener noreferrer"><span>{children}</span><ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only">새 탭에서 열림</span></a> : <span className="unavailable-link">{children} · 주소 확인 중</span>;
+}
+export function PendingAction({ label, description }: { label: string; description: string }) {
+  return <div className="pending-action"><button type="button" className="button secondary" disabled>{label}</button><p>{description}</p></div>;
+}

@@ -1,0 +1,15 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowUpRight, Check } from 'lucide-react';
+import { PageIntro, PendingAction, GuideLink } from '@/components/ui';
+export const metadata: Metadata = { title: '처음 시작하는 이용자 가이드' };
+export default function Start(){
+  const steps=[
+    {title:'먼저, 프로젝트를 이해해요.',text:'ODYSSEY·OSEY의 역할과 BOT Chain·CaryPact의 관계를 읽어보세요.',href:'/about',label:'프로젝트 소개'},
+    {title:'오세이와 핵심 내용을 배워요.',text:'8편의 학습 요약을 순서대로 읽고 관련 가이드에서 조건을 확인하세요.',href:'/academy/01',label:'첫 번째 이야기'},
+    {title:'가입 전에 준비할 항목을 확인해요.',text:'운영자가 확인한 접속 주소와 가입 방식, 지원 지갑·네트워크·추천인 조건을 각각 확인하세요.',href:'/guides/wallet-check',label:'가입 준비 가이드'},
+    {title:'노드와 스테이킹 조건을 살펴봐요.',text:'참여금액, 교육·유지 조건, 기간·출금·수수료를 이해한 뒤 판단하세요.',href:'/nodes',label:'노드 유형 비교'},
+    {title:'공식 운영 안내를 확인해요.',text:'현재 가입·구매·스테이킹 주소 및 조건을 공식 운영자에게 확인하세요. 이 MVP에서는 거래를 실행하지 않습니다.',href:'/support',label:'확인할 질문 정리'},
+  ];
+  return <div className="container"><PageIntro eyebrow="GETTING STARTED" title="첫걸음부터, 차근차근." description="이해하고, 배우고, 조건을 확인한 다음 공식 서비스로. 처음 만나는 이용자를 위한 순서입니다." /><ol className="start-steps">{steps.map((step,i)=><li key={step.title}><span className="start-number">0{i+1}</span><div><h2>{step.title}</h2><p>{step.text}</p>{i===2&&<a className="text-link" href="/sources/account-guide.pdf" target="_blank" rel="noopener noreferrer">제공된 등록·활성화 화면 가이드 PDF<ArrowUpRight size={17} aria-hidden="true" /></a>}{i===3&&<Link className="text-link" href="/staking">스테이킹 조건도 읽기<ArrowUpRight size={17} aria-hidden="true" /></Link>}</div><Link className="text-link" href={step.href}>{step.label}<ArrowUpRight size={18} aria-hidden="true" /></Link></li>)}</ol><section className="section split"><div><p className="eyebrow">BEFORE YOU CONTINUE</p><h2>참여 전 확인 목록</h2><ul className="check-list">{['현재 접속 주소와 운영 주체','지원 네트워크와 결제·수수료 자산','추천인 적용 기준과 변경 가능 여부','구독·교육·유지 조건','출금·수수료·중도 인출 조건'].map(value=><li key={value}><Check size={17} aria-hidden="true" />{value}</li>)}</ul></div><div><PendingAction label="공식 가입 연결 · 확인 중" description="검증된 가입 주소와 운영 권한이 확인되면 연결합니다." /><GuideLink id="signup-guide" /><GuideLink id="node-purchase" /><GuideLink id="staking-howto" /><p className="small-note">제공된 화면 가이드는 참고자료입니다. 현재 서비스 화면과 적용 조건은 달라질 수 있습니다. 시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section></div>;
+}

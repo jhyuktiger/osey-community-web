@@ -1,0 +1,46 @@
+[
+  {
+    "id": "explorer",
+    "name": "Explorer",
+    "ko": "탐험가",
+    "price": 1000,
+    "quantity": 10000,
+    "months": 1,
+    "feeWeight": 100,
+    "stockIncentive": 100,
+    "dao": false
+  },
+  {
+    "id": "warrior",
+    "name": "Warrior",
+    "ko": "전사",
+    "price": 5000,
+    "quantity": 1000,
+    "months": 6,
+    "feeWeight": 100,
+    "stockIncentive": 100,
+    "dao": false
+  },
+  {
+    "id": "sage",
+    "name": "Sage",
+    "ko": "현자",
+    "price": 10000,
+    "quantity": 300,
+    "months": 12,
+    "feeWeight": 150,
+    "stockIncentive": 150,
+    "dao": true
+  },
+  {
+    "id": "captain",
+    "name": "Captain",
+    "ko": "캡틴",
+    "price": 30000,
+    "quantity": 100,
+    "months": 36,
+    "feeWeight": 200,
+    "stockIncentive": 200,
+    "dao": true
+  }
+]

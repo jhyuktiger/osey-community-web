@@ -1,0 +1,53 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
+
+const periods = [
+  { days: 0, label: '자유형', multiplier: '1.0', description: '자유형의 기준 비율 M을 사용합니다. 해제와 출금 방식은 운영 조건을 확인하세요.' },
+  { days: 30, label: '30일', multiplier: '1.3', description: '자료에 제시된 30일 기간형입니다. 적용 기준과 예치 시작일·종료일을 함께 확인하세요.' },
+  { days: 90, label: '90일', multiplier: '1.6', description: '자료에 제시된 90일 기간형입니다. 기간 중 해제 가능 여부와 만기 처리를 확인하세요.' },
+  { days: 180, label: '180일', multiplier: '2.0', description: '자료에 제시된 180일 기간형입니다. 적용 자산과 자동 복리, 만기 조건을 확인하세요.' },
+  { days: 360, label: '360일', multiplier: '2.5', description: '자료에 제시된 360일 기간형입니다. 장기 예치 조건과 VIP 실적 인정 기준은 별도로 확인하세요.' },
+];
+
+function readPeriod() {
+  const value = new URLSearchParams(window.location.search).get('period');
+  return periods.find(period => String(period.days) === value)?.days ?? 0;
+}
+
+export function StakingPanel() {
+  const [days, setDays] = useState(0);
+
+  useEffect(() => {
+    const restore = () => setDays(readPeriod());
+    restore();
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+
+  function choosePeriod(value: number) {
+    setDays(value);
+    const url = new URL(window.location.href);
+    url.searchParams.set('period', String(value));
+    if (url.href !== window.location.href) window.history.pushState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }
+
+  const chosen = periods.find(period => period.days === days) || periods[0];
+
+  return <section className="staking-selection section" aria-labelledby="staking-selection-title">
+    <div className="participation-section-head"><div><p className="eyebrow">기간별 기준</p><h2 id="staking-selection-title">기간을 고르면 배수를 확인할 수 있어요.</h2></div></div>
+    <fieldset className="staking-periods" aria-describedby="staking-period-help">
+      <legend className="sr-only">안내를 확인할 스테이킹 기간 선택</legend>
+      {periods.map(period => <label className={`staking-period${period.days === days ? ' selected' : ''}`} key={period.days}>
+        <input className="participation-option-input" type="radio" name="staking-period" value={period.days} checked={period.days === days} onChange={() => choosePeriod(period.days)} />
+        <span className="staking-period-label">{period.label}<Check size={16} aria-hidden="true" /></span><strong>{period.multiplier}<small>M</small></strong>
+      </label>)}
+    </fieldset>
+    <p id="staking-period-help" className="participation-unit-note">기간 선택은 자료의 조건을 확인하는 기능입니다. 예치 신청이나 예상 수익 계산을 진행하지 않습니다.</p>
+    <div className="staking-selected-detail" aria-live="polite" aria-atomic="true">
+      <div className="staking-selected-value"><span>선택한 기간 · {chosen.label}</span><strong>{chosen.multiplier}<small>M</small></strong><p>자료상 기준 배수</p></div>
+      <div className="staking-selected-copy"><h3>{chosen.label} 조건을 읽는 방법</h3><p>{chosen.description}</p><p>배수는 당시 적용되는 M을 기준으로 합니다. 비율이 높게 표기되어 있어도 실제 지급 수량이나 현금 수익이 보장되는 것은 아닙니다.</p></div>
+    </div>
+  </section>;
+}

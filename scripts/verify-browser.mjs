@@ -1,0 +1,133 @@
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
+const output = path.resolve('screenshots');
+await fs.mkdir(output, { recursive: true });
+const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1080 }, reducedMotion: 'reduce' });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+const results = [];
+async function check(name, fn) { await fn(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
+async function goto(route) { const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' }); assert.equal(response.status(), 200, route); }
+async function overflow() { return page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); }
+try {
+  await check('All primary routes render with one h1 and no runtime errors', async () => {
+    for (const route of ['/', '/about', '/start', '/academy', '/academy/01', '/academy/08', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/dashboard']) {
+      await goto(route); assert.equal(await page.locator('h1').count(), 1, route); assert.ok(await page.title()); assert.equal(await overflow(), false, route);
+    }
+    assert.deepEqual(errors, []);
+  });
+  await check('Node comparison supports zero/all selection, invalid IDs and browser back', async () => {
+    await goto('/nodes?nodes=explorer,invalid');
+    assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
+    await page.getByRole('button', { name: '전체 비교', exact: true }).click();
+    assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 4);
+    await page.getByRole('button', { name: '선택 지우기', exact: true }).click();
+    assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 0);
+    assert.ok(await page.getByText('비교할 노드를 선택해 주세요.', { exact: true }).isVisible());
+    await page.goBack(); assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 4);
+    await page.locator('.node-choice').nth(3).click(); assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 3);
+  });
+  await check('Staking periods show sourced multipliers and cannot place a stake', async () => {
+    await goto('/staking?period=180');
+    assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '180');
+    await page.locator('.staking-period').filter({ hasText: '360일' }).click();
+    assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '360');
+    assert.match(await page.locator('.staking-selected-value').innerText(), /2\.5/);
+    assert.ok(await page.locator('button:disabled').count() >= 1);
+    assert.equal(await page.locator('input[type=number]').count(), 0);
+  });
+  await check('Preserved guide search, filters, reset, grid, URL and empty state work', async () => {
+    await goto('/guides?q=staking&view=grid');
+    assert.equal(await page.locator('#guide-search').inputValue(), 'staking');
+    assert.ok(await page.locator('.library-guide').count() > 0);
+    assert.ok(await page.locator('.library-guide').count() < 19);
+    assert.ok(await page.locator('.library-grid').count());
+    await page.locator('#guide-search').fill('no-match-zzzz');
+    assert.equal(await page.locator('.library-guide').count(), 0);
+    await page.getByRole('button', { name: '전체 자료 보기', exact: true }).click();
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    await page.getByRole('button', { name: 'ODS·스테이킹', exact: true }).click();
+    assert.ok(await page.locator('.library-guide').count() > 0);
+    await page.getByRole('button', { name: '초기화', exact: true }).click();
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    await page.locator('#guide-sort').selectOption('title');
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await page.locator('#guide-sort').inputValue(), 'title');
+    await page.locator('#guide-search').fill('headers'); assert.equal(await page.locator('.library-guide').count(), 0);
+  });
+  await check('Academy has 8 real reading pages, pending videos and local reading progress', async () => {
+    await goto('/academy'); assert.equal(await page.locator('.lesson-list article').count(), 8);
+    await page.locator('#academy-search').fill('노드'); assert.ok(await page.locator('.lesson-list article').count() > 0);
+    await goto('/academy/01'); assert.ok(await page.getByText('영상 공개 준비 중', { exact: true }).isVisible()); assert.equal(await page.locator('iframe').count(), 0);
+    await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
+    await page.reload({ waitUntil: 'networkidle' }); assert.ok(await page.getByRole('button', { name: '학습 내용 읽음', exact: true }).isVisible());
+    await page.getByRole('button', { name: '학습 내용 읽음', exact: true }).click();
+    assert.ok(await page.getByRole('button', { name: '읽음으로 표시', exact: true }).isVisible());
+    assert.equal(await page.locator('.lesson-pagination a').last().getAttribute('href'), '/academy/02');
+  });
+  await check('FAQ can search and expand; inquiry sends no data; dashboard labels all samples', async () => {
+    await goto('/support'); assert.equal(await page.locator('.faq-item').count(), 20);
+    await page.locator('#faq-search').fill('출금'); assert.ok(await page.locator('.faq-item').count() > 0); assert.ok(await page.locator('.faq-item').count() < 20);
+    await page.locator('.faq-item summary').first().click(); assert.equal(await page.locator('.faq-item[open]').count(), 1);
+    assert.equal(await page.locator('#inquiry-template').getAttribute('readonly'), '');
+    assert.equal(await page.locator('button[type=submit]').count(), 0);
+    await goto('/dashboard'); assert.ok(await page.getByText('DEMO / 샘플', { exact: true }).isVisible());
+    for (const value of await page.locator('.demo-balances dd').allTextContents()) assert.equal(value, '--');
+    assert.ok(await page.getByRole('heading', {name:'추천·팀 관리 구성',exact:true}).isVisible());
+    assert.equal(await page.getByRole('link', {name:'문의 준비 가이드',exact:true}).getAttribute('href'),'/support#inquiry');
+  });
+  await check('Unknown detail routes return 404', async () => {
+    for (const route of ['/academy/99', '/guides/unknown']) { const response = await page.goto(`${base}${route}`); assert.equal(response.status(), 404); }
+  });
+  await check('Desktop screenshots and WCAG A/AA automated audit', async () => {
+    for (const [route, name] of [['/', 'home'], ['/academy', 'academy'], ['/nodes', 'nodes'], ['/staking', 'staking']]) {
+      await goto(route); await page.screenshot({ path: `${output}/${name}-desktop.png`, fullPage: true });
+      if (route === '/') await page.screenshot({ path: `${output}/home-desktop-preview.png` });
+      const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      await fs.writeFile(`${output}/${name}-accessibility.json`, JSON.stringify(audit.violations, null, 2));
+      assert.deepEqual(audit.violations.map(item => ({ id: item.id, impact: item.impact, nodes: item.nodes.map(node=>node.target) })), [], name);
+    }
+  });
+  await check('Mobile menu, keyboard escape and 320/390/768px responsive layouts', async () => {
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const route of ['/', '/about', '/academy', '/academy/01', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/dashboard']) { await goto(route); assert.equal(await overflow(), false, `${route} @${width}`); }
+    }
+    await page.setViewportSize({ width: 390, height: 844 }); await goto('/');
+    await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+    assert.ok(await page.locator('#mobile-navigation').isVisible());
+    await page.keyboard.press('Escape'); assert.equal(await page.locator('#mobile-navigation').count(), 0);
+    await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+    await page.locator('#mobile-navigation').getByRole('link', { name: 'OSEY Academy', exact: true }).click();
+    await page.waitForURL(`${base}/academy`);
+    assert.equal(new URL(page.url()).pathname, '/academy');
+    await page.waitForFunction(() => document.activeElement?.id === 'main-content');
+    await goto('/'); await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), '본문으로 바로가기');
+    await page.keyboard.press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
+  });
+  await check('Mobile screenshots and dark theme persist without overflow', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [route, name] of [['/', 'home'], ['/academy', 'academy'], ['/nodes', 'nodes'], ['/staking', 'staking']]) { await goto(route); await page.screenshot({ path: `${output}/${name}-mobile.png`, fullPage: true }); }
+    await goto('/'); await page.getByRole('button', { name: '다크 모드로 전환', exact: true }).click(); await page.reload({ waitUntil: 'networkidle' });
+    assert.ok(await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).isVisible()); assert.equal(await overflow(), false);
+    const darkAudit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+    assert.deepEqual(darkAudit.violations.map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.map(node=>node.target)})), [], 'dark home');
+    await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).click();
+  });
+  assert.deepEqual(errors, []);
+} catch (error) {
+  console.error(error);
+  results.push({ name: 'failure', status: 'FAIL', message: error.message });
+  process.exitCode = 1;
+} finally {
+  await fs.writeFile(`${output}/verification-results.json`, JSON.stringify({ base, capturedAt: new Date().toISOString(), results, runtimeErrors: errors }, null, 2));
+  await browser.close();
+}

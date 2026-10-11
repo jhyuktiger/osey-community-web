@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { safeExternalUrl, youtubeVideoId } from '../src/lib/safety.ts';
+import { matchesQuery, searchableSections } from '../src/lib/search.ts';
+
+test('only explicitly allowed HTTPS resource links can leave the site', () => {
+  assert.equal(safeExternalUrl('https://www.botchain.ai/'), 'https://www.botchain.ai/');
+  for (const url of ['javascript:alert(1)', 'http://www.botchain.ai', 'https://www.botchain.ai.evil.test', 'https://evil.test', 'https://user:secret@www.botchain.ai', 'https://www.botchain.ai:444', 'https://www.botchain.ai/?ref=someone', 'https://www.botchain.ai/?redirect=https://evil.test']) {
+    assert.equal(safeExternalUrl(url), null, url);
+  }
+});
+
+test('guide search indexes only displayed words, never hidden JSON schema keys', () => {
+  const text = searchableSections([{ title: '노드 조건', text: '비교 안내', bullets: ['OneAI 구독'], table: { headers: ['유형', '금액'], rows: [['탐험가', '1,000 U']], caption: '자료상 노드' } }]);
+  assert.equal(matchesQuery(text, 'node 1000'), true);
+  assert.equal(matchesQuery(text, 'oneai'), true);
+  for (const query of ['text', 'title', 'rows', 'headers', 'caption', 'bullets']) assert.equal(matchesQuery(text, query), false, query);
+});
+test('YouTube uses a validated actual video ID, never a fabricated player URL', () => {
+  assert.equal(youtubeVideoId('https://youtu.be/AbCdef123_-'), 'AbCdef123_-');
+  assert.equal(youtubeVideoId('https://www.youtube.com/watch?v=AbCdef123_-'), 'AbCdef123_-');
+  for (const url of ['', 'https://evil.test/watch?v=AbCdef123_-', 'https://youtube.com.evil.test/watch?v=AbCdef123_-', 'https://youtu.be/short', 'https://user@youtu.be/AbCdef123_-']) assert.equal(youtubeVideoId(url), null);
+});
+test('existing bilingual search recognizes aliases, token conjunction and price punctuation', () => {
+  assert.equal(matchesQuery('ODS 스테이킹 1,000 U', 'staking 1000'), true);
+  assert.equal(matchesQuery('BOT Chain 노드', '봇체인 node'), true);
+  assert.equal(matchesQuery('OneAI 구독', 'one ai'), true);
+  assert.equal(matchesQuery('Explorer 노드 1,000 U', 'node captain'), false);
+  assert.equal(matchesQuery('가이드', '    '), true);
+  assert.equal(matchesQuery('가입 준비', '<script>alert(1)</script>'), false);
+});
