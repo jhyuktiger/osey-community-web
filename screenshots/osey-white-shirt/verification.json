@@ -1,0 +1,41 @@
+{
+  "capturedAt": "2026-10-11T14:33:20.612Z",
+  "base": "http://127.0.0.1:3000",
+  "results": [
+    {
+      "name": "Portrait appears once, stays contained and preserves frame ratios at 320/390/760/768/1440px",
+      "status": "PASS"
+    },
+    {
+      "name": "Desktop/mobile screenshots and automated home accessibility audit",
+      "status": "PASS"
+    },
+    {
+      "name": "Card and existing home search navigate correctly",
+      "status": "PASS"
+    },
+    {
+      "name": "Portrait request failure shows existing OSEY logo with unchanged frame",
+      "status": "PASS"
+    },
+    {
+      "name": "Delayed portrait load keeps reserved frame and mobile content positions unchanged",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": [],
+  "asset": {
+    "source": "/Users/jktiger/Desktop/오디세이/오세이/오세이 흰 버튼다운 셔츠의 자연스러운 프로필-1.png",
+    "path": "public/brand/osey-white-shirt-front.webp",
+    "width": 1086,
+    "height": 1448,
+    "originalBytes": 2098379,
+    "webpBytes": 1309280,
+    "losslessPixelEquality": true
+  },
+  "projectChecks": {
+    "npm run typecheck": "PASS",
+    "npm run build": "PASS (39 routes)",
+    "npm test": "PASS (4 tests)"
+  }
+}
