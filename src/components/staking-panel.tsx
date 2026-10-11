@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { SelectionHighlight } from './selection-highlight';
 
 const periods = [
   { days: 0, label: '자유형', multiplier: '1.0', description: '자유형의 기준 비율 M을 사용합니다. 해제와 출금 방식은 운영 조건을 확인하세요.' },
@@ -18,6 +19,7 @@ function readPeriod() {
 
 export function StakingPanel() {
   const [days, setDays] = useState(0);
+  const choices = useRef<HTMLFieldSetElement>(null);
 
   useEffect(() => {
     const restore = () => setDays(readPeriod());
@@ -37,8 +39,9 @@ export function StakingPanel() {
 
   return <section className="staking-selection section" aria-labelledby="staking-selection-title">
     <div className="participation-section-head"><div><p className="eyebrow">기간별 기준</p><h2 id="staking-selection-title">기간을 고르면 배수를 확인할 수 있어요.</h2></div></div>
-    <fieldset className="staking-periods" aria-describedby="staking-period-help">
+    <fieldset ref={choices} className="staking-periods selection-group" aria-describedby="staking-period-help">
       <legend className="sr-only">안내를 확인할 스테이킹 기간 선택</legend>
+      <SelectionHighlight container={choices} value={days} selector=".staking-period.selected" />
       {periods.map(period => <label className={`staking-period${period.days === days ? ' selected' : ''}`} key={period.days}>
         <input className="participation-option-input" type="radio" name="staking-period" value={period.days} checked={period.days === days} onChange={() => choosePeriod(period.days)} />
         <span className="staking-period-label">{period.label}<Check size={16} aria-hidden="true" /></span><strong>{period.multiplier}<small>M</small></strong>

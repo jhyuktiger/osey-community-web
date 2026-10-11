@@ -1,0 +1,22 @@
+.academy-reading-progress{margin:0 0 24px}
+.academy-reading-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px 28px}
+.academy-reading-count{margin:0;white-space:nowrap;font-size:14px;color:var(--ink)}
+.academy-reading-count strong{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:700}
+.academy-reading-note{margin:0;font-size:12px;line-height:1.8;color:var(--muted)}
+.academy-reading-track{height:3px;overflow:hidden;margin-top:12px;background:var(--line)}
+.academy-reading-track>span{display:block;width:100%;height:100%;background:var(--blue);transform-origin:left center;transition:transform 180ms cubic-bezier(.22,1,.36,1)}
+.lesson-meta{display:flex;align-items:center;gap:10px;margin-bottom:6px;min-height:22px}
+.lesson-meta .lesson-category{margin:0}
+.lesson-read-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;background:var(--soft);border-radius:20px;color:var(--blue);font-size:11px;line-height:1.4;white-space:nowrap;animation:reading-badge-in 180ms ease-out}
+.reading-progress .button{transition:background-color 180ms ease-out,color 180ms ease-out,border-color 180ms ease-out}
+@keyframes reading-badge-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+  .academy-reading-summary{display:block}
+  .academy-reading-count{font-size:16px}
+  .academy-reading-note{margin-top:7px;font-size:12px}
+  .academy-reading-track{margin-top:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .academy-reading-track>span,.reading-progress .button{transition:none;transition-duration:0s!important}
+  .lesson-read-badge{animation:none}
+}

@@ -8,7 +8,8 @@
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "test:e2e": "node scripts/verify-browser.mjs"
+    "test:e2e": "node scripts/verify-browser.mjs",
+    "test:enhancements": "node scripts/verify-enhancements.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

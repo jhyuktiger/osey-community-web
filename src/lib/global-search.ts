@@ -1,0 +1,36 @@
+import { matchesQuery, normalizeQuery, searchableSections } from './search.ts';
+import type { Guide } from '../data/content';
+import type { Lesson } from '../data/academy';
+
+export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string };
+type Faq = { q: string; a: string; group: string };
+
+const pages: SearchResult[] = [
+  { id: 'page-start', kind: '페이지', title: '처음 시작하기', description: '프로젝트 이해부터 참여 조건 확인까지, 순서별 시작 가이드', href: '/start', text: '처음 시작하기 신규 가입 참여 준비 시작 가이드' },
+  { id: 'page-about', kind: '페이지', title: 'ODYSSEY 프로젝트 소개', description: 'BOT Chain · CaryPact · ODYSSEY · OneAI의 역할', href: '/about', text: 'ODYSSEY 프로젝트 소개 BOT Chain CaryPact OneAI 생태계' },
+  { id: 'page-academy', kind: '페이지', title: 'OSEY Academy', description: '오세이와 함께 읽는 8편의 프로젝트 학습 시리즈', href: '/academy', text: 'OSEY Academy 오세이 교육 학습 영상 시리즈' },
+  { id: 'page-nodes', kind: '페이지', title: '노드 알아보기', description: '4가지 노드의 참여 조건과 혜택 비교', href: '/nodes', text: '노드 비교 Explorer Warrior Sage Captain 참여 조건 혜택' },
+  { id: 'page-staking', kind: '페이지', title: '스테이킹 이해하기', description: 'ODS 활용과 기간별 조건 안내', href: '/staking', text: 'ODS 스테이킹 자유형 30일 90일 180일 360일 기간 조건' },
+  { id: 'page-support', kind: '페이지', title: '커뮤니티·지원', description: '자주 묻는 질문과 문의 준비', href: '/support', text: '커뮤니티 지원 FAQ 자주 묻는 질문 문의 도움' },
+];
+
+export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[] }): SearchResult[] {
+  return [
+    ...pages,
+    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: [guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' ') })),
+    ...content.lessons.map(lesson => ({ id: `lesson-${lesson.id}`, kind: 'Academy' as const, title: lesson.title, description: `${lesson.id}편 · ${lesson.subtitle}`, href: `/academy/${lesson.id}`, text: [lesson.title, lesson.subtitle, lesson.category, ...lesson.points, lesson.summary].join(' ') })),
+    ...content.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#faq-${index + 1}`, text: `${faq.q} ${faq.a} ${faq.group}` })),
+  ];
+}
+
+export function searchContent(index: SearchResult[], query: string): SearchResult[] {
+  const normalized = normalizeQuery(query.slice(0, 160));
+  if (!normalized) return index.filter(item => item.kind === '페이지');
+  const rank = (item: SearchResult) => {
+    const title = normalizeQuery(item.title);
+    return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
+      + normalized.split(' ').filter(token => title.includes(token)).length;
+  };
+  return index.filter(item => matchesQuery(`${item.title} ${item.description} ${item.text}`, query)).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
+}

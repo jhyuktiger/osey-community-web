@@ -29,9 +29,10 @@ npm run typecheck
 npm run build
 # npm start가 실행 중인 상태, 설치된 Google Chrome 필요
 npm run test:e2e
+npm run test:enhancements
 ```
 
-브라우저 검사에는 Chrome을 사용합니다. 스크린샷은 `screenshots/`에 저장됩니다. 실제 휴대폰·Safari 검증은 다음 단계입니다.
+브라우저 검사에는 Chrome을 사용합니다. 기본 검사는 `screenshots/`, 신규 기능 검사는 `screenshots/community-enhancements/`에 스크린샷과 결과를 저장합니다. `TEST_BASE_URL`과 `TEST_SCREENSHOT_DIR`로 검증 주소와 저장 폴더를 바꿀 수 있습니다. 실제 휴대폰·Safari 검증은 다음 단계입니다.
 
 ## 구현 상태
 
@@ -40,11 +41,13 @@ npm run test:e2e
 | 홈·소개·시작 | 생태계 역할, 순서별 이동, 프로젝트·OneAI·로드맵 설명 | 실행 가능 |
 | 노드 | 4종 가격·권익, 선택 비교, 전체/해제, URL 복원 | 발표자료 기반 안내 |
 | 스테이킹 | 5개 기간·M 배수 선택, 출금·수수료 조건 가이드 | 발표자료 기반 안내 |
-| OSEY Academy | 8편 학습 요약, 검색·주제, 관련 글, 다음 편, 기기 내 읽음 체크 | 영상 공개 준비 중 |
+| OSEY Academy | 8편 학습 요약, 검색·주제, 관련 글, 다음 편, 기기 내 읽음 체크·진행 바·배지 | 영상 공개 준비 중 |
 | 자료실 | 기존 19개 가이드, 한국어·영어 검색, 단계·주제, 정렬, 최근 30일, 목록/카드, 전문·표·출처 | 기존 기능 유지 |
 | 커뮤니티·지원 | 기존 20개 FAQ, 검색·분류, 문의 준비 문구 복사, 자료 링크 | 실제 문의 접수 미연동 |
 | 대시보드 | 계정·노드·ODS·추천·팀·활동·지원 화면 구조 | DEMO / 미조회 |
-| 공통 | 모바일 메뉴, 공유, 다크 테마, 키보드 포커스, 페이지 메타데이터 | 실행 가능 |
+| 공통 | 53개 콘텐츠 통합 검색(⌘/Ctrl+K), 모바일 메뉴, 공유, 다크 테마, 키보드 포커스, 페이지 메타데이터 | 실행 가능 |
+
+Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이동합니다. 모션 감소 설정에서는 즉시 전환합니다. 기존 읽음 저장 키를 유지하며, 진행 수는 전체 8편 기준입니다. 이 체크는 영상 시청·수료 인증이나 계정 기록이 아닙니다.
 
 구매·가입·지갑 연결·결제·서명·예치·출금·회원 인증·관리자 권한은 구현하지 않았습니다. 실제 데이터로 오인되는 금융 잔액이나 거래를 생성하지 않습니다. 데모 금융 항목의 `--`는 미조회 상태입니다.
 
@@ -71,11 +74,13 @@ npm run test:e2e
 5. [개발 실행 기록](docs/05-implementation-plan.md)
 6. [실제 연동 설계·우선순위](docs/06-integration-readiness.md)
 7. [검증 결과·스크린샷](docs/07-validation.md)
+8. [Refero 추가 디자인·모션 후보](docs/08-refero-recommendations.md)
+9. [통합 검색·Academy 진행·선택 모션 구현 및 검증](docs/09-community-enhancements.md)
 
 ## 파일 구조
 
 `src/app/`: 페이지와 메타데이터. `src/components/`: 검색·노드·스테이킹·FAQ 등 UI. `src/data/`: 원본 JSON과 신규 Academy 콘텐츠. `src/lib/`: 검색·링크 검증. `public/brand/`: 제공 로고·브랜드 이미지. `public/sources/`: V5·계정 가이드 PDF.
 
-로고 원본을 수정하거나 새 인물을 생성하지 않았습니다. 최근 제공 OSEY 이미지의 최종 승인 문구는 로컬 자료에서 확인하지 못했으므로 공개 운영 전 브랜드 버전을 최종 확인해야 합니다.
+로고 원본을 수정하거나 새 인물을 생성하지 않았습니다. 홈 Academy 대표 이미지는 사용자가 승인한 흰 셔츠 정면 사진이며, 외관을 보존한 WebP 자산을 사용합니다.
 
 Next.js의 서버/클라이언트 페이지 구성과 응답 헤더는 [공식 설치 문서](https://nextjs.org/docs/app/getting-started/installation), [headers 설정 문서](https://nextjs.org/docs/app/api-reference/config/next-config-js/headers)를 참고했습니다. 패키지 버전은 `package-lock.json`으로 고정했습니다.

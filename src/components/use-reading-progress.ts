@@ -1,0 +1,90 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import {
+  isReadingLessonId,
+  parseReadingProgress,
+  READING_PROGRESS_KEY,
+  toggleReadingProgress,
+  type ReadingLessonId,
+} from '@/lib/reading-progress';
+
+type ReadingSnapshot = {
+  readIds: readonly ReadingLessonId[];
+  storageAvailable: boolean;
+};
+
+const serverSnapshot: ReadingSnapshot = { readIds: [], storageAvailable: true };
+let snapshot = serverSnapshot;
+let initialized = false;
+const listeners = new Set<() => void>();
+
+function updateSnapshot(readIds: readonly ReadingLessonId[], storageAvailable: boolean) {
+  if (snapshot.storageAvailable === storageAvailable &&
+    snapshot.readIds.length === readIds.length &&
+    snapshot.readIds.every((id, index) => id === readIds[index])) return;
+  snapshot = { readIds, storageAvailable };
+  listeners.forEach(listener => listener());
+}
+
+function refreshFromStorage() {
+  try {
+    updateSnapshot(parseReadingProgress(window.localStorage.getItem(READING_PROGRESS_KEY)), true);
+  } catch {
+    updateSnapshot(snapshot.readIds, false);
+  }
+}
+
+function onStorage(event: StorageEvent) {
+  if (event.key !== READING_PROGRESS_KEY && event.key !== null) return;
+  try {
+    if (event.storageArea !== window.localStorage) return;
+    updateSnapshot(parseReadingProgress(event.newValue), true);
+  } catch {
+    updateSnapshot(snapshot.readIds, false);
+  }
+}
+
+function subscribe(listener: () => void) {
+  const firstSubscriber = listeners.size === 0;
+  listeners.add(listener);
+  if (firstSubscriber) window.addEventListener('storage', onStorage);
+  // Failed writes stay in memory during same-tab navigation instead of being
+  // replaced by the older stored value when the Academy list mounts again.
+  if (!initialized || snapshot.storageAvailable) refreshFromStorage();
+  initialized = true;
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) window.removeEventListener('storage', onStorage);
+  };
+}
+
+function toggleRead(id: string) {
+  if (!isReadingLessonId(id)) return;
+  let readIds = snapshot.readIds;
+  let storage: Storage | undefined;
+  try {
+    storage = window.localStorage;
+    // Merge with the latest persisted progress if a second tab changed it.
+    // If persistence failed, the in-memory state remains the source of truth.
+    if (snapshot.storageAvailable) readIds = parseReadingProgress(storage.getItem(READING_PROGRESS_KEY));
+  } catch {
+    storage = undefined;
+  }
+  const next = toggleReadingProgress(readIds, id);
+  try {
+    if (!storage) throw new Error('Reading progress storage unavailable');
+    storage.setItem(READING_PROGRESS_KEY, JSON.stringify(next));
+    updateSnapshot(next, true);
+  } catch {
+    updateSnapshot(next, false);
+  }
+}
+
+function getSnapshot() { return snapshot; }
+function getServerSnapshot() { return serverSnapshot; }
+
+export function useReadingProgress() {
+  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return { ...state, toggleRead };
+}

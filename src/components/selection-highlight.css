@@ -1,0 +1,7 @@
+.selection-group { position: relative; isolation: isolate; }
+.selection-highlight { position: absolute; left: 0; top: 0; pointer-events: none; z-index: -1; background: var(--soft); border-radius: 10px; opacity: 0; transition: transform 180ms cubic-bezier(.22, 1, .36, 1), opacity 120ms ease-out; }
+.selection-highlight[data-ready=true] { opacity: 1; }
+.selection-pills .selection-highlight { background: var(--ink); border-radius: 5px; }
+.selection-pills:has(.selection-highlight[data-ready=true]) button[aria-pressed=true] { background: transparent; }
+.staking-periods:has(.selection-highlight[data-ready=true]) .staking-period { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .selection-highlight { transition: none !important; } }
