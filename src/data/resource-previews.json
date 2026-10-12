@@ -1,0 +1,42 @@
+[
+  {
+    "id": "odyssey-v5",
+    "source": {
+      "href": "/sources/odyssey-v5.pdf",
+      "sha256": "066279b84102c8a54f03a60a18e3de86bd64a2cb8725f65a6a7c205847c9a7a2",
+      "pageCount": 55,
+      "firstPageSizePoints": [
+        960.0,
+        540.0
+      ]
+    },
+    "preview": {
+      "src": "/previews/odyssey-v5-cover.webp",
+      "page": 1,
+      "width": 960,
+      "height": 540,
+      "bytes": 44262,
+      "sha256": "0a74ac0432aaa109c7a05d9756d99c804026ec8b4019aadeb7b35b521560a70f"
+    }
+  },
+  {
+    "id": "account-guide",
+    "source": {
+      "href": "/sources/account-guide.pdf",
+      "sha256": "d3343e65d364aeecb6a040961d888dfcfa5f9cebca9131af3f46fdc3a1c5f5c3",
+      "pageCount": 13,
+      "firstPageSizePoints": [
+        918.0,
+        1188.0
+      ]
+    },
+    "preview": {
+      "src": "/previews/account-guide-cover.webp",
+      "page": 1,
+      "width": 680,
+      "height": 880,
+      "bytes": 26246,
+      "sha256": "df0fab0635aba6af8b2bcfd89352c95c5b5a5b2f524257180437188ce2e99014"
+    }
+  }
+]

@@ -1,0 +1,10 @@
+.faq-feedback .faq-item summary { transition: color 180ms ease, background-color 180ms ease; }
+.faq-feedback .faq-item summary > svg { transition: transform 180ms ease, color 180ms ease; }
+.faq-feedback .faq-item[open] summary { color: var(--blue); }
+.copy-feedback-button { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
+.copy-feedback-icon { display: inline-flex; color: inherit; transform: scale(1); transition: transform 180ms ease, color 180ms ease; }
+.copy-feedback-button[data-copy-status=success] { color: var(--blue); border-color: var(--blue); }
+.copy-feedback-button[data-copy-status=success] .copy-feedback-icon { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) {
+  .faq-feedback .faq-item summary, .faq-feedback .faq-item summary > svg, .copy-feedback-button, .copy-feedback-icon { transition: none !important; transition-duration: 0s !important; }
+}

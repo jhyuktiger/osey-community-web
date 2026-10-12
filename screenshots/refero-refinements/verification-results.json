@@ -1,0 +1,40 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "capturedAt": "2026-10-12T00:58:46.666Z",
+  "clipboardTest": "isolated deferred Promise fixture; no system clipboard changes",
+  "results": [
+    {
+      "name": "Approved portrait, original PDFs, business content and home source are byte-for-byte unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "All 19 guides preserve complete sections, bullets, table cells, sources and related links",
+      "status": "PASS"
+    },
+    {
+      "name": "Contents links support mouse, Enter, focus, history and server-rendered navigation without JavaScript",
+      "status": "PASS"
+    },
+    {
+      "name": "Share feedback waits for success, rejects safely, retries and discards unmounted completions",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ reveals answers immediately and inquiry feedback ignores stale topics and retains manual fallback",
+      "status": "PASS"
+    },
+    {
+      "name": "PDF previews preserve ratios and links, load lazily and keep their frames during image failures",
+      "status": "PASS"
+    },
+    {
+      "name": "Responsive guide tables, reduced motion and light/dark WCAG checks remain accessible",
+      "status": "PASS"
+    },
+    {
+      "name": "Desktop/mobile screenshots show guide contents, FAQ, successful copy and the approved documents",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}
