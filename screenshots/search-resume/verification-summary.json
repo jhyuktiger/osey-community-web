@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-10-12T07:12:08.264Z",
+  "baseUrl": "http://127.0.0.1:3000",
+  "unitTests": {
+    "passed": 29,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "build": {
+    "status": "PASS",
+    "generatedPageCount": 40,
+    "dynamicSearchRoute": "/search"
+  },
+  "browserGroups": 63,
+  "results": [
+    {
+      "name": "home-search",
+      "passed": 10,
+      "recordedAt": "2026-10-12T07:09:26.080Z",
+      "evidence": "screenshots/home-search/verification-results.json"
+    },
+    {
+      "name": "academy-resume",
+      "passed": 12,
+      "recordedAt": "2026-10-12T07:10:00.849Z",
+      "evidence": "screenshots/academy-resume/verification-results.json"
+    },
+    {
+      "name": "baseline",
+      "passed": 10,
+      "recordedAt": "2026-10-12T06:57:28.093Z",
+      "evidence": "screenshots/search-resume/regressions/baseline/verification-results.json"
+    },
+    {
+      "name": "enhancements",
+      "passed": 7,
+      "recordedAt": "2026-10-12T06:57:22.465Z",
+      "evidence": "screenshots/search-resume/regressions/enhancements/verification-results.json"
+    },
+    {
+      "name": "refero",
+      "passed": 8,
+      "recordedAt": "2026-10-12T06:57:29.140Z",
+      "evidence": "screenshots/search-resume/regressions/refero/verification-results.json"
+    },
+    {
+      "name": "journey",
+      "passed": 6,
+      "recordedAt": "2026-10-12T06:57:11.678Z",
+      "evidence": "screenshots/search-resume/regressions/review/verification-results.json"
+    }
+  ],
+  "otherReviewGroups": {
+    "readingProgress": 4,
+    "mobileMenu": 6
+  },
+  "mobileWidths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "runtimeErrors": [],
+  "review": "Search/resume/content reviewers reported no actionable findings",
+  "limits": [
+    "Mobile viewport emulation in Chrome; physical iPhone/Safari not tested",
+    "Public deployment and official service links remain outside this change"
+  ]
+}

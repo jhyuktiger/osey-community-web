@@ -13,7 +13,7 @@ const originals = {
   'public/brand/osey-white-shirt-front.webp': '3345932b488326c7de1fff535da43aaeb9a20d2ece54bc4d077bb99afa41a0eb',
   'public/sources/odyssey-v5.pdf': '066279b84102c8a54f03a60a18e3de86bd64a2cb8725f65a6a7c205847c9a7a2',
   'public/sources/account-guide.pdf': 'd3343e65d364aeecb6a040961d888dfcfa5f9cebca9131af3f46fdc3a1c5f5c3',
-  'src/data/guides.json': '1cb30113adcb23d247016cdd925c8ef5f532ef8a12af358f6fb2289b128a785c',
+  'src/data/guides.json': '100ce29f51bfd672c1ef865cff1ce2793ee8a896e775dad33b9fea5027298b49',
   'src/data/faqs.json': '7c2ae6b6ea3cb886c3d876db0f756a8efdb217c50f32e656baeb7dbf943a3473',
   'src/data/academy.ts': 'ee29da2926821fd4a0d911e50baebd1900b304b46e9d242850dc51f3f3ec77bb',
 };
@@ -48,7 +48,7 @@ async function audit(name) {
 }
 const normalize = text => text.replace(/\s+/g, ' ').trim();
 try {
-  await check('Approved portrait, original PDFs and business content are byte-for-byte unchanged', async () => {
+  await check('Approved originals and reviewed content match their recorded hashes', async () => {
     for (const [file, expected] of Object.entries(originals)) assert.equal(createHash('sha256').update(await fs.readFile(file)).digest('hex'), expected, file);
     for (const resource of previews) {
       assert.equal(resource.source.sha256, originals[`public${resource.source.href}`]);

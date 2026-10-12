@@ -1,0 +1,47 @@
+.actions {
+  margin-top: 28px;
+  min-height: 142px;
+}
+
+.actions :global(.button) {
+  margin-top: 0;
+}
+
+.title {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.secondary {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.complete {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.storageNote {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .actions {
+    margin-top: 24px;
+    min-height: 142px;
+  }
+
+  .secondary {
+    font-size: 14px;
+  }
+}

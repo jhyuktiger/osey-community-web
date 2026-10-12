@@ -1,0 +1,32 @@
+.content { max-width: 860px; }
+.form { margin-bottom: 20px; }
+.form > label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.field { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 10px 8px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.field:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.field > svg { color: var(--muted); }
+.field input { width: 100%; min-width: 0; padding: 8px 0; border: 0; background: transparent; color: var(--ink); font-size: 16px; }
+.field input:focus-visible { outline: none; }
+.field button { flex-shrink: 0; }
+.count { margin-bottom: 30px; font-size: 14px; }
+.results { display: grid; gap: 32px; }
+.group > h2 { display: flex; align-items: center; gap: 12px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 18px; letter-spacing: -.03em; }
+.group > h2 > span:last-child { color: var(--muted); font-size: 13px; font-weight: 400; }
+.group > ul { list-style: none; margin: 0; padding: 0; }
+.group li { border-bottom: 1px solid var(--line); }
+.result { display: flex; align-items: flex-start; gap: 14px; padding: 18px 12px; min-height: 76px; overflow-wrap: anywhere; }
+.result > svg { margin-top: 4px; color: var(--muted); }
+.result > svg:last-child { margin-left: auto; }
+.result > span { min-width: 0; }
+.result strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.6; }
+.result small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.result:hover, .result:active { background: var(--soft); }
+.result:hover > svg, .result:focus-visible > svg { color: var(--blue); }
+.empty { padding-block: 32px 48px; color: var(--muted); }
+.empty h2 { margin: 16px 0 8px; color: var(--ink); font-size: 22px; }
+.empty p { margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .field { gap: 10px; padding-left: 12px; }
+  .count { margin-bottom: 24px; }
+  .results { gap: 28px; }
+  .result { gap: 10px; padding-inline: 0; }
+}

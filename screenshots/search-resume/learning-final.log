@@ -1,0 +1,26 @@
+
+> odyssey-osey-community@0.1.0 test:learning
+> node scripts/verify-home-search.mjs && node scripts/verify-academy-resume.mjs
+
+PASS home Academy title searches the unified index and preserves the typed query
+PASS home node aliases return the same four content groups as header search
+PASS home FAQ search navigates to the answer and restores answer focus
+PASS empty and unmatched home queries keep useful states and reusable keyboard dismissal
+PASS search opening events acknowledge only bounded string queries
+PASS native home submission without JavaScript provides shareable Academy and grouped alias results
+PASS home submission falls back to server results when the dialog cannot open
+PASS server search escapes and bounds URL input and keeps FAQ destinations
+PASS server search query follows reset navigation after editing the field
+PASS home and server search retain responsive layout and accessible light/dark controls
+PASS Persisted unread visit resumes the story with its title and curriculum alternative
+PASS Lesson route visits persist only the ID and never create manual read marks
+PASS Manual reading check chooses next unread and undo restores the visited story
+PASS Legacy records and all-eight-read state remain truthful and unchanged in storage
+PASS Invalid or stale visit IDs are ignored without rewriting existing records
+PASS Blocked visit writes retain the in-memory story through same-tab navigation
+PASS Blocked localStorage access preserves in-memory visits without runtime errors
+PASS Cross-tab changes refresh both histories and clear resets without a new visit
+PASS A delayed external visit event cannot overwrite a newer visit in this tab
+PASS Blocked visit reads preserve the current story through external events
+PASS Mobile and desktop resume retain the existing hero design in both themes
+PASS Server-rendered first-story link remains usable without JavaScript

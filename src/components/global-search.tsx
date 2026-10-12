@@ -26,13 +26,16 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const results = kinds.flatMap(kind => matches.filter(item => item.kind === kind));
   const selected = results[active];
 
-  function showSearch() {
+  function showSearch(initialQuery = '') {
+    if (!dialog.current || typeof dialog.current.showModal !== 'function') return false;
     onOpen();
-    setQuery('');
+    setQuery(initialQuery);
     setActive(0);
     dialog.current?.showModal();
     setOpen(true);
     input.current?.focus();
+    resultsArea.current?.scrollTo({ top: 0 });
+    return true;
   }
   function closeSearch() { dialog.current?.close(); }
   function prepareNavigation(item: SearchResult) {
@@ -47,8 +50,18 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
         if (dialog.current?.open) closeSearch(); else showSearch();
       }
     };
+    const requestedSearch = (event: Event) => {
+      if (!(event instanceof CustomEvent) || !event.cancelable) return;
+      const requestedQuery: unknown = event.detail?.query;
+      if (typeof requestedQuery !== 'string' || requestedQuery.length > 160) return;
+      if (showSearch(requestedQuery)) event.preventDefault();
+    };
     window.addEventListener('keydown', shortcut);
-    return () => window.removeEventListener('keydown', shortcut);
+    window.addEventListener('odyssey:open-search', requestedSearch);
+    return () => {
+      window.removeEventListener('keydown', shortcut);
+      window.removeEventListener('odyssey:open-search', requestedSearch);
+    };
   });
   useEffect(() => { closeSearch(); }, [pathname]);
   useEffect(() => {
@@ -62,7 +75,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   }, [active, open, selected?.id]);
 
   return <>
-    <button type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={showSearch}><Search size={19} aria-hidden="true" /></button>
+    <button type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={() => showSearch()}><Search size={19} aria-hidden="true" /></button>
     <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onClose={() => setOpen(false)} onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); closeSearch(); return; }
       if (event.key !== 'Tab') return;

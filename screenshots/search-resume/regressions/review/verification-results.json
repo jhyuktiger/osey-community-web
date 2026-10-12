@@ -1,0 +1,31 @@
+{
+  "capturedAt": "2026-10-12T06:57:11.678Z",
+  "base": "http://127.0.0.1:3000",
+  "results": [
+    {
+      "name": "Three visible journey links open the existing guides",
+      "status": "PASS"
+    },
+    {
+      "name": "Entrance motion finishes once without moving controls or the portrait",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile retains title, introduction, actions, search and Academy order",
+      "status": "PASS"
+    },
+    {
+      "name": "Light and dark home remain accessible with readable journey links",
+      "status": "PASS"
+    },
+    {
+      "name": "Reduced motion shows the complete static route immediately",
+      "status": "PASS"
+    },
+    {
+      "name": "Journey links and approved portrait work with JavaScript disabled",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

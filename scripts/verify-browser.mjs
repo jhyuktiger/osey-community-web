@@ -18,7 +18,7 @@ async function goto(route) { const response = await page.goto(`${base}${route}`,
 async function overflow() { return page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); }
 try {
   await check('All primary routes render with one h1 and no runtime errors', async () => {
-    for (const route of ['/', '/about', '/start', '/academy', '/academy/01', '/academy/08', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/dashboard']) {
+    for (const route of ['/', '/about', '/start', '/academy', '/academy/01', '/academy/08', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/dashboard', '/search?q=node']) {
       await goto(route); assert.equal(await page.locator('h1').count(), 1, route); assert.ok(await page.title()); assert.equal(await overflow(), false, route);
     }
     assert.deepEqual(errors, []);

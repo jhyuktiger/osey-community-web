@@ -65,7 +65,11 @@ try {
     assert.equal(await page.locator('.feature-image img').evaluate(image => getComputedStyle(image).objectFit), 'contain');
     assert.equal(await page.locator('.feature-image').evaluate(element => element.getAnimations({ subtree: true }).length), 0);
     await page.locator('.home-search input').fill('노드');
-    await page.locator('.home-search button').click(); await page.waitForURL(/\/guides\?q=/);
+    await page.locator('.home-search button').click();
+    await page.locator('#global-search-dialog[open]').waitFor();
+    assert.equal(await page.locator('#global-search-input').inputValue(), '노드');
+    assert.ok(await page.getByRole('group', { name: 'Academy', exact: true }).isVisible());
+    await page.keyboard.press('Escape');
   });
   await check('Mobile retains title, introduction, actions, search and Academy order', async () => {
     for (const width of [320, 390, 768, 1440]) {

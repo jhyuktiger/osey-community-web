@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-10-12T07:05:46.844Z",
+  "baseCommit": "3e7a98dc9c310f977b9c44daeb2ad76b678c0163",
+  "changedGuideIds": [
+    "botchain-carypact",
+    "reading-sources"
+  ],
+  "unchangedGuideCount": 17,
+  "baselineSha256": "1cb30113adcb23d247016cdd925c8ef5f532ef8a12af358f6fb2289b128a785c",
+  "reviewedSha256": "100ce29f51bfd672c1ef865cff1ce2793ee8a896e775dad33b9fea5027298b49",
+  "externalAuditDate": "2026-10-11",
+  "copyRevisionDate": "2026-10-12",
+  "provenance": "Existing docs/03-external-sources.md, not a new external service verification"
+}

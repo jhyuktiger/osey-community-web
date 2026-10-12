@@ -1,0 +1,54 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "results": [
+    {
+      "name": "Persisted unread visit resumes the story with its title and curriculum alternative",
+      "status": "PASS"
+    },
+    {
+      "name": "Lesson route visits persist only the ID and never create manual read marks",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual reading check chooses next unread and undo restores the visited story",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy records and all-eight-read state remain truthful and unchanged in storage",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid or stale visit IDs are ignored without rewriting existing records",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked visit writes retain the in-memory story through same-tab navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked localStorage access preserves in-memory visits without runtime errors",
+      "status": "PASS"
+    },
+    {
+      "name": "Cross-tab changes refresh both histories and clear resets without a new visit",
+      "status": "PASS"
+    },
+    {
+      "name": "A delayed external visit event cannot overwrite a newer visit in this tab",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked visit reads preserve the current story through external events",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile and desktop resume retain the existing hero design in both themes",
+      "status": "PASS"
+    },
+    {
+      "name": "Server-rendered first-story link remains usable without JavaScript",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}
