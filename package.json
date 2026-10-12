@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "node scripts/verify-browser.mjs",
     "test:enhancements": "node scripts/verify-enhancements.mjs",
-    "test:refero": "node scripts/verify-refero.mjs"
+    "test:refero": "node scripts/verify-refero.mjs",
+    "test:review": "node scripts/verify-reading-progress.mjs && node scripts/verify-mobile-menu.mjs && node scripts/verify-journey.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

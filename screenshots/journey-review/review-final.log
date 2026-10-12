@@ -1,0 +1,20 @@
+
+> odyssey-osey-community@0.1.0 test:review
+> node scripts/verify-reading-progress.mjs && node scripts/verify-mobile-menu.mjs && node scripts/verify-journey.mjs
+
+PASS A delayed external event preserves a newer local reading check
+PASS External clear removes the visible reading count and badges
+PASS External invalid records cannot inflate Academy progress
+PASS Blocked storage reads preserve in-memory checks through events and navigation
+PASS Selecting the current Home page closes the menu and moves keyboard focus to the content
+PASS The current Guides page also closes its additional mobile navigation link
+PASS Crossing the desktop breakpoint closes the menu, preserves visible focus and stays closed on return
+PASS Escape closes the menu and returns focus to its visible toggle
+PASS Selecting a different page still closes the menu and focuses the destination content
+PASS Mobile navigation has no runtime errors
+PASS Three visible journey links open the existing guides
+PASS Entrance motion finishes once without moving controls or the portrait
+PASS Mobile retains title, introduction, actions, search and Academy order
+PASS Light and dark home remain accessible with readable journey links
+PASS Reduced motion shows the complete static route immediately
+PASS Journey links and approved portrait work with JavaScript disabled

@@ -1,0 +1,49 @@
+{
+  "capturedAt": "2026-10-12T06:22:24.593Z",
+  "base": "http://127.0.0.1:3000",
+  "build": {
+    "exitCode": 0,
+    "staticPages": 39
+  },
+  "typecheck": {
+    "exitCode": 0
+  },
+  "unit": {
+    "exitCode": 0,
+    "passed": 23,
+    "failed": 0
+  },
+  "review": {
+    "exitCode": 0,
+    "passed": 16
+  },
+  "regressions": [
+    {
+      "command": "test:e2e",
+      "passed": 10,
+      "capturedAt": "2026-10-12T06:21:26.737Z"
+    },
+    {
+      "command": "test:enhancements",
+      "passed": 7,
+      "capturedAt": "2026-10-12T06:18:29.962Z"
+    },
+    {
+      "command": "test:refero",
+      "passed": 8,
+      "capturedAt": "2026-10-12T06:18:39.935Z"
+    }
+  ],
+  "mobileWidths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "runtimeErrors": [],
+  "reviewer": "No actionable correctness or UX findings",
+  "limitations": [
+    "Chrome viewport emulation, not physical iPhone/Safari testing",
+    "No public deployment or domain registration"
+  ]
+}

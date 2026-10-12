@@ -39,7 +39,8 @@ function onStorage(event: StorageEvent) {
   if (event.key !== READING_PROGRESS_KEY && event.key !== null) return;
   try {
     if (event.storageArea !== window.localStorage) return;
-    updateSnapshot(parseReadingProgress(event.newValue), true);
+    // A queued event may predate a newer write made in this tab.
+    refreshFromStorage();
   } catch {
     updateSnapshot(snapshot.readIds, false);
   }

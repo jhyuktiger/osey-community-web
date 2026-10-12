@@ -16,7 +16,6 @@ const originals = {
   'src/data/guides.json': '1cb30113adcb23d247016cdd925c8ef5f532ef8a12af358f6fb2289b128a785c',
   'src/data/faqs.json': '7c2ae6b6ea3cb886c3d876db0f756a8efdb217c50f32e656baeb7dbf943a3473',
   'src/data/academy.ts': 'ee29da2926821fd4a0d911e50baebd1900b304b46e9d242850dc51f3f3ec77bb',
-  'src/app/page.tsx': '4bce89a8986d781c261cb4af64329e7dd4c4b8001516499e992ea5dc0a438134',
 };
 const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
@@ -49,7 +48,7 @@ async function audit(name) {
 }
 const normalize = text => text.replace(/\s+/g, ' ').trim();
 try {
-  await check('Approved portrait, original PDFs, business content and home source are byte-for-byte unchanged', async () => {
+  await check('Approved portrait, original PDFs and business content are byte-for-byte unchanged', async () => {
     for (const [file, expected] of Object.entries(originals)) assert.equal(createHash('sha256').update(await fs.readFile(file)).digest('hex'), expected, file);
     for (const resource of previews) {
       assert.equal(resource.source.sha256, originals[`public${resource.source.href}`]);

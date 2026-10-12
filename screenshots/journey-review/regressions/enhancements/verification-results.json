@@ -1,0 +1,35 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "capturedAt": "2026-10-12T06:18:29.962Z",
+  "results": [
+    {
+      "name": "Global search supports shortcuts, focus trap, Escape, aliases and keyboard navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ results reveal the answer and restore keyboard focus across routes and active filters",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy restores existing records, undo, Next navigation, filters and actual cross-tab changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Quota failures and blocked storage keep reading checks in memory without errors",
+      "status": "PASS"
+    },
+    {
+      "name": "Selected backgrounds follow keyboard, browser back, wrapped rows and resized layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "Reduced motion disables movement and light/dark search, Academy and staking pass WCAG audits",
+      "status": "PASS"
+    },
+    {
+      "name": "Desktop/mobile screenshots preserve the approved portrait and mobile start/search order",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

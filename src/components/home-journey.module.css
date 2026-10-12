@@ -1,0 +1,140 @@
+.journey,
+.word {
+  --journey-duration: 1200ms;
+}
+
+.word {
+  position: relative;
+  display: inline-block;
+}
+
+.word::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -.06em;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform-origin: left;
+  animation: journey-draw calc(var(--journey-duration) * .7) var(--ease) both;
+}
+
+.journey {
+  position: relative;
+  max-width: 492px;
+  margin-top: 18px;
+}
+
+.track {
+  position: absolute;
+  top: 3px;
+  inset-inline: 4px;
+  height: 2px;
+  background: var(--line);
+}
+
+.line {
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  transform-origin: left;
+  animation: journey-draw var(--journey-duration) var(--ease) both;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps li {
+  position: relative;
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.steps li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: journey-stop calc(var(--journey-duration) * .15) var(--ease) both;
+}
+
+.steps li:nth-child(2)::before {
+  left: calc(50% - 4px);
+  animation-delay: calc(var(--journey-duration) * .25);
+}
+
+.steps li:last-child::before {
+  left: auto;
+  right: 0;
+  animation-delay: calc(var(--journey-duration) * .85);
+}
+
+.steps a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.steps li:nth-child(2) a {
+  justify-content: center;
+  text-align: center;
+}
+
+.steps li:last-child a {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.steps a:hover,
+.steps a:focus-visible {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@keyframes journey-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes journey-stop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .journey,
+  .word {
+    --journey-duration: 600ms;
+  }
+
+  .journey {
+    max-width: none;
+  }
+
+  .steps a {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word::after,
+  .line,
+  .steps li::before {
+    animation: none;
+  }
+}

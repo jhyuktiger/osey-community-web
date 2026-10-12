@@ -1,0 +1,22 @@
+import Link from 'next/link';
+import styles from './home-journey.module.css';
+
+// This introduces the guide order; it does not represent completed learning.
+export function HomeJourney() {
+  return (
+    <nav className={styles.journey} aria-label="처음 이용하는 순서">
+      <div className={styles.track} aria-hidden="true">
+        <span className={styles.line} data-journey-line />
+      </div>
+      <ol className={styles.steps}>
+        <li><Link href="/about">프로젝트 이해</Link></li>
+        <li><Link href="/academy">순서별 학습</Link></li>
+        <li><Link href="/start">참여 조건 안내</Link></li>
+      </ol>
+    </nav>
+  );
+}
+
+export function HomeJourneyWord() {
+  return <span className={styles.word}>여정.</span>;
+}
