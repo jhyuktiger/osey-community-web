@@ -1,0 +1,32 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "site": "https://worlds-whose-dash-amy.trycloudflare.com/",
+  "engine": "chromium",
+  "results": [
+    {
+      "name": "crawler HTML has the approved absolute OSEY image on home Academy lesson and guide",
+      "status": "PASS"
+    },
+    {
+      "name": "shared PNG is publicly fetchable and identical to the approved source",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy directly decodes the approved WebP at mobile and desktop widths",
+      "status": "PASS"
+    },
+    {
+      "name": "failed Academy WebP falls back to the same approved PNG without changing frame or labels",
+      "status": "PASS"
+    },
+    {
+      "name": "home keeps the approved white-shirt portrait and one appearance",
+      "status": "PASS"
+    },
+    {
+      "name": "no unexpected runtime errors during image delivery",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

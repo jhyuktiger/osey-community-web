@@ -6,6 +6,7 @@ import { ExternalResource, GuideLink } from '@/components/ui';
 import { ShareButton } from '@/components/share-button';
 import { GuideBookmark } from '@/components/guide-bookmark';
 import { GuideReturnLink } from '@/components/guide-return-link';
+import { sharedOpenGraph } from '@/lib/site-metadata';
 import '@/components/library.css';
 import '@/components/guide-reading.css';
 
@@ -14,7 +15,7 @@ export function generateStaticParams() { return guides.map(guide => ({ id: guide
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const guide = guides.find(item => item.id === id);
-  return guide ? { title: guide.title, description: guide.desc, openGraph: { title: guide.title, description: guide.desc, type: 'article' } } : { title: '가이드를 찾을 수 없어요' };
+  return guide ? { title: guide.title, description: guide.desc, openGraph: { ...sharedOpenGraph, title: guide.title, description: guide.desc, type: 'article' } } : { title: '가이드를 찾을 수 없어요' };
 }
 
 export default async function GuidePage({ params }: Props) {

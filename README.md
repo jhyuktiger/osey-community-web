@@ -21,6 +21,8 @@ npm run build
 npm start
 ```
 
+외부에 공유할 빌드는 `SITE_URL=https://실제-공개-호스트 npm run build`로 공개 주소를 지정하세요. 공유용 OSEY 이미지의 절대 주소가 정적 HTML에 반영되므로 미리보기 호스트나 도메인을 바꾸면 다시 빌드해야 합니다. 미지정 시 로컬 주소를 사용합니다. 설정 예시는 `.env.example`에 있습니다.
+
 검증:
 
 ```sh
@@ -40,7 +42,10 @@ npm run test:browser-all
 # 최초 npx playwright install webkit 후
 npm run test:webkit
 npm run test:mobile-touch
+npm run test:share-preview
 ```
+
+공유 검사에서 빌드의 `SITE_URL`이 로컬 주소와 다르면 `TEST_SITE_URL`로 같은 공개 주소를 지정하세요. 예: `TEST_SITE_URL=https://실제-공개-호스트 npm run test:share-preview`. `TEST_BASE_URL`은 검사할 페이지 주소이며, 대표 이미지의 공개 접근과 원본 일치 여부도 별도로 확인합니다.
 
 브라우저 검사에는 Chrome을 사용합니다. 기본 검사는 `screenshots/`, 통합 검색·학습 진행 검사는 `screenshots/community-enhancements/`, 읽기·피드백·자료 미리보기 검사는 `screenshots/refero-refinements/`에 화면과 결과를 저장합니다. `TEST_BASE_URL`과 `TEST_SCREENSHOT_DIR`로 검증 주소와 저장 폴더를 바꿀 수 있습니다. 실제 휴대폰·Safari 검증은 다음 단계입니다.
 
@@ -106,6 +111,7 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 17. [상시 호스팅 준비·Cloudflare 호환성·배포 패키지](docs/17-hosting-readiness.md)
 18. [전체 코드 리뷰·발견 오류·회귀 검증](docs/18-full-code-review.md)
 19. [WebKit·모바일 터치 호환성 검증](docs/19-webkit-mobile-validation.md)
+20. [OSEY 공유 이미지·Academy 이미지 로딩 보강](docs/20-osey-sharing-image.md)
 
 상시 호스팅 준비에는 `npm run package:deploy`를 사용합니다. 실행 가능한 소스와 승인된 공개 자산·라이선스만 별도 폴더로 모으고 파일별 체크섬을 기록합니다. 생성된 폴더에서 `npm ci`, `npm run build`, `npm start`로 검증했습니다. 실제 외부 호스팅 배포와 도메인 연결은 아직 수행하지 않았으며 상세 결과와 실행 방법은 위 호스팅 문서에 있습니다.
 

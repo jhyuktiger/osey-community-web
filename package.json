@@ -12,6 +12,7 @@
     "test:browser-all": "node scripts/run-browser-checks.mjs",
     "test:webkit": "node scripts/run-webkit-checks.mjs",
     "test:mobile-touch": "node scripts/verify-mobile-touch.mjs",
+    "test:share-preview": "node scripts/verify-share-preview.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "node scripts/verify-browser.mjs",
