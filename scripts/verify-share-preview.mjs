@@ -6,12 +6,14 @@ import { assertDocumentResponse, launchBrowser, navigateDocument } from './brows
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const site = new URL(process.env.TEST_SITE_URL || base);
-const expectedImage = new URL('/brand/osey-brand.png', site).href;
+const imagePath = '/brand/osey-academy-ivory-v2.jpg';
+const expectedImage = new URL(imagePath, site).href;
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/share-preview');
 const browser = await launchBrowser();
 const results = [], errors = [];
 await fs.mkdir(output, { recursive: true });
 async function check(name, run) {
+  if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
   try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
   catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); }
 }
@@ -19,12 +21,30 @@ async function decoded(image) {
   await image.evaluate(async element => { await element.decode(); if (!element.naturalWidth) throw new Error('Image has no decoded pixels'); });
 }
 try {
+  await check('social bots can fetch the fresh share entry while general crawling stays restricted', async () => {
+    const context = await browser.newContext({ userAgent: 'facebookexternalhit/1.1; kakaotalk-scrap/1.0' });
+    try {
+      const response = await context.request.get(`${base}/robots.txt`);
+      assert.equal(response.status(), 200);
+      const groups = (await response.text()).split(/\n\s*\n/).map(text => text.split('\n').filter(line => !line.trim().startsWith('#')));
+      const agents = group => group.filter(line => /^user-agent:/i.test(line)).map(line => line.split(':').slice(1).join(':').trim().toLowerCase());
+      for (const bot of ['kakaotalk-scrap', 'facebookexternalhit', 'twitterbot']) {
+        const matches = groups.filter(group => agents(group).includes(bot));
+        assert.ok(matches.length, `${bot} needs an explicit social preview allow group`);
+        assert.ok(matches.every(group => group.some(line => /^allow:\s*\/$/i.test(line)) && !group.some(line => /^disallow:\s*\/$/i.test(line))));
+      }
+      assert.ok(groups.some(group => agents(group).includes('*') && group.some(line => /^disallow:\s*\/$/i.test(line))), 'Search crawling remains restricted');
+      const entry = await context.request.get(`${base}/share/osey`);
+      assert.equal(entry.status(), 200);
+      assert.equal(new URL(entry.url()).pathname, '/share/osey', 'Fresh entry must not redirect to an old cached URL');
+    } finally { await context.close(); }
+  });
   await check('crawler HTML has the approved absolute OSEY image on home Academy lesson and guide', async () => {
-    for (const userAgent of ['kakaotalk-scrap/1.0', 'Twitterbot/1.0', 'facebookexternalhit/1.1']) {
+    for (const userAgent of ['kakaotalk-scrap/1.0', 'facebookexternalhit/1.1; kakaotalk-scrap/1.0; +https://devtalk.kakao.com/t/scrap/33984', 'Twitterbot/1.0', 'facebookexternalhit/1.1']) {
       const context = await browser.newContext({ javaScriptEnabled: false, userAgent });
       try {
         const page = await context.newPage();
-        for (const route of ['/', '/academy', '/academy/01', '/guides/node-basics']) {
+        for (const route of ['/', '/share/osey', '/academy', '/academy/01', '/guides/node-basics']) {
           const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'load' });
           await assertDocumentResponse(response, route);
           const value = async property => {
@@ -35,7 +55,7 @@ try {
           assert.equal(await value('og:image'), expectedImage, route);
           assert.equal(await value('og:image:width'), '1254');
           assert.equal(await value('og:image:height'), '1254');
-          assert.equal(await value('og:image:type'), 'image/png');
+          assert.equal(await value('og:image:type'), 'image/jpeg');
           assert.equal(new URL(await value('og:url')).href, new URL(route, site).href);
           assert.equal(await value('og:type'), route.startsWith('/guides/') ? 'article' : 'website');
           assert.ok((await value('og:title')).includes((await page.title()).split(' | ')[0]));
@@ -49,23 +69,22 @@ try {
     }
   });
 
-  await check('shared PNG is publicly fetchable and identical to the approved source', async () => {
+  await check('shared JPEG is publicly fetchable and identical to the supplied source', async () => {
     const context = await browser.newContext({ userAgent: 'kakaotalk-scrap/1.0' });
     try {
       const response = await context.request.get(expectedImage);
       assert.equal(response.status(), 200);
-      assert.match(response.headers()['content-type'], /^image\/png/);
+      assert.match(response.headers()['content-type'], /^image\/jpeg/);
       const bytes = await response.body();
-      const original = await fs.readFile(new URL('../public/brand/osey-brand.png', import.meta.url));
+      const original = await fs.readFile(new URL(`../public${imagePath}`, import.meta.url));
       const hash = data => createHash('sha256').update(data).digest('hex');
       assert.equal(hash(bytes), hash(original));
-      assert.equal(bytes.readUInt32BE(16), 1254);
-      assert.equal(bytes.readUInt32BE(20), 1254);
+      assert.equal(bytes.subarray(0, 3).toString('hex'), 'ffd8ff');
       assert.ok(bytes.length < 5 * 1024 * 1024);
     } finally { await context.close(); }
   });
 
-  await check('Academy directly decodes the approved WebP at mobile and desktop widths', async () => {
+  await check('Academy directly decodes the supplied JPEG at mobile and desktop widths', async () => {
     for (const width of [320, 390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       try {
@@ -74,20 +93,24 @@ try {
         await assertDocumentResponse(await page.goto(`${base}/academy`, { waitUntil: 'networkidle' }));
         const image = page.locator('.academy-brand-visual img');
         await decoded(image);
-        assert.equal(new URL(await image.evaluate(element => element.currentSrc)).pathname, '/brand/osey-brand.webp');
-        assert.equal(await image.getAttribute('srcset'), null, 'Already optimized tiny WebP does not need an optimizer request');
+        assert.equal(new URL(await image.evaluate(element => element.currentSrc)).pathname, imagePath);
+        assert.equal(await image.evaluate(element => element.naturalWidth), 1254);
+        assert.equal(await image.evaluate(element => element.naturalHeight), 1254);
+        assert.equal(await image.getAttribute('srcset'), null, 'Supplied JPEG is served without an optimizer request');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
         await page.screenshot({ path: `${output}/academy-${width}.png`, fullPage: width === 390 });
+        if (width === 390) await page.screenshot({ path: `${output}/academy-mobile-viewport.png` });
+        if (width === 1440) await page.locator('.academy-brand-visual').screenshot({ path: `${output}/academy-brand-image.png` });
       } finally { await context.close(); }
     }
   });
 
-  await check('failed Academy WebP falls back to the same approved PNG without changing frame or labels', async () => {
+  await check('failed Academy image retries the same supplied JPEG without changing frame or labels', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
     try {
       let release;
       const gate = new Promise(resolve => { release = resolve; });
-      await context.route('**/brand/osey-brand.webp', async route => { await gate; await route.abort('failed'); });
+      await context.route(`**${imagePath}`, async route => { await gate; await route.abort('failed'); });
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`${base}/academy`, { waitUntil: 'domcontentloaded' });
@@ -95,7 +118,7 @@ try {
       const before = await frame.boundingBox();
       release();
       const image = frame.locator('img');
-      await page.waitForFunction(() => document.querySelector('.academy-brand-visual img')?.getAttribute('src') === '/brand/osey-brand.png', null, { timeout: 5000 });
+      await page.waitForFunction(imagePath => document.querySelector('.academy-brand-visual img')?.getAttribute('src') === `${imagePath}?retry=1`, imagePath, { timeout: 5000 });
       await decoded(image);
       const after = await frame.boundingBox();
       assert.ok(Math.abs(before.width - after.width) <= 1 && Math.abs(before.height - after.height) <= 1);
@@ -103,7 +126,7 @@ try {
       assert.equal(await image.getAttribute('alt'), 'OSEY 최신 제공 브랜드 이미지');
       assert.match(await frame.innerText(), /YOUR GUIDE TO ODYSSEY/);
       assert.match(await frame.innerText(), /OSEY ACADEMY/);
-      await frame.screenshot({ path: `${output}/academy-png-fallback.png` });
+      await frame.screenshot({ path: `${output}/academy-image-retry.png` });
     } finally { await context.close(); }
   });
 
@@ -112,11 +135,12 @@ try {
     try {
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto(base, { waitUntil: 'networkidle' });
+      await page.goto(`${base}/share/osey`, { waitUntil: 'networkidle' });
       const portrait = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이');
       assert.equal(await portrait.count(), 1);
       await decoded(portrait);
       assert.equal(await portrait.evaluate(element => getComputedStyle(element).objectFit), 'contain');
+      assert.equal(await page.locator('.desktop-nav a[aria-current="page"]').getAttribute('href'), '/');
       await page.screenshot({ path: `${output}/home-390.png`, fullPage: true });
     } finally { await context.close(); }
   });

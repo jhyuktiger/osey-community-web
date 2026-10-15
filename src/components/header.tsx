@@ -57,6 +57,7 @@ export function Header() {
     try { localStorage.setItem('odyssey-concept-theme', value ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
   }
   function isCurrentSection(href: string) {
+    if (href === '/' && pathname === '/share/osey') return true;
     return pathname === href || href !== '/' && pathname.startsWith(`${href}/`);
   }
   function selectMenuPage(href: string) {

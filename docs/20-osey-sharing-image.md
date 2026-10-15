@@ -1,5 +1,7 @@
 # OSEY 공유 이미지·Academy 이미지 로딩 보강
 
+이 문서는 첫 적용 이력이다. 사용자가 정확한 이미지를 다시 지정하여 [첨부 이미지 정정 기록](21-approved-osey-image-correction.md)으로 대표 이미지와 공유 주소를 갱신했다. 현재 공유 확인에는 새 문서의 주소를 사용한다.
+
 2026-10-15, 기준 커밋 `93719cd`, 브랜치 `feat/odyssey-osey-community-mvp`.
 
 ## 확인과 수정

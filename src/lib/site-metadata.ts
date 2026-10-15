@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-// Reuse the approved source unchanged, including for crawlers without WebP support.
+// Use the user's exact approved attachment for Academy and social previews.
 export const brandShareImage = {
-  url: '/brand/osey-brand.png',
+  url: '/brand/osey-academy-ivory-v2.jpg',
   width: 1254,
   height: 1254,
-  type: 'image/png',
+  type: 'image/jpeg',
   alt: 'OSEY 브랜드 이미지',
 };
 
