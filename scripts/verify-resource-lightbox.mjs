@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/resource-lightbox');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
 const page = await context.newPage();
 const errors = [];
@@ -25,8 +25,8 @@ async function check(name, run) {
   console.log(`PASS ${name}`);
 }
 async function goto(target = page) {
-  const response = await target.goto(`${base}/support`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200);
+  const response = await navigateDocument(target, `${base}/support`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response);
 }
 function opener(source) { return page.getByRole('button', { name: `${source.title} 첫 페이지 크게 보기`, exact: true }); }
 async function settleMotion() {
@@ -34,12 +34,12 @@ async function settleMotion() {
 }
 async function open(source) {
   await opener(source).focus();
-  await page.keyboard.press('Enter');
+  await pressKey(page, 'Enter');
   await dialog.waitFor({ state: 'visible' });
   await settleMotion();
 }
 async function close(source, method = 'Escape') {
-  if (method === 'Escape') await page.keyboard.press('Escape');
+  if (method === 'Escape') await pressKey(page, 'Escape');
   else await dialog.getByRole('button', { name: '미리보기 닫기', exact: true }).click();
   await dialog.waitFor({ state: 'hidden' });
   await page.waitForFunction(title => document.activeElement?.getAttribute('aria-label') === `${title} 첫 페이지 크게 보기`, source.title);
@@ -99,12 +99,12 @@ try {
       assert.equal(await dialog.getByRole('link', { name: /원문 PDF 열기/ }).getAttribute('href'), source.href);
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), '미리보기 닫기');
       for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
-        await page.keyboard.press(key);
+        await pressKey(page, key);
         assert.ok(await dialog.evaluate(element => element.contains(document.activeElement)), `Focus stays in modal after ${key}`);
       }
       await page.locator('.site-header .brand').evaluate(element => element.focus());
       assert.ok(await dialog.evaluate(element => element.contains(document.activeElement)), 'Background is inert');
-      await page.keyboard.press('Control+k');
+      await pressKey(page, 'Control+k');
       assert.equal(await page.locator('dialog:modal').count(), 1, 'Background search shortcut cannot open another modal');
       await close(source, source === sources[0] ? 'Escape' : 'button');
     }

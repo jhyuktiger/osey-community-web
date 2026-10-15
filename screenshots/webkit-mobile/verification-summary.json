@@ -1,0 +1,237 @@
+{
+  "baseCommit": "6384172",
+  "branch": "feat/odyssey-osey-community-mvp",
+  "checkedAt": "2026-10-15T09:08:31.863Z",
+  "unitTests": {
+    "passed": 70,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "productionBuild": {
+    "status": "PASS",
+    "staticGeneration": "40/40"
+  },
+  "chromium": {
+    "version": "155.0.8059.40",
+    "status": "PASS",
+    "passedScripts": 24,
+    "totalScripts": 24,
+    "passedGroups": 187,
+    "rawReport": "test-results/webkit-review/chromium/summary.json"
+  },
+  "webkit": {
+    "version": "27.2",
+    "status": "FAIL_WITH_RETAINED_DIAGNOSTICS",
+    "passedScripts": 22,
+    "totalScripts": 24,
+    "passedGroups": 187,
+    "results": [
+      {
+        "file": "verify-academy-entry.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 17717,
+        "passedGroups": 5
+      },
+      {
+        "file": "verify-academy-resume.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 30685,
+        "passedGroups": 12
+      },
+      {
+        "file": "verify-academy-return.mjs",
+        "status": "FAIL",
+        "exitCode": 1,
+        "durationMs": 14600,
+        "passedGroups": 11
+      },
+      {
+        "file": "verify-academy-row-clarity.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 10008,
+        "passedGroups": 5
+      },
+      {
+        "file": "verify-browser.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 43237,
+        "passedGroups": 10
+      },
+      {
+        "file": "verify-deployment.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 154,
+        "passedGroups": 6
+      },
+      {
+        "file": "verify-enhancements.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 34907,
+        "passedGroups": 7
+      },
+      {
+        "file": "verify-focus-recovery.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 7344,
+        "passedGroups": 8
+      },
+      {
+        "file": "verify-guide-bookmarks.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 13016,
+        "passedGroups": 8
+      },
+      {
+        "file": "verify-guide-recovery.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 16680,
+        "passedGroups": 7
+      },
+      {
+        "file": "verify-guide-return.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 14488,
+        "passedGroups": 12
+      },
+      {
+        "file": "verify-home-recent-learning.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 20128,
+        "passedGroups": 8
+      },
+      {
+        "file": "verify-home-search.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 27473,
+        "passedGroups": 10
+      },
+      {
+        "file": "verify-journey.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 14491,
+        "passedGroups": 6
+      },
+      {
+        "file": "verify-mobile-guide-filters.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 13204,
+        "passedGroups": 8
+      },
+      {
+        "file": "verify-mobile-menu.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 4002,
+        "passedGroups": 6
+      },
+      {
+        "file": "verify-mobile-node-comparison.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 18681,
+        "passedGroups": 11
+      },
+      {
+        "file": "verify-mobile-touch.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 17312,
+        "passedGroups": 8
+      },
+      {
+        "file": "verify-navigation-clarity.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 14605,
+        "passedGroups": 9
+      },
+      {
+        "file": "verify-participation-url.mjs",
+        "status": "FAIL",
+        "exitCode": 1,
+        "durationMs": 5840,
+        "passedGroups": 4
+      },
+      {
+        "file": "verify-reading-progress.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 8056,
+        "passedGroups": 4
+      },
+      {
+        "file": "verify-refero.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 44252,
+        "passedGroups": 8
+      },
+      {
+        "file": "verify-resource-lightbox.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 17188,
+        "passedGroups": 8
+      },
+      {
+        "file": "verify-terms-readability.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 16240,
+        "passedGroups": 6,
+        "report": "test-results/webkit-review/terms-native-final/results.json",
+        "previousRun": "FAIL: unsupported clipboard-write permission; native click success/failure rerun passed"
+      }
+    ],
+    "rawReport": "test-results/webkit-review/verified/summary.json",
+    "remaining": "Academy return and participation URL user-flow groups pass, but strict pageerror guards retain access-control diagnostics during document replacement. Similar upstream engine behavior was independently reproduced without uncaught window errors; applying that cause to the app remains an inference."
+  },
+  "touchEmulation": {
+    "webkit": "8/8 PASS; runtime0",
+    "chromium": "8/8 PASS; runtime0; favicon404 console diagnostic"
+  },
+  "publicPreview": {
+    "url": "https://worlds-whose-dash-amy.trycloudflare.com",
+    "engine": "webkit",
+    "version": "27.2",
+    "emulation": true,
+    "status": "PASS",
+    "checks": [
+      "HTTP200",
+      "approved portrait contain/single",
+      "reduced motion transition0s",
+      "tap search close restores header focus",
+      "no horizontal overflow"
+    ],
+    "runtimeErrors": [],
+    "checkedAt": "2026-10-15T09:06:38.639Z"
+  },
+  "preserved": [
+    "approved OSEY portrait",
+    "public assets",
+    "src/data",
+    "Next configuration",
+    "dependency versions and lockfile"
+  ],
+  "upstreamComparison": "https://github.com/microsoft/playwright/issues/43120",
+  "limitations": [
+    "Physical iPhone/Safari/keyboard/VoiceOver unverified",
+    "Shipping Safari arrow scrolling unverified",
+    "Favicon asset not provided; automatic favicon.ico404 remains",
+    "Domain and permanent hosting not deployed"
+  ]
+}

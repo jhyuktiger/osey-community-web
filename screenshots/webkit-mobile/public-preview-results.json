@@ -1,0 +1,16 @@
+{
+  "url": "https://worlds-whose-dash-amy.trycloudflare.com",
+  "engine": "webkit",
+  "version": "27.2",
+  "emulation": true,
+  "status": "PASS",
+  "checks": [
+    "HTTP200",
+    "approved portrait contain/single",
+    "reduced motion transition0s",
+    "tap search close restores header focus",
+    "no horizontal overflow"
+  ],
+  "runtimeErrors": [],
+  "checkedAt": "2026-10-15T09:06:38.639Z"
+}

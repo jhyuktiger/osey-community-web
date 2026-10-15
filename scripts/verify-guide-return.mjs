@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/guide-return');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const errors = [], results = [];
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
@@ -14,7 +14,7 @@ page.setDefaultTimeout(7000);
 await fs.mkdir(output, { recursive: true });
 const filtered = '/guides?q=node&topic=nodes&sort=title&view=grid';
 async function goto(route) {
-  assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200);
+  await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' }));
 }
 async function ready(q = '') {
   try { await page.waitForFunction(value => document.querySelector('#guide-search')?.value === value, q); }
@@ -161,7 +161,7 @@ try {
   await check('keyboard search clearing restores focus to the remaining input', async () => {
     await goto(filtered); await ready('node');
     await page.getByRole('button', { name: '검색어 지우기', exact: true }).focus();
-    await page.keyboard.press('Enter'); await ready();
+    await pressKey(page, 'Enter'); await ready();
     assert.equal(await page.locator('#guide-search').evaluate(item => document.activeElement === item), true);
     await page.keyboard.type('wallet'); await ready('wallet');
   });
@@ -197,7 +197,7 @@ try {
     await blocked.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
     const tab = await blocked.newPage();
     try {
-      await tab.goto(`${base}${filtered}`, { waitUntil: 'networkidle' });
+      await navigateDocument(tab, `${base}${filtered}`, { waitUntil: 'networkidle' });
       await tab.waitForFunction(() => document.querySelector('#guide-search')?.value === 'node');
       const row = tab.locator('.library-guide').nth(1);
       await row.locator('h3 a').scrollIntoViewIfNeeded();
@@ -216,7 +216,7 @@ try {
     const noJs = await browser.newContext({ javaScriptEnabled: false });
     const tab = await noJs.newPage();
     try {
-      assert.equal((await tab.goto(`${base}/guides/node-basics?from=%2Fguides%3Fq%3Dnode`)).status(), 200);
+      await assertDocumentResponse(await navigateDocument(tab, `${base}/guides/node-basics?from=%2Fguides%3Fq%3Dnode`));
       assert.equal(await tab.locator('.guide-breadcrumb a').getAttribute('href'), '/guides');
       assert.equal(await tab.locator('.guide-bottom a').getAttribute('href'), '/guides');
     } finally { await noJs.close(); }

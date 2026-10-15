@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/academy-return');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const errors = [], results = [];
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
@@ -17,8 +17,8 @@ const target = '/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5
 async function goto(route, tab = page) {
   const before = new URL(tab.url());
   const destination = new URL(route, base);
-  const response = await tab.goto(destination.href, { waitUntil: 'networkidle' });
-  if (response) assert.equal(response.status(), 200);
+  const response = await navigateDocument(tab, destination.href, { waitUntil: 'networkidle' });
+  if (response) await assertDocumentResponse(response);
   else {
     // Hash-only navigation keeps the existing document and has no HTTP response.
     assert.equal(before.origin + before.pathname + before.search, destination.origin + destination.pathname + destination.search);

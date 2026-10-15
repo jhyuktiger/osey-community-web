@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/journey-review');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const results = [], errors = [];
 await fs.mkdir(output, { recursive: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
@@ -14,8 +14,8 @@ const page = await context.newPage();
 page.on('pageerror', error => errors.push(error.message));
 const journey = page.getByRole('navigation', { name: '처음 이용하는 순서', exact: true });
 async function goto(target = page) {
-  const response = await target.goto(base, { waitUntil: 'load' });
-  assert.equal(response.status(), 200);
+  const response = await navigateDocument(target, base, { waitUntil: 'load' });
+  await assertDocumentResponse(response);
 }
 async function check(name, run) { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
 async function geometry() {
@@ -46,7 +46,7 @@ try {
       const link = journey.getByRole('link', { name, exact: true });
       assert.ok(await link.isVisible());
       assert.equal(await link.getAttribute('href'), href);
-      await link.focus(); await page.keyboard.press('Enter'); await page.waitForURL(`${base}${href}`);
+      await link.focus(); await pressKey(page, 'Enter'); await page.waitForURL(`${base}${href}`);
       assert.equal(await page.locator('h1').count(), 1);
       await goto();
     }
@@ -69,7 +69,7 @@ try {
     await page.locator('#global-search-dialog[open]').waitFor();
     assert.equal(await page.locator('#global-search-input').inputValue(), '노드');
     assert.ok(await page.getByRole('group', { name: 'Academy', exact: true }).isVisible());
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
   });
   await check('Mobile retains title, introduction, actions, search and Academy order', async () => {
     for (const width of [320, 390, 768, 1440]) {

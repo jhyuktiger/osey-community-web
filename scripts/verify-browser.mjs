@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -7,14 +7,14 @@ import path from 'node:path';
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const results = [];
 async function check(name, fn) { await fn(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
-async function goto(route) { const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' }); assert.equal(response.status(), 200, route); }
+async function goto(route) { const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' }); await assertDocumentResponse(response, route); }
 async function overflow() { return page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); }
 try {
   await check('All primary routes render with one h1 and no runtime errors', async () => {
@@ -84,7 +84,7 @@ try {
     assert.equal(await page.getByRole('link', {name:'문의 준비 가이드',exact:true}).getAttribute('href'),'/support#inquiry');
   });
   await check('Unknown detail routes return 404', async () => {
-    for (const route of ['/academy/99', '/guides/unknown']) { const response = await page.goto(`${base}${route}`); assert.equal(response.status(), 404); }
+    for (const route of ['/academy/99', '/guides/unknown']) { const response = await navigateDocument(page, `${base}${route}`); assert.equal(response.status(), 404); }
   });
   await check('Desktop screenshots and WCAG A/AA automated audit', async () => {
     for (const [route, name] of [['/', 'home'], ['/academy', 'academy'], ['/nodes', 'nodes'], ['/staking', 'staking']]) {
@@ -103,15 +103,15 @@ try {
     await page.setViewportSize({ width: 390, height: 844 }); await goto('/');
     await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
     assert.ok(await page.locator('#mobile-navigation').isVisible());
-    await page.keyboard.press('Escape'); assert.equal(await page.locator('#mobile-navigation').count(), 0);
+    await pressKey(page, 'Escape'); assert.equal(await page.locator('#mobile-navigation').count(), 0);
     await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
     await page.locator('#mobile-navigation').getByRole('link', { name: 'OSEY Academy', exact: true }).click();
     await page.waitForURL(`${base}/academy`);
     assert.equal(new URL(page.url()).pathname, '/academy');
     await page.waitForFunction(() => document.activeElement?.id === 'main-content');
-    await goto('/'); await page.keyboard.press('Tab');
+    await goto('/'); await pressKey(page, 'Tab');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), '본문으로 바로가기');
-    await page.keyboard.press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
+    await pressKey(page, 'Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
   });
   await check('Mobile screenshots and dark theme persist without overflow', async () => {
     await page.setViewportSize({ width: 390, height: 844 });

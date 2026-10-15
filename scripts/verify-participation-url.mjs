@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ reducedMotion: 'reduce' });
 const page = await context.newPage();
 const errors = [];
@@ -10,7 +10,7 @@ page.on('pageerror', error => errors.push(error.message));
 page.setDefaultTimeout(7000);
 
 async function goto(route) {
-  assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200);
+  await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' }));
 }
 async function searchPage(query, href) {
   await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
@@ -42,7 +42,7 @@ try {
       await page.goBack(); await selectedNodes([3]);
       await page.goForward(); await selectedNodes([0, 1]);
       await page.getByRole('checkbox', { name: '현자 Sage 비교 선택', exact: true }).focus();
-      await page.keyboard.press('Space');
+      await pressKey(page, 'Space');
       await selectedNodes([0, 1, 2]);
       assert.equal(new URL(page.url()).searchParams.get('nodes'), 'explorer,warrior,sage');
       await page.goBack(); await selectedNodes([0, 1]);
@@ -55,7 +55,7 @@ try {
       await page.goBack(); await period(360);
       await page.goForward(); await period(0);
       await page.locator('input[name="staking-period"][value="90"]').focus();
-      await page.keyboard.press('Space'); await period(90);
+      await pressKey(page, 'Space'); await period(90);
       assert.equal(new URL(page.url()).searchParams.get('period'), '90');
       await page.goBack(); await period(0);
       await page.goForward(); await period(90);

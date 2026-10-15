@@ -1,9 +1,9 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
 import assert from 'node:assert/strict';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const key = 'odyssey-osey-reading-progress-v1';
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const errors = [];
 
 async function check(name, run) {
@@ -12,8 +12,8 @@ async function check(name, run) {
 }
 
 async function goto(page, route) {
-  const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200, route);
+  const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response, route);
 }
 
 async function fixture() {

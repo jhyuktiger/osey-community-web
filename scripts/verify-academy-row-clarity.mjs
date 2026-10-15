@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/academy-row-clarity');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const results = [], errors = [];
 context.on('page', tab => tab.on('pageerror', error => errors.push(error.message)));
@@ -13,8 +13,8 @@ const page = await context.newPage();
 page.setDefaultTimeout(7000);
 await fs.mkdir(output, { recursive: true });
 async function goto(route, tab = page) {
-  const response = await tab.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200);
+  const response = await navigateDocument(tab, new URL(route, base).href, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response);
 }
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
@@ -32,7 +32,7 @@ try {
     const visited = [];
     for (let index = 0; index < 8; index++) {
       visited.push(await page.evaluate(() => document.activeElement?.closest('[data-lesson-id]')?.getAttribute('data-lesson-id')));
-      await page.keyboard.press('Tab');
+      await pressKey(page, 'Tab');
     }
     assert.deepEqual(visited, ['01', '02', '03', '04', '05', '06', '07', '08']);
     for (const row of await page.locator('.lesson-list article').all()) {
@@ -58,7 +58,7 @@ try {
     await page.locator('.back-link').click();
     await page.waitForFunction(() => document.querySelectorAll('.lesson-list article').length === 2);
     await page.locator('.lesson-list article a').last().focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     await page.waitForURL(url => url.pathname === '/academy/08');
   });
   await check('completed reading clearly offers undo and removes its stored check and badge', async () => {

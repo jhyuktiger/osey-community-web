@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -9,7 +9,7 @@ const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/home
 const visitKey = 'odyssey-osey-academy-resume-v1';
 const readKey = 'odyssey-osey-reading-progress-v1';
 const allIds = ['01', '02', '03', '04', '05', '06', '07', '08'];
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const results = [], errors = [];
 await fs.mkdir(output, { recursive: true });
 
@@ -25,8 +25,8 @@ async function fixture(options = {}) {
   return { context, page: await context.newPage() };
 }
 async function goto(page, route = '/') {
-  const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200, route);
+  const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response, route);
 }
 async function seed(page, last, read = []) {
   await page.evaluate(({ visitKey, readKey, last, read }) => {
@@ -172,7 +172,7 @@ try {
       }
       await recent(page).focus();
       assert.equal(await recent(page).evaluate(link => link === document.activeElement), true);
-      await page.keyboard.press('Enter');
+      await pressKey(page, 'Enter');
       await page.waitForURL(url => url.pathname === '/academy/04');
     } finally { await context.close(); }
   });

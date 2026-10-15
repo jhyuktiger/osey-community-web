@@ -1,0 +1,340 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "capturedAt": "2026-10-15T09:03:11.725Z",
+  "browser": {
+    "engine": "webkit",
+    "version": "27.2",
+    "emulation": true,
+    "context": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "hasTouch": true,
+      "isMobile": true,
+      "deviceScaleFactor": 3,
+      "reducedMotion": "reduce"
+    }
+  },
+  "emulation": true,
+  "limitation": "Playwright touch/mobile emulation. This does not verify physical iPhone hardware, Safari, the software keyboard, or VoiceOver. Input font sizes and visualViewport scale are diagnostics only; physical-device input zoom requires a manual check.",
+  "results": [
+    {
+      "name": "Home portrait, mobile content order and 320px route layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "Touch mobile menu opens Academy with all eight reading stories",
+      "status": "PASS"
+    },
+    {
+      "name": "Home and global search navigate from tapped results and restore dismissal focus",
+      "status": "PASS"
+    },
+    {
+      "name": "Tapped guide filters preserve query and three results after detail return and browser Back",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "status": "PASS"
+    },
+    {
+      "name": "Node and staking touch choices expose URL state and honest disabled financial actions",
+      "status": "PASS"
+    },
+    {
+      "name": "Resource first-page touch modals close with opener focus and released body scrolling",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": [],
+  "consoleErrors": [],
+  "inputDiagnostics": [
+    {
+      "route": "/",
+      "selector": "#home-search",
+      "fontSize": "14px",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visualViewportScale": 1,
+      "maxTouchPoints": 0
+    },
+    {
+      "route": "/academy",
+      "selector": "#academy-search",
+      "fontSize": "14px",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visualViewportScale": 1,
+      "maxTouchPoints": 0
+    },
+    {
+      "route": "/support",
+      "selector": "#inquiry-template",
+      "fontSize": "12.32px",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visualViewportScale": 1,
+      "maxTouchPoints": 0
+    }
+  ],
+  "requestFailures": [
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "http://127.0.0.1:3000/guides/project-overview?_rsc=OsXbK1FodvmTS_Nd",
+      "page": "http://127.0.0.1:3000/academy/01",
+      "resourceType": "fetch",
+      "error": "cancelled",
+      "at": "2026-10-15T09:03:05.070Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "http://127.0.0.1:3000/start?_rsc=NIjjOcoOmhavbojw",
+      "page": "http://127.0.0.1:3000/academy/01",
+      "resourceType": "fetch",
+      "error": "cancelled",
+      "at": "2026-10-15T09:03:05.070Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "http://127.0.0.1:3000/guides/botchain-carypact?_rsc=OsXbK1FodvmTS_Nd",
+      "page": "http://127.0.0.1:3000/academy/01",
+      "resourceType": "fetch",
+      "error": "cancelled",
+      "at": "2026-10-15T09:03:05.070Z"
+    }
+  ],
+  "navigationDiagnostics": [
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-15T09:02:55.018Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-15T09:02:55.686Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-15T09:02:55.967Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-15T09:02:56.516Z"
+    },
+    {
+      "phase": "start",
+      "route": "/academy",
+      "at": "2026-10-15T09:02:56.550Z"
+    },
+    {
+      "phase": "response",
+      "route": "/academy",
+      "status": 200,
+      "at": "2026-10-15T09:02:57.100Z"
+    },
+    {
+      "phase": "start",
+      "route": "/academy/01",
+      "at": "2026-10-15T09:02:57.150Z"
+    },
+    {
+      "phase": "response",
+      "route": "/academy/01",
+      "status": 200,
+      "at": "2026-10-15T09:02:57.696Z"
+    },
+    {
+      "phase": "start",
+      "route": "/guides",
+      "at": "2026-10-15T09:02:57.742Z"
+    },
+    {
+      "phase": "response",
+      "route": "/guides",
+      "status": 200,
+      "at": "2026-10-15T09:02:58.304Z"
+    },
+    {
+      "phase": "start",
+      "route": "/guides/node-basics",
+      "at": "2026-10-15T09:02:58.333Z"
+    },
+    {
+      "phase": "response",
+      "route": "/guides/node-basics",
+      "status": 200,
+      "at": "2026-10-15T09:02:58.894Z"
+    },
+    {
+      "phase": "start",
+      "route": "/nodes",
+      "at": "2026-10-15T09:02:58.916Z"
+    },
+    {
+      "phase": "response",
+      "route": "/nodes",
+      "status": 200,
+      "at": "2026-10-15T09:02:59.463Z"
+    },
+    {
+      "phase": "start",
+      "route": "/staking",
+      "at": "2026-10-15T09:02:59.508Z"
+    },
+    {
+      "phase": "response",
+      "route": "/staking",
+      "status": 200,
+      "at": "2026-10-15T09:03:00.056Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-15T09:03:00.100Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 200,
+      "at": "2026-10-15T09:03:00.663Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-15T09:03:00.921Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-15T09:03:01.538Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-15T09:03:01.925Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-15T09:03:02.547Z"
+    },
+    {
+      "phase": "start",
+      "route": "/guides?q=node&sort=title&view=grid",
+      "at": "2026-10-15T09:03:03.285Z"
+    },
+    {
+      "phase": "response",
+      "route": "/guides?q=node&sort=title&view=grid",
+      "status": 200,
+      "at": "2026-10-15T09:03:03.891Z"
+    },
+    {
+      "phase": "start",
+      "route": "/academy",
+      "at": "2026-10-15T09:03:04.391Z"
+    },
+    {
+      "phase": "response",
+      "route": "/academy",
+      "status": 200,
+      "at": "2026-10-15T09:03:04.981Z"
+    },
+    {
+      "phase": "start",
+      "route": "/nodes?nodes=explorer,invalid",
+      "at": "2026-10-15T09:03:06.052Z"
+    },
+    {
+      "phase": "response",
+      "route": "/nodes?nodes=explorer,invalid",
+      "status": 200,
+      "at": "2026-10-15T09:03:06.636Z"
+    },
+    {
+      "phase": "start",
+      "route": "/staking?period=180",
+      "at": "2026-10-15T09:03:06.842Z"
+    },
+    {
+      "phase": "response",
+      "route": "/staking?period=180",
+      "status": 200,
+      "at": "2026-10-15T09:03:07.377Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-15T09:03:07.605Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 200,
+      "at": "2026-10-15T09:03:08.189Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-15T09:03:08.658Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 200,
+      "at": "2026-10-15T09:03:09.252Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-15T09:03:09.383Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-15T09:03:09.951Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-15T09:03:10.240Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-15T09:03:10.783Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-15T09:03:10.986Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 304,
+      "at": "2026-10-15T09:03:11.530Z"
+    }
+  ]
+}

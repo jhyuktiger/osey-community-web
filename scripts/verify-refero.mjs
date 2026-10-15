@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, scrollHorizontally } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -18,7 +18,7 @@ const originals = {
   // Approved terminology baseline from 4f1b332: the two 자유형 replacements only.
   'src/data/academy.ts': '9a84873534871c3321d27f9c974d09f08d24e335bd99b20d699ff3beb999eb6f',
 };
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
 // The fixture exercises Clipboard Promise outcomes without changing the user's system clipboard.
 await context.addInitScript(() => {
@@ -38,7 +38,7 @@ await fs.mkdir(output, { recursive: true });
 function watch(page) { page.on('pageerror', error => errors.push(error.message)); return page; }
 const page = watch(await context.newPage());
 async function check(name, run) { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
-async function goto(target, route) { const response = await target.goto(`${base}${route}`, { waitUntil: 'networkidle' }); assert.equal(response.status(), 200, route); }
+async function goto(target, route) { const response = await navigateDocument(target, `${base}${route}`, { waitUntil: 'networkidle' }); await assertDocumentResponse(response, route); }
 async function overflow(target = page) { return target.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); }
 async function copied(button, status) { await button.evaluate((button, status) => button.getAttribute('data-copy-status') === status, status).then(async ready => { if (!ready) await page.waitForFunction(({ selector, status }) => document.querySelector(selector)?.getAttribute('data-copy-status') === status, { selector: '.share-control .copy-feedback-button', status }); }); }
 async function audit(name) {
@@ -82,7 +82,7 @@ try {
       await contents.locator('a[href="#section-2"]').click();
       await page.waitForFunction(() => document.activeElement?.id === 'section-2');
       assert.equal(new URL(page.url()).hash, '#section-2');
-      await contents.locator('a[href="#guide-source"]').focus(); await page.keyboard.press('Enter');
+      await contents.locator('a[href="#guide-source"]').focus(); await pressKey(page, 'Enter');
       await page.waitForFunction(() => document.activeElement?.id === 'guide-source');
       await page.goBack(); assert.equal(new URL(page.url()).hash, '#section-2');
       await contents.locator('a[href="#guide-related"]').click();
@@ -118,7 +118,7 @@ try {
   });
   await check('FAQ reveals answers immediately and inquiry feedback ignores stale topics and retains manual fallback', async () => {
     await goto(page, '/support');
-    const first = page.locator('.faq-item').first(); await first.locator('summary').focus(); await page.keyboard.press('Enter');
+    const first = page.locator('.faq-item').first(); await first.locator('summary').focus(); await pressKey(page, 'Enter');
     assert.equal(await first.evaluate(item => item.open), true); assert.ok(await first.locator('.faq-answer').isVisible());
     assert.match(await first.locator('summary > svg').evaluate(item => getComputedStyle(item).transitionDuration), /0\.18s/);
     await first.locator('summary').press('Space'); assert.equal(await first.evaluate(item => item.open), false);
@@ -137,7 +137,7 @@ try {
     assert.equal(await page.locator('#inquiry-template').getAttribute('readonly'), '');
     await page.locator('#faq-search').fill('no-match-zzzz');
     await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
-    await page.locator('#global-search-input').fill('오디세이와 OneAI는 어떤 관계인가요?'); await page.keyboard.press('Enter');
+    await page.locator('#global-search-input').fill('오디세이와 OneAI는 어떤 관계인가요?'); await pressKey(page, 'Enter');
     await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
     assert.equal(await page.locator('.faq-item').count(), 20);
   });
@@ -171,7 +171,7 @@ try {
       await goto(page, '/guides/node-basics');
       const table = page.locator('.guide-table-scroll').first();
       if (width <= 390) assert.ok(await table.evaluate(item => item.scrollWidth > item.clientWidth));
-      await table.focus(); await page.keyboard.press('ArrowRight');
+      await scrollHorizontally(page, table);
       if (width <= 390) await page.waitForFunction(() => document.querySelector('.guide-table-scroll').scrollLeft > 0);
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });

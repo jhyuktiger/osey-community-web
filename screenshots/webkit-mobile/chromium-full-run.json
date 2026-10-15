@@ -1,0 +1,175 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "engine": "chromium",
+  "checkedAt": "2026-10-15T09:04:59.000Z",
+  "results": [
+    {
+      "file": "verify-academy-entry.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 17904,
+      "passedGroups": 5
+    },
+    {
+      "file": "verify-academy-resume.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 34678,
+      "passedGroups": 12
+    },
+    {
+      "file": "verify-academy-return.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 15008,
+      "passedGroups": 11
+    },
+    {
+      "file": "verify-academy-row-clarity.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 10156,
+      "passedGroups": 5
+    },
+    {
+      "file": "verify-browser.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 42430,
+      "passedGroups": 10
+    },
+    {
+      "file": "verify-deployment.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 191,
+      "passedGroups": 6
+    },
+    {
+      "file": "verify-enhancements.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 35181,
+      "passedGroups": 7
+    },
+    {
+      "file": "verify-focus-recovery.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 7600,
+      "passedGroups": 8
+    },
+    {
+      "file": "verify-guide-bookmarks.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 13038,
+      "passedGroups": 8
+    },
+    {
+      "file": "verify-guide-recovery.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 15771,
+      "passedGroups": 7
+    },
+    {
+      "file": "verify-guide-return.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 14927,
+      "passedGroups": 12
+    },
+    {
+      "file": "verify-home-recent-learning.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 19365,
+      "passedGroups": 8
+    },
+    {
+      "file": "verify-home-search.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 27108,
+      "passedGroups": 10
+    },
+    {
+      "file": "verify-journey.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 14774,
+      "passedGroups": 6
+    },
+    {
+      "file": "verify-mobile-guide-filters.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 12981,
+      "passedGroups": 8
+    },
+    {
+      "file": "verify-mobile-menu.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 4220,
+      "passedGroups": 6
+    },
+    {
+      "file": "verify-mobile-node-comparison.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 18618,
+      "passedGroups": 11
+    },
+    {
+      "file": "verify-mobile-touch.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 18274,
+      "passedGroups": 8
+    },
+    {
+      "file": "verify-navigation-clarity.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 14238,
+      "passedGroups": 9
+    },
+    {
+      "file": "verify-participation-url.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 5983,
+      "passedGroups": 4
+    },
+    {
+      "file": "verify-reading-progress.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 8373,
+      "passedGroups": 4
+    },
+    {
+      "file": "verify-refero.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 43349,
+      "passedGroups": 8
+    },
+    {
+      "file": "verify-resource-lightbox.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 16700,
+      "passedGroups": 8
+    },
+    {
+      "file": "verify-terms-readability.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 17588,
+      "passedGroups": 6
+    }
+  ]
+}

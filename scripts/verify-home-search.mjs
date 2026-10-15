@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/home-search');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const errors = [];
 const results = [];
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
@@ -16,8 +16,8 @@ await fs.mkdir(output, { recursive: true });
 
 function watch(target) { target.on('pageerror', error => errors.push(error.message)); return target; }
 async function goto(target, route) {
-  const response = await target.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200, route);
+  const response = await navigateDocument(target, `${base}${route}`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response, route);
 }
 async function submitHome(query) {
   await goto(page, '/');
@@ -46,7 +46,7 @@ try {
     assert.equal(await page.locator('dialog').count(), 1);
     const duplicates = await page.locator('[id]').evaluateAll(items => items.map(item => item.id).filter((id, i, all) => all.indexOf(id) !== i));
     assert.deepEqual(duplicates, []);
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await page.waitForFunction(() => document.activeElement?.id === 'home-search');
     assert.equal(await page.locator('#home-search').inputValue(), '오디세이의 출발점');
   });
@@ -55,27 +55,27 @@ try {
     for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.getByRole('group', { name: kind, exact: true }).isVisible(), kind);
     const english = await hrefs(page, '#global-search-results a');
     for (const destination of ['/nodes', '/guides/node-basics', '/academy/05', '/support#faq-9']) assert.ok(english.includes(destination), destination);
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await submitHome('노드'); await dialogReady();
     assert.deepEqual(await hrefs(page, '#global-search-results a'), english);
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
     await page.locator('#global-search-input').fill('node');
     assert.deepEqual(await hrefs(page, '#global-search-results a'), english);
-    await page.keyboard.press('ArrowDown');
+    await pressKey(page, 'ArrowDown');
     assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), await page.getByRole('option').nth(1).getAttribute('id'));
-    await page.keyboard.press('ArrowUp');
+    await pressKey(page, 'ArrowUp');
     for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
-      await page.keyboard.press(key);
+      await pressKey(page, key);
       assert.ok(await page.evaluate(() => document.querySelector('#global-search-dialog').contains(document.activeElement)));
     }
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '통합 검색 열기');
   });
   await check('home FAQ search navigates to the answer and restores answer focus', async () => {
     await submitHome('오디세이와 OneAI는 어떤 관계인가요?'); await dialogReady();
     assert.equal(await page.locator('#global-search-results a').first().getAttribute('href'), '/support#faq-1');
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     await page.waitForURL(`${base}/support#faq-1`);
     await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
     assert.equal(await page.locator('#faq-1').evaluate(item => item.open), true);
@@ -84,19 +84,19 @@ try {
     await submitHome(''); await dialogReady();
     assert.equal(await page.getByRole('option').count(), 6);
     assert.ok(await page.getByRole('group', { name: '페이지', exact: true }).isVisible());
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await submitHome('no-match-zzzz'); await dialogReady();
     assert.equal(await page.getByRole('option').count(), 0);
     assert.ok(await page.getByText('일치하는 내용을 찾지 못했어요.', { exact: true }).isVisible());
     await page.getByRole('button', { name: '통합 검색어 지우기', exact: true }).click();
     assert.equal(await page.getByRole('option').count(), 6);
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await page.waitForFunction(() => document.activeElement?.id === 'home-search');
     assert.equal(await page.locator('#home-search').inputValue(), 'no-match-zzzz');
     await page.getByRole('button', { name: '통합 검색 열기', exact: true }).focus();
-    await page.keyboard.press('Control+k'); await dialogReady();
+    await pressKey(page, 'Control+k'); await dialogReady();
     assert.equal(await page.locator('#global-search-input').inputValue(), '');
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '통합 검색 열기');
   });
   await check('search opening events acknowledge only bounded string queries', async () => {
@@ -108,7 +108,7 @@ try {
     assert.equal(await page.evaluate(() => window.dispatchEvent(new CustomEvent('odyssey:open-search', { cancelable: true, detail: { query: 'x'.repeat(160) } }))), false);
     await dialogReady();
     assert.equal((await page.locator('#global-search-input').inputValue()).length, 160);
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
   });
   await check('native home submission without JavaScript provides shareable Academy and grouped alias results', async () => {
     const native = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
@@ -187,7 +187,7 @@ try {
         const dialogAudit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(dialogAudit.violations.map(item => item.id), []);
         await page.screenshot({ path: `${output}/home-search-dialog-${theme}-${width}.png` });
-        await page.bringToFront(); await page.keyboard.press('Escape');
+        await page.bringToFront(); await pressKey(page, 'Escape');
         await goto(page, '/search?q=node');
         await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
         await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));

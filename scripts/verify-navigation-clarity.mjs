@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/navigation-clarity');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
 const errors = [];
@@ -20,8 +20,8 @@ async function check(name, run) {
   catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
 }
 async function goto(route) {
-  const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200, route);
+  const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response, route);
 }
 async function open(route) {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -90,18 +90,18 @@ try {
   await check('keyboard same-page different-page and Escape menu closing preserve focus', async () => {
     await open('/guides');
     await page.locator('#mobile-navigation a[href="/guides"]').focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     await closed();
     await page.waitForFunction(() => document.activeElement?.id === 'main-content');
     await page.locator('#menu-toggle').click();
     await page.locator('#mobile-navigation a[href="/support"]').focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     await page.waitForURL(url => url.pathname === '/support');
     await closed();
     await page.waitForFunction(() => document.activeElement?.id === 'main-content');
     await page.locator('#menu-toggle').click();
     await page.locator('#mobile-navigation a[href="/support"]').focus();
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await closed();
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'menu-toggle');
   });
@@ -124,7 +124,7 @@ try {
       assert.equal(await destination.count(), 1, query);
       assert.equal(await destination.locator('strong').innerText(), '도움말·자료');
     }
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await goto(`/search?q=${encodeURIComponent('커뮤니티')}`);
     assert.ok(await page.locator('main a[href="/support"]').getByText('도움말·자료', { exact: true }).isVisible());
   });
@@ -135,7 +135,7 @@ try {
     // The click that opened the menu leaves the browser in pointer modality.
     // Tab through the actual menu to check the keyboard-only focus-visible ring.
     await page.locator('#menu-toggle').focus();
-    for (let index = 0; index < 5; index++) await page.keyboard.press('Tab');
+    for (let index = 0; index < 5; index++) await pressKey(page, 'Tab');
     const focused = page.locator('#mobile-navigation a[href="/academy"]');
     assert.equal(await focused.evaluate(el => document.activeElement === el && el.matches(':focus-visible')), true);
     assert.equal(await focused.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');

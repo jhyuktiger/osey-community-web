@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
 const errors = [];
@@ -14,8 +14,8 @@ async function check(name, run) {
 }
 async function openMenu(route = '/') {
   await page.setViewportSize({ width: 390, height: 844 });
-  const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200, route);
+  const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response, route);
   await page.bringToFront();
   await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
   await page.locator('#mobile-navigation').waitFor({ state: 'visible' });
@@ -28,7 +28,7 @@ try {
   await check('Selecting the current Home page closes the menu and moves keyboard focus to the content', async () => {
     await openMenu();
     await page.locator('#mobile-navigation').getByRole('link', { name: '홈', exact: true }).focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     await closedMenu();
     await page.waitForFunction(() => document.activeElement?.id === 'main-content', undefined, { timeout: 2500 });
     assert.equal(new URL(page.url()).pathname, '/');
@@ -55,14 +55,14 @@ try {
   await check('Escape closes the menu and returns focus to its visible toggle', async () => {
     await openMenu();
     await page.locator('#mobile-navigation').getByRole('link', { name: '홈', exact: true }).focus();
-    await page.keyboard.press('Escape');
+    await pressKey(page, 'Escape');
     await closedMenu();
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'menu-toggle');
   });
   await check('Selecting a different page still closes the menu and focuses the destination content', async () => {
     await openMenu();
     await page.locator('#mobile-navigation').getByRole('link', { name: 'OSEY Academy', exact: true }).focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     await page.waitForURL(`${base}/academy`);
     await closedMenu();
     await page.waitForFunction(() => document.activeElement?.id === 'main-content', undefined, { timeout: 2500 });

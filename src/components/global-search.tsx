@@ -78,7 +78,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   }, [active, open, selected?.id]);
 
   return <>
-    <button ref={toggle} type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={() => showSearch()}><Search size={19} aria-hidden="true" /></button>
+    <button ref={toggle} type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
     <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onClose={() => {
       setOpen(false);
       const active = document.activeElement;

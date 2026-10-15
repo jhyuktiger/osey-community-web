@@ -1,0 +1,199 @@
+{
+  "base": "http://127.0.0.1:64324",
+  "browser": "27.2",
+  "rows": [
+    {
+      "kind": "xhr",
+      "navigation": false,
+      "identityMatches": true,
+      "sameOrigin": true,
+      "observed": {
+        "id": "d2d0e248-89fd-43a8-b131-3b43faeafa59",
+        "sameOrigin": true,
+        "result": {
+          "status": 200
+        },
+        "events": [
+          {
+            "event": "send-enter",
+            "time": 21
+          },
+          {
+            "event": "xhr-load",
+            "status": 200,
+            "time": 26
+          },
+          {
+            "event": "xhr-loadend",
+            "status": 200,
+            "time": 26
+          },
+          {
+            "event": "send-return",
+            "time": 26
+          }
+        ]
+      },
+      "pageerrors": [],
+      "failures": [],
+      "server": [
+        {
+          "ms": 1792055053974,
+          "url": "/api",
+          "event": "request"
+        },
+        {
+          "ms": 1792055053974,
+          "url": "/api",
+          "event": "finish",
+          "status": 200
+        }
+      ],
+      "elapsedMs": 7,
+      "title": "/initial"
+    },
+    {
+      "kind": "xhr",
+      "navigation": true,
+      "identityMatches": true,
+      "sameOrigin": true,
+      "observed": {
+        "id": "8d5c6521-73d5-4d16-8c84-d8f204e73b0c",
+        "sameOrigin": true,
+        "result": {
+          "status": 0
+        },
+        "events": [
+          {
+            "event": "send-enter",
+            "time": 50
+          },
+          {
+            "event": "xhr-error",
+            "status": 0,
+            "time": 52
+          },
+          {
+            "event": "xhr-loadend",
+            "status": 0,
+            "time": 52
+          },
+          {
+            "event": "send-return",
+            "time": 52
+          }
+        ]
+      },
+      "pageerrors": [
+        {
+          "ms": 1792055054237,
+          "message": "/127.0.0.1:64324/api due to access control checks.",
+          "stack": "XMLHttpRequest cannot load http://127.0.0.1:64324/api due to access control checks.\n    at unknown (:1:748)\n    at Promise (:1:11)\n    at send (:1:448)\n    at unknown (:1:17)\n    at evaluate (:372:22)\n    at unknown (:1:52)"
+        }
+      ],
+      "failures": [],
+      "server": [
+        {
+          "ms": 1792055054234,
+          "url": "/replacement",
+          "event": "request"
+        },
+        {
+          "ms": 1792055054238,
+          "url": "/replacement",
+          "event": "finish",
+          "status": 200
+        }
+      ],
+      "elapsedMs": 21,
+      "title": "/replacement"
+    },
+    {
+      "kind": "fetch",
+      "navigation": false,
+      "identityMatches": true,
+      "sameOrigin": true,
+      "observed": {
+        "id": "dcbd5315-0723-4468-a6e0-e99162bb9d05",
+        "sameOrigin": true,
+        "result": {
+          "status": 200,
+          "text": "ok"
+        },
+        "events": [
+          {
+            "event": "send-enter",
+            "time": 9
+          },
+          {
+            "event": "send-return",
+            "time": 12
+          }
+        ]
+      },
+      "pageerrors": [],
+      "failures": [],
+      "server": [
+        {
+          "ms": 1792055054460,
+          "url": "/api",
+          "event": "request"
+        },
+        {
+          "ms": 1792055054461,
+          "url": "/api",
+          "event": "finish",
+          "status": 200
+        }
+      ],
+      "elapsedMs": 8,
+      "title": "/initial"
+    },
+    {
+      "kind": "fetch",
+      "navigation": true,
+      "identityMatches": true,
+      "sameOrigin": true,
+      "observed": {
+        "id": "5347285e-1aef-4d69-99ef-6d545f5ef6d3",
+        "sameOrigin": true,
+        "result": {
+          "caught": "TypeError: Load failed"
+        },
+        "events": [
+          {
+            "event": "send-enter",
+            "time": 9
+          },
+          {
+            "event": "send-return",
+            "time": 9
+          }
+        ]
+      },
+      "pageerrors": [
+        {
+          "ms": 1792055054643,
+          "message": "/127.0.0.1:64324/api due to access control checks.",
+          "stack": "Fetch API cannot load http://127.0.0.1:64324/api due to access control checks.\n    at send (:1:782)\n    at unknown (:1:17)\n    at evaluate (:372:22)\n    at unknown (:1:52)"
+        }
+      ],
+      "failures": [],
+      "server": [
+        {
+          "ms": 1792055054642,
+          "url": "/replacement",
+          "event": "request"
+        },
+        {
+          "ms": 1792055054643,
+          "url": "/replacement",
+          "event": "finish",
+          "status": 200
+        }
+      ],
+      "elapsedMs": 5,
+      "title": "/replacement"
+    }
+  ]
+}

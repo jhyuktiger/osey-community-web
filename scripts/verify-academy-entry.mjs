@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/academy-entry');
 const visitKey = 'odyssey-osey-academy-resume-v1';
 const readKey = 'odyssey-osey-reading-progress-v1';
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const results = [], errors = [], measurements = [];
 await fs.mkdir(output, { recursive: true });
 async function fixture(options = {}, state = {}) {
@@ -24,7 +24,7 @@ async function fixture(options = {}, state = {}) {
   }, { visitKey, readKey, state });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
-  assert.equal((await page.goto(`${base}/academy`, { waitUntil: 'networkidle' })).status(), 200);
+  await assertDocumentResponse(await navigateDocument(page, `${base}/academy`, { waitUntil: 'networkidle' }));
   return { context, page };
 }
 async function check(name, run) {
@@ -64,7 +64,7 @@ try {
         const { context, page } = await fixture({ viewport: { width, height: 900 }, reducedMotion });
         try {
           await jump(page).focus();
-          await page.keyboard.press('Enter');
+          await pressKey(page, 'Enter');
           await page.waitForURL(url => url.hash === '#curriculum-title');
           await settle(page);
           assert.equal(await page.evaluate(() => document.activeElement?.id), 'curriculum-title');
@@ -72,7 +72,7 @@ try {
           const header = await page.locator('.site-header').boundingBox();
           assert.ok(heading.y > header.y + header.height + 4, 'heading must clear the sticky header');
           assert.notEqual(await page.locator('#curriculum-title').evaluate(element => getComputedStyle(element).outlineStyle), 'none');
-          await page.keyboard.press('Tab');
+          await pressKey(page, 'Tab');
           assert.equal(await page.evaluate(() => document.activeElement?.closest('.academy-curriculum') !== null), true, 'next keyboard control belongs to the list');
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
           if (width === 390 && reducedMotion === 'reduce') await page.screenshot({ path: `${output}/academy-list-jump-390.png` });

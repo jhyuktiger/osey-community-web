@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/mobile-guide-filters');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
 const errors = [];
@@ -22,7 +22,7 @@ async function check(name, run) {
   catch (error) { failures++; results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); }
 }
 async function goto(route = '/guides') {
-  assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200);
+  await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' }));
 }
 const toggle = () => page.getByRole('button', { name: /^필터,/ });
 const panel = () => page.locator('#guide-filter-panel');
@@ -50,7 +50,7 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     await goto('/guides?view=grid');
     await toggle().focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     assert.equal(await toggle().getAttribute('aria-expanded'), 'true');
     assert.ok(await panel().isVisible());
     assert.ok(await page.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible());
@@ -61,7 +61,7 @@ try {
     const seeResults = panel().getByRole('button', { name: `결과 ${resultCount}개 보기`, exact: true });
     assert.ok((await seeResults.boundingBox()).height >= 44);
     await seeResults.focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     assert.equal(await toggle().getAttribute('aria-expanded'), 'false');
     assert.equal(await panel().isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-results-count');
@@ -118,7 +118,7 @@ try {
     assert.equal(await panel().isVisible(), false);
     assert.equal(await page.locator('.library-guide').count(), 1);
     await page.locator('[data-guide-bookmark="node-basics"]').focus();
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Enter');
     assert.equal(await page.locator('.library-guide').count(), 0);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-filter-toggle');
   });
@@ -127,7 +127,7 @@ try {
     const fallbackContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     try {
       const fallback = await fallbackContext.newPage();
-      assert.equal((await fallback.goto(`${base}/guides`, { waitUntil: 'networkidle' })).status(), 200);
+      await assertDocumentResponse(await navigateDocument(fallback, `${base}/guides`, { waitUntil: 'networkidle' }));
       assert.ok(await fallback.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible());
       assert.ok(await fallback.getByRole('group', { name: '학습 단계', exact: true }).isVisible());
       assert.equal(await fallback.locator('#guide-filter-toggle').isVisible(), false, 'inert enhancement controls are not offered without JavaScript');

@@ -1,0 +1,246 @@
+[
+  {
+    "durationOverride": false,
+    "timeline": [
+      {
+        "frame": 0,
+        "ms": 0,
+        "body": "rgb(23, 35, 51)",
+        "h1": "rgb(23, 35, 51)",
+        "title": "rgb(23, 35, 51)",
+        "footer": "rgb(23, 35, 51)",
+        "animationCount": 114
+      },
+      {
+        "frame": 1,
+        "ms": 7,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(23, 35, 51)",
+        "title": "rgb(23, 35, 51)",
+        "footer": "rgb(23, 35, 51)",
+        "animationCount": 205
+      },
+      {
+        "frame": 2,
+        "ms": 30,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(23, 35, 51)",
+        "title": "rgb(23, 35, 51)",
+        "footer": "rgb(23, 35, 51)",
+        "animationCount": 156
+      },
+      {
+        "frame": 3,
+        "ms": 46,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(23, 35, 51)",
+        "title": "rgb(23, 35, 51)",
+        "footer": "rgb(23, 35, 51)",
+        "animationCount": 114
+      },
+      {
+        "frame": 4,
+        "ms": 62,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(23, 35, 51)",
+        "title": "rgb(23, 35, 51)",
+        "footer": "rgb(23, 35, 51)",
+        "animationCount": 25
+      },
+      {
+        "frame": 5,
+        "ms": 78,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(23, 35, 51)",
+        "title": "rgb(23, 35, 51)",
+        "footer": "rgb(23, 35, 51)",
+        "animationCount": 50
+      },
+      {
+        "frame": 6,
+        "ms": 95,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(23, 35, 51)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 63
+      },
+      {
+        "frame": 7,
+        "ms": 111,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 24
+      },
+      {
+        "frame": 8,
+        "ms": 129,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 4
+      },
+      {
+        "frame": 9,
+        "ms": 144,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 10,
+        "ms": 161,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 11,
+        "ms": 177,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 12,
+        "ms": 194,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      }
+    ]
+  },
+  {
+    "durationOverride": true,
+    "timeline": [
+      {
+        "frame": 0,
+        "ms": 0,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 1,
+        "ms": 6,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 2,
+        "ms": 18,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 3,
+        "ms": 35,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 4,
+        "ms": 51,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 5,
+        "ms": 68,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 6,
+        "ms": 85,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 7,
+        "ms": 101,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 8,
+        "ms": 118,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 9,
+        "ms": 135,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 10,
+        "ms": 151,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 11,
+        "ms": 167,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      },
+      {
+        "frame": 12,
+        "ms": 185,
+        "body": "rgb(241, 242, 239)",
+        "h1": "rgb(241, 242, 239)",
+        "title": "rgb(241, 242, 239)",
+        "footer": "rgb(241, 242, 239)",
+        "animationCount": 0
+      }
+    ]
+  }
+]

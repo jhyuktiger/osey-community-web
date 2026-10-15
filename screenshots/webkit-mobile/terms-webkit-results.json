@@ -1,0 +1,30 @@
+{
+  "results": [
+    {
+      "name": "M definition is visible before every period choice and connected to the radio group",
+      "status": "PASS"
+    },
+    {
+      "name": "source amounts, period multipliers, history and financial limitations remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy staking lesson uses the same free-period name without changing its caution",
+      "status": "PASS"
+    },
+    {
+      "name": "functional mobile status, category and source text stay readable in both themes without overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "actual copy success and fallback feedback have readable mobile text and accessible controls",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop typography and the approved portrait remain in place",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": [],
+  "rawReport": "test-results/webkit-review/terms-native-final/results.json"
+}

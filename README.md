@@ -37,11 +37,18 @@ npm run test:academy-flow
 npm run test:clarity
 npm run test:deployment
 npm run test:browser-all
+# 최초 npx playwright install webkit 후
+npm run test:webkit
+npm run test:mobile-touch
 ```
 
 브라우저 검사에는 Chrome을 사용합니다. 기본 검사는 `screenshots/`, 통합 검색·학습 진행 검사는 `screenshots/community-enhancements/`, 읽기·피드백·자료 미리보기 검사는 `screenshots/refero-refinements/`에 화면과 결과를 저장합니다. `TEST_BASE_URL`과 `TEST_SCREENSHOT_DIR`로 검증 주소와 저장 폴더를 바꿀 수 있습니다. 실제 휴대폰·Safari 검증은 다음 단계입니다.
 
 `test:browser-all`은 전체 검증 스크립트를 순서대로 실행하고 기본적으로 `test-results/full-review/` 아래 검사별 로그·화면과 `summary.json`을 저장합니다. 실패한 검사가 있어도 나머지를 실행하며 최종 종료 코드는 실패로 반환합니다.
+
+`test:webkit`은 같은 전체 검사를 WebKit으로 실행해 `test-results/webkit-review/`에 저장합니다. 개별 검사도 `TEST_BROWSER_ENGINE=webkit`을 지정할 수 있습니다. `test:mobile-touch`는 실제 tap을 쓰는 모바일 에뮬레이션 검사입니다. 실제 iPhone Safari·키보드·VoiceOver 검증과 구분합니다.
+
+현재 WebKit 전체 검사는22/24 통과이며, 문서 교체 중 요청 취소 진단이 두 검사에 남아 있습니다. 전체 성공으로 처리하지 않았고 재현·엔진 비교·실기기 확인 범위는 [WebKit 검증 보고서](docs/19-webkit-mobile-validation.md)에 기록했습니다.
 
 ## 구현 상태
 
@@ -98,6 +105,7 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 16. [메뉴·용어·모바일 가독성·Academy 조작 개선](docs/16-navigation-terms-and-mobile-clarity.md)
 17. [상시 호스팅 준비·Cloudflare 호환성·배포 패키지](docs/17-hosting-readiness.md)
 18. [전체 코드 리뷰·발견 오류·회귀 검증](docs/18-full-code-review.md)
+19. [WebKit·모바일 터치 호환성 검증](docs/19-webkit-mobile-validation.md)
 
 상시 호스팅 준비에는 `npm run package:deploy`를 사용합니다. 실행 가능한 소스와 승인된 공개 자산·라이선스만 별도 폴더로 모으고 파일별 체크섬을 기록합니다. 생성된 폴더에서 `npm ci`, `npm run build`, `npm start`로 검증했습니다. 실제 외부 호스팅 배포와 도메인 연결은 아직 수행하지 않았으며 상세 결과와 실행 방법은 위 호스팅 문서에 있습니다.
 

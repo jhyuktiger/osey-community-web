@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -10,13 +10,13 @@ const visitKey = 'odyssey-osey-academy-resume-v1';
 const readKey = 'odyssey-osey-reading-progress-v1';
 const allIds = ['01', '02', '03', '04', '05', '06', '07', '08'];
 const errors = [], results = [];
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 await fs.mkdir(output, { recursive: true });
 
 async function check(name, run) { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
 async function goto(page, route = '/academy') {
-  const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200, route);
+  const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response, route);
 }
 async function fixture() {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
@@ -107,7 +107,7 @@ try {
       await page.locator('.lesson-pagination a').first().click();
       await page.waitForURL(url => url.pathname === '/academy/03');
       await page.waitForFunction(visitKey => localStorage.getItem(visitKey) === '03', visitKey);
-      const response = await page.goto(`${base}/academy/09`, { waitUntil: 'networkidle' });
+      const response = await navigateDocument(page, `${base}/academy/09`, { waitUntil: 'networkidle' });
       assert.equal(response.status(), 404);
       assert.equal(await page.evaluate(visitKey => localStorage.getItem(visitKey), visitKey), '03');
     } finally { await context.close(); }

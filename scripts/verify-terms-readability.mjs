@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/terms-readability');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const results = [], measurements = [], errors = [];
 async function fixture(width = 390, theme = 'light') {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
@@ -21,7 +21,7 @@ async function fixture(width = 390, theme = 'light') {
   page.on('pageerror', error => errors.push(error.message));
   return { context, page };
 }
-async function visit(page, route) { assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200); }
+async function visit(page, route) { await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' })); }
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
   try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
@@ -140,8 +140,8 @@ try {
     for (const fallback of [false, true]) {
       const { context, page } = await fixture(320, 'dark');
       try {
-        if (!fallback) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-        else await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new DOMException('Blocked', 'NotAllowedError')) } }));
+        if (!fallback && browser.browserType().name() === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        if (fallback) await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new DOMException('Blocked', 'NotAllowedError')) } }));
         await visit(page, '/support');
         await page.getByRole('button', { name: '문의 문구 복사', exact: true }).click();
         await page.waitForFunction(expected => document.querySelector('.copy-feedback-button').dataset.copyStatus === expected, fallback ? 'error' : 'success');

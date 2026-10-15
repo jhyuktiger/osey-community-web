@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -9,13 +9,13 @@ const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/guid
 const key = 'odyssey-osey-saved-guides-v1';
 const title = '시작 전 지갑·주소 확인';
 const errors = [], results = [];
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 await fs.mkdir(output, { recursive: true });
 
 async function check(name, run) { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
 async function goto(page, route = '/guides/wallet-check') {
-  const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-  assert.equal(response.status(), 200, route);
+  const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' });
+  await assertDocumentResponse(response, route);
 }
 async function fixture(options = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1080 }, ...options });
@@ -64,7 +64,7 @@ try {
       await pressed(page, false);
       assert.equal((await bookmark(page).innerText()).trim(), '나중에 읽기');
       await bookmark(page).focus();
-      await page.keyboard.press('Space');
+      await pressKey(page, 'Space');
       await pressed(page, true);
       assert.equal((await bookmark(page).innerText()).trim(), '저장됨');
       assert.equal(await page.evaluate(key => localStorage.getItem(key), key), '["wallet-check"]');
@@ -72,7 +72,7 @@ try {
       await pressed(page, true);
       await page.screenshot({ path: path.join(output, 'detail-saved-desktop.png'), fullPage: true, animations: 'disabled' });
       await bookmark(page).focus();
-      await page.keyboard.press('Enter');
+      await pressKey(page, 'Enter');
       await pressed(page, false);
       assert.equal(await page.evaluate(key => localStorage.getItem(key), key), '[]');
       const box = await bookmark(page).boundingBox();

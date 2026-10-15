@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,14 +6,14 @@ import path from 'node:path';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/guide-recovery');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const results = [], errors = [];
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
 const page = await context.newPage();
 page.on('pageerror', error => errors.push(error.message));
 page.setDefaultTimeout(5000);
 await fs.mkdir(output, { recursive: true });
-async function goto(route) { assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200); }
+async function goto(route) { await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' })); }
 async function settled() { await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {})))); }
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
@@ -65,7 +65,7 @@ try {
     const toggle = page.getByRole('button', { name: '저장한 가이드만', exact: true });
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
     const bookmark = page.locator('[data-guide-bookmark="node-basics"]');
-    await bookmark.focus(); await page.keyboard.press('Enter');
+    await bookmark.focus(); await pressKey(page, 'Enter');
     assert.equal(await page.locator('.library-guide').count(), 0);
     assert.equal(await toggle.evaluate(item => item === document.activeElement), true);
     assert.ok(await page.getByText('아직 저장한 자료가 없어요.', { exact: true }).isVisible());

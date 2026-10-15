@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, scrollHorizontally } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/mobile-node-comparison');
-const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 390, height: 1080 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
 const results = [], errors = [];
@@ -14,7 +14,7 @@ page.on('pageerror', error => errors.push(error.message));
 page.setDefaultTimeout(5000);
 await fs.mkdir(output, { recursive: true });
 async function goto(route = '/nodes') {
-  assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200);
+  await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' }));
 }
 async function settled() {
   await page.evaluate(async () => {
@@ -34,7 +34,7 @@ try {
     const noScript = await browser.newContext({ viewport: { width: 320, height: 1080 }, javaScriptEnabled: false });
     try {
       const plain = await noScript.newPage();
-      assert.equal((await plain.goto(`${base}/nodes`, { waitUntil: 'networkidle' })).status(), 200);
+      await assertDocumentResponse(await navigateDocument(plain, `${base}/nodes`, { waitUntil: 'networkidle' }));
       assert.equal(await plain.locator('.node-comparison-table tbody tr:visible').count(), 9);
       assert.equal(await plain.locator('.node-comparison-table tbody td:visible').count(), 18);
       assert.equal(await plain.locator('.node-comparison-summary').isVisible(), false);
@@ -105,16 +105,16 @@ try {
     await goto();
     const jump = page.getByRole('link', { name: '선택한 2종 비교 보기', exact: true });
     assert.ok((await jump.boundingBox()).height >= 44);
-    await jump.focus(); await page.keyboard.press('Enter');
+    await jump.focus(); await pressKey(page, 'Enter');
     assert.ok(await page.locator('#node-comparison-title').evaluate(item => item === document.activeElement));
     const heading = await page.locator('#node-comparison-title').boundingBox();
     assert.ok(heading.y >= 73 && heading.y < 500, `comparison heading y=${heading.y}`);
     const toggle = fullToggle();
     assert.ok((await toggle.boundingBox()).height >= 44);
-    await toggle.focus(); await page.keyboard.press('Enter');
+    await toggle.focus(); await pressKey(page, 'Enter');
     assert.equal(await visibleRows().count(), 9);
     const checkbox = page.getByRole('checkbox', { name: '전사 Warrior 비교 선택', exact: true });
-    await checkbox.focus(); await page.keyboard.press('Space');
+    await checkbox.focus(); await pressKey(page, 'Space');
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
   });
   for (const [name, selector] of [['jump link', '.node-comparison-jump'], ['condition toggle', '.node-comparison-summary button']]) {
@@ -149,7 +149,7 @@ try {
       return { x: label.x, width: item.clientWidth, scrollWidth: item.scrollWidth, height: item.clientHeight, scrollHeight: item.scrollHeight };
     });
     assert.ok(start.scrollWidth > start.width); assert.ok(start.scrollHeight > start.height);
-    await region.focus(); await page.keyboard.press('ArrowRight');
+    await scrollHorizontally(page, region);
     await page.waitForFunction(() => document.querySelector('.node-comparison-scroll').scrollLeft > 0);
     await region.evaluate(item => { item.scrollLeft = item.scrollWidth; item.scrollTop = 180; });
     const end = await region.evaluate(item => {
