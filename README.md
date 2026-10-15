@@ -35,6 +35,7 @@ npm run test:lucian
 npm run test:mobile-ux
 npm run test:academy-flow
 npm run test:clarity
+npm run test:deployment
 ```
 
 브라우저 검사에는 Chrome을 사용합니다. 기본 검사는 `screenshots/`, 통합 검색·학습 진행 검사는 `screenshots/community-enhancements/`, 읽기·피드백·자료 미리보기 검사는 `screenshots/refero-refinements/`에 화면과 결과를 저장합니다. `TEST_BASE_URL`과 `TEST_SCREENSHOT_DIR`로 검증 주소와 저장 폴더를 바꿀 수 있습니다. 실제 휴대폰·Safari 검증은 다음 단계입니다.
@@ -92,6 +93,9 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 14. [모바일 필터·자료실 복귀·노드 비교 개선](docs/14-mobile-navigation-and-comparison.md)
 15. [Academy 목록 접근·복귀·홈 최근 학습 개선](docs/15-academy-navigation-and-home-recent.md)
 16. [메뉴·용어·모바일 가독성·Academy 조작 개선](docs/16-navigation-terms-and-mobile-clarity.md)
+17. [상시 호스팅 준비·Cloudflare 호환성·배포 패키지](docs/17-hosting-readiness.md)
+
+상시 호스팅 준비에는 `npm run package:deploy`를 사용합니다. 실행 가능한 소스와 승인된 공개 자산·라이선스만 별도 폴더로 모으고 파일별 체크섬을 기록합니다. 생성된 폴더에서 `npm ci`, `npm run build`, `npm start`로 검증했습니다. 실제 외부 호스팅 배포와 도메인 연결은 아직 수행하지 않았으며 상세 결과와 실행 방법은 위 호스팅 문서에 있습니다.
 
 ## 파일 구조
 
