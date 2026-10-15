@@ -17,6 +17,7 @@ type ReadingSnapshot = {
 const serverSnapshot: ReadingSnapshot = { readIds: [], storageAvailable: true };
 let snapshot = serverSnapshot;
 let initialized = false;
+let failedWriteBaseline: string | null | undefined;
 const listeners = new Set<() => void>();
 
 function updateSnapshot(readIds: readonly ReadingLessonId[], storageAvailable: boolean) {
@@ -29,7 +30,11 @@ function updateSnapshot(readIds: readonly ReadingLessonId[], storageAvailable: b
 
 function refreshFromStorage() {
   try {
-    updateSnapshot(parseReadingProgress(window.localStorage.getItem(READING_PROGRESS_KEY)), true);
+    const raw = window.localStorage.getItem(READING_PROGRESS_KEY);
+    // A queued event for unchanged storage must not erase an unpersisted check.
+    if (!snapshot.storageAvailable && failedWriteBaseline !== undefined && raw === failedWriteBaseline) return;
+    failedWriteBaseline = undefined;
+    updateSnapshot(parseReadingProgress(raw), true);
   } catch {
     updateSnapshot(snapshot.readIds, false);
   }
@@ -64,11 +69,15 @@ function toggleRead(id: string) {
   if (!isReadingLessonId(id)) return;
   let readIds = snapshot.readIds;
   let storage: Storage | undefined;
+  let observedRaw: string | null | undefined;
   try {
     storage = window.localStorage;
     // Merge with the latest persisted progress if a second tab changed it.
     // If persistence failed, the in-memory state remains the source of truth.
-    if (snapshot.storageAvailable) readIds = parseReadingProgress(storage.getItem(READING_PROGRESS_KEY));
+    if (snapshot.storageAvailable) {
+      observedRaw = storage.getItem(READING_PROGRESS_KEY);
+      readIds = parseReadingProgress(observedRaw);
+    }
   } catch {
     storage = undefined;
   }
@@ -76,8 +85,10 @@ function toggleRead(id: string) {
   try {
     if (!storage) throw new Error('Reading progress storage unavailable');
     storage.setItem(READING_PROGRESS_KEY, JSON.stringify(next));
+    failedWriteBaseline = undefined;
     updateSnapshot(next, true);
   } catch {
+    if (observedRaw !== undefined) failedWriteBaseline = observedRaw;
     updateSnapshot(next, false);
   }
 }

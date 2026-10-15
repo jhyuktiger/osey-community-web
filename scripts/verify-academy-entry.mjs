@@ -95,14 +95,23 @@ try {
         assert.equal(await primary.getAttribute('href'), href);
         for (const width of [320, 390, 760, 1440]) {
           await page.setViewportSize({ width, height: 900 });
+          // Resize rules may settle between remote reads; sample related geometry together.
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
           const actions = page.locator('.academy-resume');
-          const bounds = await actions.boundingBox();
-          const links = await actions.locator('a').evaluateAll(elements => elements.map(element => { const rect = element.getBoundingClientRect(); return { y: rect.y, bottom: rect.bottom, height: rect.height, right: rect.right }; }));
+          const geometry = await actions.evaluate(element => ({
+            bounds: element.getBoundingClientRect().toJSON(),
+            links: [...element.querySelectorAll('a')].map(link => { const rect = link.getBoundingClientRect(); return { y: rect.y, bottom: rect.bottom, height: rect.height, right: rect.right }; }),
+            noteY: document.querySelector('.academy-note').getBoundingClientRect().y,
+            overflow: document.documentElement.scrollWidth > innerWidth + 1,
+            viewport: innerWidth,
+          }));
+          const { bounds, links, noteY, overflow } = geometry;
+          measurements.push({ state: name, width, ...geometry });
           assert.ok(links.every(link => link.height >= 44 && link.right <= width), `${name} ${width}px actions remain usable`);
-          assert.ok(links.every(link => link.bottom <= bounds.y + bounds.height + 1), 'actions grow around wrapped content');
-          for (let index = 1; index < links.length; index++) assert.ok(links[index].y >= links[index - 1].bottom - 1, 'sequential action targets must not overlap');
-          assert.ok((await page.locator('.academy-note').boundingBox()).y >= bounds.y + bounds.height, 'source note follows every action');
-          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+          assert.ok(links.every(link => link.bottom <= bounds.y + bounds.height + 1), `${name} ${width}px actions grow around wrapped content`);
+          for (let index = 1; index < links.length; index++) assert.ok(links[index].y >= links[index - 1].bottom - 1, `${name} ${width}px sequential action targets must not overlap`);
+          assert.ok(noteY >= bounds.y + bounds.height, `${name} ${width}px source note follows every action`);
+          assert.equal(overflow, false, `${name} ${width}px document must not overflow`);
           assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-brand.webp')), true);
           if (width === 390) await page.locator('.academy-hero').screenshot({ path: `${output}/academy-${name}-390.png` });
         }

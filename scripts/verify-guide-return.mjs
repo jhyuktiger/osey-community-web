@@ -17,7 +17,11 @@ async function goto(route) {
   assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200);
 }
 async function ready(q = '') {
-  await page.waitForFunction(value => document.querySelector('#guide-search')?.value === value, q);
+  try { await page.waitForFunction(value => document.querySelector('#guide-search')?.value === value, q); }
+  catch (error) {
+    const observed = await page.evaluate(() => ({ input: document.querySelector('#guide-search')?.value, url: location.href, focus: document.activeElement?.id || document.activeElement?.tagName }));
+    throw new Error(`Guide input expected ${JSON.stringify(q)}; observed ${JSON.stringify(observed)}. ${error.message}`);
+  }
 }
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
@@ -95,6 +99,83 @@ try {
     await returnToResults('.guide-bottom a');
     assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, target);
     assert.deepEqual(await page.locator('.library-guide').evaluateAll(items => items.map(item => item.dataset.guideId)), ids);
+  });
+  await check('same-guide global search navigation clears a stale filtered return target', async () => {
+    await goto(`/guides/node-basics?from=${encodeURIComponent(filtered)}`);
+    await page.waitForFunction(target => document.querySelector('.guide-breadcrumb a')?.getAttribute('href') === target, filtered);
+    await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
+    await page.locator('#global-search-input').fill('노드');
+    await page.locator('#global-search-dialog a[href="/guides/node-basics"]').click();
+    await page.waitForURL(url => url.pathname === '/guides/node-basics' && url.search === '');
+    await page.waitForFunction(() => document.querySelector('.guide-breadcrumb a')?.getAttribute('href') === '/guides');
+    assert.equal(await page.locator('.guide-bottom a').getAttribute('href'), '/guides');
+    await page.goBack();
+    await page.waitForFunction(target => document.querySelector('.guide-breadcrumb a')?.getAttribute('href') === target, filtered);
+    await page.goForward();
+    await page.waitForFunction(() => document.querySelector('.guide-breadcrumb a')?.getAttribute('href') === '/guides');
+    await page.locator('.guide-breadcrumb a').click(); await ready();
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(new URL(page.url()).search, '');
+  });
+  await check('same-page library navigation synchronizes filters with the destination URL', async () => {
+    await goto(filtered); await ready('node');
+    await page.locator('footer a[href="/guides"]').click();
+    await page.waitForURL(url => url.pathname === '/guides' && url.search === '');
+    await ready();
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    await page.goBack(); await ready('node');
+    assert.equal(await page.locator('.library-guide').count(), 3);
+    await page.goForward(); await ready();
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    await page.locator('#guide-search').fill('wallet');
+    await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'wallet');
+    assert.equal(await page.locator('#guide-search').inputValue(), 'wallet');
+    await page.reload({ waitUntil: 'networkidle' }); await ready('wallet');
+  });
+  await check('type-first guide filtering resets through the library footer link', async () => {
+    await goto('/guides'); await ready();
+    const tree = await page.evaluate(() => {
+      history.replaceState({ ...history.state, guideVerification: 'keep' }, '', location.href);
+      return JSON.stringify(history.state.__PRIVATE_NEXTJS_INTERNALS_TREE.tree);
+    });
+    await page.locator('#guide-search').fill('node'); await ready('node');
+    await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'node');
+    assert.deepEqual(await page.evaluate(() => ({ marker: history.state.guideVerification, router: history.state.__NA, tree: JSON.stringify(history.state.__PRIVATE_NEXTJS_INTERNALS_TREE.tree) })), { marker: 'keep', router: true, tree });
+    await page.locator('footer a[href="/guides"]').click();
+    await page.waitForURL(url => url.pathname === '/guides' && url.search === ''); await ready();
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    await page.goBack(); await ready('node');
+    await page.goForward(); await ready();
+  });
+  await check('type-first guide filtering resets after a global search detail return', async () => {
+    await goto('/guides'); await ready();
+    await page.locator('#guide-search').fill('node'); await ready('node');
+    await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
+    await page.locator('#global-search-input').fill('노드');
+    await page.locator('#global-search-dialog a[href="/guides/node-basics"]').click();
+    await page.waitForSelector('.guide-detail h1');
+    await page.locator('.guide-breadcrumb a').click(); await ready();
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(new URL(page.url()).search, '');
+  });
+  await check('keyboard search clearing restores focus to the remaining input', async () => {
+    await goto(filtered); await ready('node');
+    await page.getByRole('button', { name: '검색어 지우기', exact: true }).focus();
+    await page.keyboard.press('Enter'); await ready();
+    assert.equal(await page.locator('#guide-search').evaluate(item => document.activeElement === item), true);
+    await page.keyboard.type('wallet'); await ready('wallet');
+  });
+  await check('rapid guide typing survives its own URL synchronization', async () => {
+    await goto('/guides'); await ready();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await page.locator('#guide-search').fill(''); await ready();
+      await page.locator('#guide-search').pressSequentially('wallet', { delay: 1 });
+      await ready('wallet');
+      await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'wallet');
+      await page.locator('#guide-search').pressSequentially(' staking', { delay: 1 });
+      await ready('wallet staking');
+      await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'wallet staking');
+    }
   });
   await check('direct and hostile return URLs stay inside the library without restoring an unrelated position', async () => {
     for (const from of [null, 'https://example.com/guides', '//example.com', '%2Fguides%3Fq%3Dnode', '/guides/../nodes']) {

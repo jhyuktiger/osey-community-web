@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Check, ArrowDown, ArrowLeftRight } from 'lucide-react';
 import { nodes } from '@/data/content';
 
@@ -26,6 +27,12 @@ function readSelected() {
   return nodes.filter(node => requested.has(node.id)).map(node => node.id);
 }
 
+function NodesUrlRestore({ restore }: { restore: () => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => { restore(); }, [query, restore]);
+  return null;
+}
+
 export function NodesPanel() {
   const [selected, setSelected] = useState<string[]>(defaults);
   const [differencesOnly, setDifferencesOnly] = useState(true);
@@ -33,14 +40,14 @@ export function NodesPanel() {
   const comparisonTitle = useRef<HTMLHeadingElement>(null);
   const comparisonJump = useRef<HTMLAnchorElement>(null);
   const comparisonSummary = useRef<HTMLDivElement>(null);
+  const restore = useCallback(() => setSelected(readSelected()), []);
 
   useEffect(() => {
-    const restore = () => setSelected(readSelected());
     restore();
     setEnhanced(true);
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, []);
+  }, [restore]);
 
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 760px)');
@@ -103,6 +110,7 @@ export function NodesPanel() {
   const showDifferences = enhanced && canCompareDifferences && differencesOnly;
 
   return <>
+    <Suspense fallback={null}><NodesUrlRestore restore={restore} /></Suspense>
     <section className="node-selection" aria-labelledby="node-selection-title">
       <div className="participation-section-head">
         <div><p className="eyebrow">네 가지 유형</p><h2 id="node-selection-title">어떤 노드를 비교할까요?</h2></div>

@@ -41,3 +41,14 @@
   .global-search-footer { padding-inline: 18px; font-size: 11px; }
   .global-search-footer span:last-child { display: none; }
 }
+@media (max-height: 500px) {
+  .global-search-dialog { max-height: calc(100dvh - 24px); margin-block: 12px; overflow-y: auto; }
+  .global-search-heading { padding-block: 4px; }
+  .global-search-heading .eyebrow { display: none; }
+  .global-search-heading h2 { font-size: 18px; }
+  .global-search-field { min-height: 44px; padding-block: 0; }
+  .global-search-field input { padding-block: 4px; }
+  .global-search-count { margin-block: 6px 4px; }
+  .global-search-results { min-height: 70px; }
+  .global-search-footer { padding-block: 5px; }
+}

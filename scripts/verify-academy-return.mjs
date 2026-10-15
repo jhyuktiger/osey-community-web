@@ -99,6 +99,55 @@ try {
     assert.equal(await page.locator('.lesson-list article').count(), 8);
     assert.equal(new URL(page.url()).search, '');
   });
+  await check('same-page Academy navigation synchronizes filters with the destination URL', async () => {
+    await goto(target); await ready('계획');
+    await page.locator('footer a[href="/academy"]').click();
+    await page.waitForURL(url => url.pathname === '/academy' && url.search === '');
+    await ready();
+    assert.equal(await page.locator('.lesson-list article').count(), 8);
+    await page.goBack(); await ready('계획');
+    assert.equal(await page.locator('.lesson-list article').count(), 2);
+    await page.goForward(); await ready();
+    assert.equal(await page.locator('.lesson-list article').count(), 8);
+    await page.locator('#academy-search').fill('노드');
+    await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === '노드');
+    assert.equal(await page.locator('#academy-search').inputValue(), '노드');
+    await page.reload({ waitUntil: 'networkidle' }); await ready('노드');
+  });
+  for (const action of ['footer', 'global search']) {
+    await check(`type-first Academy filtering resets through ${action} navigation`, async () => {
+      await goto('/academy'); await ready();
+      const tree = await page.evaluate(() => {
+        history.replaceState({ ...history.state, academyVerification: 'keep' }, '', location.href);
+        return JSON.stringify(history.state.__PRIVATE_NEXTJS_INTERNALS_TREE.tree);
+      });
+      await page.locator('#academy-search').fill('계획'); await ready('계획');
+      await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === '계획');
+      assert.deepEqual(await page.evaluate(() => ({ marker: history.state.academyVerification, router: history.state.__NA, tree: JSON.stringify(history.state.__PRIVATE_NEXTJS_INTERNALS_TREE.tree) })), { marker: 'keep', router: true, tree });
+      if (action === 'footer') await page.locator('footer a[href="/academy"]').click();
+      else {
+        await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
+        await page.locator('#global-search-input').fill('Academy');
+        await page.locator('#global-search-dialog a[href="/academy"]').click();
+      }
+      await page.waitForURL(url => url.pathname === '/academy' && url.search === ''); await ready();
+      assert.equal(await page.locator('.lesson-list article').count(), 8);
+      await page.goBack(); await ready('계획');
+      await page.goForward(); await ready();
+    });
+  }
+  await check('rapid Academy typing survives its own URL synchronization', async () => {
+    await goto('/academy'); await ready();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await page.locator('#academy-search').fill(''); await ready();
+      await page.locator('#academy-search').pressSequentially('OneAI', { delay: 1 });
+      await ready('OneAI');
+      await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'OneAI');
+      await page.locator('#academy-search').pressSequentially(' node', { delay: 1 });
+      await ready('OneAI node');
+      await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'OneAI node');
+    }
+  });
   await check('empty results reset filters, preserve hash/history state and retain stable focus', async () => {
     await goto(`${target}#curriculum-title`); await ready('계획');
     await page.evaluate(() => history.replaceState({ ...history.state, academyVerification: 'keep' }, '', location.href));

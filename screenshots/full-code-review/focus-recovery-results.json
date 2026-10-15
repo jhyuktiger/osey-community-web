@@ -1,0 +1,39 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "capturedAt": "2026-10-15T08:14:38.748Z",
+  "results": [
+    {
+      "name": "FAQ keyboard clear returns focus to its search input",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ pointer clear returns focus to its search input",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ empty-state recovery keeps a visible focus target",
+      "status": "PASS"
+    },
+    {
+      "name": "Search dismissal from a removed mobile-menu opener restores its header control",
+      "status": "PASS"
+    },
+    {
+      "name": "Search preserves connected home and header openers",
+      "status": "PASS"
+    },
+    {
+      "name": "Search navigation from a removed mobile opener still focuses destination content",
+      "status": "PASS"
+    },
+    {
+      "name": "Short landscape and 400% zoom keep readable search results and visible controls",
+      "status": "PASS"
+    },
+    {
+      "name": "Focus recovery has no browser runtime errors",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

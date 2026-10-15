@@ -8,6 +8,7 @@ type ResumeSnapshot = { lastVisitedId: ReadingLessonId | null; storageAvailable:
 const serverSnapshot: ResumeSnapshot = { lastVisitedId: null, storageAvailable: true };
 let snapshot = serverSnapshot;
 let initialized = false;
+let failedWriteBaseline: string | null | undefined;
 const listeners = new Set<() => void>();
 
 function updateSnapshot(lastVisitedId: ReadingLessonId | null, storageAvailable: boolean) {
@@ -18,7 +19,11 @@ function updateSnapshot(lastVisitedId: ReadingLessonId | null, storageAvailable:
 
 function refreshFromStorage() {
   try {
-    updateSnapshot(parseAcademyResume(window.localStorage.getItem(ACADEMY_RESUME_KEY)), true);
+    const raw = window.localStorage.getItem(ACADEMY_RESUME_KEY);
+    // Preserve a newer in-memory visit when an older queued event is delivered.
+    if (!snapshot.storageAvailable && failedWriteBaseline !== undefined && raw === failedWriteBaseline) return;
+    failedWriteBaseline = undefined;
+    updateSnapshot(parseAcademyResume(raw), true);
   } catch {
     updateSnapshot(snapshot.lastVisitedId, false);
   }
@@ -51,10 +56,15 @@ function subscribe(listener: () => void) {
 function recordVisit(id: string) {
   if (!isReadingLessonId(id)) return;
   initialized = true;
+  let observedRaw: string | null | undefined;
   try {
-    window.localStorage.setItem(ACADEMY_RESUME_KEY, id);
+    const storage = window.localStorage;
+    observedRaw = storage.getItem(ACADEMY_RESUME_KEY);
+    storage.setItem(ACADEMY_RESUME_KEY, id);
+    failedWriteBaseline = undefined;
     updateSnapshot(id, true);
   } catch {
+    if (observedRaw !== undefined) failedWriteBaseline = observedRaw;
     updateSnapshot(id, false);
   }
 }

@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
@@ -8,8 +9,15 @@ import { SelectionHighlight } from './selection-highlight';
 import { AcademyResultLink } from './academy-result-link';
 import { AcademyListRestore } from './academy-list-restore';
 import { academyListReturnTarget, getAcademyReturnTarget } from '@/lib/academy-return';
+import { externalHistoryData } from '@/lib/history-state';
 import './academy-progress.css';
 import styles from './academy-rows.module.css';
+
+function AcademyUrlRestore({ restore }: { restore: () => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => { restore(); }, [query, restore]);
+  return null;
+}
 
 export function AcademyLibrary() {
   const [query, setQuery] = useState('');
@@ -17,26 +25,35 @@ export function AcademyLibrary() {
   const [initialized, setInitialized] = useState(false);
   const filters = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const lastWrittenUrl = useRef<string | null>(null);
   const { readIds, storageAvailable } = useReadingProgress();
   const readCount = readIds.length;
   const returnTo = academyListReturnTarget({ q: query, category });
+  const restore = useCallback(() => {
+    const target = getAcademyReturnTarget(`${window.location.pathname}${window.location.search}`);
+    const params = new URLSearchParams(target.split('?')[1]);
+    setQuery(params.get('q') || '');
+    setCategory(params.get('category') || '전체');
+  }, []);
+  const restoreNavigation = useCallback(() => {
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    // Ignore our router echo while a newer local input edit is being committed.
+    if (currentUrl !== lastWrittenUrl.current) restore();
+  }, [restore]);
   useEffect(() => {
-    const restore = () => {
-      const target = getAcademyReturnTarget(`${window.location.pathname}${window.location.search}`);
-      const params = new URLSearchParams(target.split('?')[1]);
-      setQuery(params.get('q') || '');
-      setCategory(params.get('category') || '전체');
-    };
     restore();
     setInitialized(true);
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, []);
+  }, [restore]);
   useEffect(() => {
-    if (initialized) window.history.replaceState(window.history.state, '', `${returnTo}${window.location.hash}`);
+    if (!initialized) return;
+    lastWrittenUrl.current = `${returnTo}${window.location.hash}`;
+    window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
   }, [returnTo, initialized]);
   const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, ...lesson.points, lesson.summary].join(' '), query));
   return <section className="academy-curriculum" aria-labelledby="curriculum-title">
+    <Suspense fallback={null}><AcademyUrlRestore restore={restoreNavigation} /></Suspense>
     <div className="section-heading"><div><p className="eyebrow">THE LEARNING PATH</p><h2 id="curriculum-title" tabIndex={-1}>하나씩 차근차근</h2></div><p>01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.</p></div>
     <div className="academy-reading-progress">
       <div className="academy-reading-summary">

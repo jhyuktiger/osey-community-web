@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Check } from 'lucide-react';
 import { SelectionHighlight } from './selection-highlight';
 import styles from './staking-panel.module.css';
@@ -18,16 +19,22 @@ function readPeriod() {
   return periods.find(period => String(period.days) === value)?.days ?? 0;
 }
 
+function StakingUrlRestore({ restore }: { restore: () => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => { restore(); }, [query, restore]);
+  return null;
+}
+
 export function StakingPanel() {
   const [days, setDays] = useState(0);
   const choices = useRef<HTMLFieldSetElement>(null);
+  const restore = useCallback(() => setDays(readPeriod()), []);
 
   useEffect(() => {
-    const restore = () => setDays(readPeriod());
     restore();
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, []);
+  }, [restore]);
 
   function choosePeriod(value: number) {
     setDays(value);
@@ -39,6 +46,7 @@ export function StakingPanel() {
   const chosen = periods.find(period => period.days === days) || periods[0];
 
   return <section className="staking-selection section" aria-labelledby="staking-selection-title">
+    <Suspense fallback={null}><StakingUrlRestore restore={restore} /></Suspense>
     <div className="participation-section-head"><div><p className="eyebrow">기간별 기준</p><h2 id="staking-selection-title">기간을 고르면 배수를 확인할 수 있어요</h2></div></div>
     <p id="staking-m-definition" className={styles.definition}>M은 발표자료에서 조정 가능한 기준 비율입니다. 아래 숫자는 M에 적용하는 배수입니다.</p>
     <fieldset ref={choices} className="staking-periods selection-group" aria-describedby="staking-m-definition staking-period-help">

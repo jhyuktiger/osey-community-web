@@ -1,0 +1,242 @@
+{
+  "reviewedBase": "29f4e84",
+  "branch": "feat/odyssey-osey-community-mvp",
+  "checkedAt": "2026-10-15T08:19:31.792Z",
+  "status": "PASS",
+  "unitTests": {
+    "command": "npm test",
+    "passed": 70,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "productionBuild": {
+    "status": "PASS",
+    "staticGeneration": "40/40",
+    "independentCleanInstallBuild": "PASS"
+  },
+  "browserVerification": {
+    "scripts": 23,
+    "passedGroups": 179,
+    "runs": [
+      {
+        "file": "verify-academy-entry.mjs",
+        "status": "PASS",
+        "passedGroups": 5,
+        "report": "test-results/full-code-review/academy-entry-atomic/results.json",
+        "previousRun": {
+          "status": "FAIL",
+          "report": "test-results/full-code-review/verified/academy-entry/results.json"
+        },
+        "note": "Test-only atomic resize measurements corrected; all original thresholds retained; full five-group script rerun passed."
+      },
+      {
+        "file": "verify-academy-resume.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 35195,
+        "passedGroups": 12,
+        "report": "test-results/full-code-review/verified/academy-resume/"
+      },
+      {
+        "file": "verify-academy-return.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 14596,
+        "passedGroups": 11,
+        "report": "test-results/full-code-review/verified/academy-return/"
+      },
+      {
+        "file": "verify-academy-row-clarity.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 10038,
+        "passedGroups": 5,
+        "report": "test-results/full-code-review/verified/academy-row-clarity/"
+      },
+      {
+        "file": "verify-browser.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 40759,
+        "passedGroups": 10,
+        "report": "test-results/full-code-review/verified/browser/"
+      },
+      {
+        "file": "verify-deployment.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 263,
+        "passedGroups": 6,
+        "report": "test-results/full-code-review/verified/deployment/"
+      },
+      {
+        "file": "verify-enhancements.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 33224,
+        "passedGroups": 7,
+        "report": "test-results/full-code-review/verified/enhancements/"
+      },
+      {
+        "file": "verify-focus-recovery.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 7303,
+        "passedGroups": 8,
+        "report": "test-results/full-code-review/verified/focus-recovery/"
+      },
+      {
+        "file": "verify-guide-bookmarks.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 13040,
+        "passedGroups": 8,
+        "report": "test-results/full-code-review/verified/guide-bookmarks/"
+      },
+      {
+        "file": "verify-guide-recovery.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 15307,
+        "passedGroups": 7,
+        "report": "test-results/full-code-review/verified/guide-recovery/"
+      },
+      {
+        "file": "verify-guide-return.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 14428,
+        "passedGroups": 12,
+        "report": "test-results/full-code-review/verified/guide-return/"
+      },
+      {
+        "file": "verify-home-recent-learning.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 19731,
+        "passedGroups": 8,
+        "report": "test-results/full-code-review/verified/home-recent-learning/"
+      },
+      {
+        "file": "verify-home-search.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 26189,
+        "passedGroups": 10,
+        "report": "test-results/full-code-review/verified/home-search/"
+      },
+      {
+        "file": "verify-journey.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 12485,
+        "passedGroups": 6,
+        "report": "test-results/full-code-review/verified/journey/"
+      },
+      {
+        "file": "verify-mobile-guide-filters.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 12779,
+        "passedGroups": 8,
+        "report": "test-results/full-code-review/verified/mobile-guide-filters/"
+      },
+      {
+        "file": "verify-mobile-menu.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 3923,
+        "passedGroups": 6,
+        "report": "test-results/full-code-review/verified/mobile-menu/"
+      },
+      {
+        "file": "verify-mobile-node-comparison.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 18098,
+        "passedGroups": 11,
+        "report": "test-results/full-code-review/verified/mobile-node-comparison/"
+      },
+      {
+        "file": "verify-navigation-clarity.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 13873,
+        "passedGroups": 9,
+        "report": "test-results/full-code-review/verified/navigation-clarity/"
+      },
+      {
+        "file": "verify-participation-url.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 5921,
+        "passedGroups": 4,
+        "report": "test-results/full-code-review/verified/participation-url/"
+      },
+      {
+        "file": "verify-reading-progress.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 8287,
+        "passedGroups": 4,
+        "report": "test-results/full-code-review/verified/reading-progress/"
+      },
+      {
+        "file": "verify-refero.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 42373,
+        "passedGroups": 8,
+        "report": "test-results/full-code-review/verified/refero/"
+      },
+      {
+        "file": "verify-resource-lightbox.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 16546,
+        "passedGroups": 8,
+        "report": "test-results/full-code-review/verified/resource-lightbox/"
+      },
+      {
+        "file": "verify-terms-readability.mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "durationMs": 17488,
+        "passedGroups": 6,
+        "report": "test-results/full-code-review/verified/terms-readability/"
+      }
+    ],
+    "rawFullRun": "test-results/full-code-review/verified/summary.json"
+  },
+  "knownDependencyVulnerabilities": 0,
+  "publicPreview": {
+    "base": "https://worlds-whose-dash-amy.trycloudflare.com",
+    "status": "PASS",
+    "image": {
+      "src": "https://worlds-whose-dash-amy.trycloudflare.com/_next/image?url=%2Fbrand%2Fosey-white-shirt-front.webp&w=3840&q=75",
+      "width": 480,
+      "height": 639,
+      "fit": "contain"
+    },
+    "mobileOrder": {
+      "title": 183,
+      "actions": 399.09375,
+      "search": 477.09375,
+      "academy": 643.09375
+    },
+    "runtimeErrors": [],
+    "checkedAt": "2026-10-15T08:15:12.064Z"
+  },
+  "preserved": [
+    "public assets",
+    "src/data content",
+    "Next configuration",
+    "package-lock.json",
+    "approved OSEY white-shirt portrait"
+  ],
+  "limitations": [
+    "Physical iPhone/Safari/VoiceOver not verified",
+    "External Linux hosting, TLS and DNS not deployed",
+    "Official authentication and financial APIs remain intentionally unconnected"
+  ]
+}

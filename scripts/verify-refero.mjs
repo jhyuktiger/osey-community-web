@@ -15,7 +15,8 @@ const originals = {
   'public/sources/account-guide.pdf': 'd3343e65d364aeecb6a040961d888dfcfa5f9cebca9131af3f46fdc3a1c5f5c3',
   'src/data/guides.json': '100ce29f51bfd672c1ef865cff1ce2793ee8a896e775dad33b9fea5027298b49',
   'src/data/faqs.json': '7c2ae6b6ea3cb886c3d876db0f756a8efdb217c50f32e656baeb7dbf943a3473',
-  'src/data/academy.ts': 'ee29da2926821fd4a0d911e50baebd1900b304b46e9d242850dc51f3f3ec77bb',
+  // Approved terminology baseline from 4f1b332: the two 자유형 replacements only.
+  'src/data/academy.ts': '9a84873534871c3321d27f9c974d09f08d24e335bd99b20d699ff3beb999eb6f',
 };
 const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });

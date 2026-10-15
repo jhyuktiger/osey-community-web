@@ -54,6 +54,7 @@ function harness(initial: string | null = null) {
     },
     blockRead() { blockedRead = true; },
     blockWrite() { blockedWrite = true; },
+    allowWrite() { blockedWrite = false; },
     remount() { unsubscribe(); unsubscribe = subscribe(() => {}); },
   };
 }
@@ -118,4 +119,43 @@ test('failed writes keep the new check through same-tab navigation', () => {
   assert.deepEqual(page.state().readIds, ['01', '02']);
   assert.equal(page.state().storageAvailable, false);
   assert.equal(page.stored(), '["01"]');
+});
+
+test('unchanged queued storage events cannot erase failed-write reading checks or their undo', () => {
+  const page = harness('["01"]');
+  page.blockWrite();
+  page.state().toggleRead('02');
+  page.event('["01"]');
+  assert.deepEqual(page.state().readIds, ['01', '02']);
+  assert.equal(page.state().storageAvailable, false);
+  page.state().toggleRead('01');
+  page.event(null, null);
+  page.remount();
+  assert.deepEqual(page.state().readIds, ['02']);
+  assert.equal(page.state().storageAvailable, false);
+  assert.equal(page.stored(), '["01"]');
+});
+
+test('genuine persisted changes still supersede failed-write reading memory', () => {
+  for (const raw of ['["08"]', null]) {
+    const page = harness('["01"]');
+    page.blockWrite();
+    page.state().toggleRead('02');
+    page.externalWrite(raw);
+    page.event(raw, raw === null ? null : progress.READING_PROGRESS_KEY);
+    assert.deepEqual(page.state().readIds, raw === null ? [] : ['08']);
+    assert.equal(page.state().storageAvailable, true);
+  }
+});
+
+test('a successful retry persists in-memory reading progress after a failed write', () => {
+  const page = harness('["01"]');
+  page.blockWrite();
+  page.state().toggleRead('02');
+  page.event('["01"]');
+  page.allowWrite();
+  page.state().toggleRead('03');
+  assert.deepEqual(page.state().readIds, ['01', '02', '03']);
+  assert.equal(page.state().storageAvailable, true);
+  assert.equal(page.stored(), '["01","02","03"]');
 });

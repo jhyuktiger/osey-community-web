@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Bookmark, LayoutGrid, List, RotateCcw, Search, X } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';
 import { clearedFilter, filterGuides, getFilterRecoveries, type GuideFilters, type RecoverableFilter } from '@/lib/guide-filters';
@@ -11,6 +12,7 @@ import { GuideFiltersPanel } from '@/components/guide-filters-panel';
 import { GuideResultLink } from '@/components/guide-result-link';
 import { GuideListRestore } from '@/components/guide-list-restore';
 import { guideListReturnTarget } from '@/lib/guide-return';
+import { externalHistoryData } from '@/lib/history-state';
 
 type LibraryState = GuideFilters & { view: 'grid' | 'list' };
 const defaults: LibraryState = { q: '', stage: 'all', topic: 'all', sort: 'recommended', recent: false, saved: false, view: 'list' };
@@ -30,6 +32,12 @@ function stateFromUrl(): LibraryState {
   };
 }
 
+function GuideUrlRestore({ restore }: { restore: () => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => { restore(); }, [query, restore]);
+  return null;
+}
+
 export function GuideLibrary() {
   const [state, setState] = useState<LibraryState>(defaults);
   const [initialized, setInitialized] = useState(false);
@@ -37,20 +45,27 @@ export function GuideLibrary() {
   const { savedIds, storageAvailable } = useGuideBookmarks();
   const savedFilterRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const lastWrittenUrl = useRef<string | null>(null);
   const returnTo = guideListReturnTarget(state);
+  const restore = useCallback(() => setState(stateFromUrl()), []);
+  const restoreNavigation = useCallback(() => {
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    // Router echoes from our last write can arrive after the next input edit.
+    if (currentUrl !== lastWrittenUrl.current) restore();
+  }, [restore]);
 
   useEffect(() => {
-    const restore = () => setState(stateFromUrl());
     restore();
     setToday(Date.now());
     setInitialized(true);
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, []);
+  }, [restore]);
 
   useEffect(() => {
     if (!initialized) return;
-    window.history.replaceState(window.history.state, '', `${returnTo}${window.location.hash}`);
+    lastWrittenUrl.current = `${returnTo}${window.location.hash}`;
+    window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
   }, [returnTo, initialized]);
 
   const results = useMemo(() => filterGuides(guides, state, today, savedIds), [state, today, savedIds]);
@@ -71,9 +86,10 @@ export function GuideLibrary() {
   };
 
   return <section className="library" aria-label="가이드 검색과 자료실">
+    <Suspense fallback={null}><GuideUrlRestore restore={restoreNavigation} /></Suspense>
     <div className="library-search">
       <label htmlFor="guide-search">어떤 내용이 궁금한가요?</label>
-      <div className="library-search-field"><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => change({ q: '' })} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
+      <div className="library-search-field"><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => { searchRef.current?.focus({ preventScroll: true }); change({ q: '' }); }} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
       <p>제목과 본문, 표까지 검색합니다. 오디세이·Odyssey·ODS를 함께 찾을 수 있어요.</p>
     </div>
     <div className="library-layout">

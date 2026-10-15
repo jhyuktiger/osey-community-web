@@ -15,6 +15,8 @@ const icons = { '페이지': Compass, '가이드': BookOpen, Academy: Graduation
 
 export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const resultsArea = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -28,6 +30,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
 
   function showSearch(initialQuery = '') {
     if (!dialog.current || typeof dialog.current.showModal !== 'function') return false;
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     onOpen();
     setQuery(initialQuery);
     setActive(0);
@@ -75,8 +78,16 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   }, [active, open, selected?.id]);
 
   return <>
-    <button type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={() => showSearch()}><Search size={19} aria-hidden="true" /></button>
-    <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onClose={() => setOpen(false)} onKeyDown={event => {
+    <button ref={toggle} type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={() => showSearch()}><Search size={19} aria-hidden="true" /></button>
+    <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onClose={() => {
+      setOpen(false);
+      const active = document.activeElement;
+      const previous = opener.current;
+      // Opening search closes mobile navigation, which can remove its native return target.
+      // Keep any destination focus already set during navigation.
+      if ((!previous?.isConnected || !previous.getClientRects().length) && (active === document.body || dialog.current?.contains(active))) toggle.current?.focus({ preventScroll: true });
+      opener.current = null;
+    }} onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); closeSearch(); return; }
       if (event.key !== 'Tab') return;
       const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href]:not([tabindex="-1"])');
