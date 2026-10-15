@@ -46,12 +46,12 @@ async function external(target, source, raw) {
   await target.waitForFunction(previous => window.__guideBookmarkRegression.observed.length > previous, previous);
 }
 async function returnToLibrary(page) {
-  await page.locator('.guide-breadcrumb a[href="/guides"]').click();
-  await page.waitForURL(`${base}/guides`);
+  await page.locator('.guide-breadcrumb a').click();
+  await page.waitForURL(url => url.pathname === '/guides');
 }
 async function openWalletGuide(page) {
-  await page.locator('.library-results h3 a[href="/guides/wallet-check"]').click();
-  await page.waitForURL(`${base}/guides/wallet-check`);
+  await page.locator('.library-results h3 a').filter({ hasText: title }).click();
+  await page.waitForURL(url => url.pathname === '/guides/wallet-check');
 }
 
 try {

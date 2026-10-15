@@ -111,7 +111,7 @@ try {
     await page.evaluate(() => { clipboardFixture.mode = 'pending'; }); await button.click();
     assert.equal(await manual.count(), 0);
     await page.locator('.guide-bottom a[href="/guides"]').click(); await page.waitForURL(`${base}/guides`);
-    await page.locator('a[href="/guides/oneai-overview"]').first().click(); await page.waitForURL(`${base}/guides/oneai-overview`);
+    await page.locator('[data-guide-id="oneai-overview"] h3 a').click(); await page.waitForURL(url => url.pathname === '/guides/oneai-overview');
     await page.evaluate(() => clipboardFixture.resolve());
     assert.equal(await page.locator('.share-control').first().locator('button').getAttribute('data-copy-status'), 'idle');
   });

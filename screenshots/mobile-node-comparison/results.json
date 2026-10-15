@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "name": "without JavaScript the mobile comparison retains all nine sourced conditions",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile selection becomes compact and both default node values fit at 320 and 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile shows computed differences first and can reveal every sourced condition",
+      "status": "PASS"
+    },
+    {
+      "name": "all four node columns retain every label and source value in canonical order",
+      "status": "PASS"
+    },
+    {
+      "name": "single and empty selections avoid a misleading zero-difference summary and preserve history",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard comparison jump moves focus and controls retain 44px targets",
+      "status": "PASS"
+    },
+    {
+      "name": "resizing hidden mobile node jump link preserves keyboard focus on the comparison heading",
+      "status": "PASS"
+    },
+    {
+      "name": "resizing hidden mobile node condition toggle preserves keyboard focus on the comparison heading",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile table keeps item labels and node headers aligned while scrolling both axes",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop keeps all nine conditions and mobile layouts pass light/dark accessibility",
+      "status": "PASS"
+    },
+    {
+      "name": "reduced motion keeps node state feedback instant",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

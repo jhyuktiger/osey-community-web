@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
+const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/mobile-guide-filters');
+const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+const page = await context.newPage();
+const errors = [];
+const results = [];
+let failures = 0;
+page.on('pageerror', error => errors.push(error.message));
+page.setDefaultTimeout(5000);
+await fs.mkdir(output, { recursive: true });
+
+async function check(name, run) {
+  if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
+  try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
+  catch (error) { failures++; results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); }
+}
+async function goto(route = '/guides') {
+  assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200);
+}
+const toggle = () => page.getByRole('button', { name: /^필터,/ });
+const panel = () => page.locator('#guide-filter-panel');
+
+try {
+  await check('mobile filter disclosure starts collapsed and brings results before the long filter controls', async () => {
+    for (const width of [320, 390, 768, 900]) {
+      await page.setViewportSize({ width, height: 844 });
+      await goto();
+      assert.equal(await toggle().count(), 1, `${width}px needs one filter disclosure button`);
+      assert.equal(await toggle().getAttribute('aria-expanded'), 'false');
+      assert.equal(await toggle().getAttribute('aria-controls'), 'guide-filter-panel');
+      assert.equal(await panel().isVisible(), false);
+      assert.equal(await page.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible(), false);
+      assert.equal(await page.locator('.library-guide').count(), 19);
+      const bounds = await toggle().boundingBox();
+      assert.ok(bounds.height >= 44, `${width}px disclosure target needs at least 44px height`);
+      const results = await page.locator('.library-results-area').boundingBox();
+      assert.ok(results.y - (bounds.y + bounds.height) < 90, `${width}px results follow the collapsed disclosure`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}px must not overflow`);
+    }
+  });
+
+  await check('keyboard opening reveals filters and result action collapses them with visible result focus', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await goto('/guides?view=grid');
+    await toggle().focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await toggle().getAttribute('aria-expanded'), 'true');
+    assert.ok(await panel().isVisible());
+    assert.ok(await page.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible());
+    await panel().getByRole('group', { name: '학습 단계', exact: true }).getByRole('button', { name: '처음 시작', exact: true }).click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get('stage') === 'start');
+    assert.equal(await toggle().getAttribute('aria-expanded'), 'true', 'choosing a filter keeps controls available');
+    const resultCount = await page.locator('.library-guide').count();
+    const seeResults = panel().getByRole('button', { name: `결과 ${resultCount}개 보기`, exact: true });
+    assert.ok((await seeResults.boundingBox()).height >= 44);
+    await seeResults.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await toggle().getAttribute('aria-expanded'), 'false');
+    assert.equal(await panel().isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-results-count');
+    const resultBounds = await page.locator('#guide-results-count').boundingBox();
+    assert.ok(resultBounds.y >= 0 && resultBounds.y < 844, 'result count is scrolled into view');
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'grid');
+    await toggle().click();
+    assert.equal(await panel().getByRole('group', { name: '학습 단계', exact: true }).getByRole('button', { name: '처음 시작', exact: true }).getAttribute('aria-pressed'), 'true');
+  });
+
+  await check('filter count represents stage topic recent and saved without counting search or sorting', async () => {
+    await goto('/guides?q=node&sort=title&view=grid');
+    assert.match(await toggle().getAttribute('aria-label'), /0개 선택/);
+    await goto('/guides?q=node&stage=start&topic=nodes&recent=1&saved=1&sort=title&view=grid');
+    assert.match(await toggle().getAttribute('aria-label'), /4개 선택/);
+    assert.equal(await panel().isVisible(), false);
+    assert.ok(await page.locator('.library-context').isVisible(), 'selected conditions stay visible outside the collapsed controls');
+    await toggle().click();
+    await panel().getByRole('button', { name: '초기화', exact: true }).click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get('stage') === null);
+    assert.match(await toggle().getAttribute('aria-label'), /0개 선택/);
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'grid');
+  });
+
+  await check('breakpoint changes keep desktop filters visible and recover focus before mobile controls hide', async () => {
+    await page.setViewportSize({ width: 900, height: 844 });
+    await goto();
+    await toggle().focus();
+    await page.setViewportSize({ width: 901, height: 844 });
+    await page.waitForFunction(() => document.querySelector('#guide-filter-toggle')?.getAttribute('aria-expanded') === 'true');
+    assert.equal(await toggle().isVisible(), false);
+    assert.ok(await panel().isVisible());
+    assert.ok(await page.evaluate(() => document.querySelector('#guide-filter-panel')?.contains(document.activeElement)));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).display === 'none'), false);
+    await page.getByRole('button', { name: '저장한 가이드만', exact: true }).focus();
+    await page.setViewportSize({ width: 900, height: 844 });
+    await page.waitForFunction(() => document.activeElement?.id === 'guide-filter-toggle');
+    assert.equal(await toggle().getAttribute('aria-expanded'), 'false');
+    assert.equal(await panel().isVisible(), false);
+    await page.setViewportSize({ width: 1440, height: 1080 });
+    assert.ok(await panel().isVisible());
+    assert.equal(await toggle().isVisible(), false);
+    assert.equal(await panel().getByRole('button', { name: /^결과 \d+개 보기$/ }).isVisible(), false);
+  });
+
+  await check('removing the last saved result on collapsed mobile returns focus to the visible filter toggle', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await goto('/guides/node-basics');
+    await page.evaluate(() => localStorage.removeItem('odyssey-osey-saved-guides-v1'));
+    await goto('/guides/node-basics');
+    await page.locator('[data-guide-bookmark="node-basics"]').click();
+    await goto('/guides?saved=1');
+    assert.equal(await panel().isVisible(), false);
+    assert.equal(await page.locator('.library-guide').count(), 1);
+    await page.locator('[data-guide-bookmark="node-basics"]').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('.library-guide').count(), 0);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-filter-toggle');
+  });
+
+  await check('without JavaScript mobile filters remain accessible in the server rendered page', async () => {
+    const fallbackContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    try {
+      const fallback = await fallbackContext.newPage();
+      assert.equal((await fallback.goto(`${base}/guides`, { waitUntil: 'networkidle' })).status(), 200);
+      assert.ok(await fallback.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible());
+      assert.ok(await fallback.getByRole('group', { name: '학습 단계', exact: true }).isVisible());
+      assert.equal(await fallback.locator('#guide-filter-toggle').isVisible(), false, 'inert enhancement controls are not offered without JavaScript');
+    } finally { await fallbackContext.close(); }
+  });
+
+  await check('mobile and desktop disclosures stay accessible in light and dark themes', async () => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 1080 });
+      for (const theme of ['light', 'dark']) {
+        await goto('/guides?stage=start&topic=nodes');
+        await page.evaluate(theme => {
+          localStorage.setItem('odyssey-concept-theme', theme);
+          document.documentElement.dataset.theme = theme;
+        }, theme);
+        await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}/${theme}`);
+        const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        assert.deepEqual(audit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })), [], `${width}/${theme}`);
+        await page.screenshot({ path: path.join(output, `guide-filters-${theme}-${width}.png`), fullPage: true });
+        if (width === 390) {
+          const durations = await toggle().evaluate(item => getComputedStyle(item).transitionDuration.split(',').map(value => parseFloat(value) * (value.trim().endsWith('ms') ? 1 : 1000)));
+          assert.ok(durations.every(duration => duration <= 1), 'reduced motion makes the disclosure state immediate');
+          await toggle().click();
+          const expandedAudit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+          assert.deepEqual(expandedAudit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })), [], `${width}/${theme}/expanded`);
+          await page.screenshot({ path: path.join(output, `guide-filters-${theme}-${width}-expanded.png`), fullPage: true });
+        }
+      }
+    }
+  });
+
+  await check('filter disclosure has no runtime errors', async () => { assert.deepEqual(errors, []); });
+} finally {
+  await browser.close();
+  await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({ results, errors }, null, 2) + '\n');
+  if (failures) process.exitCode = 1;
+}

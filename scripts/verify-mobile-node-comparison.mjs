@@ -1,0 +1,192 @@
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
+const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/mobile-node-comparison');
+const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 1080 }, reducedMotion: 'reduce' });
+const page = await context.newPage();
+const results = [], errors = [];
+page.on('pageerror', error => errors.push(error.message));
+page.setDefaultTimeout(5000);
+await fs.mkdir(output, { recursive: true });
+async function goto(route = '/nodes') {
+  assert.equal((await page.goto(`${base}${route}`, { waitUntil: 'networkidle' })).status(), 200);
+}
+async function settled() {
+  await page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {})));
+  });
+}
+async function check(name, run) {
+  if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
+  try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
+  catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
+}
+const visibleRows = () => page.locator('.node-comparison-table tbody tr:visible');
+const fullToggle = () => page.getByRole('button', { name: '전체 9항목 보기', exact: true });
+try {
+  await check('without JavaScript the mobile comparison retains all nine sourced conditions', async () => {
+    const noScript = await browser.newContext({ viewport: { width: 320, height: 1080 }, javaScriptEnabled: false });
+    try {
+      const plain = await noScript.newPage();
+      assert.equal((await plain.goto(`${base}/nodes`, { waitUntil: 'networkidle' })).status(), 200);
+      assert.equal(await plain.locator('.node-comparison-table tbody tr:visible').count(), 9);
+      assert.equal(await plain.locator('.node-comparison-table tbody td:visible').count(), 18);
+      assert.equal(await plain.locator('.node-comparison-summary').isVisible(), false);
+      assert.match(await plain.locator('.node-comparison-table caption').innerText(), /전체 9항목 표시/);
+      assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+    } finally { await noScript.close(); }
+  });
+  await check('mobile selection becomes compact and both default node values fit at 320 and 390px', async () => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 1080 }); await goto();
+      const cards = await page.locator('.node-options').boundingBox();
+      assert.ok(cards.height <= 490, `${width}px selection grid is ${cards.height}px high`);
+      const box = await page.locator('.node-comparison-scroll').boundingBox();
+      const row = visibleRows().first();
+      const label = await row.locator('th').boundingBox();
+      const second = await row.locator('td').nth(1).boundingBox();
+      assert.ok(label.width <= 108, `${width}px item label takes ${label.width}px`);
+      assert.ok(second.x + second.width <= box.x + box.width + 1, `${width}px second node value is off screen`);
+    }
+  });
+  await check('mobile shows computed differences first and can reveal every sourced condition', async () => {
+    await page.setViewportSize({ width: 390, height: 1080 }); await goto();
+    assert.deepEqual(await visibleRows().locator('th').allTextContents(), ['자료상 가격', '한정 발행 수량', 'OneAI 구독 제공 기간']);
+    assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 6항목/);
+    await fullToggle().click(); assert.equal(await visibleRows().count(), 9);
+    await page.getByRole('button', { name: '차이만 보기', exact: true }).click();
+    await page.getByRole('button', { name: '전체 비교', exact: true }).click();
+    assert.equal(await visibleRows().count(), 6);
+    assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 3항목/);
+    await fullToggle().click(); assert.equal(await visibleRows().count(), 9);
+  });
+  await check('all four node columns retain every label and source value in canonical order', async () => {
+    await goto('/nodes?nodes=explorer,warrior,sage,captain'); await fullToggle().click();
+    assert.deepEqual(await page.locator('.node-comparison-table thead th small').allTextContents(), ['Explorer', 'Warrior', 'Sage', 'Captain']);
+    const expected = [
+      ['자료상 가격', '1,000 U', '5,000 U', '10,000 U', '30,000 U'],
+      ['한정 발행 수량', '10,000개', '1,000개', '300개', '100개'],
+      ['Odyssey 기본 컴퓨팅 파워', '제공 표기', '제공 표기', '제공 표기', '제공 표기'],
+      ['Odyssey 컴퓨팅 파워 인센티브', '25%', '25%', '25%', '25%'],
+      ['BOT 클라우드 컴퓨팅 파워 권익', '25%', '25%', '25%', '25%'],
+      ['거래 수수료 배당 가중치', '100%', '100%', '150%', '200%'],
+      ['Odyssey DAO 생태계 분배', '항목 미기재', '항목 미기재', '제공 표기', '제공 표기'],
+      ['OneAI 구독 제공 기간', '1개월', '6개월', '12개월', '36개월'],
+      ['자료상 주식 인센티브', '100% 상당', '100% 상당', '150% 상당', '200% 상당'],
+    ];
+    assert.deepEqual(await page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.children, cell => cell.textContent))), expected);
+    assert.ok(await page.getByRole('button', { name: '공식 노드 서비스 연결 준비 중', exact: true }).isDisabled());
+  });
+  await check('single and empty selections avoid a misleading zero-difference summary and preserve history', async () => {
+    await goto('/nodes?nodes=explorer,invalid');
+    assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
+    assert.equal(await visibleRows().count(), 9);
+    assert.equal(await fullToggle().count(), 0);
+    assert.match(await page.locator('.node-comparison-summary').innerText(), /1종 선택/);
+    await page.getByRole('button', { name: '전체 비교', exact: true }).click();
+    assert.equal(new URL(page.url()).searchParams.get('nodes'), 'explorer,warrior,sage,captain');
+    await page.getByRole('button', { name: '선택 지우기', exact: true }).click();
+    assert.equal(new URL(page.url()).searchParams.get('nodes'), '');
+    assert.ok(await page.getByText('비교할 노드를 선택해 주세요.', { exact: true }).isVisible());
+    await page.goBack(); assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 4);
+    await page.goBack(); assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
+    assert.equal(await visibleRows().count(), 9);
+    await goto('/nodes?nodes=');
+    await page.getByRole('button', { name: '탐험가·전사 비교하기', exact: true }).click();
+    assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 2);
+  });
+  await check('keyboard comparison jump moves focus and controls retain 44px targets', async () => {
+    await goto();
+    const jump = page.getByRole('link', { name: '선택한 2종 비교 보기', exact: true });
+    assert.ok((await jump.boundingBox()).height >= 44);
+    await jump.focus(); await page.keyboard.press('Enter');
+    assert.ok(await page.locator('#node-comparison-title').evaluate(item => item === document.activeElement));
+    const heading = await page.locator('#node-comparison-title').boundingBox();
+    assert.ok(heading.y >= 73 && heading.y < 500, `comparison heading y=${heading.y}`);
+    const toggle = fullToggle();
+    assert.ok((await toggle.boundingBox()).height >= 44);
+    await toggle.focus(); await page.keyboard.press('Enter');
+    assert.equal(await visibleRows().count(), 9);
+    const checkbox = page.getByRole('checkbox', { name: '전사 Warrior 비교 선택', exact: true });
+    await checkbox.focus(); await page.keyboard.press('Space');
+    assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
+  });
+  for (const [name, selector] of [['jump link', '.node-comparison-jump'], ['condition toggle', '.node-comparison-summary button']]) {
+    await check(`resizing hidden mobile node ${name} preserves keyboard focus on the comparison heading`, async () => {
+      for (const width of [761, 901]) {
+        await page.setViewportSize({ width: 390, height: 1080 }); await goto();
+        await page.locator(selector).focus();
+        await page.setViewportSize({ width, height: 1080 });
+        await settled();
+        assert.equal(await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName), 'node-comparison-title', `${selector} at ${width}px lost focus`);
+        await page.waitForFunction(() => {
+          const heading = document.querySelector('#node-comparison-title').getBoundingClientRect();
+          const header = document.querySelector('.site-header').getBoundingClientRect();
+          return heading.y >= header.bottom - 1 && heading.bottom <= innerHeight + 1;
+        });
+        const heading = await page.locator('#node-comparison-title').boundingBox();
+        const header = await page.locator('.site-header').boundingBox();
+        assert.ok(heading.y >= header.y + header.height - 1 && heading.y + heading.height <= 1081, `${selector} at ${width}px leaves the focused heading outside the viewport`);
+        await page.setViewportSize({ width: 390, height: 1080 });
+        const stable = page.getByRole('button', { name: '전체 비교', exact: true });
+        await stable.focus(); await page.setViewportSize({ width, height: 1080 }); await settled();
+        assert.ok(await stable.evaluate(item => item === document.activeElement), 'visible controls must keep their own focus');
+      }
+    });
+  }
+  await check('mobile table keeps item labels and node headers aligned while scrolling both axes', async () => {
+    await page.setViewportSize({ width: 390, height: 1080 });
+    await goto('/nodes?nodes=explorer,warrior,sage,captain'); await fullToggle().click();
+    const region = page.locator('.node-comparison-scroll'); await region.scrollIntoViewIfNeeded();
+    const start = await region.evaluate(item => {
+      const label = item.querySelector('tbody th').getBoundingClientRect();
+      return { x: label.x, width: item.clientWidth, scrollWidth: item.scrollWidth, height: item.clientHeight, scrollHeight: item.scrollHeight };
+    });
+    assert.ok(start.scrollWidth > start.width); assert.ok(start.scrollHeight > start.height);
+    await region.focus(); await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => document.querySelector('.node-comparison-scroll').scrollLeft > 0);
+    await region.evaluate(item => { item.scrollLeft = item.scrollWidth; item.scrollTop = 180; });
+    const end = await region.evaluate(item => {
+      const box = item.getBoundingClientRect(), header = item.querySelector('thead th').getBoundingClientRect();
+      const label = item.querySelector('tbody th').getBoundingClientRect();
+      const lastHeader = item.querySelector('thead th:last-child').getBoundingClientRect();
+      const lastCell = item.querySelector('tbody td:last-child').getBoundingClientRect();
+      return { x: label.x, top: header.y - box.y, align: lastHeader.x - lastCell.x, right: lastHeader.right, regionRight: box.right };
+    });
+    assert.ok(Math.abs(end.x - start.x) <= 1, `label moved ${end.x - start.x}px`);
+    assert.ok(end.top >= 0 && end.top <= 3, `header offset ${end.top}px`);
+    assert.ok(Math.abs(end.align) <= 1); assert.ok(end.right <= end.regionRight + 1);
+  });
+  await check('desktop keeps all nine conditions and mobile layouts pass light/dark accessibility', async () => {
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 1080 });
+      for (const theme of ['light', 'dark']) {
+        await goto();
+        await page.evaluate(theme => { localStorage.setItem('odyssey-concept-theme', theme); document.documentElement.dataset.theme = theme; }, theme);
+        await settled();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${width}/${theme}`);
+        assert.equal(await visibleRows().count(), width <= 760 ? 3 : 9);
+        assert.equal(await page.locator('.node-comparison-summary').isVisible(), width <= 760);
+        const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        assert.deepEqual(audit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })), [], `${width}/${theme}`);
+        await page.bringToFront(); await settled();
+        await page.locator('.node-selection').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: path.join(output, `nodes-${width}-${theme}.png`), fullPage: true });
+      }
+    }
+    assert.deepEqual(errors, []);
+  });
+  await check('reduced motion keeps node state feedback instant', async () => {
+    await page.setViewportSize({ width: 390, height: 1080 }); await goto();
+    assert.equal(await page.locator('.node-choice').first().evaluate(item => getComputedStyle(item).transitionDuration), '0s');
+  });
+} finally {
+  await browser.close();
+  await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({ results, errors }, null, 2) + '\n');
+}

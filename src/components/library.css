@@ -29,6 +29,7 @@
 .library-results-area { min-width: 0; }
 .library-toolbar { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .library-count { margin: 0; font-size: .9rem; white-space: nowrap; }
+.library-count:focus-visible { outline:2px solid var(--blue); outline-offset:6px; }
 .library-count strong { color: var(--blue); }
 .library-count span { color: var(--muted); font-size: .8rem; }
 .library-result-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

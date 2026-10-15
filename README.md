@@ -32,6 +32,7 @@ npm run test:e2e
 npm run test:enhancements
 npm run test:refero
 npm run test:lucian
+npm run test:mobile-ux
 ```
 
 브라우저 검사에는 Chrome을 사용합니다. 기본 검사는 `screenshots/`, 통합 검색·학습 진행 검사는 `screenshots/community-enhancements/`, 읽기·피드백·자료 미리보기 검사는 `screenshots/refero-refinements/`에 화면과 결과를 저장합니다. `TEST_BASE_URL`과 `TEST_SCREENSHOT_DIR`로 검증 주소와 저장 폴더를 바꿀 수 있습니다. 실제 휴대폰·Safari 검증은 다음 단계입니다.
@@ -41,10 +42,10 @@ npm run test:lucian
 | 영역 | 제공 기능 | 구분 |
 |---|---|---|
 | 홈·소개·시작 | 생태계 역할, 순서별 이동, 프로젝트·OneAI·로드맵 설명 | 실행 가능 |
-| 노드 | 4종 가격·권익, 선택 비교, 전체/해제, URL 복원 | 발표자료 기반 안내 |
+| 노드 | 4종 가격·권익, 선택 비교, 전체/해제, URL 복원, 모바일 차이/전체·항목 고정 비교 | 발표자료 기반 안내 |
 | 스테이킹 | 5개 기간·M 배수 선택, 출금·수수료 조건 가이드 | 발표자료 기반 안내 |
 | OSEY Academy | 8편 학습 요약, 검색·주제, 관련 글, 다음 편, 기기 내 읽음 체크·진행 바·배지 | 영상 공개 준비 중 |
-| 자료실 | 기존 19개 가이드, 한국어·영어 검색, 단계·주제, 정렬, 최근 30일, 목록/카드, 전문·표·출처·본문 목차, 기기 내 북마크·저장 필터·실제 건수 기반 빈 결과 복구 | 실행 가능 |
+| 자료실 | 기존 19개 가이드, 한국어·영어 검색, 단계·주제, 정렬, 최근 30일, 목록/카드, 전문·표·출처·본문 목차, 기기 내 북마크·저장 필터·실제 건수 기반 빈 결과 복구·모바일 필터 접기·읽던 목록 복귀 | 실행 가능 |
 | 커뮤니티·지원 | 기존 20개 FAQ, 검색·분류, 문의 준비 문구 복사 상태, PDF 표지 미리보기·첫 페이지 확대·원문 링크 | 실제 문의 접수 미연동 |
 | 대시보드 | 계정·노드·ODS·추천·팀·활동·지원 화면 구조 | DEMO / 미조회 |
 | 공통 | 53개 콘텐츠 통합 검색(⌘/Ctrl+K), 모바일 메뉴, 공유, 다크 테마, 키보드 포커스, 페이지 메타데이터 | 실행 가능 |
@@ -86,6 +87,7 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 11. [PDF 표지 출처·원본 보존 및 재생성](docs/resource-preview-provenance.md)
 12. [통합 검색·Academy 이어 읽기·출처 보완](docs/12-search-resume-and-source-corrections.md)
 13. [Lucian 북마크·자료 확대·검색 복구 구현 및 화면](docs/13-lucian-reader-conveniences.md)
+14. [모바일 필터·자료실 복귀·노드 비교 개선](docs/14-mobile-navigation-and-comparison.md)
 
 ## 파일 구조
 

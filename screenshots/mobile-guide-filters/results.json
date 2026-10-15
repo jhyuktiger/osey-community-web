@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "name": "mobile filter disclosure starts collapsed and brings results before the long filter controls",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard opening reveals filters and result action collapses them with visible result focus",
+      "status": "PASS"
+    },
+    {
+      "name": "filter count represents stage topic recent and saved without counting search or sorting",
+      "status": "PASS"
+    },
+    {
+      "name": "breakpoint changes keep desktop filters visible and recover focus before mobile controls hide",
+      "status": "PASS"
+    },
+    {
+      "name": "removing the last saved result on collapsed mobile returns focus to the visible filter toggle",
+      "status": "PASS"
+    },
+    {
+      "name": "without JavaScript mobile filters remain accessible in the server rendered page",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile and desktop disclosures stay accessible in light and dark themes",
+      "status": "PASS"
+    },
+    {
+      "name": "filter disclosure has no runtime errors",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

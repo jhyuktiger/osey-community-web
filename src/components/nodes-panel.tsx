@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Check, ArrowLeftRight } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Check, ArrowDown, ArrowLeftRight } from 'lucide-react';
 import { nodes } from '@/data/content';
 
 type NodeTier = (typeof nodes)[number];
@@ -28,12 +28,61 @@ function readSelected() {
 
 export function NodesPanel() {
   const [selected, setSelected] = useState<string[]>(defaults);
+  const [differencesOnly, setDifferencesOnly] = useState(true);
+  const [enhanced, setEnhanced] = useState(false);
+  const comparisonTitle = useRef<HTMLHeadingElement>(null);
+  const comparisonJump = useRef<HTMLAnchorElement>(null);
+  const comparisonSummary = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const restore = () => setSelected(readSelected());
     restore();
+    setEnhanced(true);
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
+  }, []);
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 760px)');
+    let lastFocused: Element | null = null;
+    let firstFrame: number | undefined;
+    let secondFrame: number | undefined;
+    const cancelScroll = () => {
+      if (firstFrame !== undefined) window.cancelAnimationFrame(firstFrame);
+      if (secondFrame !== undefined) window.cancelAnimationFrame(secondFrame);
+      firstFrame = undefined;
+      secondFrame = undefined;
+    };
+    const rememberFocus = () => {
+      const focused = document.activeElement;
+      lastFocused = focused === comparisonJump.current || comparisonSummary.current?.contains(focused) ? focused : null;
+    };
+    const restoreVisibleFocus = (event: MediaQueryListEvent) => {
+      cancelScroll();
+      if (event.matches) return;
+      // CSS can blur a disappearing control before the media query event arrives.
+      const focused = document.activeElement === document.body ? lastFocused : document.activeElement;
+      if (focused === comparisonJump.current || comparisonSummary.current?.contains(focused)) {
+        comparisonTitle.current?.focus({ preventScroll: true });
+        firstFrame = window.requestAnimationFrame(() => {
+          firstFrame = undefined;
+          secondFrame = window.requestAnimationFrame(() => {
+            secondFrame = undefined;
+            const title = comparisonTitle.current;
+            if (title?.isConnected && !mobile.matches && document.activeElement === title) {
+              title.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            }
+          });
+        });
+      }
+    };
+    document.addEventListener('focusin', rememberFocus);
+    mobile.addEventListener('change', restoreVisibleFocus);
+    return () => {
+      cancelScroll();
+      document.removeEventListener('focusin', rememberFocus);
+      mobile.removeEventListener('change', restoreVisibleFocus);
+    };
   }, []);
 
   function updateSelection(ids: string[]) {
@@ -47,6 +96,11 @@ export function NodesPanel() {
   }
 
   const compared = nodes.filter(node => selected.includes(node.id));
+  const comparisonRows = rows.map(row => ({ ...row, differs: new Set(compared.map(row.value)).size > 1 }));
+  const differenceCount = comparisonRows.filter(row => row.differs).length;
+  const commonCount = rows.length - differenceCount;
+  const canCompareDifferences = compared.length > 1 && differenceCount > 0;
+  const showDifferences = enhanced && canCompareDifferences && differencesOnly;
 
   return <>
     <section className="node-selection" aria-labelledby="node-selection-title">
@@ -65,21 +119,30 @@ export function NodesPanel() {
           <span className="node-issued">한정 발행 {format(node.quantity)}개</span>
         </label>)}
       </div>
+      <a ref={comparisonJump} className="node-comparison-jump" href="#node-comparison-title" onClick={event => {
+        event.preventDefault();
+        comparisonTitle.current?.focus({ preventScroll: true });
+        comparisonTitle.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }}>{compared.length ? `선택한 ${compared.length}종 비교 보기` : '비교표로 이동'}<ArrowDown size={16} aria-hidden="true" /></a>
       <p className="participation-unit-note">U는 원문의 표시 단위입니다. 실제 결제 자산과 환산 기준은 별도 확인이 필요하며, 한정 발행 수량은 현재 판매 잔량이 아닙니다.</p>
     </section>
 
-    <section className="node-comparison section" aria-labelledby="node-comparison-title">
+    <section className={`node-comparison section${enhanced ? ' node-comparison-enhanced' : ''}${showDifferences ? ' node-comparison-differences' : ''}`} aria-labelledby="node-comparison-title">
       <div className="participation-section-head comparison-toolbar">
-        <div><p className="eyebrow"><ArrowLeftRight size={17} aria-hidden="true" /> 선택 비교</p><h2 id="node-comparison-title" aria-live="polite">선택한 노드 {compared.length}종</h2></div>
+        <div><p className="eyebrow"><ArrowLeftRight size={17} aria-hidden="true" /> 선택 비교</p><h2 id="node-comparison-title" ref={comparisonTitle} tabIndex={-1} aria-live="polite">선택한 노드 {compared.length}종</h2></div>
         <div className="comparison-actions"><button type="button" onClick={() => updateSelection(nodes.map(node => node.id))}>전체 비교</button><button type="button" onClick={() => updateSelection([])}>선택 지우기</button></div>
       </div>
       {compared.length ? <>
-        <p className="comparison-scroll-hint">작은 화면에서는 표를 좌우로 움직여 확인하세요.</p>
-        <div className="node-comparison-scroll" role="region" tabIndex={0} aria-label="선택한 노드 권익 비교표, 좌우 스크롤 가능">
-          <table className="node-comparison-table">
-            <caption>V5 발표자료 39쪽에 제시된 노드별 조건</caption>
+        <div ref={comparisonSummary} className="node-comparison-summary">
+          <p role="status">{compared.length === 1 ? '1종 선택 · 전체 9항목을 확인하세요.' : showDifferences ? `차이 ${differenceCount}항목 · 같은 조건 ${commonCount}항목 생략` : `전체 9항목 · 같은 조건 ${commonCount}항목 포함`}</p>
+          {canCompareDifferences && <button type="button" aria-controls="node-comparison-data" aria-expanded={!differencesOnly} onClick={() => setDifferencesOnly(!differencesOnly)}>{differencesOnly ? '전체 9항목 보기' : '차이만 보기'}</button>}
+        </div>
+        <p className="comparison-scroll-hint" id="node-comparison-scroll-help"><span className="node-comparison-desktop-hint">작은 화면에서는 표를 좌우로 움직여 확인하세요.</span><span className="node-comparison-mobile-hint">표가 화면을 넘으면 좌우·위아래로 움직여 확인하세요. 항목과 노드명은 고정됩니다.</span></p>
+        <div className="node-comparison-scroll" role="region" tabIndex={0} aria-label="선택한 노드 권익 비교표" aria-describedby="node-comparison-scroll-help">
+          <table id="node-comparison-data" className="node-comparison-table" style={{ '--node-count': compared.length } as CSSProperties}>
+            <caption>V5 발표자료 39쪽에 제시된 노드별 조건<span className="node-comparison-mobile-hint">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 9항목 보기로 공통 조건도 확인할 수 있습니다.` : '전체 9항목 표시.'}</span></caption>
             <thead><tr><th scope="col">비교 항목</th>{compared.map(node => <th scope="col" key={node.id}>{node.ko}<small>{node.name}</small></th>)}</tr></thead>
-            <tbody>{rows.map(row => <tr key={row.label}><th scope="row">{row.label}</th>{compared.map(node => <td key={node.id}>{row.value(node)}</td>)}</tr>)}</tbody>
+            <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}</th>{compared.map(node => <td key={node.id}>{row.value(node)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </> : <div className="node-comparison-empty"><h3>비교할 노드를 선택해 주세요.</h3><p>위의 유형을 선택하거나 전체 비교를 누르면 가격과 권익을 함께 볼 수 있습니다.</p><button type="button" className="button secondary" onClick={() => updateSelection(defaults)}>탐험가·전사 비교하기</button></div>}
