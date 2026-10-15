@@ -1,18 +1,36 @@
-import { ArrowUpRight } from 'lucide-react';
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Maximize2 } from 'lucide-react';
 import { sourceResources } from '@/data/resources';
 import { ResourcePreviewImage } from './resource-preview-image';
+import { ResourceLightbox } from './resource-lightbox';
 import './resource-previews.css';
 
 export function ResourcePreviews() {
+  const [ready, setReady] = useState(false);
+  const [selected, setSelected] = useState<typeof sourceResources[number] | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    setReady(typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function');
+  }, []);
+
   return <div className="source-preview-list">
-    {sourceResources.map(resource => <a className="source-preview" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-labelledby={`${resource.id}-title ${resource.id}-open`} key={resource.id}>
-      <ResourcePreviewImage src={resource.preview.src} width={resource.preview.width} height={resource.preview.height} title={resource.title} />
+    {sourceResources.map(resource => <article className="source-preview" key={resource.id}>
+      <a className="source-preview-cover-link" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-label={`${resource.title} 원문 열기 · 새 탭에서 열림`}>
+        <ResourcePreviewImage src={resource.preview.src} width={resource.preview.width} height={resource.preview.height} title={resource.title} />
+      </a>
       <div className="source-preview-copy">
         <p className="source-preview-meta"><span>{resource.type} · {resource.source.pageCount}쪽</span><span>{resource.status}</span></p>
         <h4 className="source-preview-title" id={`${resource.id}-title`}>{resource.title}</h4>
         <p className="source-preview-source">출처: {resource.sourceLabel}</p>
-        <span className="source-preview-action" id={`${resource.id}-open`}>원문 열기 <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></span>
+        <div className="source-preview-actions">
+          <a className="source-preview-action" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-labelledby={`${resource.id}-title ${resource.id}-open`}><span id={`${resource.id}-open`}>원문 열기<span className="sr-only"> · 새 탭에서 열림</span></span> <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <button type="button" className="source-preview-enlarge" hidden={!ready} aria-label={`${resource.title} 첫 페이지 크게 보기`} aria-haspopup="dialog" aria-controls="resource-lightbox" aria-expanded={selected?.id === resource.id} onClick={event => { opener.current = event.currentTarget; setSelected(resource); }}><Maximize2 size={15} aria-hidden="true" />크게 보기</button>
+        </div>
       </div>
-    </a>)}
+    </article>)}
+    <ResourceLightbox resource={selected} opener={opener.current} onClose={() => setSelected(null)} />
   </div>;
 }

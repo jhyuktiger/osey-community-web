@@ -145,7 +145,7 @@ try {
       await page.setViewportSize({ width, height: 1080 }); await goto(page, '/support');
       await page.locator('.support-resources').scrollIntoViewIfNeeded();
       for (const [i, resource] of previews.entries()) {
-        const link = page.locator('.source-preview').nth(i), image = link.locator('img');
+        const card = page.locator('.source-preview').nth(i), link = card.locator('.source-preview-action'), image = card.locator('img');
         await image.evaluate(image => image.decode());
         assert.equal(await link.getAttribute('href'), resource.source.href); assert.equal(await link.getAttribute('target'), '_blank');
         assert.match(await link.getAttribute('rel'), /noopener/);

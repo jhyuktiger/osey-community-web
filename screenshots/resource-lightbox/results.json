@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Each supplied resource has a separate first-page control and a direct original PDF link",
+    "status": "PASS"
+  },
+  {
+    "name": "Modal opens from the keyboard, isolates focus, describes the first page and restores its exact opener",
+    "status": "PASS"
+  },
+  {
+    "name": "Both page orientations fit light and dark desktop/mobile viewports without clipping or upscaling",
+    "status": "PASS"
+  },
+  {
+    "name": "Reduced motion disables dialog movement and closing still restores focus and body scroll",
+    "status": "PASS"
+  },
+  {
+    "name": "A failed first-page image keeps an accessible fallback and the original PDF available",
+    "status": "PASS"
+  },
+  {
+    "name": "Navigating away with a preview open releases modal state and body scroll",
+    "status": "PASS"
+  },
+  {
+    "name": "Original documents remain usable without JavaScript",
+    "status": "PASS"
+  },
+  {
+    "name": "Resource preview interactions have no browser runtime errors",
+    "status": "PASS"
+  }
+]

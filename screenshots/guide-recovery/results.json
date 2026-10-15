@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "name": "empty results offer actual single-filter recovery and preserve the other URL conditions",
+      "status": "PASS"
+    },
+    {
+      "name": "unmatched query does not invent recovery counts and reset restores the approved catalog",
+      "status": "PASS"
+    },
+    {
+      "name": "saved filter can recover an empty local collection without losing a typed query",
+      "status": "PASS"
+    },
+    {
+      "name": "saved library supports navigation, filtering and safe keyboard focus when last item is removed",
+      "status": "PASS"
+    },
+    {
+      "name": "URL saved state is validated and browser history restores filters",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile and dark layouts stay accessible with meaningful recovery and bookmarked rows",
+      "status": "PASS"
+    },
+    {
+      "name": "reduced motion suppresses recovery and result entrance animations",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

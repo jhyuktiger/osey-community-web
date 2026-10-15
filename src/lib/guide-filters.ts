@@ -1,0 +1,41 @@
+import type { Guide } from '../data/content.ts';
+import { matchesQuery, searchableSections } from './search.ts';
+
+export type GuideFilters = {
+  q: string;
+  stage: string;
+  topic: string;
+  sort: 'recommended' | 'updated' | 'title';
+  recent: boolean;
+  saved: boolean;
+};
+export type RecoverableFilter = 'stage' | 'topic' | 'recent' | 'saved';
+export const clearedFilter = { stage: 'all', topic: 'all', recent: false, saved: false } as const;
+
+export function filterGuides(catalog: readonly Guide[], state: GuideFilters, today: number | null, savedIds: readonly string[] = []): Guide[] {
+  const saved = new Set(savedIds);
+  const filtered = catalog.filter(guide => {
+    if (state.saved && !saved.has(guide.id)) return false;
+    if (state.stage !== 'all' && guide.stage !== state.stage) return false;
+    if (state.topic !== 'all' && guide.topic !== state.topic) return false;
+    if (state.recent) {
+      const elapsed = today === null ? NaN : today - Date.parse(`${guide.updatedAt}T00:00:00+09:00`);
+      if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > 30 * 24 * 60 * 60 * 1000) return false;
+    }
+    return matchesQuery([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), state.q);
+  });
+  if (state.sort === 'updated') filtered.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  if (state.sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+  return filtered;
+}
+
+// Adapted from Lucian UX/UI #092 (MIT, © 2026 Seokwoooo): https://lucianlabs.dev/uxui-prompt/#092
+export function getFilterRecoveries(catalog: readonly Guide[], state: GuideFilters, today: number | null, savedIds: readonly string[] = []): { filter: RecoverableFilter; count: number }[] {
+  if (filterGuides(catalog, state, today, savedIds).length > 0) return [];
+  return (Object.keys(clearedFilter) as RecoverableFilter[])
+    .filter(filter => state[filter] !== clearedFilter[filter])
+    .map(filter => ({ filter, count: filterGuides(catalog, { ...state, [filter]: clearedFilter[filter] }, today, savedIds).length }))
+    .filter(item => item.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 2);
+}

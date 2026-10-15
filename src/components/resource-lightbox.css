@@ -1,0 +1,40 @@
+.resource-lightbox { position: fixed; inset: 0; width: min(1040px, calc(100% - 48px)); height: min(1000px, calc(100dvh - 48px)); max-width: none; max-height: none; margin: auto; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); opacity: 0; transform: scale(.98); transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
+.resource-lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 20px; opacity: 1; transform: scale(1); }
+.resource-lightbox[open][data-closing] { opacity: 0; transform: scale(.98); }
+.resource-lightbox::backdrop { background: rgb(10 18 30 / .68); opacity: 0; transition: opacity 220ms var(--ease); }
+.resource-lightbox[open]::backdrop { opacity: 1; }
+.resource-lightbox[open][data-closing]::backdrop { opacity: 0; }
+.resource-lightbox-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; min-width: 0; }
+.resource-lightbox-heading > div { min-width: 0; }
+.resource-lightbox-heading p { margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--blue); }
+.resource-lightbox-heading h2 { margin: 0; font-size: clamp(18px, 2vw, 23px); line-height: 1.5; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.resource-lightbox-close { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); }
+.resource-lightbox-close:hover { border-color: var(--muted); background: var(--soft); }
+.resource-lightbox-stage { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.resource-lightbox-stage img { display: block; flex-shrink: 1; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.resource-lightbox-fallback { padding: 24px; text-align: center; color: var(--muted); }
+.resource-lightbox-fallback p { margin: 14px 0 5px; font-size: 16px; line-height: 1.6; }
+.resource-lightbox-fallback span { font-size: 14px; }
+.resource-lightbox-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; min-width: 0; }
+.resource-lightbox-footer p { margin: 0; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.resource-lightbox-footer a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--blue); font-size: 14px; font-weight: 600; }
+.resource-lightbox-footer a:hover { color: var(--ink); }
+@starting-style {
+  .resource-lightbox[open] { opacity: 0; transform: scale(.98); }
+  .resource-lightbox[open]::backdrop { opacity: 0; }
+}
+@media (max-width: 520px) {
+  .resource-lightbox { width: calc(100% - 24px); height: calc(100dvh - 24px); padding: 16px; }
+  .resource-lightbox[open] { gap: 16px; }
+  .resource-lightbox-heading { gap: 10px; }
+  .resource-lightbox-heading p, .resource-lightbox-footer p { font-size: 12px; }
+}
+@media (max-height: 500px) and (min-width: 521px) {
+  .resource-lightbox { width: calc(100% - 24px); height: calc(100dvh - 24px); padding: 12px 20px; }
+  .resource-lightbox[open] { gap: 10px; }
+  .resource-lightbox-heading p { margin-bottom: 2px; font-size: 12px; }
+  .resource-lightbox-heading h2 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resource-lightbox, .resource-lightbox[open][data-closing], .resource-lightbox::backdrop { transition: none !important; animation-duration: 0s !important; transform: none; }
+}

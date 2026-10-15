@@ -5,6 +5,7 @@ import { ArrowDownRight, ArrowLeft, ArrowUpRight, Info } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';
 import { ExternalResource, GuideLink } from '@/components/ui';
 import { ShareButton } from '@/components/share-button';
+import { GuideBookmark } from '@/components/guide-bookmark';
 import '@/components/library.css';
 import '@/components/guide-reading.css';
 
@@ -25,7 +26,7 @@ export default async function GuidePage({ params }: Props) {
 
   return <div className="container guide-detail guide-reading-detail">
     <nav className="guide-breadcrumb" aria-label="현재 위치"><Link href="/guides"><ArrowLeft size={17} aria-hidden="true" />자료실</Link><span aria-hidden="true">/</span><span>{topics[guide.topic]}</span></nav>
-    <article className="guide-article"><header className="guide-heading"><p className="eyebrow">{guide.kind} · {stages[guide.stage]}</p><h1>{guide.title}</h1><p className="lead">{lead}</p><div className="guide-meta"><span>약 {guide.minutes}분</span><time dateTime={guide.updatedAt}>{guide.updatedAt.replaceAll('-', '.')} 개정</time><ShareButton /></div></header>
+    <article className="guide-article"><header className="guide-heading"><p className="eyebrow">{guide.kind} · {stages[guide.stage]}</p><h1>{guide.title}</h1><p className="lead">{lead}</p><div className="guide-meta"><span>약 {guide.minutes}분</span><time dateTime={guide.updatedAt}>{guide.updatedAt.replaceAll('-', '.')} 개정</time><GuideBookmark id={guide.id} /><ShareButton /></div></header>
       {hasAccountGuide && <aside className="guide-account-note"><Info size={20} aria-hidden="true" /><div><strong>계정 등록·활성화 가이드가 준비되어 있어요.</strong><p>제공된 가이드의 화면과 현재 서비스 화면을 함께 대조하세요.</p><a href="/sources/account-guide.pdf" target="_blank" rel="noopener noreferrer">제공된 계정 가이드 PDF <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only">새 탭에서 열림</span></a></div></aside>}
       <nav className="guide-contents" aria-labelledby="guide-contents-title">
         <h2 id="guide-contents-title">이 가이드에서 확인할 내용</h2>

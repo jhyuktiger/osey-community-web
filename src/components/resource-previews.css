@@ -6,11 +6,16 @@
 .support-resources .source-preview-fallback svg { flex-shrink: 0; }
 .support-resources .source-preview-fallback span { font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
 .support-resources .source-preview-copy { min-width: 0; overflow-wrap: anywhere; }
+.support-resources .source-preview-cover-link { display: block; min-width: 0; border-radius: 3px; }
 .support-resources .source-preview-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; font-size: 12px; line-height: 1.7; }
 .support-resources .source-preview-meta span:last-child { color: var(--blue); }
 .support-resources .source-preview-title { margin: 0 0 10px; font-size: 18px; font-weight: 650; line-height: 1.6; letter-spacing: -.035em; color: var(--ink); transition: color 180ms ease-out; }
 .support-resources .source-preview-source { margin: 0 0 6px; font-size: 12px; line-height: 1.8; }
 .support-resources .source-preview-action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--blue); font-size: 14px; font-weight: 600; transition: color 180ms ease-out; }
+.support-resources .source-preview-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 18px; }
+.support-resources .source-preview-enlarge { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 550; }
+.support-resources .source-preview-enlarge[hidden] { display: none; }
+.support-resources .source-preview-enlarge:hover { color: var(--blue); }
 .support-resources .source-preview:hover, .support-resources .source-preview:focus-visible { border-color: var(--blue); }
 .support-resources .source-preview:hover .source-preview-frame, .support-resources .source-preview:focus-visible .source-preview-frame { border-color: var(--muted); }
 .support-resources .source-preview:hover .source-preview-title, .support-resources .source-preview:focus-visible .source-preview-title { color: var(--blue); }

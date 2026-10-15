@@ -1,0 +1,76 @@
+.control {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  max-width: 100%;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-width: 124px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 550;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: color 180ms var(--ease), background-color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.button:hover,
+.button:active {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--muted);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.button[aria-pressed='true'] {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+
+.icon {
+  fill: transparent;
+  transform: translateY(0);
+  transition: fill 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.button[aria-pressed='true'] .icon {
+  fill: currentColor;
+  transform: translateY(-1px);
+}
+
+.compact {
+  border-color: transparent;
+  justify-content: flex-start;
+  padding-inline: 8px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .icon {
+    transition: none !important;
+    transition-duration: 0s !important;
+  }
+}

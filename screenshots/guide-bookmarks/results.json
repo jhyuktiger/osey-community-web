@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "name": "Detail bookmark names its guide, saves only its ID, survives reload, and undoes by keyboard",
+      "status": "PASS"
+    },
+    {
+      "name": "Library and detail share the same bookmark through client navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Other-tab changes ignore unknown IDs and clear updates visible bookmarks",
+      "status": "PASS"
+    },
+    {
+      "name": "A delayed other-tab event preserves a newer local bookmark and the next undo",
+      "status": "PASS"
+    },
+    {
+      "name": "A delayed event cannot erase a quota-failed save, while a later real clear still resets it",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked writes retain in-memory saves through library and detail navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked storage access preserves memory through clear events and same-tab remounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Bookmark stays legible on mobile and dark theme, with immediate reduced-motion state",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}
