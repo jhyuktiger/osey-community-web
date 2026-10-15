@@ -1,0 +1,24 @@
+/* Functional metadata needs comfortable reading on narrow screens. */
+@media (max-width: 760px) {
+  .academy-curriculum .academy-reading-note,
+  .lesson-list .lesson-read-badge,
+  .lesson-list .lesson-availability > span:not(.text-link),
+  .faq-section .faq-item summary small,
+  .support-resources .source-preview .source-preview-meta,
+  .support-resources .source-preview .source-preview-source {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .inquiry-template .inquiry-copy-status,
+  .support-resources .support-source-status {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .hero-feature .feature-status {
+    flex-wrap: wrap;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+}

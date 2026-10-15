@@ -33,9 +33,9 @@ async function check(name, run) {
   try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
   catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
 }
-async function openResult(tab = page, secondary = false) {
+async function openResult(tab = page) {
   const row = tab.locator('.lesson-list article').last();
-  const link = row.locator(secondary ? '.lesson-availability a' : 'h3 a');
+  const link = row.locator(':scope > a');
   await link.scrollIntoViewIfNeeded();
   const before = await row.evaluate(item => ({ id: item.querySelector('.lesson-index').textContent, offset: item.getBoundingClientRect().top, scrollY: window.scrollY }));
   await link.click(); await tab.waitForSelector('.lesson-page h1');
@@ -57,7 +57,7 @@ try {
       await page.getByRole('button', { name: '사업 구상', exact: true }).click();
       await page.locator('#academy-search').fill('계획');
       assert.equal(await page.locator('.lesson-list article').count(), 2);
-      const before = await openResult(page, width === 1440);
+      const before = await openResult(page);
       await page.waitForTimeout(80);
       assert.equal(await page.locator('.back-link').getAttribute('href'), target, 'detail return must preserve the two-item Academy list');
       await page.locator('.back-link').click(); await restored(before);
@@ -142,7 +142,7 @@ try {
       assert.equal(await tab.locator('.back-link').getAttribute('href'), '/academy');
       await tab.locator('.back-link').click();
       assert.equal(await tab.locator('.lesson-list article').count(), 8);
-      assert.ok((await tab.locator('.lesson-list article h3 a').first().getAttribute('href')).startsWith('/academy/01'));
+      assert.ok((await tab.locator('.lesson-list article > a').first().getAttribute('href')).startsWith('/academy/01'));
     } finally { await noJs.close(); }
   });
   assert.deepEqual(errors, []);

@@ -90,8 +90,8 @@ try {
       await target.locator('.back-link').click();
       await target.waitForURL(`${base}/academy`);
       await progress(target, 2, ['01', '02']);
-      await target.locator('.lesson-list h3 a[href="/academy/02"]').click();
-      await target.getByRole('button', { name: '학습 내용 읽음', exact: true }).click();
+      await target.locator('.lesson-list [data-lesson-id="02"] > a').click();
+      await target.getByRole('button', { name: '읽음 표시 취소', exact: true }).click();
       assert.equal(await target.evaluate(key => localStorage.getItem(key), key), '["01"]', 'undo must preserve the other tab’s reading check');
     } finally {
       await context.close();

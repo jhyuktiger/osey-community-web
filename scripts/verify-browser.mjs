@@ -67,8 +67,8 @@ try {
     await page.locator('#academy-search').fill('노드'); assert.ok(await page.locator('.lesson-list article').count() > 0);
     await goto('/academy/01'); assert.ok(await page.getByText('영상 공개 준비 중', { exact: true }).isVisible()); assert.equal(await page.locator('iframe').count(), 0);
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
-    await page.reload({ waitUntil: 'networkidle' }); assert.ok(await page.getByRole('button', { name: '학습 내용 읽음', exact: true }).isVisible());
-    await page.getByRole('button', { name: '학습 내용 읽음', exact: true }).click();
+    await page.reload({ waitUntil: 'networkidle' }); assert.ok(await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).isVisible());
+    await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).click();
     assert.ok(await page.getByRole('button', { name: '읽음으로 표시', exact: true }).isVisible());
     assert.equal(await page.locator('.lesson-pagination a').last().getAttribute('href'), '/academy/02');
   });

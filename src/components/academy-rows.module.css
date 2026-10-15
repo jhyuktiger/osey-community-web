@@ -1,0 +1,46 @@
+.lessonRow.lessonRow {
+  display: block;
+  padding: 0;
+}
+
+.lessonRow .lessonLink {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 25px;
+  min-height: 44px;
+  padding: 25px 0;
+  color: var(--ink);
+}
+
+.lessonLink:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.lessonLink:hover h3,
+.lessonLink:focus-visible h3 {
+  color: var(--blue);
+}
+
+.lessonCopy > p:last-child {
+  margin: 0;
+  font-size: 14px;
+}
+
+.lessonLink .readingCue {
+  font-size: 14px;
+  color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .lessonRow .lessonLink {
+    grid-template-columns: 35px minmax(0, 1fr);
+    gap: 10px 18px;
+    padding: 24px 0;
+  }
+
+  .lessonCopy > p:last-child {
+    font-size: 15px;
+  }
+}

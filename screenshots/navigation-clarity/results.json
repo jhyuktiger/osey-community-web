@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "name": "mobile detail and list routes identify exactly their current section",
+      "status": "PASS"
+    },
+    {
+      "name": "similar path prefixes never mark an unrelated section current",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile labels describe available services and preserve their destinations and DEMO",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop labels and detail current states remain readable at the navigation breakpoint",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard same-page different-page and Escape menu closing preserve focus",
+      "status": "PASS"
+    },
+    {
+      "name": "detail section focus survives desktop breakpoint changes and returns to visible controls",
+      "status": "PASS"
+    },
+    {
+      "name": "renamed support search result retains the former community and support search aliases",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile current state supports dark mode keyboard focus and accessible navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "navigation produces no runtime errors",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

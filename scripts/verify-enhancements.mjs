@@ -101,14 +101,14 @@ try {
     await page.evaluate(({ key }) => localStorage.setItem(key, '["08","03","unknown","01","01",4]'), { key });
     await page.reload({ waitUntil: 'networkidle' }); await count(page, 3);
     assert.equal(await page.locator('.lesson-read-badge').count(), 3);
-    await page.locator('.lesson-list h3 a').first().click();
-    await page.getByRole('button', { name: '학습 내용 읽음', exact: true }).click();
+    await page.locator('.lesson-list article > a').first().click();
+    await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).click();
     await list(page); await count(page, 2);
     assert.equal(await page.evaluate(key => localStorage.getItem(key), key), '["03","08"]');
     const second = watch(await context.newPage());
     await goto(second, '/academy/02');
     await second.getByRole('button', { name: '읽음으로 표시', exact: true }).click(); await count(page, 3);
-    await second.getByRole('button', { name: '학습 내용 읽음', exact: true }).click(); await count(page, 2);
+    await second.getByRole('button', { name: '읽음 표시 취소', exact: true }).click(); await count(page, 2);
     await second.evaluate(() => localStorage.clear()); await count(page, 0);
     await second.evaluate(({ key }) => localStorage.setItem(key, '{broken'), { key }); await count(page, 0);
     await second.evaluate(({ key }) => localStorage.setItem(key, '["01","02","05"]'), { key }); await count(page, 3);
@@ -134,8 +134,8 @@ try {
       await goto(target, '/academy/01'); await target.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
       assert.ok(await target.getByText('저장 공간을 사용할 수 없어 현재 화면에서만 체크가 유지됩니다.', { exact: true }).isVisible());
       await list(target); await count(target, mode === 'quota' ? 2 : 1);
-      await target.locator('.lesson-list h3 a').first().click();
-      await target.getByRole('button', { name: '학습 내용 읽음', exact: true }).click();
+      await target.locator('.lesson-list article > a').first().click();
+      await target.getByRole('button', { name: '읽음 표시 취소', exact: true }).click();
       await list(target); await count(target, mode === 'quota' ? 1 : 0);
       await fallback.close();
     }

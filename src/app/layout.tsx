@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import './globals.css';
+import '@/components/mobile-readability.css';
 export const metadata: Metadata = {
   title: { default: 'ODYSSEY × OSEY | 함께 이해하는 커뮤니티', template: '%s | ODYSSEY × OSEY' },
   description: 'ODYSSEY 프로젝트 소개, OSEY 학습 시리즈, 노드와 스테이킹 안내를 한곳에서 확인하는 한국어 커뮤니티 플랫폼.',

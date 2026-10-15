@@ -12,7 +12,7 @@ const pages: SearchResult[] = [
   { id: 'page-academy', kind: '페이지', title: 'OSEY Academy', description: '오세이와 함께 읽는 8편의 프로젝트 학습 시리즈', href: '/academy', text: 'OSEY Academy 오세이 교육 학습 영상 시리즈' },
   { id: 'page-nodes', kind: '페이지', title: '노드 알아보기', description: '4가지 노드의 참여 조건과 혜택 비교', href: '/nodes', text: '노드 비교 Explorer Warrior Sage Captain 참여 조건 혜택' },
   { id: 'page-staking', kind: '페이지', title: '스테이킹 이해하기', description: 'ODS 활용과 기간별 조건 안내', href: '/staking', text: 'ODS 스테이킹 자유형 30일 90일 180일 360일 기간 조건' },
-  { id: 'page-support', kind: '페이지', title: '커뮤니티·지원', description: '자주 묻는 질문과 문의 준비', href: '/support', text: '커뮤니티 지원 FAQ 자주 묻는 질문 문의 도움' },
+  { id: 'page-support', kind: '페이지', title: '도움말·자료', description: '자주 묻는 질문과 문의 준비', href: '/support', text: '도움말 자료 커뮤니티 지원 FAQ 자주 묻는 질문 문의 도움' },
 ];
 
 export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[] }): SearchResult[] {

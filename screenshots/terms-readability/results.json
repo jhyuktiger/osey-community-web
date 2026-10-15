@@ -1,0 +1,1543 @@
+{
+  "results": [
+    {
+      "name": "M definition is visible before every period choice and connected to the radio group",
+      "status": "PASS"
+    },
+    {
+      "name": "source amounts, period multipliers, history and financial limitations remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy staking lesson uses the same free-period name without changing its caution",
+      "status": "PASS"
+    },
+    {
+      "name": "functional mobile status, category and source text stay readable in both themes without overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "actual copy success and fallback feedback have readable mobile text and accessible controls",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop typography and the approved portrait remain in place",
+      "status": "PASS"
+    }
+  ],
+  "measurements": [
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".feature-status",
+      "values": [
+        {
+          "text": "학습 요약 읽기 영상 공개 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 19,
+          "right": 301
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".academy-curriculum .academy-reading-note",
+      "values": [
+        {
+          "text": "학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".lesson-list .lesson-read-badge",
+      "values": [
+        {
+          "text": "읽음",
+          "font": 13,
+          "line": 22.75,
+          "left": 124.453125,
+          "right": 176.953125
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".lesson-list .lesson-availability > span:not(.text-link)",
+      "values": [
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".lesson-list .lesson-availability .text-link",
+      "values": [
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".faq-item summary small",
+      "values": [
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 249.90625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 259.0625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 256.625
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 159.75
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 240.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 222.234375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 232.078125
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".support-resources .source-preview-meta, .support-resources .source-preview-source",
+      "values": [
+        {
+          "text": "PDF · 55쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 발표자료",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        },
+        {
+          "text": "PDF · 13쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 계정 안내",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".support-source-status",
+      "values": [
+        {
+          "text": "발표자료와 계정 가이드는 제공된 원문입니다. 현재 서비스의 적용 조건은 이용 시점의 운영 안내와 함께 확인하세요.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 302
+        },
+        {
+          "text": "BOT Chain의 공식 게시 자료입니다. ODYSSEY의 개별 계정이나 상품 조건은 해당 서비스 안내를 기준으로 확인합니다.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".feature-status",
+      "values": [
+        {
+          "text": "학습 요약 읽기 영상 공개 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 19,
+          "right": 301
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".academy-curriculum .academy-reading-note",
+      "values": [
+        {
+          "text": "학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".lesson-list .lesson-read-badge",
+      "values": [
+        {
+          "text": "읽음",
+          "font": 13,
+          "line": 22.75,
+          "left": 124.453125,
+          "right": 176.953125
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".lesson-list .lesson-availability > span:not(.text-link)",
+      "values": [
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".lesson-list .lesson-availability .text-link",
+      "values": [
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 198.046875,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".faq-item summary small",
+      "values": [
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 249.90625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 259.0625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 256.625
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 159.75
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 240.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 222.234375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 261
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 232.078125
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".support-resources .source-preview-meta, .support-resources .source-preview-source",
+      "values": [
+        {
+          "text": "PDF · 55쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 발표자료",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        },
+        {
+          "text": "PDF · 13쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 계정 안내",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".support-source-status",
+      "values": [
+        {
+          "text": "발표자료와 계정 가이드는 제공된 원문입니다. 현재 서비스의 적용 조건은 이용 시점의 운영 안내와 함께 확인하세요.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 302
+        },
+        {
+          "text": "BOT Chain의 공식 게시 자료입니다. ODYSSEY의 개별 계정이나 상품 조건은 해당 서비스 안내를 기준으로 확인합니다.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 302
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".feature-status",
+      "values": [
+        {
+          "text": "학습 요약 읽기 영상 공개 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 19,
+          "right": 371
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".academy-curriculum .academy-reading-note",
+      "values": [
+        {
+          "text": "학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".lesson-list .lesson-read-badge",
+      "values": [
+        {
+          "text": "읽음",
+          "font": 13,
+          "line": 22.75,
+          "left": 124.453125,
+          "right": 176.953125
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".lesson-list .lesson-availability > span:not(.text-link)",
+      "values": [
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".lesson-list .lesson-availability .text-link",
+      "values": [
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".faq-item summary small",
+      "values": [
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 266.125
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 331
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 299.4375
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 310.875
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 249.90625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 259.0625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 298.21875
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 281.59375
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 267.75
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 256.625
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 263.609375
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 159.75
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 240.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 222.234375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 295.4375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 285.59375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 267.75
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 232.078125
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".support-resources .source-preview-meta, .support-resources .source-preview-source",
+      "values": [
+        {
+          "text": "PDF · 55쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 발표자료",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        },
+        {
+          "text": "PDF · 13쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 계정 안내",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "selector": ".support-source-status",
+      "values": [
+        {
+          "text": "발표자료와 계정 가이드는 제공된 원문입니다. 현재 서비스의 적용 조건은 이용 시점의 운영 안내와 함께 확인하세요.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 372
+        },
+        {
+          "text": "BOT Chain의 공식 게시 자료입니다. ODYSSEY의 개별 계정이나 상품 조건은 해당 서비스 안내를 기준으로 확인합니다.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".feature-status",
+      "values": [
+        {
+          "text": "학습 요약 읽기 영상 공개 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 19,
+          "right": 371
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".academy-curriculum .academy-reading-note",
+      "values": [
+        {
+          "text": "학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".lesson-list .lesson-read-badge",
+      "values": [
+        {
+          "text": "읽음",
+          "font": 13,
+          "line": 22.75,
+          "left": 124.453125,
+          "right": 176.953125
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".lesson-list .lesson-availability > span:not(.text-link)",
+      "values": [
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        },
+        {
+          "text": "영상 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 71,
+          "right": 133.734375
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".lesson-list .lesson-availability .text-link",
+      "values": [
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        },
+        {
+          "text": "내용 읽기",
+          "font": 14,
+          "line": 24.5,
+          "left": 268.046875,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".faq-item summary small",
+      "values": [
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 266.125
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 331
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 299.4375
+        },
+        {
+          "text": "프로젝트",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 310.875
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 249.90625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 259.0625
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 298.21875
+        },
+        {
+          "text": "가입·구독",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 281.59375
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 267.75
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 256.625
+        },
+        {
+          "text": "노드",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 263.609375
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 236.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 159.75
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 240.078125
+        },
+        {
+          "text": "스테이킹",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 222.234375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 295.4375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 285.59375
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 267.75
+        },
+        {
+          "text": "계정·도움",
+          "font": 13,
+          "line": 22.75,
+          "left": 18,
+          "right": 232.078125
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".support-resources .source-preview-meta, .support-resources .source-preview-source",
+      "values": [
+        {
+          "text": "PDF · 55쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 발표자료",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        },
+        {
+          "text": "PDF · 13쪽제공된 원문",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        },
+        {
+          "text": "출처: 제공된 ODYSSEY 계정 안내",
+          "font": 13,
+          "line": 22.75,
+          "left": 122,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "selector": ".support-source-status",
+      "values": [
+        {
+          "text": "발표자료와 계정 가이드는 제공된 원문입니다. 현재 서비스의 적용 조건은 이용 시점의 운영 안내와 함께 확인하세요.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 372
+        },
+        {
+          "text": "BOT Chain의 공식 게시 자료입니다. ODYSSEY의 개별 계정이나 상품 조건은 해당 서비스 안내를 기준으로 확인합니다.",
+          "font": 14,
+          "line": 25.2,
+          "left": 18,
+          "right": 372
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".inquiry-copy-status",
+      "values": [
+        {
+          "text": "문의 준비 문구를 복사했어요. 확인된 상담 창에서 직접 완성하세요.",
+          "font": 14,
+          "line": 25.2,
+          "left": 41,
+          "right": 279
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".inquiry-copy-status",
+      "values": [
+        {
+          "text": "자동 복사를 사용할 수 없어요. 아래 문구를 선택해 직접 복사하세요.",
+          "font": 14,
+          "line": 25.2,
+          "left": 41,
+          "right": 279
+        }
+      ]
+    }
+  ],
+  "runtimeErrors": []
+}
