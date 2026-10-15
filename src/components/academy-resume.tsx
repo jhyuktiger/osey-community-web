@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { selectAcademyResume } from '@/lib/academy-resume';
 import { useReadingProgress } from './use-reading-progress';
@@ -26,6 +26,7 @@ export function AcademyResume() {
       {selection.mode !== 'start' && <p className={`academy-resume-title ${styles.title}`} aria-live="polite" aria-atomic="true">{lesson?.title}</p>}
       {selection.sequentialId && <Link className={`text-link ${styles.secondary}`} href={`/academy/${selection.sequentialId}`}>순서대로 읽기 · {selection.sequentialId}<ArrowRight size={15} aria-hidden="true" /></Link>}
     </>}
+    <a className={`text-link ${styles.listJump}`} href="#curriculum-title">학습 목록 보기<ArrowDown size={15} aria-hidden="true" /></a>
     {!storageAvailable && <p className={styles.storageNote} role="status">이어 읽기 위치는 현재 탭에서만 유지됩니다.</p>}
   </div>;
 }

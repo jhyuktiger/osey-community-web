@@ -132,7 +132,7 @@ try {
       assert.equal(await target.locator('main .search-page-result').count(), 6);
       await goto(target, '/search?q=no-match-zzzz');
       assert.equal(await target.locator('main .search-page-result').count(), 0);
-      assert.ok(await target.getByText('일치하는 내용을 찾지 못했어요.', { exact: true }).isVisible());
+      assert.ok(await target.getByRole('heading', { name: '일치하는 내용을 찾지 못했어요', exact: true }).isVisible());
       await target.getByRole('link', { name: '검색 초기화', exact: true }).click();
       await target.waitForURL(`${base}/search`);
       assert.equal(await target.locator('main .search-page-result').count(), 6);

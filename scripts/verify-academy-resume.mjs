@@ -91,8 +91,8 @@ try {
   await check('Lesson route visits persist only the ID and never create manual read marks', async () => {
     const { context, page } = await fixture();
     try {
-      await page.locator('.lesson-list h3 a[href="/academy/06"]').click();
-      await page.waitForURL(`${base}/academy/06`);
+      await page.locator('.lesson-list [data-lesson-id="06"] h3 a').click();
+      await page.waitForURL(url => url.pathname === '/academy/06');
       await page.waitForFunction(visitKey => localStorage.getItem(visitKey) === '06', visitKey);
       assert.equal(await page.evaluate(readKey => localStorage.getItem(readKey), readKey), null);
       await back(page);
@@ -102,10 +102,10 @@ try {
       await primary(page, '이어서 읽기 · 06', '/academy/06');
       await goto(page, '/academy/03');
       await page.locator('.lesson-pagination a').last().click();
-      await page.waitForURL(`${base}/academy/04`);
+      await page.waitForURL(url => url.pathname === '/academy/04');
       await page.waitForFunction(visitKey => localStorage.getItem(visitKey) === '04', visitKey);
       await page.locator('.lesson-pagination a').first().click();
-      await page.waitForURL(`${base}/academy/03`);
+      await page.waitForURL(url => url.pathname === '/academy/03');
       await page.waitForFunction(visitKey => localStorage.getItem(visitKey) === '03', visitKey);
       const response = await page.goto(`${base}/academy/09`, { waitUntil: 'networkidle' });
       assert.equal(response.status(), 404);
@@ -121,7 +121,7 @@ try {
       await back(page);
       await primary(page, '다음 이야기 읽기 · 01', '/academy/01');
       await count(page, 1);
-      await page.locator('.lesson-list h3 a[href="/academy/03"]').click();
+      await page.locator('.lesson-list [data-lesson-id="03"] h3 a').click();
       await page.getByRole('button', { name: '학습 내용 읽음', exact: true }).click();
       await back(page);
       await primary(page, '이어서 읽기 · 03', '/academy/03');
@@ -170,13 +170,13 @@ try {
           return setItem.call(this, key, value);
         };
       }, visitKey);
-      await page.locator('.lesson-list h3 a[href="/academy/06"]').click();
-      await page.waitForURL(`${base}/academy/06`);
+      await page.locator('.lesson-list [data-lesson-id="06"] h3 a').click();
+      await page.waitForURL(url => url.pathname === '/academy/06');
       await back(page);
       await primary(page, '이어서 읽기 · 06', '/academy/06');
       assert.equal(await page.evaluate(visitKey => localStorage.getItem(visitKey), visitKey), '02');
       await count(page, 1);
-      await page.locator('.lesson-list h3 a[href="/academy/06"]').click();
+      await page.locator('.lesson-list [data-lesson-id="06"] h3 a').click();
       await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
       await back(page);
       await primary(page, '다음 이야기 읽기 · 02', '/academy/02');
@@ -190,12 +190,12 @@ try {
       await page.evaluate(() => {
         Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Storage blocked', 'SecurityError'); } });
       });
-      await page.locator('.lesson-list h3 a[href="/academy/04"]').click();
-      await page.waitForURL(`${base}/academy/04`);
+      await page.locator('.lesson-list [data-lesson-id="04"] h3 a').click();
+      await page.waitForURL(url => url.pathname === '/academy/04');
       await back(page);
       await primary(page, '이어서 읽기 · 04', '/academy/04');
-      await page.locator('.lesson-list h3 a[href="/academy/07"]').click();
-      await page.waitForURL(`${base}/academy/07`);
+      await page.locator('.lesson-list [data-lesson-id="07"] h3 a').click();
+      await page.waitForURL(url => url.pathname === '/academy/07');
       await back(page);
       await primary(page, '이어서 읽기 · 07', '/academy/07');
       await count(page, 0);
@@ -231,8 +231,8 @@ try {
       await goto(source);
       await target.evaluate(() => { window.__academyResumeRegression.hold = true; });
       await external(target, source, '05');
-      await target.locator('.lesson-list h3 a[href="/academy/07"]').click();
-      await target.waitForURL(`${base}/academy/07`);
+      await target.locator('.lesson-list [data-lesson-id="07"] h3 a').click();
+      await target.waitForURL(url => url.pathname === '/academy/07');
       await target.waitForFunction(visitKey => localStorage.getItem(visitKey) === '07', visitKey);
       await target.evaluate(() => {
         const state = window.__academyResumeRegression;
@@ -299,7 +299,7 @@ try {
       await goto(page);
       await primary(page, '첫 번째 이야기 읽기', '/academy/01');
       await page.locator('.academy-hero').getByRole('link', { name: '첫 번째 이야기 읽기', exact: true }).click();
-      await page.waitForURL(`${base}/academy/01`);
+      await page.waitForURL(url => url.pathname === '/academy/01');
     } finally { await context.close(); }
   });
   assert.deepEqual(errors, [], 'resume scenarios must not produce runtime or hydration errors');

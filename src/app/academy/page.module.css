@@ -1,0 +1,8 @@
+.page :global(#curriculum-title) {
+  scroll-margin-top: 16px;
+}
+
+.page :global(#curriculum-title):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 6px;
+}

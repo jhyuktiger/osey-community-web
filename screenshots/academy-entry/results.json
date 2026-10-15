@@ -1,0 +1,70 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "results": [
+    {
+      "name": "first visit reaches the curriculum sooner without a large reserved CTA gap",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard curriculum jump focuses a visible heading below the sticky header at all widths",
+      "status": "PASS"
+    },
+    {
+      "name": "resume next complete and storage-denied states keep readable actions without overlap",
+      "status": "PASS"
+    },
+    {
+      "name": "first visitor has stable pre-hydration geometry and a native no-JavaScript list shortcut",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile desktop and dark theme preserve accessible Academy entry",
+      "status": "PASS"
+    }
+  ],
+  "measurements": [
+    {
+      "state": "first",
+      "width": 390,
+      "actionsHeight": 100,
+      "firstTitleY": 1281.765625
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "footerText": "rgb(89, 97, 106)",
+      "footerBackground": "rgb(239, 237, 229)"
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "footerText": "rgb(184, 192, 202)",
+      "footerBackground": "rgb(35, 45, 57)"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "footerText": "rgb(89, 97, 106)",
+      "footerBackground": "rgb(239, 237, 229)"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "footerText": "rgb(184, 192, 202)",
+      "footerBackground": "rgb(35, 45, 57)"
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "footerText": "rgb(89, 97, 106)",
+      "footerBackground": "rgb(239, 237, 229)"
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "footerText": "rgb(184, 192, 202)",
+      "footerBackground": "rgb(35, 45, 57)"
+    }
+  ],
+  "errors": []
+}

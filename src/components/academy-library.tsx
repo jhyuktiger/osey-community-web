@@ -1,22 +1,42 @@
 'use client';
-import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
 import { useReadingProgress } from './use-reading-progress';
 import { SelectionHighlight } from './selection-highlight';
+import { AcademyResultLink } from './academy-result-link';
+import { AcademyListRestore } from './academy-list-restore';
+import { academyListReturnTarget, getAcademyReturnTarget } from '@/lib/academy-return';
 import './academy-progress.css';
 
 export function AcademyLibrary() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('전체');
+  const [initialized, setInitialized] = useState(false);
   const filters = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const { readIds, storageAvailable } = useReadingProgress();
   const readCount = readIds.length;
+  const returnTo = academyListReturnTarget({ q: query, category });
+  useEffect(() => {
+    const restore = () => {
+      const target = getAcademyReturnTarget(`${window.location.pathname}${window.location.search}`);
+      const params = new URLSearchParams(target.split('?')[1]);
+      setQuery(params.get('q') || '');
+      setCategory(params.get('category') || '전체');
+    };
+    restore();
+    setInitialized(true);
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+  useEffect(() => {
+    if (initialized) window.history.replaceState(window.history.state, '', `${returnTo}${window.location.hash}`);
+  }, [returnTo, initialized]);
   const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, ...lesson.points, lesson.summary].join(' '), query));
   return <section className="academy-curriculum" aria-labelledby="curriculum-title">
-    <div className="section-heading"><div><p className="eyebrow">THE LEARNING PATH</p><h2 id="curriculum-title">하나씩 차근차근</h2></div><p>01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.</p></div>
+    <div className="section-heading"><div><p className="eyebrow">THE LEARNING PATH</p><h2 id="curriculum-title" tabIndex={-1}>하나씩 차근차근</h2></div><p>01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.</p></div>
     <div className="academy-reading-progress">
       <div className="academy-reading-summary">
         <p className="academy-reading-count" aria-live="polite" aria-atomic="true"><strong>{readCount}/{lessons.length}편</strong> 읽음</p>
@@ -24,9 +44,10 @@ export function AcademyLibrary() {
       </div>
       <div className="academy-reading-track" role="progressbar" aria-label="학습 내용 읽기 진행" aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={readCount} aria-valuetext={`${readCount}/${lessons.length}편 읽음`}><span style={{ transform: `scaleX(${readCount / lessons.length})` }} /></div>
     </div>
-    <div className="academy-tools"><div ref={filters} className="filter-pills selection-group selection-pills" role="group" aria-label="학습 주제"><SelectionHighlight container={filters} value={category} />{['전체','프로젝트','ODS·참여','사업 구상'].map(value=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}</div><div className="search-field"><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="academy-search">학습 내용 검색</label><input id="academy-search" type="search" maxLength={160} placeholder="궁금한 학습 내용 검색" value={query} onChange={event=>setQuery(event.target.value)} /></div></div>
+    <div className="academy-tools"><div ref={filters} className="filter-pills selection-group selection-pills" role="group" aria-label="학습 주제"><SelectionHighlight container={filters} value={category} />{['전체','프로젝트','ODS·참여','사업 구상'].map(value=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}</div><div className="search-field"><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="academy-search">학습 내용 검색</label><input ref={search} id="academy-search" type="search" maxLength={160} placeholder="궁금한 학습 내용 검색" value={query} onChange={event=>setQuery(event.target.value)} /></div></div>
     <p className="result-count" role="status">학습 내용 <strong>{results.length}</strong> / 8편</p>
-    <div className="lesson-list">{results.map(lesson=><article key={lesson.id}><span className="lesson-index">{lesson.id}</span><div><div className="lesson-meta"><p className="lesson-category">{lesson.category}</p>{readIds.some(id => id === lesson.id) && <span className="lesson-read-badge"><Check size={12} aria-hidden="true" />읽음</span>}</div><h3><Link href={`/academy/${lesson.id}`}>{lesson.title}</Link></h3><p>{lesson.subtitle}</p></div><div className="lesson-availability"><span>영상 준비 중</span><Link className="text-link" href={`/academy/${lesson.id}`}><BookOpen size={15} aria-hidden="true" />내용 읽기<ArrowUpRight size={17} aria-hidden="true" /></Link></div></article>)}</div>
-    {!results.length&&<div className="empty-state"><h3>일치하는 학습 내용이 없어요.</h3><p>다른 검색어를 사용하거나 전체 주제로 돌아가 보세요.</p><button className="button secondary" onClick={()=>{setQuery('');setCategory('전체');}}>검색 초기화</button></div>}
+    <div className="lesson-list">{results.map(lesson=><article key={lesson.id} data-lesson-id={lesson.id}><span className="lesson-index">{lesson.id}</span><div><div className="lesson-meta"><p className="lesson-category">{lesson.category}</p>{readIds.some(id => id === lesson.id) && <span className="lesson-read-badge"><Check size={12} aria-hidden="true" />읽음</span>}</div><h3><AcademyResultLink id={lesson.id} returnTo={returnTo}>{lesson.title}</AcademyResultLink></h3><p>{lesson.subtitle}</p></div><div className="lesson-availability"><span>영상 준비 중</span><AcademyResultLink className="text-link" id={lesson.id} returnTo={returnTo}><BookOpen size={15} aria-hidden="true" />내용 읽기<ArrowUpRight size={17} aria-hidden="true" /></AcademyResultLink></div></article>)}</div>
+    {!results.length&&<div className="empty-state"><h3>일치하는 학습 내용이 없어요.</h3><p>다른 검색어를 사용하거나 전체 주제로 돌아가 보세요.</p><button className="button secondary" onClick={()=>{search.current?.focus({preventScroll:true});setQuery('');setCategory('전체');}}>검색 초기화</button></div>}
+    <AcademyListRestore ready={initialized} />
   </section>;
 }

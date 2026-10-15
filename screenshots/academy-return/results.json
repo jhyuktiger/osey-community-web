@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "name": "mobile and desktop filtered lesson return retains search, category and row position",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy filters survive reload, direct links and browser Back/Forward",
+      "status": "PASS"
+    },
+    {
+      "name": "same-lesson global search navigation clears a stale filtered return target",
+      "status": "PASS"
+    },
+    {
+      "name": "empty results reset filters, preserve hash/history state and retain stable focus",
+      "status": "PASS"
+    },
+    {
+      "name": "direct and hostile return links stay in Academy and ignore unrelated saved positions",
+      "status": "PASS"
+    },
+    {
+      "name": "blocked session storage still restores the filtered row during client navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "static lesson and eight-item list retain usable links without JavaScript",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}
