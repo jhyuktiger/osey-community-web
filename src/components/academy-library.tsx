@@ -16,7 +16,7 @@ export function AcademyLibrary() {
   const readCount = readIds.length;
   const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, ...lesson.points, lesson.summary].join(' '), query));
   return <section className="academy-curriculum" aria-labelledby="curriculum-title">
-    <div className="section-heading"><div><p className="eyebrow">THE LEARNING PATH</p><h2 id="curriculum-title">하나씩, 차근차근.</h2></div><p>01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.</p></div>
+    <div className="section-heading"><div><p className="eyebrow">THE LEARNING PATH</p><h2 id="curriculum-title">하나씩 차근차근</h2></div><p>01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.</p></div>
     <div className="academy-reading-progress">
       <div className="academy-reading-summary">
         <p className="academy-reading-count" aria-live="polite" aria-atomic="true"><strong>{readCount}/{lessons.length}편</strong> 읽음</p>

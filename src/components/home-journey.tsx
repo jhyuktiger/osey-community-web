@@ -18,5 +18,5 @@ export function HomeJourney() {
 }
 
 export function HomeJourneyWord() {
-  return <span className={styles.word}>여정.</span>;
+  return <span className={styles.word}>여정</span>;
 }

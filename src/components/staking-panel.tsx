@@ -38,7 +38,7 @@ export function StakingPanel() {
   const chosen = periods.find(period => period.days === days) || periods[0];
 
   return <section className="staking-selection section" aria-labelledby="staking-selection-title">
-    <div className="participation-section-head"><div><p className="eyebrow">기간별 기준</p><h2 id="staking-selection-title">기간을 고르면 배수를 확인할 수 있어요.</h2></div></div>
+    <div className="participation-section-head"><div><p className="eyebrow">기간별 기준</p><h2 id="staking-selection-title">기간을 고르면 배수를 확인할 수 있어요</h2></div></div>
     <fieldset ref={choices} className="staking-periods selection-group" aria-describedby="staking-period-help">
       <legend className="sr-only">안내를 확인할 스테이킹 기간 선택</legend>
       <SelectionHighlight container={choices} value={days} selector=".staking-period.selected" />
