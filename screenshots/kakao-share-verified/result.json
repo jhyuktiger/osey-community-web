@@ -1,0 +1,11 @@
+{
+  "verifiedDate": "2026-10-16",
+  "method": "Authenticated Kakao official URL metadata manager; visible share preview",
+  "debuggerUrl": "https://developers.kakao.com/tool/debugger/sharing",
+  "shareUrl": "https://designer-crown-experimental-which.trycloudflare.com/share/osey",
+  "observedOgImageRow": "og:image\thttps://designer-crown-experimental-which.trycloudflare.com/brand/osey-academy-ivory-v2.jpg",
+  "observedOgUrlRow": "og:url\thttps://designer-crown-experimental-which.trycloudflare.com/share/osey",
+  "visualResult": "Approved ivory OSEY logo with blue square under O displayed in the official share preview",
+  "screenshot": "official-preview.jpg",
+  "actualChatMessageSent": false
+}

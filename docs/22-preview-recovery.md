@@ -2,6 +2,8 @@
 
 2026-10-16, 코드 기준 `078b47d`, 브랜치 `feat/odyssey-osey-community-mvp`.
 
+**후속 확인 완료:** 사용자가 로그인한 뒤 카카오 공식 디버거에서 새 공유 주소를 조회했다. 실제 공유 미리보기에 승인된 OSEY 이미지가 정상 표시됐다. 아래 로그인 대기 기록은 최초 복구 당시의 상태이며, 현재 결과는 마지막 절에 기록했다.
+
 ## 실제 장애와 복구
 
 사용자가 공유 링크가 열리지 않는다고 알려 확인했다. 기존 공개 호스트 `worlds-whose-dash-amy.trycloudflare.com`는 DNS 조회에 실패했고, 로컬 `127.0.0.1:3000`도 연결이 거절됐다. 실행 중인 Next 서버·Cloudflare 터널 프로세스는 없었다. 이미지 파일이나 페이지 코드의 변경으로 생긴 장애는 아니며, 프로세스가 종료된 구체적인 시점·계기는 확인할 수 없었다.
@@ -58,3 +60,17 @@ launchctl bootstrap gui/$(id -u) /private/tmp/odyssey-preview-runtime/com.osey.c
 화면: [모바일](../screenshots/preview-recovery-20261016/academy-mobile-viewport.png), [데스크톱](../screenshots/preview-recovery-20261016/academy-1440.png).
 
 결과: [Chrome](../screenshots/preview-recovery-20261016/chromium-results.json), [WebKit](../screenshots/preview-recovery-20261016/results.json).
+
+## 로그인 후 실제 카카오 공유 미리보기 확인
+
+2026-10-16 사용자가 앱 브라우저에서 카카오 로그인을 완료한 뒤, 공식 URL 메타정보 관리 화면에 새 주소를 입력하고 `메타 정보 조회`를 실행했다. URL 정보와 공유 미리보기가 표시되었으며 다음을 확인했다.
+
+- 조회한 주소 및 `og:url`: `https://designer-crown-experimental-which.trycloudflare.com/share/osey`
+- `og:image`: `https://designer-crown-experimental-which.trycloudflare.com/brand/osey-academy-ivory-v2.jpg`
+- 공식 미리보기 카드에 아이보리 OSEY 로고와 O 아래 파란 사각형이 정상 표시된다. 사용자가 마지막에 첨부한 이미지와 일치한다.
+- 제목·설명·공개 호스트도 해당 커뮤니티 정보로 표시된다.
+- 같은 시점 별도 공개 HTTP 재검증에서도 페이지·이미지200 및 승인 원본의 SHA256 일치를 확인했다.
+
+이는 User-Agent 모방 검사만이 아닌 **로그인된 카카오 공식 디버거의 공유 미리보기 확인**이다. 실제 채팅방 메시지를 발송하거나 카카오 캐시를 초기화할 필요는 없었으며 수행하지 않았다. 앱 버전·수신자 환경별 표시 차이까지 검증한 것은 아니다. 사이트 코드·이미지를 다시 수정하지 않았다.
+
+[공식 미리보기 화면](../screenshots/kakao-share-verified/official-preview.jpg) · [관찰 결과](../screenshots/kakao-share-verified/result.json)
