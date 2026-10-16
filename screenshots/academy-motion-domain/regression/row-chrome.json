@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "name": "each lesson has one title-named link and one generous keyboard target",
+      "status": "PASS"
+    },
+    {
+      "name": "row index and reading cue open the lesson and preserve filtered return",
+      "status": "PASS"
+    },
+    {
+      "name": "completed reading clearly offers undo and removes its stored check and badge",
+      "status": "PASS"
+    },
+    {
+      "name": "single-row layouts remain readable and unclipped in both themes from 320 to 1440",
+      "status": "PASS"
+    },
+    {
+      "name": "native lesson row links remain usable without JavaScript",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

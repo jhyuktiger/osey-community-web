@@ -1,0 +1,39 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "capturedAt": "2026-10-16T09:12:12.449Z",
+  "results": [
+    {
+      "name": "first visitors and read-only legacy records keep the original home without a recent shortcut",
+      "status": "PASS"
+    },
+    {
+      "name": "persisted recent visit opens that exact story even when it is already read",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid stored visit IDs stay hidden and are never rewritten",
+      "status": "PASS"
+    },
+    {
+      "name": "cross-tab visits and clearing update the shortcut without reloading home",
+      "status": "PASS"
+    },
+    {
+      "name": "denied storage retains a visited story in this tab without inventing a first-visit shortcut",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile and desktop preserve hero controls and portrait with accessible compact recent links",
+      "status": "PASS"
+    },
+    {
+      "name": "without JavaScript home retains its original controls and no unverified recent shortcut",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime errors remain absent across recent-learning flows",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

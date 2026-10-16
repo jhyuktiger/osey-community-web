@@ -49,9 +49,12 @@ export function parseAcademyListPosition(raw: string | null): AcademyListPositio
 let memoryPosition: AcademyListPosition | null = null;
 let memoryOnly = false;
 let requestedPosition: AcademyListPosition | null = null;
+// Continuation permission exists only after a real in-tab lesson-link navigation.
+const continuedLessonIds = new Set<string>();
 
 export function rememberAcademyListPosition(value: AcademyListPosition) {
   requestedPosition = null;
+  continuedLessonIds.clear();
   const position = parseAcademyListPosition(JSON.stringify({
     id: value.id, target: value.target,
     scrollY: Math.max(0, Math.min(100000, value.scrollY)),
@@ -65,16 +68,34 @@ export function rememberAcademyListPosition(value: AcademyListPosition) {
   } catch { memoryOnly = true; }
 }
 
-/** Only an explicit return from the matching lesson requests custom scrolling. */
-export function requestAcademyListRestore(from: string | null) {
-  requestedPosition = null;
-  if (!isAcademyRoute(from)) return;
+function savedAcademyListPosition() {
   let position = memoryPosition;
   if (!memoryOnly) {
     try { position = parseAcademyListPosition(window.sessionStorage.getItem(ACADEMY_LIST_POSITION_KEY)); }
     catch { /* Keep the in-memory position when browser storage is unavailable. */ }
   }
-  if (position?.target === getAcademyReturnTarget(from) && window.location.pathname === `/academy/${position.id}`) requestedPosition = position;
+  return position;
+}
+
+function isOriginOrContinuation(position: AcademyListPosition) {
+  const currentId = window.location.pathname.match(/^\/academy\/(\d{2})$/)?.[1];
+  return currentId === position.id || (currentId !== undefined && continuedLessonIds.has(currentId));
+}
+
+/** Carry the original list position only along genuine lesson links in this tab. */
+export function continueAcademyListRestore(id: string, from: string | null) {
+  if (!lessonIds.has(id) || !isAcademyRoute(from)) return;
+  const position = savedAcademyListPosition();
+  if (position?.target === getAcademyReturnTarget(from) && isOriginOrContinuation(position)) continuedLessonIds.add(id);
+}
+
+/** Only an explicit return from the origin or its same-tab continuation restores. */
+export function requestAcademyListRestore(from: string | null) {
+  requestedPosition = null;
+  if (!isAcademyRoute(from)) return false;
+  const position = savedAcademyListPosition();
+  if (position?.target === getAcademyReturnTarget(from) && isOriginOrContinuation(position)) requestedPosition = position;
+  return requestedPosition !== null;
 }
 
 export function takeAcademyListRestore(target: string): AcademyListPosition | null {

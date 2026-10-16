@@ -1,0 +1,107 @@
+{
+  "checkedAt": "2026-10-16T09:14:35.959Z",
+  "baseCommit": "5e7bf7b",
+  "unitTests": {
+    "passed": 82,
+    "total": 82
+  },
+  "typecheck": "PASS",
+  "productionBuild": {
+    "status": "PASS",
+    "siteUrl": "https://osey.app",
+    "generatedPages": 41
+  },
+  "domain": {
+    "apexHttps": 200,
+    "wwwHttps": 200,
+    "tlsVerification": 0,
+    "httpRedirect": 301,
+    "preservesPathAndQuery": true
+  },
+  "checks": [
+    {
+      "name": "motion Chrome",
+      "file": "screenshots/academy-motion-domain/chrome/results.json",
+      "exitCode": 0,
+      "passedGroups": 9,
+      "totalGroups": 9,
+      "errors": []
+    },
+    {
+      "name": "motion WebKit",
+      "file": "screenshots/academy-motion-domain/webkit/results.json",
+      "exitCode": 1,
+      "passedGroups": 9,
+      "totalGroups": 9,
+      "errors": [
+        "/127.0.0.1:3000/guides/botchain-carypact?_rsc=OsXbK1FodvmTS_Nd due to access control checks.",
+        "/127.0.0.1:3000/about?_rsc=OvPqQuc-aXFDUz7q due to access control checks.",
+        "/127.0.0.1:3000/nodes?_rsc=ywjhsTkzmebJ-m5u due to access control checks.",
+        "/127.0.0.1:3000/support?_rsc=hHwbYf-k35jxGqYd due to access control checks."
+      ]
+    },
+    {
+      "name": "public deployment",
+      "file": "screenshots/academy-motion-domain/deployment/deployment-results.json",
+      "exitCode": 0,
+      "passedGroups": 6,
+      "totalGroups": 6,
+      "errors": []
+    },
+    {
+      "name": "public sharing",
+      "file": "screenshots/academy-motion-domain/share-preview/results.json",
+      "exitCode": 0,
+      "passedGroups": 7,
+      "totalGroups": 7,
+      "errors": []
+    },
+    {
+      "name": "return Chrome",
+      "file": "test-results/academy-motion-final-regression/chrome-return/results.json",
+      "exitCode": 0,
+      "passedGroups": 11,
+      "totalGroups": 11,
+      "errors": []
+    },
+    {
+      "name": "row Chrome",
+      "file": "test-results/academy-motion-final-regression/chrome-row/results.json",
+      "exitCode": 0,
+      "passedGroups": 5,
+      "totalGroups": 5,
+      "errors": []
+    },
+    {
+      "name": "home Chrome",
+      "file": "test-results/academy-motion-final-regression/chrome-home/results.json",
+      "exitCode": 0,
+      "passedGroups": 8,
+      "totalGroups": 8,
+      "errors": []
+    },
+    {
+      "name": "return WebKit",
+      "file": "test-results/academy-motion-final-regression/webkit-return/results.json",
+      "exitCode": 1,
+      "passedGroups": 11,
+      "totalGroups": 11,
+      "errors": [
+        "/127.0.0.1:3000/dashboard?_rsc=c0sK5qmvVomyYhc2 due to access control checks.",
+        "/127.0.0.1:3000/academy?_rsc=n_c8-E8X1Kh-A0Kw due to access control checks."
+      ]
+    },
+    {
+      "name": "return WebKit unchanged repeat",
+      "file": "test-results/academy-motion-final-regression/webkit-return-repeat/results.json",
+      "exitCode": 1,
+      "passedGroups": 11,
+      "totalGroups": 11,
+      "errors": [
+        "/127.0.0.1:3000/academy/08?_rsc=c0sK5qmvVomyYhc2 due to access control checks."
+      ]
+    }
+  ],
+  "allBrowserGuardsPassed": false,
+  "knownLimitation": "WebKit production document-replacement RSC access-control errors remain; behavior groups pass, errors are retained. Existing classification: docs/19-webkit-mobile-validation.md."
+}

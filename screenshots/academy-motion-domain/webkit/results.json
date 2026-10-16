@@ -1,0 +1,828 @@
+{
+  "results": [
+    {
+      "name": "SSR-focused search retains its original input node and focus through delayed hydration",
+      "status": "PASS"
+    },
+    {
+      "name": "manual check reveals the next sequential title nearby, persists and can undo",
+      "status": "PASS"
+    },
+    {
+      "name": "last story distinguishes a single last-story check from all eight manual checks",
+      "status": "PASS"
+    },
+    {
+      "name": "next-story navigation retains filtered list context and browser Back",
+      "status": "PASS"
+    },
+    {
+      "name": "list/detail share only the chosen episode number and title in 180–240ms",
+      "status": "PASS"
+    },
+    {
+      "name": "reduced motion disables next-step entrance and shared-element movement",
+      "status": "PASS"
+    },
+    {
+      "name": "blocked storage still offers next-story navigation with honest local state",
+      "status": "PASS"
+    },
+    {
+      "name": "unsupported browser and JavaScript-free routes keep native navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "next-step layout stays readable at 320/390/760/1440 in both themes",
+      "status": "PASS"
+    }
+  ],
+  "errors": [
+    "/127.0.0.1:3000/guides/botchain-carypact?_rsc=OsXbK1FodvmTS_Nd due to access control checks.",
+    "/127.0.0.1:3000/about?_rsc=OvPqQuc-aXFDUz7q due to access control checks.",
+    "/127.0.0.1:3000/nodes?_rsc=ywjhsTkzmebJ-m5u due to access control checks.",
+    "/127.0.0.1:3000/support?_rsc=hHwbYf-k35jxGqYd due to access control checks."
+  ],
+  "transitionSamples": [
+    {
+      "id": "01",
+      "width": 390,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "01",
+      "width": 390,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "width": 390,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "width": 390,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "width": 390,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "width": 390,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "01",
+      "width": 1440,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "01",
+      "width": 1440,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "width": 1440,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "width": 1440,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "width": 1440,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "width": 1440,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ]
+    }
+  ]
+}

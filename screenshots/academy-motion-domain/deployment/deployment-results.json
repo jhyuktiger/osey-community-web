@@ -1,0 +1,30 @@
+{
+  "base": "https://osey.app",
+  "checkedAt": "2026-10-16T09:12:02.863Z",
+  "results": [
+    {
+      "name": "primary routes serve HTML with preview noindex and security headers",
+      "status": "PASS"
+    },
+    {
+      "name": "server search renders query-specific results without JavaScript",
+      "status": "PASS"
+    },
+    {
+      "name": "approved public assets preserve their exact source bytes and headers",
+      "status": "PASS"
+    },
+    {
+      "name": "OSEY image optimization returns a smaller real image",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown detail pages and private project paths return 404",
+      "status": "PASS"
+    },
+    {
+      "name": "robots keeps the unapproved preview out of search indexing",
+      "status": "PASS"
+    }
+  ]
+}

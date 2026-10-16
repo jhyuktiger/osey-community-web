@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
@@ -8,6 +8,7 @@ import { useReadingProgress } from './use-reading-progress';
 import { SelectionHighlight } from './selection-highlight';
 import { AcademyResultLink } from './academy-result-link';
 import { AcademyListRestore } from './academy-list-restore';
+import { AcademyLessonIdentity } from './academy-lesson-identity';
 import { academyListReturnTarget, getAcademyReturnTarget } from '@/lib/academy-return';
 import { externalHistoryData } from '@/lib/history-state';
 import './academy-progress.css';
@@ -19,10 +20,28 @@ function AcademyUrlRestore({ restore }: { restore: () => void }) {
   return null;
 }
 
+const subscribeToClientRender = () => () => {};
+const clientRenderSnapshot = () => true;
+const serverRenderSnapshot = () => false;
+
 export function AcademyLibrary() {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('전체');
-  const [initialized, setInitialized] = useState(false);
+  // Keep the SSR curriculum's input node throughout hydration. Only a new
+  // client navigation mount needs destination params before transition capture.
+  const clientRender = useSyncExternalStore(subscribeToClientRender, clientRenderSnapshot, serverRenderSnapshot);
+  const [clientNavigation] = useState(clientRender);
+  return clientNavigation ? <Suspense fallback={null}><AcademyClientLibrary /></Suspense> : <AcademyCurriculum />;
+}
+
+function AcademyClientLibrary() {
+  const params = useSearchParams().toString();
+  return <AcademyCurriculum initialTarget={getAcademyReturnTarget(`/academy?${params}`)} readyOnMount />;
+}
+
+function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }: { initialTarget?: string; readyOnMount?: boolean }) {
+  const initial = new URLSearchParams(initialTarget.split('?')[1]);
+  const [query, setQuery] = useState(initial.get('q') || '');
+  const [category, setCategory] = useState(initial.get('category') || '전체');
+  const [initialized, setInitialized] = useState(readyOnMount);
   const filters = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const lastWrittenUrl = useRef<string | null>(null);
@@ -64,7 +83,7 @@ export function AcademyLibrary() {
     </div>
     <div className="academy-tools"><div ref={filters} className="filter-pills selection-group selection-pills" role="group" aria-label="학습 주제"><SelectionHighlight container={filters} value={category} />{['전체','프로젝트','ODS·참여','사업 구상'].map(value=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}</div><div className="search-field"><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="academy-search">학습 내용 검색</label><input ref={search} id="academy-search" type="search" maxLength={160} placeholder="궁금한 학습 내용 검색" value={query} onChange={event=>setQuery(event.target.value)} /></div></div>
     <p className="result-count" role="status">학습 내용 <strong>{results.length}</strong> / 8편</p>
-    <div className="lesson-list">{results.map(lesson=><article key={lesson.id} data-lesson-id={lesson.id} className={styles.lessonRow}><AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`}><span className="lesson-index">{lesson.id}</span><div className={styles.lessonCopy}><div className="lesson-meta"><p className="lesson-category">{lesson.category}</p>{readIds.some(id => id === lesson.id) && <span className="lesson-read-badge"><Check size={12} aria-hidden="true" />읽음</span>}</div><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3><p>{lesson.subtitle}</p></div><div className="lesson-availability"><span>영상 준비 중</span><span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />내용 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div></AcademyResultLink></article>)}</div>
+    <div className="lesson-list">{results.map(lesson=><article key={lesson.id} data-lesson-id={lesson.id} className={styles.lessonRow}><AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`}><AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity><div className={styles.lessonCopy}><div className="lesson-meta"><p className="lesson-category">{lesson.category}</p>{readIds.some(id => id === lesson.id) && <span className="lesson-read-badge"><Check size={12} aria-hidden="true" />읽음</span>}</div><AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity><p>{lesson.subtitle}</p></div><div className="lesson-availability"><span>영상 준비 중</span><span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />내용 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div></AcademyResultLink></article>)}</div>
     {!results.length&&<div className="empty-state"><h3>일치하는 학습 내용이 없어요.</h3><p>다른 검색어를 사용하거나 전체 주제로 돌아가 보세요.</p><button className="button secondary" onClick={()=>{search.current?.focus({preventScroll:true});setQuery('');setCategory('전체');}}>검색 초기화</button></div>}
     <AcademyListRestore ready={initialized} />
   </section>;
