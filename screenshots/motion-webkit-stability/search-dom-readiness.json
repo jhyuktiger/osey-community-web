@@ -1,0 +1,195 @@
+[
+  {
+    "case": "dialog-unavailable-native-navigation",
+    "atURL": {
+      "url": "http://127.0.0.1:3001/search?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%EC%9D%98+%EC%B6%9C%EB%B0%9C%EC%A0%90",
+      "input": "",
+      "links": [
+        "/start",
+        "/about",
+        "/academy",
+        "/nodes",
+        "/staking",
+        "/support"
+      ],
+      "events": [
+        {
+          "event": "DOMContentLoaded",
+          "t": 18,
+          "url": "http://127.0.0.1:3001/search?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%EC%9D%98+%EC%B6%9C%EB%B0%9C%EC%A0%90",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        },
+        {
+          "event": "replaceState",
+          "t": 35,
+          "url": "http://127.0.0.1:3001/search?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%EC%9D%98+%EC%B6%9C%EB%B0%9C%EC%A0%90",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        }
+      ]
+    },
+    "ready": {
+      "url": "http://127.0.0.1:3001/search?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%EC%9D%98+%EC%B6%9C%EB%B0%9C%EC%A0%90",
+      "input": "오디세이의 출발점",
+      "links": [
+        "/academy/01"
+      ],
+      "events": [
+        {
+          "event": "DOMContentLoaded",
+          "t": 18,
+          "url": "http://127.0.0.1:3001/search?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%EC%9D%98+%EC%B6%9C%EB%B0%9C%EC%A0%90",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        },
+        {
+          "event": "replaceState",
+          "t": 35,
+          "url": "http://127.0.0.1:3001/search?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%EC%9D%98+%EC%B6%9C%EB%B0%9C%EC%A0%90",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "reset-client-navigation",
+    "atURL": {
+      "url": "http://127.0.0.1:3001/search",
+      "input": "",
+      "links": [
+        "/start",
+        "/about",
+        "/academy",
+        "/nodes",
+        "/staking",
+        "/support"
+      ],
+      "events": [
+        {
+          "event": "DOMContentLoaded",
+          "t": 22,
+          "url": "http://127.0.0.1:3001/search?q=no-match-zzzz",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        },
+        {
+          "event": "replaceState",
+          "t": 74,
+          "url": "http://127.0.0.1:3001/search?q=no-match-zzzz",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        },
+        {
+          "event": "pushState",
+          "t": 916,
+          "url": "http://127.0.0.1:3001/search",
+          "input": "edited query",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": []
+        }
+      ]
+    },
+    "ready": {
+      "url": "http://127.0.0.1:3001/search",
+      "input": "",
+      "links": [
+        "/start",
+        "/about",
+        "/academy",
+        "/nodes",
+        "/staking",
+        "/support"
+      ],
+      "events": [
+        {
+          "event": "DOMContentLoaded",
+          "t": 22,
+          "url": "http://127.0.0.1:3001/search?q=no-match-zzzz",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        },
+        {
+          "event": "replaceState",
+          "t": 74,
+          "url": "http://127.0.0.1:3001/search?q=no-match-zzzz",
+          "input": "",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": [
+            "/start",
+            "/about",
+            "/academy",
+            "/nodes",
+            "/staking",
+            "/support"
+          ]
+        },
+        {
+          "event": "pushState",
+          "t": 916,
+          "url": "http://127.0.0.1:3001/search",
+          "input": "edited query",
+          "h1": "궁금한 내용을 한곳에서",
+          "links": []
+        }
+      ]
+    }
+  }
+]

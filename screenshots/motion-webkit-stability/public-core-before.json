@@ -1,0 +1,28 @@
+{
+  "base": "https://osey.app",
+  "capturedAt": "2026-10-16T11:44:47.126Z",
+  "results": [
+    {
+      "name": "All primary routes render with one h1 and no runtime errors",
+      "status": "PASS"
+    },
+    {
+      "name": "Node comparison supports zero/all selection, invalid IDs and browser back",
+      "status": "PASS"
+    },
+    {
+      "name": "Staking periods show sourced multipliers and cannot place a stake",
+      "status": "PASS"
+    },
+    {
+      "name": "Preserved guide search, filters, reset, grid, URL and empty state work",
+      "status": "PASS"
+    },
+    {
+      "name": "failure",
+      "status": "FAIL",
+      "message": "Browser requests did not settle within 5000ms and 500ms quiet. Pending: https://osey.app/cdn-cgi/rum?, https://osey.app/guides/__next._tree.txt?_rsc=DzviCmj3IqZ_qd06, https://osey.app/start/__next._tree.txt?_rsc=DzviCmj3IqZ_qd06"
+    }
+  ],
+  "runtimeErrors": []
+}

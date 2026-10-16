@@ -1,0 +1,11 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "capturedAt": "2026-10-16T11:58:55.697Z",
+  "results": [
+    {
+      "name": "home submission falls back to the full search page when the dialog cannot open",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

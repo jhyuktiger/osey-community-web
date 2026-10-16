@@ -1,0 +1,43 @@
+Browser: webkit 27.2
+PASS Persisted unread visit resumes the story with its title and curriculum alternative
+PASS Lesson route visits persist only the ID and never create manual read marks
+PASS Manual reading check chooses next unread and undo restores the visited story
+PASS Legacy records and all-eight-read state remain truthful and unchanged in storage
+PASS Invalid or stale visit IDs are ignored without rewriting existing records
+PASS Blocked visit writes retain the in-memory story through same-tab navigation
+PASS Blocked localStorage access preserves in-memory visits without runtime errors
+PASS Cross-tab changes refresh both histories and clear resets without a new visit
+PASS A delayed external visit event cannot overwrite a newer visit in this tab
+PASS Blocked visit reads preserve the current story through external events
+PASS Mobile and desktop resume retain the existing hero design in both themes
+PASS Server-rendered first-story link remains usable without JavaScript
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: resume scenarios must not produce runtime or hydration errors
++ actual - expected
+
++ [
++   '/127.0.0.1:3001/dashboard due to access control checks.',
++   '/127.0.0.1:3001/academy/01 due to access control checks.',
++   '/127.0.0.1:3001/academy/08 due to access control checks.',
++   '/127.0.0.1:3001/academy/02 due to access control checks.'
++ ]
+- []
+
+    at file:///Users/jktiger/Desktop/%E1%84%8B%E1%85%A9%E1%84%83%E1%85%B5%E1%84%89%E1%85%A6%E1%84%8B%E1%85%B5/%E1%84%8B%E1%85%B0%E1%86%B8%E1%84%89%E1%85%A1%E1%84%8B%E1%85%B5%E1%84%90%E1%85%B3%20%E1%84%91%E1%85%B3%E1%84%85%E1%85%A9%E1%84%8C%E1%85%A6%E1%86%A8%E1%84%90%E1%85%B3/scripts/verify-academy-resume.mjs:305:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    '/127.0.0.1:3001/dashboard due to access control checks.',
+    '/127.0.0.1:3001/academy/01 due to access control checks.',
+    '/127.0.0.1:3001/academy/08 due to access control checks.',
+    '/127.0.0.1:3001/academy/02 due to access control checks.'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.14.0

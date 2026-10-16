@@ -1,0 +1,1053 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "engine": "155.0.8059.80",
+  "results": [
+    {
+      "name": "fixture replacement preserves the real pending response and 500ms quiet",
+      "events": [
+        {
+          "type": "request",
+          "ms": 1792151102025,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "resource": "document",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151102086,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "inflight": 0
+        },
+        {
+          "type": "request",
+          "ms": 1792151102616,
+          "url": "http://127.0.0.1:3001/brand/osey-academy-ivory-v2.jpg?quiescence-fixture=1",
+          "resource": "fetch",
+          "inflight": 1
+        },
+        {
+          "type": "real-upstream-response",
+          "ms": 1792151102633,
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 86484
+        },
+        {
+          "type": "release-test-network",
+          "ms": 1792151102934
+        },
+        {
+          "type": "held-response-released",
+          "ms": 1792151102938
+        },
+        {
+          "type": "finished",
+          "ms": 1792151102939,
+          "url": "http://127.0.0.1:3001/brand/osey-academy-ivory-v2.jpg?quiescence-fixture=1",
+          "inflight": 0
+        },
+        {
+          "type": "helper-goto-enter",
+          "ms": 1792151103441,
+          "destination": "http://127.0.0.1:3001/search?q=node",
+          "inflight": []
+        },
+        {
+          "type": "request",
+          "ms": 1792151103446,
+          "url": "http://127.0.0.1:3001/search?q=node",
+          "resource": "document",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103470,
+          "url": "http://127.0.0.1:3001/search?q=node",
+          "inflight": 0
+        },
+        {
+          "type": "request",
+          "ms": 1792151103471,
+          "url": "http://127.0.0.1:3001/brand/odyssey.png",
+          "resource": "image",
+          "inflight": 1
+        },
+        {
+          "type": "request",
+          "ms": 1792151103472,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3thpsji7ffhfv.css",
+          "resource": "stylesheet",
+          "inflight": 2
+        },
+        {
+          "type": "request",
+          "ms": 1792151103472,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3ce4by8kmvoqp.css",
+          "resource": "stylesheet",
+          "inflight": 3
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103489,
+          "url": "http://127.0.0.1:3001/brand/odyssey.png",
+          "inflight": 2
+        },
+        {
+          "type": "request",
+          "ms": 1792151103489,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1ckvzn7sfprko.js",
+          "resource": "script",
+          "inflight": 3
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103489,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3thpsji7ffhfv.css",
+          "inflight": 2
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103489,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3ce4by8kmvoqp.css",
+          "inflight": 1
+        },
+        {
+          "type": "request",
+          "ms": 1792151103490,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/052yk-qq1bl3u.js",
+          "resource": "script",
+          "inflight": 2
+        },
+        {
+          "type": "request",
+          "ms": 1792151103491,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/37564n3qwqotq.js",
+          "resource": "script",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103492,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/10g5ub5068kzx.js",
+          "resource": "script",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103492,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/turbopack-3-ry682tkyiqk.js",
+          "resource": "script",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103492,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/2ftbsq4ye4ouy.js",
+          "resource": "script",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103492,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3su0wjqksk2e0.js",
+          "resource": "script",
+          "inflight": 7
+        },
+        {
+          "type": "request",
+          "ms": 1792151103492,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/41yl9sx_nlkc-.js",
+          "resource": "script",
+          "inflight": 8
+        },
+        {
+          "type": "request",
+          "ms": 1792151103492,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0-w9c7idh812q.js",
+          "resource": "script",
+          "inflight": 9
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103512,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1ckvzn7sfprko.js",
+          "inflight": 8
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103518,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/052yk-qq1bl3u.js",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103518,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/37564n3qwqotq.js",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103526,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/turbopack-3-ry682tkyiqk.js",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103527,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/2ftbsq4ye4ouy.js",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103527,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/41yl9sx_nlkc-.js",
+          "inflight": 3
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103527,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3su0wjqksk2e0.js",
+          "inflight": 2
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103533,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/10g5ub5068kzx.js",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103552,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0-w9c7idh812q.js",
+          "inflight": 0
+        },
+        {
+          "type": "request",
+          "ms": 1792151103575,
+          "url": "http://127.0.0.1:3001/",
+          "resource": "fetch",
+          "inflight": 1
+        },
+        {
+          "type": "request",
+          "ms": 1792151103576,
+          "url": "http://127.0.0.1:3001/about",
+          "resource": "fetch",
+          "inflight": 2
+        },
+        {
+          "type": "request",
+          "ms": 1792151103576,
+          "url": "http://127.0.0.1:3001/nodes",
+          "resource": "fetch",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103576,
+          "url": "http://127.0.0.1:3001/staking",
+          "resource": "fetch",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103583,
+          "url": "http://127.0.0.1:3001/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103584,
+          "url": "http://127.0.0.1:3001/",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103584,
+          "url": "http://127.0.0.1:3001/nodes/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103584,
+          "url": "http://127.0.0.1:3001/staking/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103584,
+          "url": "http://127.0.0.1:3001/about/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 7
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103588,
+          "url": "http://127.0.0.1:3001/nodes",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 6
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103588,
+          "url": "http://127.0.0.1:3001/staking",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 5
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103588,
+          "url": "http://127.0.0.1:3001/about",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103590,
+          "url": "http://127.0.0.1:3001/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103591,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1zktaschv_9zv.css",
+          "resource": "stylesheet",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103591,
+          "url": "http://127.0.0.1:3001/guides/node-purchase",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103591,
+          "url": "http://127.0.0.1:3001/nodes/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103591,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/145hinb0a0fgx.css",
+          "resource": "stylesheet",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103591,
+          "url": "http://127.0.0.1:3001/guides/node-conditions",
+          "resource": "fetch",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103592,
+          "url": "http://127.0.0.1:3001/staking/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103592,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3459_lcwn9omv.css",
+          "resource": "stylesheet",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103592,
+          "url": "http://127.0.0.1:3001/guides/node-basics",
+          "resource": "fetch",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103592,
+          "url": "http://127.0.0.1:3001/about/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103592,
+          "url": "http://127.0.0.1:3001/academy",
+          "resource": "fetch",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103596,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1zktaschv_9zv.css",
+          "inflight": 6
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103597,
+          "url": "http://127.0.0.1:3001/guides/node-purchase",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103597,
+          "url": "http://127.0.0.1:3001/guides/node-purchase/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103608,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3459_lcwn9omv.css",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103609,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/145hinb0a0fgx.css",
+          "inflight": 4
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103609,
+          "url": "http://127.0.0.1:3001/guides/node-basics",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 3
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103609,
+          "url": "http://127.0.0.1:3001/guides/node-conditions",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 2
+        },
+        {
+          "type": "request",
+          "ms": 1792151103609,
+          "url": "http://127.0.0.1:3001/guides/node-basics/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103609,
+          "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103612,
+          "url": "http://127.0.0.1:3001/guides/node-purchase/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103612,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/25vrvaxc-pjsl.css",
+          "resource": "stylesheet",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103612,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3slak37s4137k.css",
+          "resource": "stylesheet",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103613,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0twlalnp5kkbq.css",
+          "resource": "stylesheet",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103613,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/282f65g_ghxgs.css",
+          "resource": "stylesheet",
+          "inflight": 7
+        },
+        {
+          "type": "request",
+          "ms": 1792151103613,
+          "url": "http://127.0.0.1:3001/support",
+          "resource": "fetch",
+          "inflight": 8
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103613,
+          "url": "http://127.0.0.1:3001/academy",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 7
+        },
+        {
+          "type": "request",
+          "ms": 1792151103613,
+          "url": "http://127.0.0.1:3001/academy/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 8
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103613,
+          "url": "http://127.0.0.1:3001/guides/node-basics/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 7
+        },
+        {
+          "type": "request",
+          "ms": 1792151103613,
+          "url": "http://127.0.0.1:3001/dashboard",
+          "resource": "fetch",
+          "inflight": 8
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103614,
+          "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 7
+        },
+        {
+          "type": "request",
+          "ms": 1792151103614,
+          "url": "http://127.0.0.1:3001/nodes/__next.nodes.__PAGE__.txt?_rsc=RaVdq6mtMIwBZnvB",
+          "resource": "fetch",
+          "inflight": 8
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103616,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/25vrvaxc-pjsl.css",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103617,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/3slak37s4137k.css",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103626,
+          "url": "http://127.0.0.1:3001/academy/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103626,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/149m-s7gg29ap.css",
+          "resource": "stylesheet",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103626,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1vk__nomuoll2.css",
+          "resource": "stylesheet",
+          "inflight": 7
+        },
+        {
+          "type": "request",
+          "ms": 1792151103628,
+          "url": "http://127.0.0.1:3001/guides/node-purchase/__next.guides.$d$id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "resource": "fetch",
+          "inflight": 8
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103631,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0twlalnp5kkbq.css",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103631,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/282f65g_ghxgs.css",
+          "inflight": 6
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103633,
+          "url": "http://127.0.0.1:3001/dashboard",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 5
+        },
+        {
+          "type": "failed",
+          "ms": 1792151103633,
+          "url": "http://127.0.0.1:3001/support",
+          "failure": {
+            "errorText": "net::ERR_ABORTED"
+          },
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103634,
+          "url": "http://127.0.0.1:3001/dashboard/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103634,
+          "url": "http://127.0.0.1:3001/support/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "resource": "fetch",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103636,
+          "url": "http://127.0.0.1:3001/nodes/__next.nodes.__PAGE__.txt?_rsc=RaVdq6mtMIwBZnvB",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103636,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1z9jk2s3ckfsj.js",
+          "resource": "script",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103637,
+          "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "resource": "fetch",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103641,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/149m-s7gg29ap.css",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103641,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1vk__nomuoll2.css",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103641,
+          "url": "http://127.0.0.1:3001/guides/node-purchase/__next.guides.$d$id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103641,
+          "url": "http://127.0.0.1:3001/guides/node-purchase/__next.guides.%24d%24id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103642,
+          "url": "http://127.0.0.1:3001/dashboard/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103643,
+          "url": "http://127.0.0.1:3001/guides/node-basics/__next.guides.$d$id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103644,
+          "url": "http://127.0.0.1:3001/support/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103645,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1z9jk2s3ckfsj.js",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103645,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/299iaj196fue3.css",
+          "resource": "stylesheet",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103645,
+          "url": "http://127.0.0.1:3001/__next.__PAGE__.txt?_rsc=1nqXy5lLRBKze-_Y",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103648,
+          "url": "http://127.0.0.1:3001/guides/node-purchase/__next.guides.%24d%24id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103648,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/15js-5v1jpwxb.js",
+          "resource": "script",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103649,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1l_wlz4yu06ct.js",
+          "resource": "script",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103649,
+          "url": "http://127.0.0.1:3001/about/__next.about.__PAGE__.txt?_rsc=wl0O0_T0IErPQkUZ",
+          "resource": "fetch",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103649,
+          "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103649,
+          "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "resource": "fetch",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103649,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/299iaj196fue3.css",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103650,
+          "url": "http://127.0.0.1:3001/guides/node-basics/__next.guides.$d$id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103650,
+          "url": "http://127.0.0.1:3001/guides/node-basics/__next.guides.%24d%24id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "resource": "fetch",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103651,
+          "url": "http://127.0.0.1:3001/__next.__PAGE__.txt?_rsc=1nqXy5lLRBKze-_Y",
+          "inflight": 5
+        },
+        {
+          "type": "request",
+          "ms": 1792151103652,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0y47ti16wdxfh.js",
+          "resource": "script",
+          "inflight": 6
+        },
+        {
+          "type": "request",
+          "ms": 1792151103652,
+          "url": "http://127.0.0.1:3001/staking/__next.staking.__PAGE__.txt?_rsc=jScvdrjelNvy_qp0",
+          "resource": "fetch",
+          "inflight": 7
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103656,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/15js-5v1jpwxb.js",
+          "inflight": 6
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103657,
+          "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103657,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1l_wlz4yu06ct.js",
+          "inflight": 4
+        },
+        {
+          "type": "request",
+          "ms": 1792151103657,
+          "url": "http://127.0.0.1:3001/academy/__next.academy.__PAGE__.txt?_rsc=L_3BbQ4L8fomfRoX",
+          "resource": "fetch",
+          "inflight": 5
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103660,
+          "url": "http://127.0.0.1:3001/guides/node-basics/__next.guides.%24d%24id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103660,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0y47ti16wdxfh.js",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103660,
+          "url": "http://127.0.0.1:3001/support/__next.support.__PAGE__.txt?_rsc=k5Fy1nV2fEW3V7pn",
+          "resource": "fetch",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103661,
+          "url": "http://127.0.0.1:3001/about/__next.about.__PAGE__.txt?_rsc=wl0O0_T0IErPQkUZ",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103661,
+          "url": "http://127.0.0.1:3001/dashboard/__next.dashboard.__PAGE__.txt?_rsc=XgrPvm6b_fq4NkHv",
+          "resource": "fetch",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103664,
+          "url": "http://127.0.0.1:3001/staking/__next.staking.__PAGE__.txt?_rsc=jScvdrjelNvy_qp0",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103664,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1d_l5hwbo9hly.js",
+          "resource": "script",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103664,
+          "url": "http://127.0.0.1:3001/academy/__next.academy.__PAGE__.txt?_rsc=L_3BbQ4L8fomfRoX",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103664,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0cdj5huzghx7l.js",
+          "resource": "script",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103670,
+          "url": "http://127.0.0.1:3001/support/__next.support.__PAGE__.txt?_rsc=k5Fy1nV2fEW3V7pn",
+          "inflight": 3
+        },
+        {
+          "type": "request",
+          "ms": 1792151103670,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1myjqu4vq99dx.js",
+          "resource": "script",
+          "inflight": 4
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103670,
+          "url": "http://127.0.0.1:3001/dashboard/__next.dashboard.__PAGE__.txt?_rsc=XgrPvm6b_fq4NkHv",
+          "inflight": 3
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103671,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1d_l5hwbo9hly.js",
+          "inflight": 2
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103672,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/0cdj5huzghx7l.js",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151103672,
+          "url": "http://127.0.0.1:3001/_next/static/chunks/1myjqu4vq99dx.js",
+          "inflight": 0
+        }
+      ],
+      "pageerrors": [],
+      "status": "PASS",
+      "navigationStartedWithInflight": 0,
+      "quietMs": 502
+    },
+    {
+      "name": "a stalled response fails within the bound and identifies its pending URL",
+      "events": [
+        {
+          "type": "request",
+          "ms": 1792151104329,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "resource": "document",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151104340,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "inflight": 0
+        },
+        {
+          "type": "request",
+          "ms": 1792151104857,
+          "url": "http://127.0.0.1:3001/brand/osey-academy-ivory-v2.jpg?quiescence-fixture=1",
+          "resource": "fetch",
+          "inflight": 1
+        },
+        {
+          "type": "real-upstream-response",
+          "ms": 1792151104865,
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 86484
+        },
+        {
+          "type": "held-response-released",
+          "ms": 1792151109869
+        }
+      ],
+      "pageerrors": [],
+      "status": "PASS",
+      "timeoutMs": 5001,
+      "expectedError": "Browser requests did not settle within 5000ms and 500ms quiet. Pending: http://127.0.0.1:3001/brand/osey-academy-ivory-v2.jpg?quiescence-fixture=1"
+    },
+    {
+      "name": "explicit preparation preserves the actual native reload interaction",
+      "events": [
+        {
+          "type": "request",
+          "ms": 1792151110054,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "resource": "document",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151110067,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "inflight": 0
+        },
+        {
+          "type": "request",
+          "ms": 1792151110587,
+          "url": "http://127.0.0.1:3001/brand/osey-academy-ivory-v2.jpg?quiescence-fixture=1",
+          "resource": "fetch",
+          "inflight": 1
+        },
+        {
+          "type": "real-upstream-response",
+          "ms": 1792151110595,
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 86484
+        },
+        {
+          "type": "held-response-released",
+          "ms": 1792151110899
+        },
+        {
+          "type": "finished",
+          "ms": 1792151110900,
+          "url": "http://127.0.0.1:3001/brand/osey-academy-ivory-v2.jpg?quiescence-fixture=1",
+          "inflight": 0
+        },
+        {
+          "type": "request",
+          "ms": 1792151111407,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "resource": "document",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151111421,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "inflight": 0
+        }
+      ],
+      "pageerrors": [],
+      "status": "PASS",
+      "quietMs": 501
+    },
+    {
+      "name": "closing a pending page rejects promptly and removes tracker listeners",
+      "events": [
+        {
+          "type": "request",
+          "ms": 1792151112124,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "resource": "document",
+          "inflight": 1
+        },
+        {
+          "type": "finished",
+          "ms": 1792151112146,
+          "url": "http://127.0.0.1:3001/__webkit-quiescence-fixture",
+          "inflight": 0
+        },
+        {
+          "type": "request",
+          "ms": 1792151112666,
+          "url": "http://127.0.0.1:3001/brand/osey-academy-ivory-v2.jpg?quiescence-fixture=1",
+          "resource": "fetch",
+          "inflight": 1
+        },
+        {
+          "type": "real-upstream-response",
+          "ms": 1792151112673,
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 86484
+        },
+        {
+          "type": "held-response-released",
+          "ms": 1792151112682
+        }
+      ],
+      "pageerrors": [],
+      "status": "PASS",
+      "closeRejectionMs": 7,
+      "listenerCounts": {
+        "request": 1,
+        "requestfinished": 1,
+        "requestfailed": 1
+      }
+    }
+  ]
+}

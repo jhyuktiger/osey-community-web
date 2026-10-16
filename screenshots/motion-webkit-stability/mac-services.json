@@ -1,0 +1,9 @@
+{
+  "servicesLoaded": {
+    "com.osey.community-preview.web": false,
+    "com.osey.community-domain.tunnel": false,
+    "com.osey.community-preview.tunnel": false
+  },
+  "port3000Open": false,
+  "note": "Dedicated local static test preview uses port3001; public Cloudflare site does not use it."
+}

@@ -1,0 +1,74 @@
+{
+  "results": [
+    {
+      "name": "M definition is visible before every period choice and connected to the radio group",
+      "status": "PASS"
+    },
+    {
+      "name": "source amounts, period multipliers, history and financial limitations remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy staking lesson uses the same free-period name without changing its caution",
+      "status": "PASS"
+    },
+    {
+      "name": "functional mobile status, category and source text stay readable in both themes without overflow",
+      "status": "FAIL",
+      "message": "status remains below the unchanged portrait"
+    },
+    {
+      "name": "actual copy success and fallback feedback have readable mobile text and accessible controls",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop typography and the approved portrait remain in place",
+      "status": "PASS"
+    }
+  ],
+  "measurements": [
+    {
+      "width": 320,
+      "theme": "light",
+      "selector": ".feature-status",
+      "values": [
+        {
+          "text": "학습 요약 읽기 영상 공개 준비 중",
+          "font": 13,
+          "line": 22.75,
+          "left": 19,
+          "right": 301
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".inquiry-copy-status",
+      "values": [
+        {
+          "text": "문의 준비 문구를 복사했어요. 확인된 상담 창에서 직접 완성하세요.",
+          "font": 14,
+          "line": 25.199999,
+          "left": 41,
+          "right": 279
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "selector": ".inquiry-copy-status",
+      "values": [
+        {
+          "text": "자동 복사를 사용할 수 없어요. 아래 문구를 선택해 직접 복사하세요.",
+          "font": 14,
+          "line": 25.199999,
+          "left": 41,
+          "right": 279
+        }
+      ]
+    }
+  ],
+  "runtimeErrors": []
+}

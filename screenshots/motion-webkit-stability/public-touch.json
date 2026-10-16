@@ -1,0 +1,1001 @@
+{
+  "base": "https://osey.app",
+  "capturedAt": "2026-10-16T11:43:50.607Z",
+  "browser": {
+    "engine": "chromium",
+    "version": "155.0.8059.80",
+    "emulation": true,
+    "context": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "hasTouch": true,
+      "isMobile": true,
+      "deviceScaleFactor": 3,
+      "reducedMotion": "reduce"
+    }
+  },
+  "emulation": true,
+  "limitation": "Playwright touch/mobile emulation. This does not verify physical iPhone hardware, Safari, the software keyboard, or VoiceOver. Input font sizes and visualViewport scale are diagnostics only; physical-device input zoom requires a manual check.",
+  "results": [
+    {
+      "name": "Home portrait, mobile content order and 320px route layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "Touch mobile menu opens Academy with all eight reading stories",
+      "status": "PASS"
+    },
+    {
+      "name": "Home and global search navigate from tapped results and restore dismissal focus",
+      "status": "PASS"
+    },
+    {
+      "name": "Tapped guide filters preserve query and three results after detail return and browser Back",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "status": "PASS"
+    },
+    {
+      "name": "Node and staking touch choices expose URL state and honest disabled financial actions",
+      "status": "PASS"
+    },
+    {
+      "name": "Resource first-page touch modals close with opener focus and released body scrolling",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": [],
+  "consoleErrors": [
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "message": "Failed to load resource: the server responded with a status of 404 ()",
+      "location": {
+        "url": "https://osey.app/favicon.ico",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "inputDiagnostics": [
+    {
+      "route": "/",
+      "selector": "#home-search",
+      "fontSize": "14px",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visualViewportScale": 1,
+      "maxTouchPoints": 1
+    },
+    {
+      "route": "/academy",
+      "selector": "#academy-search",
+      "fontSize": "14px",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visualViewportScale": 1,
+      "maxTouchPoints": 1
+    },
+    {
+      "route": "/support",
+      "selector": "#inquiry-template",
+      "fontSize": "12.32px",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visualViewportScale": 1,
+      "maxTouchPoints": 1
+    }
+  ],
+  "requestFailures": [
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:18.813Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:18.814Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:18.814Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/about",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:18.814Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:18.945Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:20.269Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:20.270Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/about",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:20.335Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:20.335Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:20.395Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:21.226Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:21.231Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:22.042Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:22.051Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/guides",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:23.077Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/guides/node-basics",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:23.951Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/guides",
+      "page": "https://osey.app/guides/node-basics",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:23.956Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/nodes",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:24.988Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/staking",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:25.899Z"
+    },
+    {
+      "group": "Home portrait, mobile content order and 320px route layouts",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:27.006Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:28.686Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:28.687Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/about",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:28.687Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:28.689Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:28.875Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/nodes",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:29.954Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/guides",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:29.965Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/staking",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:29.965Z"
+    },
+    {
+      "group": "Touch mobile menu opens Academy with all eight reading stories",
+      "url": "https://osey.app/support",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:29.982Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:30.743Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:30.748Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/about",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:30.752Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:30.753Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:30.862Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/nodes",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:31.978Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/staking",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:31.978Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/support",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:31.984Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/guides/node-purchase",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:32.069Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/guides/node-conditions",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:32.101Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/guides/node-basics",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:32.101Z"
+    },
+    {
+      "group": "Home and global search navigate from tapped results and restore dismissal focus",
+      "url": "https://osey.app/guides/computing-power",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:32.106Z"
+    },
+    {
+      "group": "Tapped guide filters preserve query and three results after detail return and browser Back",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/guides?q=node&sort=title&view=grid",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:33.206Z"
+    },
+    {
+      "group": "Tapped guide filters preserve query and three results after detail return and browser Back",
+      "url": "https://osey.app/guides?q=node&topic=nodes&sort=title&view=grid",
+      "page": "https://osey.app/guides/node-purchase?from=%2Fguides%3Fq%3Dnode%26topic%3Dnodes%26sort%3Dtitle%26view%3Dgrid",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:34.334Z"
+    },
+    {
+      "group": "Tapped guide filters preserve query and three results after detail return and browser Back",
+      "url": "https://osey.app/guides",
+      "page": "https://osey.app/guides/node-purchase?from=%2Fguides%3Fq%3Dnode%26topic%3Dnodes%26sort%3Dtitle%26view%3Dgrid",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:34.525Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:35.743Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/academy",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:35.744Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.640Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/guides/botchain-carypact",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.676Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.676Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/guides/project-overview",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.677Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/guides/botchain-carypact",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.769Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/guides/project-overview",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.778Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.778Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.778Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/academy/02",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:36.887Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/academy/01",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:37.705Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/support",
+      "page": "https://osey.app/academy/02",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:37.976Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/guides",
+      "page": "https://osey.app/academy/02",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:37.979Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/guides",
+      "page": "https://osey.app/academy/02",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:38.004Z"
+    },
+    {
+      "group": "Manual touch read mark, undo and Academy resume persist without a video claim",
+      "url": "https://osey.app/support",
+      "page": "https://osey.app/academy/02",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:38.004Z"
+    },
+    {
+      "group": "Node and staking touch choices expose URL state and honest disabled financial actions",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/nodes?nodes=explorer,invalid",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:38.873Z"
+    },
+    {
+      "group": "Node and staking touch choices expose URL state and honest disabled financial actions",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/staking?period=180",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:40.130Z"
+    },
+    {
+      "group": "Resource first-page touch modals close with opener focus and released body scrolling",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:41.477Z"
+    },
+    {
+      "group": "Resource first-page touch modals close with opener focus and released body scrolling",
+      "url": "https://osey.app/guides/reading-sources",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:42.426Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:43.302Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/guides/staking-howto",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:44.176Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/dashboard",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:44.242Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:44.520Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/dashboard",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:44.526Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:44.526Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/about",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:44.527Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:44.657Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/academy",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:45.650Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/nodes",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:45.717Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/guides/node-purchase",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:45.718Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:46.184Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/start",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:47.732Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/nodes",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:47.994Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/dashboard",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:48.208Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/about",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:48.241Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/academy/01",
+      "page": "https://osey.app/",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:48.241Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/dashboard",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:48.410Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:48.412Z"
+    },
+    {
+      "group": "FAQ touch clear focus and shortened landscape modal controls remain usable",
+      "url": "https://osey.app/guides/reading-sources",
+      "page": "https://osey.app/support",
+      "resourceType": "fetch",
+      "error": "net::ERR_ABORTED",
+      "at": "2026-10-16T11:43:49.320Z"
+    }
+  ],
+  "navigationDiagnostics": [
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-16T11:43:18.175Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-16T11:43:19.675Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-16T11:43:20.137Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-16T11:43:21.063Z"
+    },
+    {
+      "phase": "start",
+      "route": "/academy",
+      "at": "2026-10-16T11:43:21.086Z"
+    },
+    {
+      "phase": "response",
+      "route": "/academy",
+      "status": 200,
+      "at": "2026-10-16T11:43:21.867Z"
+    },
+    {
+      "phase": "start",
+      "route": "/academy/01",
+      "at": "2026-10-16T11:43:21.903Z"
+    },
+    {
+      "phase": "response",
+      "route": "/academy/01",
+      "status": 200,
+      "at": "2026-10-16T11:43:22.652Z"
+    },
+    {
+      "phase": "start",
+      "route": "/guides",
+      "at": "2026-10-16T11:43:22.687Z"
+    },
+    {
+      "phase": "response",
+      "route": "/guides",
+      "status": 200,
+      "at": "2026-10-16T11:43:23.678Z"
+    },
+    {
+      "phase": "start",
+      "route": "/guides/node-basics",
+      "at": "2026-10-16T11:43:23.721Z"
+    },
+    {
+      "phase": "response",
+      "route": "/guides/node-basics",
+      "status": 200,
+      "at": "2026-10-16T11:43:24.713Z"
+    },
+    {
+      "phase": "start",
+      "route": "/nodes",
+      "at": "2026-10-16T11:43:24.754Z"
+    },
+    {
+      "phase": "response",
+      "route": "/nodes",
+      "status": 200,
+      "at": "2026-10-16T11:43:25.596Z"
+    },
+    {
+      "phase": "start",
+      "route": "/staking",
+      "at": "2026-10-16T11:43:25.637Z"
+    },
+    {
+      "phase": "response",
+      "route": "/staking",
+      "status": 200,
+      "at": "2026-10-16T11:43:26.508Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-16T11:43:26.537Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 200,
+      "at": "2026-10-16T11:43:27.605Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-16T11:43:27.878Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-16T11:43:29.766Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-16T11:43:30.307Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-16T11:43:31.607Z"
+    },
+    {
+      "phase": "start",
+      "route": "/guides?q=node&sort=title&view=grid",
+      "at": "2026-10-16T11:43:32.654Z"
+    },
+    {
+      "phase": "response",
+      "route": "/guides?q=node&sort=title&view=grid",
+      "status": 200,
+      "at": "2026-10-16T11:43:33.892Z"
+    },
+    {
+      "phase": "start",
+      "route": "/academy",
+      "at": "2026-10-16T11:43:35.196Z"
+    },
+    {
+      "phase": "response",
+      "route": "/academy",
+      "status": 200,
+      "at": "2026-10-16T11:43:36.476Z"
+    },
+    {
+      "phase": "start",
+      "route": "/nodes?nodes=explorer,invalid",
+      "at": "2026-10-16T11:43:38.351Z"
+    },
+    {
+      "phase": "response",
+      "route": "/nodes?nodes=explorer,invalid",
+      "status": 200,
+      "at": "2026-10-16T11:43:39.565Z"
+    },
+    {
+      "phase": "start",
+      "route": "/staking?period=180",
+      "at": "2026-10-16T11:43:39.871Z"
+    },
+    {
+      "phase": "response",
+      "route": "/staking?period=180",
+      "status": 200,
+      "at": "2026-10-16T11:43:40.749Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-16T11:43:41.059Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 200,
+      "at": "2026-10-16T11:43:42.142Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-16T11:43:42.777Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 200,
+      "at": "2026-10-16T11:43:43.980Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-16T11:43:44.217Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-16T11:43:45.424Z"
+    },
+    {
+      "phase": "start",
+      "route": "/",
+      "at": "2026-10-16T11:43:46.015Z"
+    },
+    {
+      "phase": "response",
+      "route": "/",
+      "status": 200,
+      "at": "2026-10-16T11:43:46.808Z"
+    },
+    {
+      "phase": "start",
+      "route": "/support",
+      "at": "2026-10-16T11:43:48.184Z"
+    },
+    {
+      "phase": "response",
+      "route": "/support",
+      "status": 200,
+      "at": "2026-10-16T11:43:49.191Z"
+    }
+  ]
+}

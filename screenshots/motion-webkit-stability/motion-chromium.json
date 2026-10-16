@@ -1,0 +1,3536 @@
+{
+  "results": [
+    {
+      "name": "SSR-focused search retains its original input node and focus through delayed hydration",
+      "status": "PASS"
+    },
+    {
+      "name": "manual check reveals the next sequential title nearby, persists and can undo",
+      "status": "PASS"
+    },
+    {
+      "name": "last story distinguishes a single last-story check from all eight manual checks",
+      "status": "PASS"
+    },
+    {
+      "name": "next-story navigation retains filtered list context and browser Back",
+      "status": "PASS"
+    },
+    {
+      "name": "list/detail share only the chosen episode number and title in 180–240ms",
+      "status": "PASS"
+    },
+    {
+      "name": "cold 600ms payload delay preserves real lesson navigation, manual reading and text-only motion",
+      "status": "PASS"
+    },
+    {
+      "name": "reduced motion disables next-step entrance and shared-element movement",
+      "status": "PASS"
+    },
+    {
+      "name": "blocked storage still offers next-story navigation with honest local state",
+      "status": "PASS"
+    },
+    {
+      "name": "unsupported browser and JavaScript-free routes keep native navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "next-step layout stays readable at 320/390/760/1440 in both themes",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "transitionSamples": [
+    {
+      "id": "01",
+      "width": 390,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1348.6000000238419,
+        "url": "http://127.0.0.1:3001/academy",
+        "ready": 1368.1000000238419,
+        "finished": 1597.1000000238419,
+        "committed": 1367.4000000953674,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-01"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-01"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "01",
+      "width": 390,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1665.5,
+        "url": "http://127.0.0.1:3001/academy/01?from=%2Facademy",
+        "ready": 1685.3000000715256,
+        "finished": 1897.5,
+        "committed": 1684.5,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-01"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-01"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "02",
+      "width": 390,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1314.6000000238419,
+        "url": "http://127.0.0.1:3001/academy",
+        "ready": 1336.1999999284744,
+        "finished": 1563.6999999284744,
+        "committed": 1335.1999999284744,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-02"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-02"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "02",
+      "width": 390,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1648.2999999523163,
+        "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy",
+        "ready": 1669.3999999761581,
+        "finished": 1879.8999999761581,
+        "committed": 1668.3999999761581,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-02"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-02"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "08",
+      "width": 390,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1297.2999999523163,
+        "url": "http://127.0.0.1:3001/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "ready": 1316.8999999761581,
+        "finished": 1547.1999999284744,
+        "committed": 1316.2999999523163,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-08"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-08"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "08",
+      "width": 390,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1614.1999999284744,
+        "url": "http://127.0.0.1:3001/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "ready": 1633.6000000238419,
+        "finished": 1863.6000000238419,
+        "committed": 1632.7999999523163,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-08"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-08"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "01",
+      "width": 1440,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1371.8000000715256,
+        "url": "http://127.0.0.1:3001/academy",
+        "ready": 1390.2000000476837,
+        "finished": 1618.8999999761581,
+        "committed": 1389.3999999761581,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-01"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-01"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "01",
+      "width": 1440,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-01"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-01"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-01)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1688.1000000238419,
+        "url": "http://127.0.0.1:3001/academy/01?from=%2Facademy",
+        "ready": 1706.8000000715256,
+        "finished": 1936.3999999761581,
+        "committed": 1705.8999999761581,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-01"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-01"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-01)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "02",
+      "width": 1440,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1570,
+        "url": "http://127.0.0.1:3001/academy",
+        "ready": 1607.1000000238419,
+        "finished": 1833.8000000715256,
+        "committed": 1600.2000000476837,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-02"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-02"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "02",
+      "width": 1440,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1903.3999999761581,
+        "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy",
+        "ready": 1922.5,
+        "finished": 2134.2000000476837,
+        "committed": 1921.6000000238419,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-02"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-02"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-02)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "08",
+      "width": 1440,
+      "direction": "detail",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1333.7999999523163,
+        "url": "http://127.0.0.1:3001/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "ready": 1356.7999999523163,
+        "finished": 1579.6000000238419,
+        "committed": 1354.7999999523163,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-08"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-08"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    },
+    {
+      "id": "08",
+      "width": 1440,
+      "direction": "list",
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-08"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-08"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-08)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "native": {
+        "started": 1648.2000000476837,
+        "url": "http://127.0.0.1:3001/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "ready": 1667.5,
+        "finished": 1897.6000000238419,
+        "committed": 1666.6000000238419,
+        "frames": [
+          {
+            "pseudo": "::view-transition-group(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-number-08"
+          },
+          {
+            "pseudo": "::view-transition-group(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-group-anim-academy-title-08"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-number-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-in"
+          },
+          {
+            "pseudo": "::view-transition-new(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-view-transition-fade-out"
+          },
+          {
+            "pseudo": "::view-transition-old(academy-title-08)",
+            "duration": 200,
+            "name": "-ua-mix-blend-mode-plus-lighter"
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition-group(root)",
+            "duration": 0
+          },
+          {
+            "pseudo": "::view-transition",
+            "duration": 0
+          }
+        ]
+      },
+      "nativeCount": 1
+    }
+  ],
+  "coldNavigation": [
+    {
+      "clickedAt": 1792151204207,
+      "pendingAtClick": 1,
+      "held": [
+        {
+          "pathname": "/academy/02/__next.academy.$d$id.__PAGE__.txt",
+          "requestedAt": 1792151204136,
+          "releasedAt": 1792151204808
+        },
+        {
+          "pathname": "/academy/02.txt",
+          "requestedAt": 1792151204208,
+          "releasedAt": 1792151204809
+        },
+        {
+          "pathname": "/academy/02/__next._tree.txt",
+          "requestedAt": 1792151204827,
+          "releasedAt": 1792151205428
+        }
+      ],
+      "frames": [
+        {
+          "pseudo": "::view-transition-group(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-title-02"
+        },
+        {
+          "pseudo": "::view-transition-group(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-group-anim-academy-number-02"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-number-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-in"
+        },
+        {
+          "pseudo": "::view-transition-new(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-view-transition-fade-out"
+        },
+        {
+          "pseudo": "::view-transition-old(academy-title-02)",
+          "duration": 200,
+          "name": "-ua-mix-blend-mode-plus-lighter"
+        },
+        {
+          "pseudo": "::view-transition-group(root)",
+          "duration": 0
+        },
+        {
+          "pseudo": "::view-transition",
+          "duration": 0
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:3001/academy",
+        "title": "쉽게 이해하는오디세이 이야기",
+        "query": "",
+        "rows": [
+          {
+            "id": "01",
+            "top": 185.078125
+          },
+          {
+            "id": "02",
+            "top": 379.828125
+          },
+          {
+            "id": "03",
+            "top": 581.328125
+          },
+          {
+            "id": "04",
+            "top": 776.078125
+          },
+          {
+            "id": "05",
+            "top": 970.828125
+          },
+          {
+            "id": "06",
+            "top": 1165.578125
+          },
+          {
+            "id": "07",
+            "top": 1360.328125
+          },
+          {
+            "id": "08",
+            "top": 1555.078125
+          }
+        ],
+        "scrollY": 1021,
+        "pending": 0,
+        "transitions": [
+          {
+            "started": 1485.8999999761581,
+            "url": "http://127.0.0.1:3001/academy",
+            "ready": 1551.2000000476837,
+            "finished": 1765,
+            "committed": 1549,
+            "frames": [
+              {
+                "pseudo": "::view-transition-group(academy-title-02)",
+                "duration": 200,
+                "name": "-ua-view-transition-group-anim-academy-title-02"
+              },
+              {
+                "pseudo": "::view-transition-group(academy-number-02)",
+                "duration": 200,
+                "name": "-ua-view-transition-group-anim-academy-number-02"
+              },
+              {
+                "pseudo": "::view-transition-new(academy-number-02)",
+                "duration": 200,
+                "name": "-ua-view-transition-fade-in"
+              },
+              {
+                "pseudo": "::view-transition-new(academy-number-02)",
+                "duration": 200,
+                "name": "-ua-mix-blend-mode-plus-lighter"
+              },
+              {
+                "pseudo": "::view-transition-old(academy-number-02)",
+                "duration": 200,
+                "name": "-ua-view-transition-fade-out"
+              },
+              {
+                "pseudo": "::view-transition-old(academy-number-02)",
+                "duration": 200,
+                "name": "-ua-mix-blend-mode-plus-lighter"
+              },
+              {
+                "pseudo": "::view-transition-new(academy-title-02)",
+                "duration": 200,
+                "name": "-ua-view-transition-fade-in"
+              },
+              {
+                "pseudo": "::view-transition-new(academy-title-02)",
+                "duration": 200,
+                "name": "-ua-mix-blend-mode-plus-lighter"
+              },
+              {
+                "pseudo": "::view-transition-old(academy-title-02)",
+                "duration": 200,
+                "name": "-ua-view-transition-fade-out"
+              },
+              {
+                "pseudo": "::view-transition-old(academy-title-02)",
+                "duration": 200,
+                "name": "-ua-mix-blend-mode-plus-lighter"
+              },
+              {
+                "pseudo": "::view-transition-group(root)",
+                "duration": 0
+              },
+              {
+                "pseudo": "::view-transition",
+                "duration": 0
+              }
+            ]
+          }
+        ],
+        "position": "{\"id\":\"02\",\"target\":\"/academy\",\"scrollY\":942,\"offset\":379.734375}"
+      }
+    }
+  ],
+  "failures": [],
+  "networkFailures": [
+    {
+      "step": "SSR-focused search retains its original input node and focus through delayed hydration",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "SSR-focused search retains its original input node and focus through delayed hydration",
+      "url": "http://127.0.0.1:3001/academy/01?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "SSR-focused search retains its original input node and focus through delayed hydration",
+      "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "SSR-focused search retains its original input node and focus through delayed hydration",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "SSR-focused search retains its original input node and focus through delayed hydration",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/guides/market-connection",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/guides/node-conditions",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/guides/market-connection",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/guides/node-conditions",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/08",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/guides/oneai-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/guides/update-check",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/08",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 08 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/06?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "origin row 07 restored within 12px",
+      "url": "http://127.0.0.1:3001/academy/08",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 07 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/06",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/guides",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "prime 1440px lesson 01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 01 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "prime 1440px lesson 02",
+      "url": "http://127.0.0.1:3001/guides/oneai-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "prime 1440px lesson 02",
+      "url": "http://127.0.0.1:3001/guides/signup-guide",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "prime 1440px lesson 02",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "prime 1440px lesson 02",
+      "url": "http://127.0.0.1:3001/guides/oneai-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/signup-guide",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy/01?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/market-connection",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/node-conditions",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 03 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 03 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 03 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/01?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 03 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/issuance-supply",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/computing-power",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "cold 600ms payload delay preserves real lesson navigation, manual reading and text-only motion",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "cold 600ms payload delay preserves real lesson navigation, manual reading and text-only motion",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 02 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/02?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 02 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 02 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/01?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "lesson 02 title and validated return link ready",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/oneai-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/signup-guide",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy/03?from=%2Facademy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/academy/03",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/market-connection",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "native transition finished",
+      "url": "http://127.0.0.1:3001/guides/node-conditions",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/academy/01",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "Academy list ready: all",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "Academy list ready: all",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "Academy list ready: all",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "Academy list ready: all",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/_next/static/chunks/1ckvzn7sfprko.js",
+      "resource": "script",
+      "error": "csp"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/_next/static/chunks/1ckvzn7sfprko.js",
+      "resource": "script",
+      "error": "csp"
+    },
+    {
+      "step": "document /academy",
+      "url": "http://127.0.0.1:3001/_next/static/chunks/1ckvzn7sfprko.js",
+      "resource": "script",
+      "error": "csp"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/about",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/nodes",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/staking",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/support",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/dashboard",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/botchain-carypact",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides/project-overview",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/guides",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/academy/02",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "step": "document /academy/01",
+      "url": "http://127.0.0.1:3001/start",
+      "resource": "fetch",
+      "error": "net::ERR_ABORTED"
+    }
+  ]
+}

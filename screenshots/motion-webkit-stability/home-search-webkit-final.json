@@ -1,0 +1,47 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "capturedAt": "2026-10-16T11:58:11.190Z",
+  "results": [
+    {
+      "name": "home Academy title searches the unified index and preserves the typed query",
+      "status": "PASS"
+    },
+    {
+      "name": "home node aliases return the same four content groups as header search",
+      "status": "PASS"
+    },
+    {
+      "name": "home FAQ search navigates to the answer and restores answer focus",
+      "status": "PASS"
+    },
+    {
+      "name": "empty and unmatched home queries keep useful states and reusable keyboard dismissal",
+      "status": "PASS"
+    },
+    {
+      "name": "search opening events acknowledge only bounded string queries",
+      "status": "PASS"
+    },
+    {
+      "name": "native home submission without JavaScript preserves the query URL and honest static starting links",
+      "status": "PASS"
+    },
+    {
+      "name": "home submission falls back to the full search page when the dialog cannot open",
+      "status": "PASS"
+    },
+    {
+      "name": "full search escapes and bounds URL input and keeps FAQ destinations",
+      "status": "PASS"
+    },
+    {
+      "name": "full search query follows reset navigation after editing the field",
+      "status": "PASS"
+    },
+    {
+      "name": "home and full search retain responsive layout and accessible light/dark controls",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

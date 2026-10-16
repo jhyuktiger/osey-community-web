@@ -1,4 +1,4 @@
-import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -58,6 +58,7 @@ try {
     await page.getByRole('button', { name: '초기화', exact: true }).click();
     assert.equal(await page.locator('.library-guide').count(), 19);
     await page.locator('#guide-sort').selectOption('title');
+    await waitForDocumentRequests(page);
     await page.reload({ waitUntil: 'networkidle' });
     assert.equal(await page.locator('#guide-sort').inputValue(), 'title');
     await page.locator('#guide-search').fill('headers'); assert.equal(await page.locator('.library-guide').count(), 0);
@@ -67,6 +68,7 @@ try {
     await page.locator('#academy-search').fill('노드'); assert.ok(await page.locator('.lesson-list article').count() > 0);
     await goto('/academy/01'); assert.ok(await page.getByText('영상 공개 준비 중', { exact: true }).isVisible()); assert.equal(await page.locator('iframe').count(), 0);
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
+    await waitForDocumentRequests(page);
     await page.reload({ waitUntil: 'networkidle' }); assert.ok(await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).isVisible());
     await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).click();
     assert.ok(await page.getByRole('button', { name: '읽음으로 표시', exact: true }).isVisible());
@@ -116,7 +118,8 @@ try {
   await check('Mobile screenshots and dark theme persist without overflow', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const [route, name] of [['/', 'home'], ['/academy', 'academy'], ['/nodes', 'nodes'], ['/staking', 'staking']]) { await goto(route); await page.screenshot({ path: `${output}/${name}-mobile.png`, fullPage: true }); }
-    await goto('/'); await page.getByRole('button', { name: '다크 모드로 전환', exact: true }).click(); await page.reload({ waitUntil: 'networkidle' });
+    await goto('/'); await page.getByRole('button', { name: '다크 모드로 전환', exact: true }).click();
+    await waitForDocumentRequests(page); await page.reload({ waitUntil: 'networkidle' });
     assert.ok(await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).isVisible()); assert.equal(await overflow(), false);
     const darkAudit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
     assert.deepEqual(darkAudit.violations.map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.map(node=>node.target)})), [], 'dark home');

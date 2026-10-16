@@ -110,7 +110,7 @@ try {
     assert.equal((await page.locator('#global-search-input').inputValue()).length, 160);
     await pressKey(page, 'Escape');
   });
-  await check('native home submission without JavaScript provides shareable Academy and grouped alias results', async () => {
+  await check('native home submission without JavaScript preserves the query URL and honest static starting links', async () => {
     const native = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
     const target = watch(await native.newPage()); target.setDefaultTimeout(5000);
     try {
@@ -118,27 +118,30 @@ try {
       await target.locator('#home-search').fill('오디세이의 출발점');
       await target.locator('#home-search').press('Enter');
       await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
-      assert.equal(await target.locator('main a[href="/academy/01"]').count(), 1);
-      assert.equal(await target.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), '오디세이의 출발점');
+      const startingLinks = ['/start', '/about', '/academy', '/nodes', '/staking', '/support'];
+      const assertStartingLinks = async () => {
+        assert.deepEqual(await hrefs(target, 'main .search-page-result'), startingLinks);
+        assert.equal(await target.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), '');
+        assert.ok(await target.getByText('검색은 JavaScript가 켜진 브라우저에서 사용할 수 있어요. 아래 주요 페이지에서 원하는 내용을 살펴보세요.', { exact: true }).isVisible());
+        assert.equal(await target.locator('main a[href="/academy/01"]').count(), 0, 'static HTML must not claim that the submitted query was processed');
+      };
+      await assertStartingLinks();
       await target.reload({ waitUntil: 'networkidle' });
-      assert.equal(await target.locator('main a[href="/academy/01"]').count(), 1);
+      await assertStartingLinks();
       await goto(target, '/search?q=node');
-      const english = await hrefs(target, 'main .search-page-result');
-      for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await target.getByRole('region', { name: `${kind} 검색 결과`, exact: true }).isVisible(), kind);
-      assert.ok(english.includes('/nodes')); assert.ok(english.includes('/academy/05'));
+      await assertStartingLinks();
       await goto(target, '/search?q=%EB%85%B8%EB%93%9C');
-      assert.deepEqual(await hrefs(target, 'main .search-page-result'), english);
+      await assertStartingLinks();
       await goto(target, '/search');
-      assert.equal(await target.locator('main .search-page-result').count(), 6);
+      await assertStartingLinks();
       await goto(target, '/search?q=no-match-zzzz');
-      assert.equal(await target.locator('main .search-page-result').count(), 0);
-      assert.ok(await target.getByRole('heading', { name: '일치하는 내용을 찾지 못했어요', exact: true }).isVisible());
-      await target.getByRole('link', { name: '검색 초기화', exact: true }).click();
-      await target.waitForURL(`${base}/search`);
-      assert.equal(await target.locator('main .search-page-result').count(), 6);
+      await assertStartingLinks();
+      await target.locator('main .search-page-result[href="/academy"]').click();
+      await target.waitForURL(`${base}/academy`);
+      assert.equal(await target.locator('.lesson-list article a').count(), 8, 'the no-JavaScript starting catalog keeps real curriculum navigation');
     } finally { await native.close(); }
   });
-  await check('home submission falls back to server results when the dialog cannot open', async () => {
+  await check('home submission falls back to the full search page when the dialog cannot open', async () => {
     const fallback = await browser.newContext();
     await fallback.addInitScript(() => { Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { value: undefined, configurable: true }); });
     const target = watch(await fallback.newPage()); target.setDefaultTimeout(5000);
@@ -147,10 +150,13 @@ try {
       await target.locator('#home-search').fill('오디세이의 출발점');
       await target.locator('.home-search button[type="submit"]').click();
       await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
+      // Native URL arrival precedes the static search page's client query/results commit.
+      await target.waitForFunction(query => document.querySelector('#search-page-query')?.value === query &&
+        document.querySelector('main #search-page-group-2') !== null, '오디세이의 출발점');
       assert.equal(await target.locator('main a[href="/academy/01"]').count(), 1);
     } finally { await fallback.close(); }
   });
-  await check('server search escapes and bounds URL input and keeps FAQ destinations', async () => {
+  await check('full search escapes and bounds URL input and keeps FAQ destinations', async () => {
     const query = '<img src=x onerror=alert(1)>';
     await goto(page, `/search?q=${encodeURIComponent(query)}`);
     assert.equal(await page.locator('main img').count(), 0);
@@ -163,15 +169,18 @@ try {
     await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
     assert.equal(await page.locator('#faq-1').evaluate(item => item.open), true);
   });
-  await check('server search query follows reset navigation after editing the field', async () => {
+  await check('full search query follows reset navigation after editing the field', async () => {
     await goto(page, '/search?q=no-match-zzzz');
     await page.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).fill('edited query');
     await page.getByRole('link', { name: '검색 초기화', exact: true }).click();
     await page.waitForURL(`${base}/search`);
+    // History changes before the input effect and result tree reflect the reset query.
+    await page.waitForFunction(() => document.querySelector('#search-page-query')?.value === '' &&
+      document.querySelectorAll('main .search-page-result').length === 6);
     assert.equal(await page.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), '');
     assert.equal(await page.locator('main .search-page-result').count(), 6);
   });
-  await check('home and server search retain responsive layout and accessible light/dark controls', async () => {
+  await check('home and full search retain responsive layout and accessible light/dark controls', async () => {
     for (const theme of ['light', 'dark']) {
       for (const width of [1440, 390, 320]) {
         await page.setViewportSize({ width, height: 1080 });
@@ -191,7 +200,7 @@ try {
         await goto(page, '/search?q=node');
         await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
         await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `server search ${theme}/${width}`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `full search ${theme}/${width}`);
         const searchAudit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(searchAudit.violations.map(item => item.id), []);
         await page.screenshot({ path: `${output}/search-page-${theme}-${width}.png`, fullPage: true });

@@ -1,0 +1,5 @@
+
+> odyssey-osey-community@0.1.0 test:static-export
+> node scripts/verify-static-export.mjs
+
+PASS static export: 246 public files, no server script, limits/route payloads/original images verified.

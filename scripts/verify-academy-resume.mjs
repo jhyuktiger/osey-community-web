@@ -1,4 +1,4 @@
-import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -43,6 +43,8 @@ async function seed(page, last, read = []) {
     if (last !== null) localStorage.setItem(visitKey, last);
     localStorage.setItem(readKey, JSON.stringify(read));
   }, { visitKey, readKey, last, read });
+  // These reloads verify persisted state, rather than interrupt background fetches.
+  await waitForDocumentRequests(page);
   await page.reload({ waitUntil: 'networkidle' });
 }
 async function primary(page, label, href) {
@@ -83,6 +85,7 @@ try {
       assert.equal(await page.locator('.lesson-list article').count(), 0);
       await primary(page, '이어서 읽기 · 04', '/academy/04');
       await count(page, 2);
+      await waitForDocumentRequests(page);
       await page.reload({ waitUntil: 'networkidle' });
       await primary(page, '이어서 읽기 · 04', '/academy/04');
     } finally { await context.close(); }
@@ -98,6 +101,7 @@ try {
       await back(page);
       await primary(page, '이어서 읽기 · 06', '/academy/06');
       await count(page, 0);
+      await waitForDocumentRequests(page);
       await page.reload({ waitUntil: 'networkidle' });
       await primary(page, '이어서 읽기 · 06', '/academy/06');
       await goto(page, '/academy/03');

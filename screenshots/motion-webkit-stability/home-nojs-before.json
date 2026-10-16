@@ -1,0 +1,12 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "capturedAt": "2026-10-16T11:36:30.505Z",
+  "results": [
+    {
+      "name": "native home submission without JavaScript provides shareable Academy and grouped alias results",
+      "status": "FAIL",
+      "message": "Expected values to be strictly equal:\n\n0 !== 1\n"
+    }
+  ],
+  "runtimeErrors": []
+}

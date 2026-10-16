@@ -1,5 +1,7 @@
 # 무료 Cloudflare 정적 호스팅 이전
 
+후속 기록: [모션·WebKit 검사 안정화](27-motion-webkit-stability.md). 아래 이전 당시의 모션·WebKit 실패 기록은 그대로 보존한다.
+
 2026-10-16. 브랜치 `feat/odyssey-osey-community-mvp`, 작업 시작 기준 `c12a5bc`.
 
 사용자는 유료 호스팅 없이 정보 제공형 사이트를 운영하고, 기존 디자인·승인된 오세이 사진·검색·학습 기능을 유지하면서 `osey.app`이 Mac 전원과 독립적으로 열리도록 이전을 승인했다.

@@ -1,5 +1,7 @@
 # WebKit·모바일 터치 호환성 검증
 
+후속 기록: [모션·WebKit 검사 안정화](27-motion-webkit-stability.md). 아래 결과와 실패 원문은 당시 기록으로 보존한다.
+
 2026-10-15, 기준 `6384172`, 개발 브랜치 `feat/odyssey-osey-community-mvp`.
 
 ## 범위와 실제 수정

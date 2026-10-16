@@ -1,0 +1,11 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "capturedAt": "2026-10-16T11:58:55.577Z",
+  "results": [
+    {
+      "name": "full search query follows reset navigation after editing the field",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

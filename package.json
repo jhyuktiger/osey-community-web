@@ -9,6 +9,7 @@
     "preview:static": "wrangler dev --ip 127.0.0.1 --port 3001",
     "test:static-search": "node scripts/verify-static-search.mjs",
     "test:static-export": "node scripts/verify-static-export.mjs",
+    "test:browser-navigation": "node scripts/verify-browser-navigation.mjs",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "start:hosted": "next start --hostname 0.0.0.0",
     "package:deploy": "node --experimental-strip-types scripts/package-deployment.ts",

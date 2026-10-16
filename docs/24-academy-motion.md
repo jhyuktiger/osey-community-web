@@ -1,5 +1,7 @@
 # Academy 다음 학습·제목 이어짐
 
+후속 기록: [모션·WebKit 검사 안정화](27-motion-webkit-stability.md). 아래 결과와 실패 원문은 당시 기록으로 보존한다.
+
 2026-10-16. `DESIGN-IS-2026-10-16/03-verdict.md`의 승인된 추천 4–5를 기존 `feat/odyssey-osey-community-mvp` 브랜치에 적용했다. `docs/23-mobile-reading-sharing.md`의 읽기·공유·모바일 진입 동작을 유지한다.
 
 ## 적용한 동작

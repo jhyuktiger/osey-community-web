@@ -1,0 +1,889 @@
+{
+  "diagnostic": {
+    "trace": [
+      {
+        "kind": "start",
+        "at": 1792151146654,
+        "id": 164,
+        "url": "http://127.0.0.1:3001/guides/market-connection",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146652.7168,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.446,
+          "responseStart": 5.484,
+          "responseEnd": 6.564
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151146654,
+        "id": 165,
+        "url": "http://127.0.0.1:3001/guides/node-conditions",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146653.0552,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.147,
+          "responseStart": 6.179,
+          "responseEnd": 6.923
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151146660,
+        "id": 166,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146659.0627,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.094,
+          "responseStart": 3.035,
+          "responseEnd": 3.364
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151146660,
+        "id": 164,
+        "url": "http://127.0.0.1:3001/guides/market-connection",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146652.7168,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.446,
+          "responseStart": 5.484,
+          "responseEnd": 6.564
+        },
+        "failure": {
+          "errorText": "net::ERR_ABORTED"
+        }
+      },
+      {
+        "kind": "start",
+        "at": 1792151146660,
+        "id": 167,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146659.5479,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.061,
+          "responseStart": 4.408,
+          "responseEnd": 4.692
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151146660,
+        "id": 165,
+        "url": "http://127.0.0.1:3001/guides/node-conditions",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146653.0552,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.147,
+          "responseStart": 6.179,
+          "responseEnd": 6.923
+        },
+        "failure": {
+          "errorText": "net::ERR_ABORTED"
+        }
+      },
+      {
+        "kind": "end",
+        "at": 1792151146664,
+        "id": 166,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146659.0627,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.094,
+          "responseStart": 3.035,
+          "responseEnd": 3.364
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151146665,
+        "id": 171,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146663.532,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.118,
+          "responseStart": 3.711,
+          "responseEnd": 4.148000036366284
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151146666,
+        "id": 167,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146659.5479,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.061,
+          "responseStart": 4.408,
+          "responseEnd": 4.692
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151146666,
+        "id": 172,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146664.818,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.084,
+          "responseStart": 6.295,
+          "responseEnd": 6.797999958507717
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151146668,
+        "id": 171,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146663.532,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.118,
+          "responseStart": 3.711,
+          "responseEnd": 4.148000036366284
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151146668,
+        "id": 173,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146667.6628,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.123,
+          "responseStart": 8.885,
+          "responseEnd": 9.263
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151146675,
+        "id": 172,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146664.818,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.084,
+          "responseStart": 6.295,
+          "responseEnd": 6.797999958507717
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151146675,
+        "id": 174,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151146671.601,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.187,
+          "responseStart": 6.893,
+          "responseEnd": 7.207
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151146678,
+        "id": 173,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146667.6628,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.123,
+          "responseStart": 8.885,
+          "responseEnd": 9.263
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151146679,
+        "id": 174,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151146671.601,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.187,
+          "responseStart": 6.893,
+          "responseEnd": 7.207
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151147245,
+        "id": 193,
+        "url": "http://127.0.0.1:3001/guides/market-connection",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147244.812,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.123,
+          "responseStart": 3.915,
+          "responseEnd": 5.102
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151147245,
+        "id": 194,
+        "url": "http://127.0.0.1:3001/guides/node-conditions",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147244.991,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.038,
+          "responseStart": 7.179,
+          "responseEnd": 8.29
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151147250,
+        "id": 197,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147249.705,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.046,
+          "responseStart": 6.183,
+          "responseEnd": 6.443
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151147250,
+        "id": 193,
+        "url": "http://127.0.0.1:3001/guides/market-connection",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147244.812,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.123,
+          "responseStart": 3.915,
+          "responseEnd": 5.102
+        },
+        "failure": {
+          "errorText": "net::ERR_ABORTED"
+        }
+      },
+      {
+        "kind": "start",
+        "at": 1792151147254,
+        "id": 198,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147252.95,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.189,
+          "responseStart": 3.184,
+          "responseEnd": 3.435
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151147254,
+        "id": 194,
+        "url": "http://127.0.0.1:3001/guides/node-conditions",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147244.991,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.038,
+          "responseStart": 7.179,
+          "responseEnd": 8.29
+        },
+        "failure": {
+          "errorText": "net::ERR_ABORTED"
+        }
+      },
+      {
+        "kind": "end",
+        "at": 1792151147258,
+        "id": 197,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147249.705,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.046,
+          "responseStart": 6.183,
+          "responseEnd": 6.443
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151147258,
+        "id": 205,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147257.659,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.067,
+          "responseStart": 1.919,
+          "responseEnd": 3.8299999432638288
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151147258,
+        "id": 198,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147252.95,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.189,
+          "responseStart": 3.184,
+          "responseEnd": 3.435
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151147258,
+        "id": 206,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147257.889,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.034,
+          "responseStart": 2.049,
+          "responseEnd": 3.4410000080242753
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151147261,
+        "id": 205,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147257.659,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.067,
+          "responseStart": 1.919,
+          "responseEnd": 3.8299999432638288
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151147261,
+        "id": 210,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147261.283,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.111,
+          "responseStart": 3.359,
+          "responseEnd": 3.613
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151147262,
+        "id": 206,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147257.889,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.034,
+          "responseStart": 2.049,
+          "responseEnd": 3.4410000080242753
+        },
+        "failure": null
+      },
+      {
+        "kind": "start",
+        "at": 1792151147262,
+        "id": 211,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": false,
+        "timing": {
+          "startTime": 1792151147261.443,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.038,
+          "responseStart": 3.467,
+          "responseEnd": 3.74
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151147266,
+        "id": 210,
+        "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147261.283,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.111,
+          "responseStart": 3.359,
+          "responseEnd": 3.613
+        },
+        "failure": null
+      },
+      {
+        "kind": "end",
+        "at": 1792151147266,
+        "id": 211,
+        "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+        "present": true,
+        "timing": {
+          "startTime": 1792151147261.443,
+          "domainLookupStart": -1,
+          "domainLookupEnd": -1,
+          "connectStart": -1,
+          "secureConnectionStart": -1,
+          "connectEnd": -1,
+          "requestStart": 0.038,
+          "responseStart": 3.467,
+          "responseEnd": 3.74
+        },
+        "failure": null
+      }
+    ],
+    "pending": []
+  },
+  "cdpEvents": [
+    {
+      "kind": "cdp-start",
+      "at": 1792151146655,
+      "id": "37687.267",
+      "url": "http://127.0.0.1:3001/guides/market-connection",
+      "type": "Fetch"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151146655,
+      "id": "37687.268",
+      "url": "http://127.0.0.1:3001/guides/node-conditions",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151146660,
+      "id": "37687.267",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/market-connection"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151146660,
+      "id": "37687.269",
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.loadingFailed",
+      "at": 1792151146660,
+      "id": "37687.267",
+      "canceled": true,
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151146660,
+      "id": "37687.268",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/node-conditions"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151146660,
+      "id": "37687.270",
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.loadingFailed",
+      "at": 1792151146660,
+      "id": "37687.268",
+      "canceled": true,
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151146663,
+      "id": "37687.269",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151146665,
+      "id": "37687.269"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151146665,
+      "id": "37687.274",
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151146666,
+      "id": "37687.270",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151146666,
+      "id": "37687.270"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151146666,
+      "id": "37687.275",
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151146668,
+      "id": "37687.274",
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151146675,
+      "id": "37687.275",
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151146677,
+      "id": "37687.274",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151146678,
+      "id": "37687.274"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151146679,
+      "id": "37687.275",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151146679,
+      "id": "37687.275"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147245,
+      "id": "37687.316",
+      "url": "http://127.0.0.1:3001/guides/market-connection",
+      "type": "Fetch"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147245,
+      "id": "37687.317",
+      "url": "http://127.0.0.1:3001/guides/node-conditions",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151147250,
+      "id": "37687.316",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/market-connection"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147250,
+      "id": "37687.320",
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.loadingFailed",
+      "at": 1792151147250,
+      "id": "37687.316",
+      "canceled": true,
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151147254,
+      "id": "37687.317",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/node-conditions"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147254,
+      "id": "37687.321",
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.loadingFailed",
+      "at": 1792151147254,
+      "id": "37687.317",
+      "canceled": true,
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151147256,
+      "id": "37687.320",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151147256,
+      "id": "37687.321",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next._tree.txt?_rsc=n_c8-E8X1Kh-A0Kw"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151147258,
+      "id": "37687.320"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147258,
+      "id": "37687.328",
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151147258,
+      "id": "37687.321"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147258,
+      "id": "37687.329",
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.$d$id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147261,
+      "id": "37687.328",
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "cdp-start",
+      "at": 1792151147262,
+      "id": "37687.329",
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS",
+      "type": "Fetch"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151147265,
+      "id": "37687.328",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/market-connection/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151147266,
+      "id": "37687.328"
+    },
+    {
+      "kind": "Network.responseReceived",
+      "at": 1792151147266,
+      "id": "37687.329",
+      "status": 200,
+      "url": "http://127.0.0.1:3001/guides/node-conditions/__next.guides.%24d%24id.__PAGE__.txt?_rsc=PDlstjLm1dinflxS"
+    },
+    {
+      "kind": "Network.loadingFinished",
+      "at": 1792151147267,
+      "id": "37687.329"
+    }
+  ]
+}

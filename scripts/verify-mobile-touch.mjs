@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { assertDocumentResponse, launchBrowser } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/mobile-touch');
@@ -22,14 +22,8 @@ let browser, browserInfo, failures = 0;
 await fs.mkdir(output, { recursive: true });
 
 async function goto(page, route = '/') {
-  // Let viewport-driven link prefetches settle before replacing the document.
-  // Abandoning the old page during WebKit's fetch setup can itself emit errors.
-  if (page.url() !== 'about:blank') {
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    await page.waitForLoadState('networkidle');
-  }
   navigationDiagnostics.push({ phase: 'start', route, at: new Date().toISOString() });
-  const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
+  const response = await navigateDocument(page, new URL(route, base).href, { waitUntil: 'networkidle' });
   navigationDiagnostics.push({ phase: 'response', route, status: response?.status(), at: new Date().toISOString() });
   await assertDocumentResponse(response, route);
 }
@@ -128,7 +122,9 @@ try {
     assert.equal(await page.locator('h1').count(), 1);
     const portrait = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이', { exact: true });
     assert.equal(await portrait.count(), 1);
-    assert.match(await portrait.getAttribute('src'), /osey-white-shirt-front\.webp/);
+    const portraitURL = new URL(await portrait.getAttribute('src'), base);
+    const portraitSource = portraitURL.pathname === '/_next/image' ? portraitURL.searchParams.get('url') : portraitURL.pathname;
+    assert.ok(['/brand/osey-white-shirt-front.webp', '/brand/static/osey-white-shirt-front-640.webp', '/brand/static/osey-white-shirt-front-1086.webp'].includes(portraitSource), `Approved portrait source: ${portraitSource}`);
     await portrait.evaluate(image => image.decode());
     assert.equal(await portrait.evaluate(image => getComputedStyle(image).objectFit), 'contain');
     const order = await page.locator('#home-title, .hero-lead, .hero-actions, .home-search, .hero-feature').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));

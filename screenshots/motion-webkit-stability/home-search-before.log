@@ -1,0 +1,17 @@
+Browser: webkit 27.2
+PASS home Academy title searches the unified index and preserves the typed query
+PASS home node aliases return the same four content groups as header search
+PASS home FAQ search navigates to the answer and restores answer focus
+PASS empty and unmatched home queries keep useful states and reusable keyboard dismissal
+PASS search opening events acknowledge only bounded string queries
+PASS native home submission without JavaScript preserves the query URL and honest static starting links
+FAIL home submission falls back to the full search page when the dialog cannot open: Expected values to be strictly equal:
+
+0 !== 1
+
+PASS full search escapes and bounds URL input and keeps FAQ destinations
+FAIL full search query follows reset navigation after editing the field: Expected values to be strictly equal:
+
+'edited query' !== ''
+
+PASS home and full search retain responsive layout and accessible light/dark controls

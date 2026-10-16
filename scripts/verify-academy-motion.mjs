@@ -1,52 +1,124 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/academy-motion');
 const browser = await launchBrowser();
-const results = [], errors = [], transitionSamples = [];
-const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-await context.addInitScript(() => {
+const results = [], errors = [], transitionSamples = [], coldNavigation = [];
+let currentStep = 'setup';
+const failures = [], networkFailures = [];
+const scriptlessPages = new WeakSet();
+function instrumentTransitions() {
   window.__academyTransitions = [];
+  window.__academyTransitionRecords = [];
+  window.__academyPendingTransitions = 0;
   if (!document.startViewTransition) return;
   const original = document.startViewTransition.bind(document);
   document.startViewTransition = (...args) => {
+    const record = { started: performance.now(), url: location.href, ready: 'pending', finished: 'pending' };
+    window.__academyTransitionRecords.push(record);
+    window.__academyPendingTransitions++;
     const transition = original(...args);
+    transition.updateCallbackDone.then(() => { record.committed = performance.now(); }, error => { record.commitError = error.name + ': ' + error.message; });
     transition.ready.then(() => {
-      window.__academyTransitions.push(document.getAnimations().map(animation => ({
+      record.ready = performance.now();
+      record.frames = document.getAnimations().map(animation => ({
         pseudo: animation.effect?.pseudoElement,
         duration: animation.effect?.getTiming().duration,
         name: animation.animationName,
-      })).filter(animation => animation.pseudo));
-    }, () => {});
+      })).filter(animation => animation.pseudo);
+      window.__academyTransitions.push(record.frames);
+    }, error => { record.ready = error.name + ': ' + error.message; });
+    transition.finished.then(() => { record.finished = performance.now(); }, error => { record.finished = error.name + ': ' + error.message; }).finally(() => { window.__academyPendingTransitions--; });
     return transition;
   };
-});
+}
+async function newContext(options) {
+  const value = await browser.newContext(options);
+  value.setDefaultTimeout(8000);
+  value.on('page', tab => {
+    if (options.javaScriptEnabled === false) scriptlessPages.add(tab);
+    tab.on('pageerror', error => errors.push(error.message));
+    tab.on('requestfailed', request => networkFailures.push({ step: currentStep, url: request.url(), resource: request.resourceType(), error: request.failure()?.errorText }));
+    tab.on('response', response => { if (response.status() >= 400) networkFailures.push({ step: currentStep, url: response.url(), status: response.status() }); });
+  });
+  await value.addInitScript(instrumentTransitions);
+  return value;
+}
+const context = await newContext({ viewport: { width: 390, height: 844 } });
 const page = await context.newPage();
-page.on('pageerror', error => errors.push(error.message));
 page.setDefaultTimeout(8000);
 await fs.mkdir(output, { recursive: true });
 const filtered = '/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81';
+const titles = { '01': '오디세이의 출발점', '02': 'OneAI는 무엇을 만들까요?', '03': 'ODS는 어떻게 발행되고 나뉠까요?', '07': 'AI 사업과 글로벌 확장 구상', '08': '미국 주식과 FBAC, 어떤 계획일까요?' };
+async function step(name, run) { currentStep = name; return run(); }
+async function settled(tab = page) {
+  if (scriptlessPages.has(tab)) return;
+  await step('native transition finished', () => tab.waitForFunction(() => !window.__academyPendingTransitions));
+}
 async function goto(route, tab = page) {
-  await assertDocumentResponse(await navigateDocument(tab, new URL(route, base).href, { waitUntil: 'networkidle' }));
+  await settled(tab);
+  await step(`document ${route}`, async () => {
+    await assertDocumentResponse(await navigateDocument(tab, new URL(route, base).href, { waitUntil: 'networkidle' }));
+  });
 }
 async function ready(query = '', tab = page) {
-  await tab.waitForFunction(query => document.querySelector('#academy-search')?.value === query, query);
+  await step(`Academy list ready: ${query || 'all'}`, () => tab.waitForFunction(query => location.pathname === '/academy' &&
+    (new URLSearchParams(location.search).get('q') || '') === query && document.querySelector('#academy-search')?.value === query, query));
+}
+async function lessonReady(id, target = '/academy', tab = page) {
+  // A history URL may update before the destination DOM, so a generic back link is insufficient.
+  await step(`lesson ${id} title and validated return link ready`, () => tab.waitForFunction(({ id, title, target }) =>
+    location.pathname === `/academy/${id}` && document.querySelector('.lesson-page h1')?.textContent === title &&
+    document.querySelector('.back-link')?.getAttribute('href') === target, { id, title: titles[id], target }));
+}
+async function resetTransitions(tab = page) {
+  await settled(tab);
+  await tab.evaluate(() => { window.__academyTransitions = []; window.__academyTransitionRecords = []; });
+}
+async function sharedPair(id, tab = page) {
+  const records = await tab.evaluate(() => window.__academyTransitionRecords);
+  const expected = new Set([`::view-transition-group(academy-number-${id})`, `::view-transition-group(academy-title-${id})`]);
+  // Both identities must coexist in ONE native transition, never a union of separate commits.
+  const paired = records.find(record => {
+    const groups = (record.frames || []).filter(frame => expected.has(frame.pseudo));
+    return groups.length === 2 && new Set(groups.map(frame => frame.pseudo)).size === 2;
+  });
+  assert.ok(paired, `one native transition must share both identities: ${JSON.stringify(records)}`);
+  const groups = paired.frames.filter(frame => expected.has(frame.pseudo));
+  assert.ok(groups.every(frame => frame.duration >= 180 && frame.duration <= 240), JSON.stringify(groups));
+  assert.ok(records.flatMap(record => record.frames || []).filter(frame => frame.duration > 0)
+    .every(frame => new RegExp(`academy-(number|title)-${id}`).test(frame.pseudo)), JSON.stringify(records));
+  return { frames: paired.frames, native: paired, nativeCount: records.length };
+}
+async function snapshot(tab = page) {
+  return tab.evaluate(() => ({ url: location.href, title: document.querySelector('h1')?.textContent,
+    back: document.querySelector('.back-link')?.getAttribute('href'), query: document.querySelector('#academy-search')?.value,
+    rows: Array.from(document.querySelectorAll('[data-lesson-id]')).map(element => ({ id: element.dataset.lessonId, top: element.getBoundingClientRect().top })),
+    scrollY, pending: window.__academyPendingTransitions, transitions: window.__academyTransitionRecords,
+    position: (() => { try { return sessionStorage.getItem('odyssey-osey-academy-list-position-v1'); } catch { return 'unavailable'; } })() }));
 }
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
+  currentStep = name;
   try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
-  catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
+  catch (error) {
+    const state = await snapshot().catch(failure => ({ diagnosticError: failure.message }));
+    const failure = { name, step: currentStep, message: error.message, stack: error.stack, state };
+    failures.push(failure); results.push({ name, status: 'FAIL', ...failure });
+    console.error(`FAIL ${name} [${currentStep}]: ${error.message}`); process.exitCode = 1;
+  }
 }
 async function clearProgress() {
   await page.evaluate(() => localStorage.removeItem('odyssey-osey-reading-progress-v1'));
-  await page.reload({ waitUntil: 'networkidle' });
+  await waitForDocumentRequests(page);
+    await page.reload({ waitUntil: 'networkidle' });
 }
 try {
   await check('SSR-focused search retains its original input node and focus through delayed hydration', async () => {
-    const delayed = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const delayed = await newContext({ viewport: { width: 390, height: 844 } });
     let releaseScripts;
     const scriptsReady = new Promise(resolve => { releaseScripts = resolve; });
     try {
@@ -89,6 +161,7 @@ try {
     assert.ok(distance >= 0 && distance < 100, `next action is close to the check (${distance}px)`);
     const entrance = await page.locator('.lesson-next-step').evaluate(element => getComputedStyle(element).animationDuration);
     assert.ok(parseFloat(entrance) >= .18 && parseFloat(entrance) <= .22, entrance);
+    await waitForDocumentRequests(page);
     await page.reload({ waitUntil: 'networkidle' });
     await next.waitFor();
     assert.equal(await page.locator('.lesson-next-step').evaluate(element => getComputedStyle(element).animationName), 'none', 'restored progress should not replay a manual-action entrance');
@@ -104,6 +177,7 @@ try {
     assert.doesNotMatch(await page.locator('.lesson-next-step').innerText(), /모두|09|인증|수료/);
     assert.equal(await page.locator('.lesson-next-step a[href^="/academy/09"]').count(), 0);
     await page.evaluate(() => localStorage.setItem('odyssey-osey-reading-progress-v1', '["01","02","03","04","05","06","07","08"]'));
+    await waitForDocumentRequests(page);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => document.querySelector('.lesson-next-step')?.textContent.includes('모두'));
     assert.match(await page.locator('.lesson-next-step').innerText(), /8편.*모두.*읽음/);
@@ -114,20 +188,20 @@ try {
     const row = page.locator('[data-lesson-id="07"]');
     await row.locator('a').scrollIntoViewIfNeeded();
     const offset = await row.evaluate(element => element.getBoundingClientRect().top);
-    await row.locator('a').click(); await page.waitForURL(url => url.pathname === '/academy/07');
+    await row.locator('a').click(); await lessonReady('07', filtered);
     if (await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).count()) await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).click();
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
     await page.locator('.lesson-next-step a').click();
-    await page.waitForURL(url => url.pathname === '/academy/08');
+    await lessonReady('08', filtered);
     assert.equal(new URL(page.url()).searchParams.get('from'), filtered);
     assert.equal(await page.locator('.back-link').getAttribute('href'), filtered);
     await page.locator('.back-link').click(); await ready('계획');
-    await page.waitForFunction(offset => Math.abs(document.querySelector('[data-lesson-id="07"]').getBoundingClientRect().top - offset) < 12, offset);
-    await page.goBack(); await page.waitForURL(url => url.pathname === '/academy/08');
-    await page.goBack(); await page.waitForURL(url => url.pathname === '/academy/07');
+    await step('origin row 07 restored within 12px', () => page.waitForFunction(offset => Math.abs(document.querySelector('[data-lesson-id="07"]').getBoundingClientRect().top - offset) < 12, offset));
+    await page.goBack(); await lessonReady('08', filtered);
+    await page.goBack(); await lessonReady('07', filtered);
     await page.locator('.back-link').click(); await ready('계획');
     assert.equal(await page.locator('.lesson-list article').count(), 2);
-    await page.goBack(); await page.waitForURL(url => url.pathname === '/academy/07');
+    await page.goBack(); await lessonReady('07', filtered);
     await page.goForward(); await ready('계획');
   });
   await check('list/detail share only the chosen episode number and title in 180–240ms', async () => {
@@ -137,41 +211,93 @@ try {
       await goto(id === '08' ? filtered : '/academy'); await ready(query);
       const row = page.locator(`[data-lesson-id="${id}"]`);
       await row.locator('a').scrollIntoViewIfNeeded();
+      const target = id === '08' ? filtered : '/academy';
+      // Shared pairs require a complete cached route, not just an idle prefetch request.
+      // Prime through the real UI without injecting cache data or replacing server responses.
+      await step(`prime ${width}px lesson ${id}`, async () => {
+        await row.locator('a').click(); await lessonReady(id, target);
+        await page.waitForLoadState('networkidle'); await settled();
+        await page.locator('.back-link').click(); await ready(query); await settled();
+      });
+      await row.locator('a').scrollIntoViewIfNeeded();
       const offset = await row.evaluate(element => element.getBoundingClientRect().top);
-      // Warm the supported Next link cache so the pair commits together even in dev.
-      await row.locator('a').hover(); await page.waitForLoadState('networkidle');
-      await page.evaluate(() => { window.__academyTransitions = []; });
-      await row.locator('a').click(); await page.waitForURL(url => url.pathname === `/academy/${id}`);
-      await page.waitForTimeout(300);
-      if (await page.evaluate(() => typeof document.startViewTransition === 'function')) {
-        const frames = await page.evaluate(() => window.__academyTransitions.flat());
-        transitionSamples.push({ id, width, direction: 'detail', frames });
-        const shared = frames.filter(frame => new RegExp(`::view-transition-group\\(academy-(number|title)-${id}\\)`).test(frame.pseudo));
-        assert.equal(new Set(shared.map(frame => frame.pseudo)).size, 2, JSON.stringify(frames));
-        assert.ok(shared.every(frame => frame.duration >= 180 && frame.duration <= 240), JSON.stringify(shared));
-        assert.ok(frames.filter(frame => frame.duration > 0).every(frame => new RegExp(`academy-(number|title)-${id}`).test(frame.pseudo)), `only title/number should animate: ${JSON.stringify(frames)}`);
-      }
-      await page.evaluate(() => { window.__academyTransitions = []; });
+      await resetTransitions();
+      await step(`measure ${width}px lesson ${id} detail pair`, async () => {
+        await row.locator('a').click(); await lessonReady(id, target); await settled();
+      });
+      currentStep = `assert ${width}px lesson ${id} detail pair`;
+      const supported = await page.evaluate(() => typeof document.startViewTransition === 'function');
+      const detailSample = supported ? await sharedPair(id) : { frames: [], unsupported: true };
+      transitionSamples.push({ id, width, direction: 'detail', ...detailSample });
+      await resetTransitions();
       await page.locator('.back-link').click(); await ready(query);
       await page.waitForFunction(({ id, offset }) => Math.abs(document.querySelector(`[data-lesson-id="${id}"]`).getBoundingClientRect().top - offset) < 12, { id, offset });
-      await page.waitForTimeout(300);
-      const backFrames = await page.evaluate(() => window.__academyTransitions.flat());
-      transitionSamples.push({ id, width, direction: 'list', frames: backFrames });
-      if (await page.evaluate(() => typeof document.startViewTransition === 'function')) {
-        const groups = backFrames.filter(frame => new RegExp(`::view-transition-group\\(academy-(number|title)-${id}\\)`).test(frame.pseudo));
-        assert.equal(new Set(groups.map(frame => frame.pseudo)).size, 2, `list return: ${JSON.stringify(backFrames)}`);
-      }
+      await settled();
+      currentStep = `assert ${width}px lesson ${id} list pair`;
+      const listSample = supported ? await sharedPair(id) : { frames: [], unsupported: true };
+      transitionSamples.push({ id, width, direction: 'list', ...listSample });
       assert.equal(await page.locator('.lesson-list article').count(), id === '08' ? 2 : 8);
     }
+    assert.equal(transitionSamples.length, 12, 'all six cached list/detail pairs are measured in both directions');
     // Stories 03–07 remain ordinary routes during this limited pilot.
     await goto('/academy'); await ready();
     await page.locator('[data-lesson-id="03"] a').scrollIntoViewIfNeeded();
-    await page.evaluate(() => { window.__academyTransitions = []; });
-    await page.locator('[data-lesson-id="03"] a').click(); await page.waitForURL(url => url.pathname === '/academy/03');
-    await page.waitForTimeout(300);
+    await resetTransitions();
+    await page.locator('[data-lesson-id="03"] a').click(); await lessonReady('03');
+    await settled();
     assert.ok((await page.evaluate(() => window.__academyTransitions.flat())).every(frame => frame.duration === 0), 'non-pilot routes stay ordinary navigation');
     assert.match(await page.locator('.lesson-page h1').innerText(), /ODS/);
     await page.locator('.back-link').click(); await ready();
+  });
+  await check('cold 600ms payload delay preserves real lesson navigation, manual reading and text-only motion', async () => {
+    const cold = await newContext({ viewport: { width: 390, height: 844 } });
+    const held = [];
+    let tab, clickedAt, pendingAtClick = 0, signalClick, signalRequest;
+    const clicked = new Promise(resolve => { signalClick = resolve; });
+    const requested = new Promise(resolve => { signalRequest = resolve; });
+    try {
+      await cold.route('**/*', async route => {
+        const request = route.request(); const url = new URL(request.url());
+        const payload = url.pathname.startsWith('/academy/02/') || url.pathname === '/academy/02.txt' ||
+          (url.pathname === '/academy/02' && request.headers().rsc === '1');
+        if (payload) {
+          const record = { pathname: url.pathname, requestedAt: Date.now(), releasedAt: null };
+          held.push(record); signalRequest();
+          await clicked;
+          await new Promise(resolve => setTimeout(resolve, 600));
+          record.releasedAt = Date.now();
+        }
+        await route.continue();
+      });
+      tab = await cold.newPage();
+      await tab.exposeBinding('recordAcademyColdClick', () => {
+        clickedAt = Date.now(); pendingAtClick = held.filter(record => record.releasedAt === null).length; signalClick();
+      });
+      await goto('/academy', tab); await ready('', tab);
+      await tab.evaluate(() => document.addEventListener('click', event => {
+        if (event.target.closest('a')?.getAttribute('href')?.startsWith('/academy/02?')) window.recordAcademyColdClick();
+      }, { once: true, capture: true }));
+      await tab.locator('[data-lesson-id="02"] a').scrollIntoViewIfNeeded();
+      await tab.locator('[data-lesson-id="02"] a').hover();
+      let deadline;
+      try { await Promise.race([requested, new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('cold payload did not start within 8000ms')), 8000); })]); }
+      finally { clearTimeout(deadline); }
+      await tab.locator('[data-lesson-id="02"] a').click(); await lessonReady('02', '/academy', tab); await settled(tab);
+      assert.ok(pendingAtClick > 0, 'the real measured click occurred with a route payload pending');
+      assert.ok(held.some(record => record.requestedAt <= clickedAt && record.releasedAt >= clickedAt + 600), JSON.stringify({ clickedAt, pendingAtClick, held }));
+      const frames = await tab.evaluate(() => window.__academyTransitions.flat());
+      assert.ok(frames.filter(frame => frame.duration > 0).every(frame => /academy-(number|title)-02/.test(frame.pseudo)), JSON.stringify(frames));
+      assert.ok(frames.filter(frame => frame.duration > 0).every(frame => frame.duration >= 180 && frame.duration <= 240), JSON.stringify(frames));
+      await tab.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
+      assert.equal(await tab.evaluate(() => localStorage.getItem('odyssey-osey-reading-progress-v1')), '["02"]');
+      await tab.locator('.lesson-next-step a').click(); await lessonReady('03', '/academy', tab);
+      await tab.locator('.back-link').click(); await ready('', tab);
+      assert.equal(await tab.locator('.lesson-list article a').count(), 8);
+      coldNavigation.push({ clickedAt, pendingAtClick, held, frames, state: await snapshot(tab) });
+    } catch (error) {
+      coldNavigation.push({ clickedAt, pendingAtClick, held, stack: error.stack, state: tab ? await snapshot(tab).catch(() => null) : null });
+      throw error;
+    } finally { signalClick(); await cold.close(); }
   });
   await check('reduced motion disables next-step entrance and shared-element movement', async () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -181,14 +307,14 @@ try {
     await goto(filtered); await ready('계획');
     await page.locator('[data-lesson-id="08"] a').scrollIntoViewIfNeeded();
     await page.locator('[data-lesson-id="08"] a').hover(); await page.waitForLoadState('networkidle');
-    await page.evaluate(() => { window.__academyTransitions = []; });
+    await resetTransitions();
     await page.locator('[data-lesson-id="08"] a').click(); await page.waitForURL(url => url.pathname === '/academy/08');
-    await page.waitForTimeout(300);
+    await settled();
     assert.ok((await page.evaluate(() => window.__academyTransitions.flat())).every(frame => frame.duration === 0));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
   });
   await check('blocked storage still offers next-story navigation with honest local state', async () => {
-    const blocked = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const blocked = await newContext({ viewport: { width: 390, height: 844 } });
     await blocked.addInitScript(() => {
       Object.defineProperty(Storage.prototype, 'setItem', { value() { throw new DOMException('blocked', 'QuotaExceededError'); } });
     });
@@ -201,7 +327,7 @@ try {
     } finally { await blocked.close(); }
   });
   await check('unsupported browser and JavaScript-free routes keep native navigation', async () => {
-    const unsupported = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const unsupported = await newContext({ viewport: { width: 390, height: 844 } });
     await unsupported.addInitScript(() => { Object.defineProperty(document, 'startViewTransition', { value: undefined }); });
     try {
       const tab = await unsupported.newPage(); await goto('/academy', tab); await ready('', tab);
@@ -209,7 +335,7 @@ try {
       await tab.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
       await tab.locator('.lesson-next-step a').click(); await tab.waitForURL(url => url.pathname === '/academy/02');
     } finally { await unsupported.close(); }
-    const noJs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const noJs = await newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     try {
       const tab = await noJs.newPage(); await goto('/academy', tab);
       assert.equal(await tab.locator('.lesson-list article a').count(), 8);
@@ -233,5 +359,5 @@ try {
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
-  await fs.writeFile(path.join(output, 'results.json'), `${JSON.stringify({ results, errors, transitionSamples }, null, 2)}\n`);
+  await fs.writeFile(path.join(output, 'results.json'), `${JSON.stringify({ results, errors, transitionSamples, coldNavigation, failures, networkFailures }, null, 2)}\n`);
 }

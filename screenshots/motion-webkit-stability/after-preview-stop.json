@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-10-16T12:05:14.468Z",
+  "localPortsOpen": {
+    "3000": false,
+    "3001": false
+  },
+  "publicGET": [
+    {
+      "url": "https://osey.app/",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "url": "https://osey.app/academy",
+      "status": 200,
+      "contentType": "text/html"
+    }
+  ],
+  "client": "Node fetch, same as the deployment verification",
+  "earlierPythonHEAD": {
+    "status": 403,
+    "note": "Different client/method check; not a user-browser availability result."
+  }
+}

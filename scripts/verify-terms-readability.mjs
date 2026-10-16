@@ -111,7 +111,7 @@ try {
         await measureText(page, '.feature-status', 13, width, theme);
         const status = await page.locator('.feature-status').boundingBox();
         const portrait = await page.locator('.feature-image').boundingBox();
-        assert.ok(status.y > portrait.y + portrait.height, 'status remains below the unchanged portrait');
+        assert.ok(status.y + status.height <= portrait.y + 1, 'mobile reading status precedes the approved portrait');
         await noOverflow(page);
         await visit(page, '/academy');
         await measureText(page, '.academy-curriculum .academy-reading-note', 13, width, theme);

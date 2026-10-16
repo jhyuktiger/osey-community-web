@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/academy-return');
@@ -78,6 +78,9 @@ try {
     await page.goBack(); await ready('계획');
     assert.equal(await page.locator('.lesson-list article').count(), 2);
     await page.goForward(); await page.waitForSelector('.lesson-page h1');
+    // Verify persisted state with a real reload after the detail's work settles;
+    // interruption of in-flight prefetches is a separate engine diagnostic.
+    await waitForDocumentRequests(page);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(target => document.querySelector('.back-link')?.getAttribute('href') === target, target);
     await page.locator('.back-link').click(); await ready('계획');
