@@ -1,0 +1,49 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "checks": [
+    {
+      "name": "Chrome core",
+      "total": 10,
+      "passed": 10,
+      "runtimeErrors": []
+    },
+    {
+      "name": "WebKit core",
+      "total": 10,
+      "passed": 10,
+      "runtimeErrors": []
+    },
+    {
+      "name": "WebKit static search",
+      "total": 7,
+      "passed": 7,
+      "runtimeErrors": []
+    }
+  ],
+  "unit": {
+    "passed": 92,
+    "total": 92
+  },
+  "typecheck": "PASS",
+  "releaseBuild": {
+    "status": "PASS",
+    "staticFiles": 252,
+    "htmlFiles": 40
+  },
+  "http": {
+    "passed": 7,
+    "total": 7
+  },
+  "sharePreview": {
+    "passed": 7,
+    "total": 7
+  },
+  "approvedLinkFixtures": {
+    "passed": 6,
+    "total": 6
+  },
+  "deploymentDryRun": "PASS; no deployment",
+  "review": "Initial config and environment target guards corrected; independent resolution review clean",
+  "missingOrigin": "Actual static build RED then GREEN:40 noindex HTML, no sitemap advertisement; production rebuild passed",
+  "publicDeployment": "NOT YET UPDATED"
+}

@@ -39,7 +39,7 @@ const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 assert.doesNotMatch(html, /\/_next\/image\?/);
 assert.match(html, /brand\/static\/osey-white-shirt-front-/);
 assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
-const approved = indexablePaths(process.env.SITE_URL || PRIMARY_SITE_URL, process.env.SITE_INDEXING);
+const approved = indexablePaths(process.env.SITE_URL, process.env.SITE_INDEXING);
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
   const page = await fs.readFile(path.join(output, entry.file), 'utf8');

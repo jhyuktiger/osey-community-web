@@ -6,7 +6,7 @@
 
 ## 실행
 
-Node.js 22.18 이상, npm이 필요합니다. 검증 환경은 Node 24.14.0입니다.
+Node.js 22.18 이상, npm이 필요합니다. 로컬·Cloudflare 빌드의 기준 버전은 `.node-version`의 Node24.14.0입니다.
 
 ```sh
 cd "/Users/jktiger/Desktop/오디세이/웹사이트 프로젝트"
@@ -28,14 +28,16 @@ npm start
 현재 무료 호스팅용 빌드와 로컬 확인:
 
 ```sh
-SITE_URL=https://osey.app npm run build:static
+npm run build:release
 npm run preview:static
 # 별도 터미널에서 정적 서버(3001) 검사
-TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 npm run test:deployment
+TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=public-guides npm run test:deployment
 TEST_BASE_URL=http://127.0.0.1:3001 npm run test:static-search
 ```
 
 Cloudflare에는 검증된 `out/`의 내용만 업로드합니다. 기존 디자인·학습 저장 키를 유지하며 통합 검색은 브라우저에서 처리합니다. JavaScript를 끄면 검색 대신 주요 페이지 6개와 사용 조건 안내를 제공합니다. 아래 일반 Node 서버 검사 중 서버 검색 전용 검사는 정적 배포의 검증과 구분합니다. 정적 배포 절차와 남은 자동화 진단은 [무료 호스팅 문서](docs/26-free-static-hosting.md)에 기록했습니다.
+
+`build:release`는 단위 검사→타입 검사→정적 빌드를 순서대로 실행하고 실패 시 중단합니다. 공개 주소와 승인된 부분 검색 노출 설정을 함께 고정하며 배포는 실행하지 않습니다. 검증된 `out/`은 `npm run deploy:static -- --dry-run`으로 업로드 없이 검사하고, 인증된 환경에서 `npm run deploy:static`으로 기존 `osey-community-web` 서비스에 배포할 수 있습니다. 서비스명·도메인·정적 자산 설정 변경이나 미리보기용 noindex 빌드는 배포 검증에서 거부합니다. Git 자동 배포 연결은 별도 계정 권한 승인이 필요하며, 준비 상태와 설정은 [공개 콘텐츠·배포 준비](docs/30-public-release-preparation.md)에 구분했습니다.
 
 검증:
 
@@ -67,7 +69,7 @@ npm run test:share-preview
 
 `test:webkit`은 같은 전체 검사를 WebKit으로 실행해 `test-results/webkit-review/`에 저장합니다. 개별 검사도 `TEST_BROWSER_ENGINE=webkit`을 지정할 수 있습니다. `test:mobile-touch`는 실제 tap을 쓰는 모바일 에뮬레이션 검사입니다. 실제 iPhone Safari·키보드·VoiceOver 검증과 구분합니다.
 
-현재 WebKit 전체 검사는22/24 통과이며, 문서 교체 중 요청 취소 진단이 두 검사에 남아 있습니다. 전체 성공으로 처리하지 않았고 재현·엔진 비교·실기기 확인 범위는 [WebKit 검증 보고서](docs/19-webkit-mobile-validation.md)에 기록했습니다.
+최신 WebKit 검증은32개 스크립트 중 최초29개 통과 후, 실패한3개를 수정·재검사해 각각 통과한 결과입니다. 전체 실행 한 번의 성공과 구분하며 [모션·WebKit 안정화 기록](docs/27-motion-webkit-stability.md)에 최초 실패·후속 결과를 보존했습니다. 실제 iPhone·출시 Safari·VoiceOver 검사와도 구분합니다.
 
 ## 구현 상태
 
@@ -78,7 +80,7 @@ npm run test:share-preview
 | 스테이킹 | 선택 전 M 설명, 5개 기간·M 배수 선택, 출금·수수료 조건 가이드 | 발표자료 기반 안내 |
 | OSEY Academy | 8편 학습 요약, 목록 바로가기, 검색·주제와 목록 복귀, 관련 글, 다음 편, 행 전체 링크, 기기 내 읽음 체크·취소·진행 바·배지 | 영상 공개 준비 중 |
 | 자료실 | 기존 19개 가이드, 한국어·영어 검색, 단계·주제, 정렬, 최근 30일, 목록/카드, 전문·표·출처·본문 목차, 기기 내 북마크·저장 필터·실제 건수 기반 빈 결과 복구·모바일 필터 접기·읽던 목록 복귀 | 실행 가능 |
-| 도움말·자료 | 기존 20개 FAQ, 검색·분류, 문의 준비 문구 복사 상태, PDF 표지 미리보기·첫 페이지 확대·원문 링크 | 실제 문의 접수 미연동 |
+| 도움말·자료 | 기존 20개 FAQ, 검색·분류, 문의 문구 복사·승인 이메일 연결, PDF 표지 미리보기·첫 페이지 확대·원문 링크 | 이메일 앱에서 사용자가 직접 전송 |
 | 대시보드 미리보기 | 계정·노드·ODS·추천·팀·활동·지원 화면 구조 | DEMO / 미조회 |
 | 공통 | 53개 콘텐츠 통합 검색(⌘/Ctrl+K), 모바일 메뉴, 공유, 다크 테마, 키보드 포커스, 페이지 메타데이터 | 실행 가능 |
 
@@ -90,9 +92,9 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 
 구매·가입·지갑 연결·결제·서명·예치·출금·회원 인증·관리자 권한은 구현하지 않았습니다. 실제 데이터로 오인되는 금융 잔액이나 거래를 생성하지 않습니다. 데모 금융 항목의 `--`는 미조회 상태입니다.
 
-공개 YouTube 채널·영상 주소가 제공되지 않았으므로 실제 영상 임베드는 없습니다. 최종 8편 구성안에서 학습 요약을 작성했으며 공개된 8편 영상이 있다는 뜻이 아닙니다. 영상 URL이 승인되면 `src/data/academy.ts`의 `youtubeUrl`을 갱신하고 검증한 뒤 배포합니다.
+사용자가 승인한 [OSEY YouTube 채널](https://www.youtube.com/@Osey-j7t), [ODYSSEY 공식 홈페이지](https://www.odyssey.site/), 문의 이메일 `0sey7ya@gmail.com`을 연결했습니다. 홈페이지 주소를 가입·구매 주소로 사용하지 않습니다. 개별8편 영상 주소는 아직 제공되지 않아 실제 영상 임베드는 없습니다. 최종8편 구성안에서 학습 요약을 작성했으며 공개된8편 영상이 있다는 뜻이 아닙니다. 영상 URL이 승인되면 `src/data/academy.ts`의 `youtubeUrl`을 갱신하고 검증한 뒤 배포합니다.
 
-문의 체크는 현재 화면, 학습 읽음 체크와 테마는 이 기기에만 저장합니다. 서버 제출·분석 추적·개인정보 수집·팀 정보 수집은 없습니다. 로컬 MVP는 검색엔진 `noindex` 상태입니다.
+문의 체크는 현재 화면, 학습 읽음 체크와 테마는 이 기기에만 저장합니다. 서버 제출·분석 추적·개인정보 수집·팀 정보 수집은 없습니다. 개발·미리보기 빌드는 기본 `noindex`입니다. 공개 릴리스는 `SITE_URL=https://osey.app`과 `SITE_INDEXING=public-guides`가 모두 일치할 때만 승인된8개 일반 안내 경로의 검색 노출을 허용합니다. 금융 조건·DEMO·검색·Academy 영상 준비 페이지는 계속 `noindex`이며 실제 검색엔진 등록·순위를 보장하지 않습니다.
 
 ## 원본과 개발 이력
 
@@ -132,6 +134,10 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 24. [Academy 모션·목록 복귀](docs/24-academy-motion.md)
 25. [도메인 연결·이전 Mac 운영 기록](docs/25-osey-domain.md)
 26. [무료 Cloudflare 정적 호스팅·Mac 독립 검증](docs/26-free-static-hosting.md)
+27. [모션·WebKit 검사 안정화](docs/27-motion-webkit-stability.md)
+28. [라이트·다크 로고 안정화](docs/28-brand-theme-logo.md)
+29. [상단 안내 띠 제거·사이트 아이콘](docs/29-header-and-site-icons.md)
+30. [공개 콘텐츠·부분 검색 노출·Git 배포 준비](docs/30-public-release-preparation.md)
 
 일반 Node 호스팅용 소스 패키지는 기존 `npm run package:deploy`로 만들 수 있습니다. 현재 운영 중인 Cloudflare 정적 호스팅 갱신에는 `build:static`과 검증된 `out/` 업로드를 사용합니다. 소스 패키지 전체를 정적 자산으로 업로드하지 않습니다.
 

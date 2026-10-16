@@ -7,6 +7,9 @@ import { prepareDeployment } from './package-deployment.ts';
 import { indexingMetadata, isPublicIndexingEnabled } from '../src/lib/indexing-policy.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+// The fallback public origin is for share-image URLs only. It must not opt an
+// incompletely configured preview into public indexing.
+const publicIndexing = isPublicIndexingEnabled(process.env.SITE_URL, process.env.SITE_INDEXING);
 const source = path.join(root, 'public/brand/osey-white-shirt-front.webp');
 const generated = path.join(root, 'public/brand/static');
 await fs.mkdir(generated, { recursive: true });
@@ -23,7 +26,7 @@ await new Promise((resolve, reject) => {
   const child = spawn(process.execPath, [path.join(root, 'node_modules/next/dist/bin/next'), 'build'], {
     cwd: directory,
     stdio: 'inherit',
-    env: { ...process.env, NEXT_STATIC_EXPORT: '1', ODYSSEY_BUILD_ROOT: root, SITE_URL: process.env.SITE_URL || 'https://osey.app' },
+    env: { ...process.env, NEXT_STATIC_EXPORT: '1', ODYSSEY_BUILD_ROOT: root, SITE_URL: process.env.SITE_URL || 'https://osey.app', SITE_INDEXING: publicIndexing ? 'public-guides' : 'disabled' },
   });
   child.once('error', reject);
   child.once('exit', code => code === 0 ? resolve() : reject(new Error(`Static build exited with ${code}`)));
@@ -34,7 +37,7 @@ await fs.cp(path.join(directory, 'out'), pending, { recursive: true });
 await fs.rm(path.join(root, 'out'), { recursive: true, force: true });
 await fs.rename(pending, path.join(root, 'out'));
 const siteUrl = process.env.SITE_URL || 'https://osey.app';
-if (isPublicIndexingEnabled(siteUrl, process.env.SITE_INDEXING)) {
+if (publicIndexing) {
   const headerFile = path.join(root, 'out/_headers');
   let headers = await fs.readFile(headerFile, 'utf8');
   const blocked = '  X-Robots-Tag: noindex, nofollow\n';
