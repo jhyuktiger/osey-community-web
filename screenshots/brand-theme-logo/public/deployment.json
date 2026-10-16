@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-10-16T12:30:22.686Z",
+  "url": "https://osey.app",
+  "provider": "Cloudflare Workers Static Assets",
+  "app": "osey-community-web",
+  "version": "2b339b31",
+  "sourceCommit": "f80063f",
+  "files": 247,
+  "status": "Ready",
+  "trafficPercent": 100,
+  "temporaryFileURLPermission": "off-confirmed-by-user",
+  "localPreviewPorts": [
+    {
+      "port": 3000,
+      "open": false
+    },
+    {
+      "port": 3001,
+      "open": false
+    }
+  ],
+  "httpAfterLocalStop": {
+    "status": 200,
+    "whiteLogoPresent": true
+  }
+}

@@ -37,4 +37,8 @@ PLAYWRIGHT_BROWSERS_PATH=/private/tmp/odyssey-webkit-browsers \
 
 [PC 다크](../screenshots/brand-theme-logo/desktop-dark.png), [모바일 다크](../screenshots/brand-theme-logo/mobile-dark.png), [모바일 라이트](../screenshots/brand-theme-logo/mobile-light.png). [수정 전](../screenshots/brand-theme-logo/red-results.json), [Chrome](../screenshots/brand-theme-logo/chromium-results.json), [WebKit](../screenshots/brand-theme-logo/webkit-results.json) 결과를 함께 보존한다.
 
-**로컬 수정·검증 완료, 공개 배포 대기.** 기존 Cloudflare `osey-community-web`에 검증한247개 공개 파일만 묶은 ZIP을 준비했다. CLI는 로그인되어 있지 않으며, 로그인된 Chrome의 파일 선택은 ChatGPT 확장의 파일 URL 접근이 꺼져 차단됐다. 사용자에게 임시 허용을 요청한 뒤 업로드하고, 완료 후 다시 끄는 단계가 필요하다. 현재 공개 사이트가 새 로고로 바뀌었다고 표시하지 않는다. 도메인·요금제·Mac 서비스는 변경하지 않았다.
+**공개 배포 완료.** 수정 커밋 `f80063f`의 검증된247개 공개 파일을 기존 Cloudflare `osey-community-web`에 업로드했다. 버전 `2b339b31`의 Ready·트래픽100%를 확인했다. 도메인·요금제·바인딩은 변경하지 않았다. 파일 선택을 위해 사용자가 ChatGPT 확장의 파일 URL 접근을 임시로 켰으며, 업로드 후 다시 껐다고 확인했다.
+
+`https://osey.app`에서 배포 후 HTTP·공개 자산·보안 헤더7/7, Chrome·WebKit 로고 회귀 각각7/7을 새로 실행해 통과했다. 두 엔진 모두 런타임 오류0, 320·390·1440px × 일반/모션 감소에서 로고와 관련 프레임의 최대 변화0px였다. 로컬3000·3001포트를 닫은 상태에서도 공개 홈이200으로 응답하고 새 흰 글자 로고를 포함했다.
+
+공개 화면: [PC 다크](../screenshots/brand-theme-logo/public/desktop-dark.png), [모바일 다크](../screenshots/brand-theme-logo/public/mobile-dark.png), [모바일 라이트](../screenshots/brand-theme-logo/public/mobile-light.png), [모바일 WebKit 다크](../screenshots/brand-theme-logo/public/mobile-webkit-dark.png). [Chrome 결과](../screenshots/brand-theme-logo/public/chromium-results.json), [WebKit 결과](../screenshots/brand-theme-logo/public/webkit-results.json), [HTTP 결과](../screenshots/brand-theme-logo/public/http-results.json), [배포 기록](../screenshots/brand-theme-logo/public/deployment.json)을 보존했다.
