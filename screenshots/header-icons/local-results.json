@@ -1,0 +1,168 @@
+{
+  "chromium": {
+    "base": "http://127.0.0.1:3001",
+    "results": [
+      {
+        "name": "320px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "320px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "No browser runtime errors",
+        "status": "PASS"
+      }
+    ],
+    "errors": []
+  },
+  "webkit": {
+    "base": "http://127.0.0.1:3001",
+    "results": [
+      {
+        "name": "320px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "320px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "No browser runtime errors",
+        "status": "PASS"
+      }
+    ],
+    "errors": []
+  },
+  "http": {
+    "base": "http://127.0.0.1:3001",
+    "results": [
+      {
+        "name": "primary routes serve HTML with preview noindex and security headers",
+        "status": "PASS"
+      },
+      {
+        "name": "static search shell retains useful links and an honest JavaScript-free fallback",
+        "status": "PASS"
+      },
+      {
+        "name": "approved public assets preserve their exact source bytes and headers",
+        "status": "PASS"
+      },
+      {
+        "name": "prebuilt OSEY image is smaller and needs no image server",
+        "status": "PASS"
+      },
+      {
+        "name": "static flight payloads retain text MIME, clean routes and real missing-file responses",
+        "status": "PASS"
+      },
+      {
+        "name": "unknown detail pages and private project paths return 404",
+        "status": "PASS"
+      },
+      {
+        "name": "robots keeps the unapproved preview out of search indexing",
+        "status": "PASS"
+      }
+    ]
+  },
+  "core": {
+    "base": "http://127.0.0.1:3001",
+    "results": [
+      {
+        "name": "All primary routes render with one h1 and no runtime errors",
+        "status": "PASS"
+      },
+      {
+        "name": "Node comparison supports zero/all selection, invalid IDs and browser back",
+        "status": "PASS"
+      },
+      {
+        "name": "Staking periods show sourced multipliers and cannot place a stake",
+        "status": "PASS"
+      },
+      {
+        "name": "Preserved guide search, filters, reset, grid, URL and empty state work",
+        "status": "PASS"
+      },
+      {
+        "name": "Academy has 8 real reading pages, pending videos and local reading progress",
+        "status": "PASS"
+      },
+      {
+        "name": "FAQ can search and expand; inquiry sends no data; dashboard labels all samples",
+        "status": "PASS"
+      },
+      {
+        "name": "Unknown detail routes return 404",
+        "status": "PASS"
+      },
+      {
+        "name": "Desktop screenshots and WCAG A/AA automated audit",
+        "status": "PASS"
+      },
+      {
+        "name": "Mobile menu, keyboard escape and 320/390/768px responsive layouts",
+        "status": "PASS"
+      },
+      {
+        "name": "Mobile screenshots and dark theme persist without overflow",
+        "status": "PASS"
+      }
+    ]
+  },
+  "academyWebkit": {
+    "base": "http://127.0.0.1:3001",
+    "results": [
+      {
+        "name": "keyboard curriculum jump focuses a visible heading below the sticky header at all widths",
+        "status": "PASS"
+      }
+    ],
+    "errors": []
+  },
+  "staticIcons": {
+    "htmlCount": 40,
+    "stripAbsent": true,
+    "iconsInEveryHTML": true,
+    "icoDecodedSizes": [
+      16,
+      32,
+      48
+    ]
+  }
+}

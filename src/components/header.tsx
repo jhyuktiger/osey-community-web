@@ -65,7 +65,6 @@ export function Header() {
     if (pathname === href) document.getElementById('main-content')?.focus({ preventScroll: true });
   }
   return <>
-    <div className="proofbar"><div className="container"><span>ODYSSEY <span className="proof-x">×</span> OSEY <span className="proof-descriptor">COMMUNITY PLATFORM</span></span><span>로컬 미리보기 · 안내 및 데모</span></div></div>
     <header className="site-header"><div className="container header-inner">
       <Link href="/" className="brand" aria-label="ODYSSEY 홈">
         <Image className="brand-light" src="/brand/odyssey.png" alt="ODYSSEY" width={148} height={37} priority />

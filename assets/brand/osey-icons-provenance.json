@@ -1,0 +1,35 @@
+{
+  "source": "assets/brand/osey-watermark-source.png",
+  "sourceHash": "69f706021d6a4d381af24781208b2bb322f44674c603d009872e92dbf8ac2b16",
+  "method": "Proportional downsize of the complete approved square artwork. No crop, recoloring or generated imagery.",
+  "outputs": [
+    {
+      "file": "public/brand/osey-icon-32-v1.png",
+      "size": 32,
+      "bytes": 1828,
+      "sha256": "1698c122c3e1448a6d76d9a3e1565c2bd217a753e919f9a3980539c0d12b804e"
+    },
+    {
+      "file": "public/brand/osey-icon-192-v1.png",
+      "size": 192,
+      "bytes": 36941,
+      "sha256": "ee8f9c6d22d1766a7f6a700b98222b7d340c5142ed16424308e78f213c003a9e"
+    },
+    {
+      "file": "public/apple-touch-icon.png",
+      "size": 180,
+      "bytes": 32868,
+      "sha256": "171b94441c6d87349d6f864dd9f10bc006551cca62f56b7162ad9112a7829b5f"
+    },
+    {
+      "file": "public/favicon.ico",
+      "sizes": [
+        16,
+        32,
+        48
+      ],
+      "bytes": 6512,
+      "sha256": "774da3c3e396efd6e208edcee58a5806152411213e7a2cea1672db1efcdec97b"
+    }
+  ]
+}

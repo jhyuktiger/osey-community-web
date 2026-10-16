@@ -10,6 +10,14 @@ export const metadata: Metadata = {
   description: 'ODYSSEY 프로젝트 소개, OSEY 학습 시리즈, 노드와 스테이킹 안내를 한곳에서 확인하는 한국어 커뮤니티 플랫폼.',
   openGraph: sharedOpenGraph,
   twitter: { card: 'summary', images: [brandShareImage] },
+  icons: {
+    icon: [
+      { url: '/favicon.ico?v=osey-v1', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+      { url: '/brand/osey-icon-32-v1.png', type: 'image/png', sizes: '32x32' },
+      { url: '/brand/osey-icon-192-v1.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png?v=osey-v1', type: 'image/png', sizes: '180x180' }],
+  },
   robots: { index: false, follow: false },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
