@@ -1,0 +1,30 @@
+{
+  "empty": {
+    "visible": true
+  },
+  "toc": {
+    "position": "static",
+    "top": "auto"
+  },
+  "anchor": {
+    "targetY": 130,
+    "focus": true,
+    "headerBottom": 74
+  },
+  "loading": {
+    "text": "복사 중…\n페이지 주소를 복사하고 있어요.",
+    "disabled": true
+  },
+  "error": {
+    "text": "페이지 공유\n주소를 선택해 복사해 주세요.",
+    "fallback": true
+  },
+  "success": {
+    "text": "복사 완료\n이 페이지 주소를 복사했습니다."
+  },
+  "focus": {
+    "matches": false,
+    "outline": "rgb(23, 35, 51) none 3px",
+    "offset": "0px"
+  }
+}

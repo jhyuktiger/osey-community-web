@@ -1,0 +1,3619 @@
+[
+  {
+    "route": "/share/osey",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "share-osey-390-light",
+    "title": "ODYSSEY × OSEY | 함께 이해하는 커뮤니티",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "5px",
+      "6px",
+      "7px",
+      "8px",
+      "8px 20px",
+      "9px",
+      "10px",
+      "12px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "23.24px",
+      "24px",
+      "26px",
+      "28px 17px",
+      "28px",
+      "29px",
+      "30px",
+      "33px",
+      "35px",
+      "36px",
+      "40px",
+      "43px",
+      "47px",
+      "50px",
+      "58px",
+      "65px",
+      "66px",
+      "71.6719px",
+      "87.3438px",
+      "121.547px",
+      "124.75px",
+      "141.062px",
+      "142.094px",
+      "146.797px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "25px",
+      "28px",
+      "32px",
+      "43px"
+    ],
+    "colorCount": 12,
+    "colors": [
+      "rgb(23, 35, 51)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(248, 247, 243)",
+      "rgb(220, 223, 220)",
+      "rgb(89, 97, 106)",
+      "rgb(237, 241, 248)",
+      "rgb(223, 211, 194)",
+      "rgb(239, 237, 229)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.12,
+        "text": "YOUR GUIDE, OSEY",
+        "element": "p.eyebrow",
+        "font": "16px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2493,
+          "height": 30
+        }
+      },
+      {
+        "ratio": 5.12,
+        "text": "01",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2863,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 5.12,
+        "text": "02",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2961,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 5.12,
+        "text": "03",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 3060,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "프로젝트의 출발점부터 노드와 스테이킹,AI 사업 구상까지 이어지는 8편의 학습 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2652,
+          "height": 61
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "기반 기술과 생태계 관계",
+        "element": "p.",
+        "font": "14px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2878,
+          "height": 27
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "AI 서비스와 구독 구상",
+        "element": "p.",
+        "font": "14px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2977,
+          "height": 27
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 30,
+        "font": "9px",
+        "line": "15.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 30,
+        "w": 390,
+        "h": 74,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이해에서 시작되는새로운 여정",
+        "x": 18,
+        "y": 183,
+        "w": 354,
+        "h": 108,
+        "font": "43px",
+        "line": "53.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 22px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY의 프로젝트와 참여 방법을 알아가는 곳. 오세이의 설명과 함께, 한 단계씩 시작하세요.",
+        "x": 18,
+        "y": 313,
+        "w": 354,
+        "h": 65,
+        "font": "17px",
+        "line": "32.3px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 22px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "처음 시작하기ODYSSEY 알아보기",
+        "x": 18,
+        "y": 399,
+        "w": 354,
+        "h": 52,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "15px",
+        "padding": "0px",
+        "margin": "0px 0px 26px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "궁금한 내용 검색",
+        "x": 18,
+        "y": 477,
+        "w": 354,
+        "h": 56,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "14px",
+        "padding": "4px 5px 4px 17px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY ACADEMY01 / 08첫 번째 이야기오디세이의 출발점BOT Chain에서 ODYSSEY까지 학습 요약 읽기 영상 ",
+        "x": 18,
+        "y": 643,
+        "w": 354,
+        "h": 429,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  },
+  {
+    "route": "/academy",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "academy-390-light",
+    "title": "OSEY Academy | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "6px",
+      "7px",
+      "8px",
+      "8px 20px",
+      "10px",
+      "10px 18px",
+      "12px",
+      "12px 28px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "23.24px",
+      "24px",
+      "25px",
+      "26px",
+      "27px",
+      "28px",
+      "29px",
+      "30px",
+      "32px",
+      "40px",
+      "42px",
+      "47px",
+      "50px",
+      "58px",
+      "65px",
+      "66px",
+      "70px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "21px",
+      "24px",
+      "28px",
+      "37px"
+    ],
+    "colorCount": 12,
+    "colors": [
+      "rgb(23, 35, 51)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(248, 247, 243)",
+      "rgb(220, 223, 220)",
+      "rgb(89, 97, 106)",
+      "rgb(232, 215, 191)",
+      "rgb(61, 65, 73)",
+      "rgb(239, 237, 229)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.36,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 3401,
+          "height": 56
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "© 2026 ODYSSEY Community. Guided by OSEY.",
+        "element": "span.",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 3644,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "Guided by OSEY.",
+        "element": "span.footer-osey",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 3644,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "커뮤니티 안내 MVP · 결제·지갑·스테이킹 실행 미연동사업 구상과 수치는 발표자료 기준이며 실제 적용 조건은 공식 운영 안내를 확인하세요.",
+        "element": "p.",
+        "font": "12px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 3681,
+          "height": 67
+        }
+      },
+      {
+        "ratio": 5.6,
+        "text": "OSEY / 오세이",
+        "element": "p.eyebrow",
+        "font": "10px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "248,247,243",
+        "rect": {
+          "y": 146,
+          "height": 17
+        }
+      },
+      {
+        "ratio": 5.6,
+        "text": "학습 목록 보기",
+        "element": "a.text-link MVpSYa_listJump",
+        "font": "14px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "248,247,243",
+        "rect": {
+          "y": 444,
+          "height": 44
+        }
+      },
+      {
+        "ratio": 5.6,
+        "text": "THE LEARNING PATH",
+        "element": "p.eyebrow",
+        "font": "10px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "248,247,243",
+        "rect": {
+          "y": 814,
+          "height": 17
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 30,
+        "font": "9px",
+        "line": "15.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 30,
+        "w": 390,
+        "h": 74,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY / 오세이쉽게 이해하는오디세이 이야기처음 만나는 프로젝트도 어렵지 않도록.오세이가 안내하는 8편의 학습 여정을 만나보",
+        "x": 18,
+        "y": 104,
+        "w": 354,
+        "h": 685,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "29px",
+        "padding": "42px 0px 32px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "쉽게 이해하는오디세이 이야기",
+        "x": 18,
+        "y": 182,
+        "w": 354,
+        "h": 94,
+        "font": "37px",
+        "line": "46.99px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 23px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "YOUR GUIDE TO ODYSSEYOSEY ACADEMY",
+        "x": 18,
+        "y": 555,
+        "w": 354,
+        "h": 202,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "THE LEARNING PATH하나씩 차근차근01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.0/8편 읽음학습 체크는 이 ",
+        "x": 18,
+        "y": 814,
+        "w": 354,
+        "h": 1975,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "25px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "전체프로젝트ODS·참여사업 구상학습 내용 검색",
+        "x": 18,
+        "y": 1046,
+        "w": 354,
+        "h": 125,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "16px",
+        "padding": "16px 0px 0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "01프로젝트오디세이의 출발점BOT Chain에서 ODYSSEY까지영상 준비 중내용 읽기02프로젝트OneAI는 무엇을 만들까요?",
+        "x": 18,
+        "y": 1230,
+        "w": 354,
+        "h": 1559,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [
+      {
+        "text": "YouTube 채널 · 공개 준비 중",
+        "opacity": "0.8"
+      }
+    ],
+    "overflow": 0
+  },
+  {
+    "route": "/guides/node-basics",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "guides-node-basics-390-light",
+    "title": "네 가지 노드 비교 | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "3px",
+      "4px",
+      "5px",
+      "6px",
+      "7px",
+      "8px",
+      "8px 12px",
+      "8px 20px",
+      "9px",
+      "10px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "24px",
+      "26px",
+      "28px",
+      "29px",
+      "30px",
+      "32px",
+      "36px",
+      "40px",
+      "47px",
+      "50px",
+      "65px",
+      "66px",
+      "80px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "12.16px",
+      "12.8px",
+      "13px",
+      "13.44px",
+      "14px",
+      "15px",
+      "15.2px",
+      "16px",
+      "16.8px",
+      "17px",
+      "20.8px",
+      "21.6px",
+      "32px"
+    ],
+    "colorCount": 11,
+    "colors": [
+      "rgb(23, 35, 51)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(248, 247, 243)",
+      "rgb(220, 223, 220)",
+      "rgb(89, 97, 106)",
+      "rgb(237, 241, 248)",
+      "rgb(239, 237, 229)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.3,
+        "text": "V5 발표자료 원문 새 탭에서 열림",
+        "element": "a.",
+        "font": "14px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "237,241,248",
+        "rect": {
+          "y": 1808,
+          "height": 44
+        }
+      },
+      {
+        "ratio": 5.3,
+        "text": "새 탭에서 열림",
+        "element": "span.sr-only",
+        "font": "14px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "237,241,248",
+        "rect": {
+          "y": 1829,
+          "height": 1
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2519,
+          "height": 56
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "© 2026 ODYSSEY Community. Guided by OSEY.",
+        "element": "span.",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2762,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "Guided by OSEY.",
+        "element": "span.footer-osey",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2762,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "커뮤니티 안내 MVP · 결제·지갑·스테이킹 실행 미연동사업 구상과 수치는 발표자료 기준이며 실제 적용 조건은 공식 운영 안내를 확인하세요.",
+        "element": "p.",
+        "font": "12px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2799,
+          "height": 67
+        }
+      },
+      {
+        "ratio": 5.55,
+        "text": "오디세이 사업 발표자료 V5, 39쪽. 2026.10.08 내용 대조. 발표자료의 설명과 현재 서비스의 적용 조건을 구분합니다.",
+        "element": "p.",
+        "font": "14px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "237,241,248",
+        "rect": {
+          "y": 1716,
+          "height": 80
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 30,
+        "font": "9px",
+        "line": "15.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 30,
+        "w": 390,
+        "h": 74,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "자료 설명 · 노드 비교네 가지 노드 비교노드는 탐험가, 전사, 현자, 캡틴의 네 유형으로 제시됩니다. 가격과 구독 기간, 공",
+        "x": 18,
+        "y": 196,
+        "w": 354,
+        "h": 361,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 36px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "네 가지 노드 비교",
+        "x": 18,
+        "y": 232,
+        "w": 354,
+        "h": 42,
+        "font": "32px",
+        "line": "41.6px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "12px 0px 24px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "약 4분2026.10.08 개정나중에 읽기페이지 공유",
+        "x": 18,
+        "y": 420,
+        "w": 354,
+        "h": 100,
+        "font": "12.16px",
+        "line": "21.28px",
+        "position": "static",
+        "gap": "12px",
+        "padding": "0px",
+        "margin": "26px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이 가이드에서 확인할 내용01가격·수량·구독02공통 컴퓨팅 파워 권익03수량과 현재 판매 현황출처와 확인 상태 이어서 읽기",
+        "x": 18,
+        "y": 583,
+        "w": 354,
+        "h": 244,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 20px",
+        "margin": "26px 0px 32px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "가격·수량·구독가격·수량·구독유형가격한정 발행 수량OneAI 구독탐험가 Explorer1,000 U10,000개1개월전사 Wa",
+        "x": 18,
+        "y": 859,
+        "w": 354,
+        "h": 350,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "공통 컴퓨팅 파워 권익모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT",
+        "x": 18,
+        "y": 1239,
+        "w": 354,
+        "h": 179,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "28px 0px 0px",
+        "margin": "30px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT 클라우드 컴퓨팅 파워",
+        "x": 18,
+        "y": 1318,
+        "w": 354,
+        "h": 99,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량과 현재 판매 현황수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 ",
+        "x": 18,
+        "y": 1448,
+        "w": 354,
+        "h": 179,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "28px 0px 0px",
+        "margin": "30px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 원문처럼 U로 표시합니",
+        "x": 18,
+        "y": 1527,
+        "w": 354,
+        "h": 99,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  },
+  {
+    "route": "/share/osey",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "name": "share-osey-390-dark",
+    "title": "ODYSSEY × OSEY | 함께 이해하는 커뮤니티",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "5px",
+      "6px",
+      "7px",
+      "8px",
+      "8px 20px",
+      "9px",
+      "10px",
+      "12px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "23.24px",
+      "24px",
+      "26px",
+      "28px 17px",
+      "28px",
+      "29px",
+      "30px",
+      "33px",
+      "35px",
+      "36px",
+      "40px",
+      "42px",
+      "43px",
+      "47px",
+      "50px",
+      "58px",
+      "65px",
+      "71.6719px",
+      "87.3438px",
+      "121.547px",
+      "124.75px",
+      "141.062px",
+      "142.094px",
+      "146.797px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "25px",
+      "28px",
+      "32px",
+      "43px"
+    ],
+    "colorCount": 15,
+    "colors": [
+      "rgb(241, 242, 239)",
+      "rgb(28, 38, 51)",
+      "rgb(145, 179, 255)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(18, 25, 35)",
+      "rgb(53, 66, 82)",
+      "rgb(248, 247, 243)",
+      "rgb(184, 192, 202)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(33, 47, 70)",
+      "rgb(223, 211, 194)",
+      "rgb(35, 45, 57)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.94,
+        "text": "처음 시작하기",
+        "element": "a.button",
+        "font": "15px",
+        "color": "rgb(255, 254, 250)",
+        "bg": "23,85,232",
+        "rect": {
+          "y": 399,
+          "height": 52
+        }
+      },
+      {
+        "ratio": 5.94,
+        "text": "OSEY Academy 둘러보기",
+        "element": "a.button",
+        "font": "15px",
+        "color": "rgb(255, 254, 250)",
+        "bg": "23,85,232",
+        "rect": {
+          "y": 2769,
+          "height": 52
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "YOUR GUIDE, OSEY",
+        "element": "p.eyebrow",
+        "font": "16px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2523,
+          "height": 30
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "01",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2893,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "02",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2991,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "03",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 3090,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 7.15,
+        "text": "×",
+        "element": "span.proof-x",
+        "font": "9px",
+        "color": "rgb(167, 185, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 8,
+          "height": 12
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 30,
+        "font": "9px",
+        "line": "15.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 30,
+        "w": 390,
+        "h": 74,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이해에서 시작되는새로운 여정",
+        "x": 18,
+        "y": 183,
+        "w": 354,
+        "h": 108,
+        "font": "43px",
+        "line": "53.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 22px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY의 프로젝트와 참여 방법을 알아가는 곳. 오세이의 설명과 함께, 한 단계씩 시작하세요.",
+        "x": 18,
+        "y": 313,
+        "w": 354,
+        "h": 65,
+        "font": "17px",
+        "line": "32.3px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 22px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "처음 시작하기ODYSSEY 알아보기",
+        "x": 18,
+        "y": 399,
+        "w": 354,
+        "h": 52,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "15px",
+        "padding": "0px",
+        "margin": "0px 0px 26px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "궁금한 내용 검색",
+        "x": 18,
+        "y": 477,
+        "w": 354,
+        "h": 56,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "14px",
+        "padding": "4px 5px 4px 17px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY ACADEMY01 / 08첫 번째 이야기오디세이의 출발점BOT Chain에서 ODYSSEY까지 학습 요약 읽기 영상 ",
+        "x": 18,
+        "y": 643,
+        "w": 354,
+        "h": 429,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  },
+  {
+    "route": "/academy",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "name": "academy-390-dark",
+    "title": "OSEY Academy | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "6px",
+      "7px",
+      "8px",
+      "8px 20px",
+      "10px",
+      "10px 18px",
+      "12px",
+      "12px 28px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "23.24px",
+      "24px",
+      "25px",
+      "26px",
+      "27px",
+      "28px",
+      "29px",
+      "30px",
+      "32px",
+      "40px",
+      "42px",
+      "47px",
+      "50px",
+      "58px",
+      "65px",
+      "70px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "21px",
+      "24px",
+      "28px",
+      "37px"
+    ],
+    "colorCount": 15,
+    "colors": [
+      "rgb(241, 242, 239)",
+      "rgb(28, 38, 51)",
+      "rgb(145, 179, 255)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(18, 25, 35)",
+      "rgb(53, 66, 82)",
+      "rgb(248, 247, 243)",
+      "rgb(184, 192, 202)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(232, 215, 191)",
+      "rgb(61, 65, 73)",
+      "rgb(35, 45, 57)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.94,
+        "text": "첫 번째 이야기 읽기",
+        "element": "a.button",
+        "font": "15px",
+        "color": "rgb(255, 254, 250)",
+        "bg": "23,85,232",
+        "rect": {
+          "y": 388,
+          "height": 52
+        }
+      },
+      {
+        "ratio": 7.15,
+        "text": "×",
+        "element": "span.proof-x",
+        "font": "9px",
+        "color": "rgb(167, 185, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 8,
+          "height": 12
+        }
+      },
+      {
+        "ratio": 7.27,
+        "text": "YOUR GUIDE TO ODYSSEY",
+        "element": "span.",
+        "font": "9px",
+        "color": "rgb(61, 65, 73)",
+        "bg": "232,215,191",
+        "rect": {
+          "y": 726,
+          "height": 16
+        }
+      },
+      {
+        "ratio": 7.27,
+        "text": "OSEY ACADEMY",
+        "element": "span.",
+        "font": "9px",
+        "color": "rgb(61, 65, 73)",
+        "bg": "232,215,191",
+        "rect": {
+          "y": 726,
+          "height": 16
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 3403,
+          "height": 56
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "© 2026 ODYSSEY Community. Guided by OSEY.",
+        "element": "span.",
+        "font": "11px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 3646,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "Guided by OSEY.",
+        "element": "span.footer-osey",
+        "font": "11px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 3646,
+          "height": 15
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 30,
+        "font": "9px",
+        "line": "15.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 30,
+        "w": 390,
+        "h": 74,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY / 오세이쉽게 이해하는오디세이 이야기처음 만나는 프로젝트도 어렵지 않도록.오세이가 안내하는 8편의 학습 여정을 만나보",
+        "x": 18,
+        "y": 104,
+        "w": 354,
+        "h": 685,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "29px",
+        "padding": "42px 0px 32px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "쉽게 이해하는오디세이 이야기",
+        "x": 18,
+        "y": 182,
+        "w": 354,
+        "h": 94,
+        "font": "37px",
+        "line": "46.99px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 23px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "YOUR GUIDE TO ODYSSEYOSEY ACADEMY",
+        "x": 18,
+        "y": 555,
+        "w": 354,
+        "h": 202,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "THE LEARNING PATH하나씩 차근차근01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.0/8편 읽음학습 체크는 이 ",
+        "x": 18,
+        "y": 814,
+        "w": 354,
+        "h": 1975,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "25px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "전체프로젝트ODS·참여사업 구상학습 내용 검색",
+        "x": 18,
+        "y": 1046,
+        "w": 354,
+        "h": 125,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "16px",
+        "padding": "16px 0px 0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "01프로젝트오디세이의 출발점BOT Chain에서 ODYSSEY까지영상 준비 중내용 읽기02프로젝트OneAI는 무엇을 만들까요?",
+        "x": 18,
+        "y": 1230,
+        "w": 354,
+        "h": 1559,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [
+      {
+        "text": "YouTube 채널 · 공개 준비 중",
+        "opacity": "0.8"
+      }
+    ],
+    "overflow": 0
+  },
+  {
+    "route": "/guides/node-basics",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "name": "guides-node-basics-390-dark",
+    "title": "네 가지 노드 비교 | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "3px",
+      "4px",
+      "5px",
+      "6px",
+      "7px",
+      "8px",
+      "8px 12px",
+      "8px 20px",
+      "9px",
+      "10px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "24px",
+      "26px",
+      "28px",
+      "29px",
+      "30px",
+      "32px",
+      "36px",
+      "40px",
+      "42px",
+      "47px",
+      "50px",
+      "65px",
+      "80px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "12.16px",
+      "12.8px",
+      "13px",
+      "13.44px",
+      "14px",
+      "15px",
+      "15.2px",
+      "16px",
+      "16.8px",
+      "17px",
+      "20.8px",
+      "21.6px",
+      "32px"
+    ],
+    "colorCount": 12,
+    "colors": [
+      "rgb(241, 242, 239)",
+      "rgb(28, 38, 51)",
+      "rgb(145, 179, 255)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(18, 25, 35)",
+      "rgb(53, 66, 82)",
+      "rgb(248, 247, 243)",
+      "rgb(184, 192, 202)",
+      "rgb(33, 47, 70)",
+      "rgb(35, 45, 57)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 6.47,
+        "text": "V5 발표자료 원문 새 탭에서 열림",
+        "element": "a.",
+        "font": "14px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "33,47,70",
+        "rect": {
+          "y": 1808,
+          "height": 44
+        }
+      },
+      {
+        "ratio": 6.47,
+        "text": "새 탭에서 열림",
+        "element": "span.sr-only",
+        "font": "14px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "33,47,70",
+        "rect": {
+          "y": 1829,
+          "height": 1
+        }
+      },
+      {
+        "ratio": 7.15,
+        "text": "×",
+        "element": "span.proof-x",
+        "font": "9px",
+        "color": "rgb(167, 185, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 8,
+          "height": 12
+        }
+      },
+      {
+        "ratio": 7.33,
+        "text": "오디세이 사업 발표자료 V5, 39쪽. 2026.10.08 내용 대조. 발표자료의 설명과 현재 서비스의 적용 조건을 구분합니다.",
+        "element": "p.",
+        "font": "14px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "33,47,70",
+        "rect": {
+          "y": 1716,
+          "height": 80
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2521,
+          "height": 56
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "© 2026 ODYSSEY Community. Guided by OSEY.",
+        "element": "span.",
+        "font": "11px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2764,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "Guided by OSEY.",
+        "element": "span.footer-osey",
+        "font": "11px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2764,
+          "height": 15
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 30,
+        "font": "9px",
+        "line": "15.75px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 30,
+        "w": 390,
+        "h": 74,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "자료 설명 · 노드 비교네 가지 노드 비교노드는 탐험가, 전사, 현자, 캡틴의 네 유형으로 제시됩니다. 가격과 구독 기간, 공",
+        "x": 18,
+        "y": 196,
+        "w": 354,
+        "h": 361,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 36px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "네 가지 노드 비교",
+        "x": 18,
+        "y": 232,
+        "w": 354,
+        "h": 42,
+        "font": "32px",
+        "line": "41.6px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "12px 0px 24px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "약 4분2026.10.08 개정나중에 읽기페이지 공유",
+        "x": 18,
+        "y": 420,
+        "w": 354,
+        "h": 100,
+        "font": "12.16px",
+        "line": "21.28px",
+        "position": "static",
+        "gap": "12px",
+        "padding": "0px",
+        "margin": "26px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이 가이드에서 확인할 내용01가격·수량·구독02공통 컴퓨팅 파워 권익03수량과 현재 판매 현황출처와 확인 상태 이어서 읽기",
+        "x": 18,
+        "y": 583,
+        "w": 354,
+        "h": 244,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 20px",
+        "margin": "26px 0px 32px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "가격·수량·구독가격·수량·구독유형가격한정 발행 수량OneAI 구독탐험가 Explorer1,000 U10,000개1개월전사 Wa",
+        "x": 18,
+        "y": 859,
+        "w": 354,
+        "h": 350,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "공통 컴퓨팅 파워 권익모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT",
+        "x": 18,
+        "y": 1239,
+        "w": 354,
+        "h": 179,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "28px 0px 0px",
+        "margin": "30px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT 클라우드 컴퓨팅 파워",
+        "x": 18,
+        "y": 1318,
+        "w": 354,
+        "h": 99,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량과 현재 판매 현황수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 ",
+        "x": 18,
+        "y": 1448,
+        "w": 354,
+        "h": 179,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "28px 0px 0px",
+        "margin": "30px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 원문처럼 U로 표시합니",
+        "x": 18,
+        "y": 1527,
+        "w": 354,
+        "h": 99,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  },
+  {
+    "route": "/share/osey",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "name": "share-osey-1440-light",
+    "title": "ODYSSEY × OSEY | 함께 이해하는 커뮤니티",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "5px",
+      "6px",
+      "7px",
+      "7px 80px",
+      "8px",
+      "9px",
+      "10px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "24px",
+      "24.9px",
+      "25px",
+      "26px",
+      "27px",
+      "28px",
+      "29px",
+      "30px",
+      "31px",
+      "34px",
+      "35px",
+      "36px",
+      "40px",
+      "47px",
+      "48px",
+      "50px",
+      "67px",
+      "68px",
+      "74px",
+      "80px",
+      "88px",
+      "90px",
+      "100px",
+      "110px",
+      "157.234px",
+      "162.531px",
+      "174.188px",
+      "270.672px",
+      "286.344px",
+      "297.047px",
+      "314.547px",
+      "341.094px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "18px",
+      "20px",
+      "26px",
+      "30px",
+      "37px",
+      "38px",
+      "75px"
+    ],
+    "colorCount": 13,
+    "colors": [
+      "rgb(23, 35, 51)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(170, 187, 213)",
+      "rgb(248, 247, 243)",
+      "rgb(220, 223, 220)",
+      "rgb(89, 97, 106)",
+      "rgb(239, 237, 229)",
+      "rgb(237, 241, 248)",
+      "rgb(223, 211, 194)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.12,
+        "text": "YOUR GUIDE, OSEY",
+        "element": "p.eyebrow",
+        "font": "15px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 1685,
+          "height": 29
+        }
+      },
+      {
+        "ratio": 5.12,
+        "text": "01",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 1721,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 5.12,
+        "text": "02",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 1817,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 5.12,
+        "text": "03",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 1914,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "DEMO",
+        "element": "span.demo-small",
+        "font": "9px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 69,
+          "height": 18
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "프로젝트의 출발점부터 노드와 스테이킹,AI 사업 구상까지 이어지는 8편의 학습 여정.",
+        "element": "p.",
+        "font": "15px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 1858,
+          "height": 57
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "기반 기술과 생태계 관계",
+        "element": "p.",
+        "font": "13px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 1737,
+          "height": 25
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 34,
+        "font": "11px",
+        "line": "19.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 34,
+        "w": 1440,
+        "h": 89,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이해에서 시작되는새로운 여정",
+        "x": 100,
+        "y": 236,
+        "w": 636,
+        "h": 185,
+        "font": "75px",
+        "line": "92.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 28px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY의 프로젝트와 참여 방법을 알아가는 곳. 오세이의 설명과 함께, 한 단계씩 시작하세요.",
+        "x": 100,
+        "y": 448,
+        "w": 636,
+        "h": 68,
+        "font": "18px",
+        "line": "34.2px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 26px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "처음 시작하기ODYSSEY 알아보기",
+        "x": 100,
+        "y": 543,
+        "w": 636,
+        "h": 53,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "27px",
+        "padding": "0px",
+        "margin": "0px 0px 35px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "궁금한 내용 검색",
+        "x": 100,
+        "y": 631,
+        "w": 492,
+        "h": 56,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "14px",
+        "padding": "4px 5px 4px 17px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY ACADEMY01 / 08첫 번째 이야기오디세이의 출발점BOT Chain에서 ODYSSEY까지 학습 요약 읽기 영상 ",
+        "x": 810,
+        "y": 190,
+        "w": 530,
+        "h": 576,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  },
+  {
+    "route": "/academy",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "name": "academy-1440-light",
+    "title": "OSEY Academy | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "6px",
+      "7px 80px",
+      "7px",
+      "8px",
+      "10px",
+      "12px",
+      "12px 28px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "24px",
+      "24.9px",
+      "25px",
+      "28px",
+      "29px",
+      "30px",
+      "34px",
+      "35px",
+      "36px",
+      "38px",
+      "40px",
+      "47px",
+      "50px",
+      "58px",
+      "62px",
+      "70px",
+      "80px",
+      "82px",
+      "88px",
+      "100px",
+      "297.047px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "18px",
+      "22px",
+      "27px",
+      "30px",
+      "37px",
+      "57.6px"
+    ],
+    "colorCount": 13,
+    "colors": [
+      "rgb(23, 35, 51)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(170, 187, 213)",
+      "rgb(248, 247, 243)",
+      "rgb(220, 223, 220)",
+      "rgb(89, 97, 106)",
+      "rgb(239, 237, 229)",
+      "rgb(232, 215, 191)",
+      "rgb(61, 65, 73)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.36,
+        "text": "DEMO",
+        "element": "span.demo-small",
+        "font": "9px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 69,
+          "height": 18
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2696,
+          "height": 56
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "© 2026 ODYSSEY Community. Guided by OSEY.",
+        "element": "span.",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2829,
+          "height": 41
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "Guided by OSEY.",
+        "element": "span.footer-osey",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2831,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "커뮤니티 안내 MVP · 결제·지갑·스테이킹 실행 미연동사업 구상과 수치는 발표자료 기준이며 실제 적용 조건은 공식 운영 안내를 확인하세요.",
+        "element": "p.",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2829,
+          "height": 41
+        }
+      },
+      {
+        "ratio": 5.6,
+        "text": "OSEY Academy",
+        "element": "a.",
+        "font": "14px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "248,247,243",
+        "rect": {
+          "y": 34,
+          "height": 88
+        }
+      },
+      {
+        "ratio": 5.6,
+        "text": "OSEY / 오세이",
+        "element": "p.eyebrow",
+        "font": "11px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "248,247,243",
+        "rect": {
+          "y": 185,
+          "height": 19
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 34,
+        "font": "11px",
+        "line": "19.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 34,
+        "w": 1440,
+        "h": 89,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY / 오세이쉽게 이해하는오디세이 이야기처음 만나는 프로젝트도 어렵지 않도록.오세이가 안내하는 8편의 학습 여정을 만나보",
+        "x": 100,
+        "y": 123,
+        "w": 1240,
+        "h": 565,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "82px",
+        "padding": "62px 0px 58px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "쉽게 이해하는오디세이 이야기",
+        "x": 100,
+        "y": 226,
+        "w": 607,
+        "h": 146,
+        "font": "57.6px",
+        "line": "73.152px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 23px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "YOUR GUIDE TO ODYSSEYOSEY ACADEMY",
+        "x": 789,
+        "y": 185,
+        "w": 551,
+        "h": 445,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "THE LEARNING PATH하나씩 차근차근01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.0/8편 읽음학습 체크는 이 ",
+        "x": 100,
+        "y": 716,
+        "w": 1240,
+        "h": 1417,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "28px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "전체프로젝트ODS·참여사업 구상학습 내용 검색",
+        "x": 100,
+        "y": 898,
+        "w": 1240,
+        "h": 71,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "30px",
+        "padding": "22px 0px 0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "01프로젝트오디세이의 출발점BOT Chain에서 ODYSSEY까지영상 준비 중내용 읽기02프로젝트OneAI는 무엇을 만들까요?",
+        "x": 100,
+        "y": 1027,
+        "w": 1240,
+        "h": 1106,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [
+      {
+        "text": "YouTube 채널 · 공개 준비 중",
+        "opacity": "0.8"
+      }
+    ],
+    "overflow": 0
+  },
+  {
+    "route": "/guides/node-basics",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "name": "guides-node-basics-1440-light",
+    "title": "네 가지 노드 비교 | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "4px 24px",
+      "5px",
+      "6px",
+      "7px 80px",
+      "7px",
+      "8px",
+      "8px 12px",
+      "10px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "20px",
+      "21px",
+      "22px",
+      "24px",
+      "25px",
+      "26px",
+      "28px",
+      "29px",
+      "30px",
+      "32px",
+      "34px",
+      "36px",
+      "38px",
+      "40px",
+      "44px",
+      "47px",
+      "48px",
+      "50px",
+      "80px",
+      "100px",
+      "236px",
+      "297.047px",
+      "352.531px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "12.16px",
+      "12.8px",
+      "13px",
+      "13.44px",
+      "14px",
+      "14.4px",
+      "15px",
+      "16px",
+      "16.8px",
+      "17px",
+      "18px",
+      "21.6px",
+      "26.4px",
+      "56px"
+    ],
+    "colorCount": 12,
+    "colors": [
+      "rgb(23, 35, 51)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(170, 187, 213)",
+      "rgb(248, 247, 243)",
+      "rgb(220, 223, 220)",
+      "rgb(89, 97, 106)",
+      "rgb(239, 237, 229)",
+      "rgb(237, 241, 248)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.3,
+        "text": "V5 발표자료 원문 새 탭에서 열림",
+        "element": "a.",
+        "font": "14px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "237,241,248",
+        "rect": {
+          "y": 1764,
+          "height": 44
+        }
+      },
+      {
+        "ratio": 5.3,
+        "text": "새 탭에서 열림",
+        "element": "span.sr-only",
+        "font": "14px",
+        "color": "rgb(23, 85, 232)",
+        "bg": "237,241,248",
+        "rect": {
+          "y": 1785,
+          "height": 1
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "DEMO",
+        "element": "span.demo-small",
+        "font": "9px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 69,
+          "height": 18
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2466,
+          "height": 56
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "© 2026 ODYSSEY Community. Guided by OSEY.",
+        "element": "span.",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2599,
+          "height": 41
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "Guided by OSEY.",
+        "element": "span.footer-osey",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2601,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 5.36,
+        "text": "커뮤니티 안내 MVP · 결제·지갑·스테이킹 실행 미연동사업 구상과 수치는 발표자료 기준이며 실제 적용 조건은 공식 운영 안내를 확인하세요.",
+        "element": "p.",
+        "font": "11px",
+        "color": "rgb(89, 97, 106)",
+        "bg": "239,237,229",
+        "rect": {
+          "y": 2599,
+          "height": 41
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 34,
+        "font": "11px",
+        "line": "19.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 34,
+        "w": 1440,
+        "h": 89,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "자료 설명 · 노드 비교네 가지 노드 비교노드는 탐험가, 전사, 현자, 캡틴의 네 유형으로 제시됩니다. 가격과 구독 기간, 공",
+        "x": 336,
+        "y": 249,
+        "w": 768,
+        "h": 313,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 36px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "네 가지 노드 비교",
+        "x": 336,
+        "y": 290,
+        "w": 768,
+        "h": 73,
+        "font": "56px",
+        "line": "72.8px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "16px 0px 24px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "약 4분2026.10.08 개정나중에 읽기페이지 공유",
+        "x": 336,
+        "y": 481,
+        "w": 768,
+        "h": 44,
+        "font": "12.16px",
+        "line": "21.28px",
+        "position": "static",
+        "gap": "16px",
+        "padding": "0px",
+        "margin": "26px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이 가이드에서 확인할 내용01가격·수량·구독02공통 컴퓨팅 파워 권익03수량과 현재 판매 현황출처와 확인 상태 이어서 읽기",
+        "x": 336,
+        "y": 594,
+        "w": 768,
+        "h": 208,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 24px",
+        "margin": "32px 0px 44px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "가격·수량·구독가격·수량·구독유형가격한정 발행 수량OneAI 구독탐험가 Explorer1,000 U10,000개1개월전사 Wa",
+        "x": 336,
+        "y": 846,
+        "w": 768,
+        "h": 379,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "공통 컴퓨팅 파워 권익모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT",
+        "x": 336,
+        "y": 1260,
+        "w": 768,
+        "h": 162,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "36px 0px 0px",
+        "margin": "36px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT 클라우드 컴퓨팅 파워",
+        "x": 336,
+        "y": 1356,
+        "w": 768,
+        "h": 66,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량과 현재 판매 현황수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 ",
+        "x": 336,
+        "y": 1458,
+        "w": 768,
+        "h": 162,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "36px 0px 0px",
+        "margin": "36px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 원문처럼 U로 표시합니",
+        "x": 336,
+        "y": 1554,
+        "w": 768,
+        "h": 66,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  },
+  {
+    "route": "/share/osey",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "theme": "dark",
+    "name": "share-osey-1440-dark",
+    "title": "ODYSSEY × OSEY | 함께 이해하는 커뮤니티",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "5px",
+      "6px",
+      "7px",
+      "7px 80px",
+      "8px",
+      "9px",
+      "10px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "19px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "24px",
+      "24.9px",
+      "25px",
+      "26px",
+      "27px",
+      "28px",
+      "29px",
+      "30px",
+      "31px",
+      "34px",
+      "35px",
+      "36px",
+      "40px",
+      "47px",
+      "48px",
+      "50px",
+      "67px",
+      "68px",
+      "74px",
+      "80px",
+      "88px",
+      "90px",
+      "100px",
+      "110px",
+      "157.234px",
+      "162.531px",
+      "174.188px",
+      "270.672px",
+      "273.047px",
+      "286.344px",
+      "314.547px",
+      "341.094px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "18px",
+      "20px",
+      "26px",
+      "30px",
+      "37px",
+      "38px",
+      "75px"
+    ],
+    "colorCount": 16,
+    "colors": [
+      "rgb(241, 242, 239)",
+      "rgb(28, 38, 51)",
+      "rgb(145, 179, 255)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(170, 187, 213)",
+      "rgb(18, 25, 35)",
+      "rgb(53, 66, 82)",
+      "rgb(248, 247, 243)",
+      "rgb(184, 192, 202)",
+      "rgb(35, 45, 57)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(33, 47, 70)",
+      "rgb(223, 211, 194)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.94,
+        "text": "처음 시작하기",
+        "element": "a.button",
+        "font": "15px",
+        "color": "rgb(255, 254, 250)",
+        "bg": "23,85,232",
+        "rect": {
+          "y": 543,
+          "height": 53
+        }
+      },
+      {
+        "ratio": 5.94,
+        "text": "OSEY Academy 둘러보기",
+        "element": "a.button",
+        "font": "15px",
+        "color": "rgb(255, 254, 250)",
+        "bg": "23,85,232",
+        "rect": {
+          "y": 1943,
+          "height": 53
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "YOUR GUIDE, OSEY",
+        "element": "p.eyebrow",
+        "font": "15px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 1687,
+          "height": 29
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "01",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 1723,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "02",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 1819,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 6.7,
+        "text": "03",
+        "element": "span.lesson-number",
+        "font": "15px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 1916,
+          "height": 26
+        }
+      },
+      {
+        "ratio": 7.15,
+        "text": "×",
+        "element": "span.proof-x",
+        "font": "11px",
+        "color": "rgb(167, 185, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 9,
+          "height": 15
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 34,
+        "font": "11px",
+        "line": "19.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 34,
+        "w": 1440,
+        "h": 89,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이해에서 시작되는새로운 여정",
+        "x": 100,
+        "y": 236,
+        "w": 636,
+        "h": 185,
+        "font": "75px",
+        "line": "92.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 28px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY의 프로젝트와 참여 방법을 알아가는 곳. 오세이의 설명과 함께, 한 단계씩 시작하세요.",
+        "x": 100,
+        "y": 448,
+        "w": 636,
+        "h": 68,
+        "font": "18px",
+        "line": "34.2px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 26px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "처음 시작하기ODYSSEY 알아보기",
+        "x": 100,
+        "y": 543,
+        "w": 636,
+        "h": 53,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "27px",
+        "padding": "0px",
+        "margin": "0px 0px 35px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "궁금한 내용 검색",
+        "x": 100,
+        "y": 631,
+        "w": 492,
+        "h": 56,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "14px",
+        "padding": "4px 5px 4px 17px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY ACADEMY01 / 08첫 번째 이야기오디세이의 출발점BOT Chain에서 ODYSSEY까지 학습 요약 읽기 영상 ",
+        "x": 810,
+        "y": 190,
+        "w": 530,
+        "h": 576,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  },
+  {
+    "route": "/academy",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "theme": "dark",
+    "name": "academy-1440-dark",
+    "title": "OSEY Academy | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "6px",
+      "7px",
+      "7px 80px",
+      "8px",
+      "10px",
+      "12px",
+      "12px 28px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "20px",
+      "21px",
+      "22px",
+      "23px",
+      "24px",
+      "24.9px",
+      "25px",
+      "28px",
+      "29px",
+      "30px",
+      "34px",
+      "35px",
+      "36px",
+      "38px",
+      "40px",
+      "47px",
+      "50px",
+      "58px",
+      "62px",
+      "70px",
+      "80px",
+      "82px",
+      "88px",
+      "100px",
+      "273.047px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "18px",
+      "22px",
+      "27px",
+      "30px",
+      "37px",
+      "57.6px"
+    ],
+    "colorCount": 16,
+    "colors": [
+      "rgb(241, 242, 239)",
+      "rgb(28, 38, 51)",
+      "rgb(145, 179, 255)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(170, 187, 213)",
+      "rgb(18, 25, 35)",
+      "rgb(53, 66, 82)",
+      "rgb(248, 247, 243)",
+      "rgb(184, 192, 202)",
+      "rgb(35, 45, 57)",
+      "rgb(255, 254, 250)",
+      "rgb(23, 85, 232)",
+      "rgb(232, 215, 191)",
+      "rgb(61, 65, 73)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 5.94,
+        "text": "첫 번째 이야기 읽기",
+        "element": "a.button",
+        "font": "15px",
+        "color": "rgb(255, 254, 250)",
+        "bg": "23,85,232",
+        "rect": {
+          "y": 491,
+          "height": 53
+        }
+      },
+      {
+        "ratio": 7.15,
+        "text": "×",
+        "element": "span.proof-x",
+        "font": "11px",
+        "color": "rgb(167, 185, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 9,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 7.27,
+        "text": "YOUR GUIDE TO ODYSSEY",
+        "element": "span.",
+        "font": "9px",
+        "color": "rgb(61, 65, 73)",
+        "bg": "232,215,191",
+        "rect": {
+          "y": 594,
+          "height": 16
+        }
+      },
+      {
+        "ratio": 7.27,
+        "text": "OSEY ACADEMY",
+        "element": "span.",
+        "font": "9px",
+        "color": "rgb(61, 65, 73)",
+        "bg": "232,215,191",
+        "rect": {
+          "y": 594,
+          "height": 16
+        }
+      },
+      {
+        "ratio": 7.31,
+        "text": "COMMUNITY PLATFORM",
+        "element": "span.proof-descriptor",
+        "font": "10px",
+        "color": "rgb(170, 187, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 10,
+          "height": 14
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "DEMO",
+        "element": "span.demo-small",
+        "font": "9px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 69,
+          "height": 18
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2699,
+          "height": 56
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 34,
+        "font": "11px",
+        "line": "19.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 34,
+        "w": 1440,
+        "h": 89,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "OSEY / 오세이쉽게 이해하는오디세이 이야기처음 만나는 프로젝트도 어렵지 않도록.오세이가 안내하는 8편의 학습 여정을 만나보",
+        "x": 100,
+        "y": 123,
+        "w": 1240,
+        "h": 565,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "82px",
+        "padding": "62px 0px 58px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "쉽게 이해하는오디세이 이야기",
+        "x": 100,
+        "y": 226,
+        "w": 607,
+        "h": 146,
+        "font": "57.6px",
+        "line": "73.152px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 23px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "YOUR GUIDE TO ODYSSEYOSEY ACADEMY",
+        "x": 789,
+        "y": 185,
+        "w": 551,
+        "h": 445,
+        "font": "16px",
+        "line": "28px",
+        "position": "relative",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "THE LEARNING PATH하나씩 차근차근01부터 순서대로 읽거나, 궁금한 주제를 골라보세요.0/8편 읽음학습 체크는 이 ",
+        "x": 100,
+        "y": 716,
+        "w": 1240,
+        "h": 1417,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "28px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "전체프로젝트ODS·참여사업 구상학습 내용 검색",
+        "x": 100,
+        "y": 898,
+        "w": 1240,
+        "h": 71,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "30px",
+        "padding": "22px 0px 0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "01프로젝트오디세이의 출발점BOT Chain에서 ODYSSEY까지영상 준비 중내용 읽기02프로젝트OneAI는 무엇을 만들까요?",
+        "x": 100,
+        "y": 1027,
+        "w": 1240,
+        "h": 1106,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [
+      {
+        "text": "YouTube 채널 · 공개 준비 중",
+        "opacity": "0.8"
+      }
+    ],
+    "overflow": 0
+  },
+  {
+    "route": "/guides/node-basics",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "theme": "dark",
+    "name": "guides-node-basics-1440-dark",
+    "title": "네 가지 노드 비교 | ODYSSEY × OSEY",
+    "spacing": [
+      "1px",
+      "2px",
+      "3px",
+      "4px",
+      "4px 24px",
+      "5px",
+      "6px",
+      "7px",
+      "7px 80px",
+      "8px",
+      "8px 12px",
+      "10px",
+      "12px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "17px",
+      "18px",
+      "20px",
+      "21px",
+      "22px",
+      "24px",
+      "25px",
+      "26px",
+      "28px",
+      "29px",
+      "30px",
+      "32px",
+      "34px",
+      "36px",
+      "38px",
+      "40px",
+      "44px",
+      "47px",
+      "48px",
+      "50px",
+      "80px",
+      "100px",
+      "236px",
+      "273.047px",
+      "352.531px"
+    ],
+    "type": [
+      "9px",
+      "10px",
+      "11px",
+      "12px",
+      "12.16px",
+      "12.8px",
+      "13px",
+      "13.44px",
+      "14px",
+      "14.4px",
+      "15px",
+      "16px",
+      "16.8px",
+      "17px",
+      "18px",
+      "21.6px",
+      "26.4px",
+      "56px"
+    ],
+    "colorCount": 13,
+    "colors": [
+      "rgb(241, 242, 239)",
+      "rgb(28, 38, 51)",
+      "rgb(145, 179, 255)",
+      "rgb(223, 231, 245)",
+      "rgb(24, 43, 71)",
+      "rgb(167, 185, 213)",
+      "rgb(170, 187, 213)",
+      "rgb(18, 25, 35)",
+      "rgb(53, 66, 82)",
+      "rgb(248, 247, 243)",
+      "rgb(184, 192, 202)",
+      "rgb(35, 45, 57)",
+      "rgb(33, 47, 70)"
+    ],
+    "lowestContrast": [
+      {
+        "ratio": 6.47,
+        "text": "V5 발표자료 원문 새 탭에서 열림",
+        "element": "a.",
+        "font": "14px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "33,47,70",
+        "rect": {
+          "y": 1764,
+          "height": 44
+        }
+      },
+      {
+        "ratio": 6.47,
+        "text": "새 탭에서 열림",
+        "element": "span.sr-only",
+        "font": "14px",
+        "color": "rgb(145, 179, 255)",
+        "bg": "33,47,70",
+        "rect": {
+          "y": 1785,
+          "height": 1
+        }
+      },
+      {
+        "ratio": 7.15,
+        "text": "×",
+        "element": "span.proof-x",
+        "font": "11px",
+        "color": "rgb(167, 185, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 9,
+          "height": 15
+        }
+      },
+      {
+        "ratio": 7.31,
+        "text": "COMMUNITY PLATFORM",
+        "element": "span.proof-descriptor",
+        "font": "10px",
+        "color": "rgb(170, 187, 213)",
+        "bg": "24,43,71",
+        "rect": {
+          "y": 10,
+          "height": 14
+        }
+      },
+      {
+        "ratio": 7.33,
+        "text": "오디세이 사업 발표자료 V5, 39쪽. 2026.10.08 내용 대조. 발표자료의 설명과 현재 서비스의 적용 조건을 구분합니다.",
+        "element": "p.",
+        "font": "14px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "33,47,70",
+        "rect": {
+          "y": 1725,
+          "height": 27
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "DEMO",
+        "element": "span.demo-small",
+        "font": "9px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 69,
+          "height": 18
+        }
+      },
+      {
+        "ratio": 7.59,
+        "text": "프로젝트를 이해하고,커뮤니티와 함께하는 여정.",
+        "element": "p.",
+        "font": "16px",
+        "color": "rgb(184, 192, 202)",
+        "bg": "35,45,57",
+        "rect": {
+          "y": 2469,
+          "height": 56
+        }
+      }
+    ],
+    "elements": [
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "ODYSSEY × OSEY COMMUNITY PLATFORM로컬 미리보기 · 안내 및 데모",
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 34,
+        "font": "11px",
+        "line": "19.25px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "홈프로젝트노드스테이킹OSEY Academy도움말·자료FIND YOUR NEXT STEP궁금한 내용을 한곳에서가이드·Academ",
+        "x": 0,
+        "y": 34,
+        "w": 1440,
+        "h": 89,
+        "font": "16px",
+        "line": "28px",
+        "position": "sticky",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "자료 설명 · 노드 비교네 가지 노드 비교노드는 탐험가, 전사, 현자, 캡틴의 네 유형으로 제시됩니다. 가격과 구독 기간, 공",
+        "x": 336,
+        "y": 249,
+        "w": 768,
+        "h": 313,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 36px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "네 가지 노드 비교",
+        "x": 336,
+        "y": 290,
+        "w": 768,
+        "h": 73,
+        "font": "56px",
+        "line": "72.8px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "16px 0px 24px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "약 4분2026.10.08 개정나중에 읽기페이지 공유",
+        "x": 336,
+        "y": 481,
+        "w": 768,
+        "h": 44,
+        "font": "12.16px",
+        "line": "21.28px",
+        "position": "static",
+        "gap": "16px",
+        "padding": "0px",
+        "margin": "26px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "이 가이드에서 확인할 내용01가격·수량·구독02공통 컴퓨팅 파워 권익03수량과 현재 판매 현황출처와 확인 상태 이어서 읽기",
+        "x": 336,
+        "y": 594,
+        "w": 768,
+        "h": 208,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px 0px 24px",
+        "margin": "32px 0px 44px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "가격·수량·구독가격·수량·구독유형가격한정 발행 수량OneAI 구독탐험가 Explorer1,000 U10,000개1개월전사 Wa",
+        "x": 336,
+        "y": 846,
+        "w": 768,
+        "h": 379,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "공통 컴퓨팅 파워 권익모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT",
+        "x": 336,
+        "y": 1260,
+        "w": 768,
+        "h": 162,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "36px 0px 0px",
+        "margin": "36px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "모든 유형에 Odyssey 기본 컴퓨팅 파워, 25% Odyssey 컴퓨팅 파워 인센티브, 25% BOT 클라우드 컴퓨팅 파워",
+        "x": 336,
+        "y": 1356,
+        "w": 768,
+        "h": 66,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량과 현재 판매 현황수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 ",
+        "x": 336,
+        "y": 1458,
+        "w": 768,
+        "h": 162,
+        "font": "16px",
+        "line": "28px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "36px 0px 0px",
+        "margin": "36px 0px 0px"
+      },
+      {
+        "selector": "h1,.hero-lead,.hero-actions,.home-search,.hero-feature,.academy-hero,.academy-brand-visual,.academy-curriculum,.academy-tools,.lesson-list,.guide-heading,.guide-contents,.guide-section,.guide-section p,.guide-meta,.site-header,.proofbar",
+        "text": "수량은 자료에 제시된 한정 발행 규모입니다. 현재 판매량이나 남은 수량을 뜻하지 않습니다. 가격 단위는 원문처럼 U로 표시합니",
+        "x": 336,
+        "y": 1554,
+        "w": 768,
+        "h": 66,
+        "font": "17px",
+        "line": "33.15px",
+        "position": "static",
+        "gap": "normal",
+        "padding": "0px",
+        "margin": "0px"
+      }
+    ],
+    "disabled": [],
+    "overflow": 0
+  }
+]
