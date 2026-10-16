@@ -2,6 +2,8 @@
 
 기존 2026.10.08 HTML 시안을 기반으로 만든 로컬 안내 플랫폼입니다. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. 원본 HTML·기획서·V5 PDF는 수정하지 않고 보존했습니다.
 
+현재 외부 미리보기(2026-10-16 확인): [공유·홈 진입](https://designer-crown-experimental-which.trycloudflare.com/share/osey), [OSEY Academy](https://designer-crown-experimental-which.trycloudflare.com/academy). 이전 `worlds-whose-dash-amy` 임시 주소는 더 이상 동작하지 않습니다. [접속 복구·실행 관리 기록](docs/22-preview-recovery.md)을 참고하세요.
+
 ## 실행
 
 Node.js 22.18 이상, npm이 필요합니다. 검증 환경은 Node 24.14.0입니다.
@@ -113,6 +115,7 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 19. [WebKit·모바일 터치 호환성 검증](docs/19-webkit-mobile-validation.md)
 20. [OSEY 공유 이미지·Academy 이미지 로딩 보강](docs/20-osey-sharing-image.md)
 21. [첨부 OSEY 이미지 정정·새 공유 주소](docs/21-approved-osey-image-correction.md)
+22. [미리보기 접속 복구·백그라운드 실행·카카오 확인 범위](docs/22-preview-recovery.md)
 
 상시 호스팅 준비에는 `npm run package:deploy`를 사용합니다. 실행 가능한 소스와 승인된 공개 자산·라이선스만 별도 폴더로 모으고 파일별 체크섬을 기록합니다. 생성된 폴더에서 `npm ci`, `npm run build`, `npm start`로 검증했습니다. 실제 외부 호스팅 배포와 도메인 연결은 아직 수행하지 않았으며 상세 결과와 실행 방법은 위 호스팅 문서에 있습니다.
 

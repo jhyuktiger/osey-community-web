@@ -1,0 +1,36 @@
+{
+  "base": "https://designer-crown-experimental-which.trycloudflare.com",
+  "site": "https://designer-crown-experimental-which.trycloudflare.com/",
+  "engine": "webkit",
+  "results": [
+    {
+      "name": "social bots can fetch the fresh share entry while general crawling stays restricted",
+      "status": "PASS"
+    },
+    {
+      "name": "crawler HTML has the approved absolute OSEY image on home Academy lesson and guide",
+      "status": "PASS"
+    },
+    {
+      "name": "shared JPEG is publicly fetchable and identical to the supplied source",
+      "status": "PASS"
+    },
+    {
+      "name": "Academy directly decodes the supplied JPEG at mobile and desktop widths",
+      "status": "PASS"
+    },
+    {
+      "name": "failed Academy image retries the same supplied JPEG without changing frame or labels",
+      "status": "PASS"
+    },
+    {
+      "name": "home keeps the approved white-shirt portrait and one appearance",
+      "status": "PASS"
+    },
+    {
+      "name": "no unexpected runtime errors during image delivery",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}
