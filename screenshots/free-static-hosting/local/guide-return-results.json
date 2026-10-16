@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "name": "filtered result preserves its three-item list through the detail return link",
+      "status": "PASS"
+    },
+    {
+      "name": "result position survives mobile filter collapse and the desktop result layout",
+      "status": "PASS"
+    },
+    {
+      "name": "saved and recent conditions survive the bottom return link and browser Back/Forward",
+      "status": "PASS"
+    },
+    {
+      "name": "same-guide global search navigation clears a stale filtered return target",
+      "status": "PASS"
+    },
+    {
+      "name": "same-page library navigation synchronizes filters with the destination URL",
+      "status": "PASS"
+    },
+    {
+      "name": "type-first guide filtering resets through the library footer link",
+      "status": "PASS"
+    },
+    {
+      "name": "type-first guide filtering resets after a global search detail return",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard search clearing restores focus to the remaining input",
+      "status": "PASS"
+    },
+    {
+      "name": "rapid guide typing survives its own URL synchronization",
+      "status": "PASS"
+    },
+    {
+      "name": "direct and hostile return URLs stay inside the library without restoring an unrelated position",
+      "status": "PASS"
+    },
+    {
+      "name": "session storage denial preserves the return position during client navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "static guide HTML retains usable library links without JavaScript",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

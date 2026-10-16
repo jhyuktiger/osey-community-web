@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "osey-community-web",
+  "compatibility_date": "2026-10-13",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "osey.app", "custom_domain": true },
+    { "pattern": "www.osey.app", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./out",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

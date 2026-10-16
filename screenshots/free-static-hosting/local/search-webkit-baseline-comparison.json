@@ -1,0 +1,133 @@
+{
+  "capturedAt": "2026-10-16T10:57:29.081Z",
+  "report": [
+    {
+      "base": "http://127.0.0.1:3000",
+      "events": [
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/staking?_rsc=jScvdrjelNvy_qp0",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/academy?_rsc=L_3BbQ4L8fomfRoX",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/dashboard?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/about?_rsc=wl0O0_T0IErPQkUZ",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "message": "/127.0.0.1:3000/support?_rsc=k5Fy1nV2fEW3V7pn due to access control checks."
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/academy?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/staking?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/support?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3000/about?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "message": "/127.0.0.1:3000/dashboard?_rsc=6grVij_EUBxTWnLP due to access control checks."
+        }
+      ]
+    },
+    {
+      "base": "http://127.0.0.1:3001",
+      "events": [
+        {
+          "width": 390,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/guides/oneai-overview/__next.guides.$d$id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/staking/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/academy/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/support/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "message": "/127.0.0.1:3001/about/__next.about.__PAGE__.txt?_rsc=wl0O0_T0IErPQkUZ due to access control checks."
+        },
+        {
+          "width": 390,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/guides/oneai-overview/__next.guides.%24d%24id.__PAGE__.txt?_rsc=q6nMGwmLmJT2MLyd",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/staking/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/academy/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/support/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "type": "requestfailed",
+          "url": "http://127.0.0.1:3001/about/__next._tree.txt?_rsc=6grVij_EUBxTWnLP",
+          "failure": "cancelled"
+        },
+        {
+          "width": 1440,
+          "message": "/127.0.0.1:3001/dashboard due to access control checks."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "capturedAt": "2026-10-16T10:57:31.047Z",
+  "results": [
+    {
+      "name": "the static search input retains pre-hydration focus and typed text while scripts are delayed",
+      "status": "PASS"
+    },
+    {
+      "name": "static no-JavaScript search gives one useful catalog with an explicit browser-search notice",
+      "status": "PASS"
+    },
+    {
+      "name": "direct and refreshed URL queries retain all four groups and bilingual aliases",
+      "status": "PASS"
+    },
+    {
+      "name": "native GET form, edited reset, back and forward keep query and results in sync",
+      "status": "PASS"
+    },
+    {
+      "name": "URL input remains bounded and escaped and repeated q keeps original empty-query behavior",
+      "status": "PASS"
+    },
+    {
+      "name": "FAQ result navigation opens the real answer and keyboard focus",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile and desktop light/dark search stay accessible without overflow or runtime errors",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

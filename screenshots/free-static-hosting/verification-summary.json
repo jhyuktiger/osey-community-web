@@ -1,0 +1,103 @@
+{
+  "checkedAt": "2026-10-16T11:18:12.192548+00:00",
+  "url": "https://osey.app",
+  "preview": "https://osey-community-web.jhyuktiger.workers.dev",
+  "hosting": "Cloudflare Workers Static Assets; no Worker script",
+  "app": "osey-community-web",
+  "versionPrefix": "071bc92c",
+  "monthlyHostingPriceUSD": 0,
+  "domainRenewalSeparate": true,
+  "macWebAndTunnelsDisabledAndUnloaded": true,
+  "port3000Listening": false,
+  "actualPowerOffTest": false,
+  "unitTests": {
+    "passed": 82,
+    "total": 82
+  },
+  "typecheck": "PASS",
+  "staticExport": {
+    "pages": 41,
+    "publicFiles": 246,
+    "status": "PASS"
+  },
+  "tests": {
+    "domainCore": {
+      "passed": 10,
+      "total": 10,
+      "report": "public/core-results.json",
+      "failures": []
+    },
+    "domainSearch": {
+      "passed": 7,
+      "total": 7,
+      "report": "public/search-results.json",
+      "failures": []
+    },
+    "domainHTTP": {
+      "passed": 7,
+      "total": 7,
+      "report": "public/deployment-results.json",
+      "failures": []
+    },
+    "domainImagesAndSharing": {
+      "passed": 7,
+      "total": 7,
+      "report": "public/results.json",
+      "failures": []
+    },
+    "localSearchWebKit": {
+      "passed": 6,
+      "total": 7,
+      "report": "local/search-webkit-results.json",
+      "failures": [
+        {
+          "name": "mobile and desktop light/dark search stay accessible without overflow or runtime errors",
+          "status": "FAIL",
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   '/127.0.0.1:3001/dashboard due to access control checks.',\n+   '/127.0.0.1:3001/dashboard due to access control checks.'\n+ ]\n- []\n"
+        }
+      ]
+    },
+    "previewAcademyReturn": {
+      "passed": 11,
+      "total": 11,
+      "report": "public/academy-return-preview-results.json",
+      "failures": []
+    },
+    "previewMotionFirst": {
+      "passed": 8,
+      "total": 9,
+      "report": "public/motion-preview-first-results.json",
+      "failures": [
+        {
+          "name": "list/detail share only the chosen episode number and title in 180–240ms",
+          "status": "FAIL",
+          "message": "[{\"pseudo\":\"::view-transition-old(academy-number-08)\",\"duration\":200,\"name\":\"-ua-view-transition-fade-out\"},{\"pseudo\":\"::view-transition-old(academy-title-08)\",\"duration\":200,\"name\":\"-ua-view-transition-fade-out\"},{\"pseudo\":\"::view-transition-group(root)\",\"duration\":0},{\"pseudo\":\"::view-transition\",\"duration\":0}]\n\n0 !== 2\n"
+        }
+      ]
+    },
+    "previewMotionSecond": {
+      "passed": 8,
+      "total": 9,
+      "report": "public/motion-preview-second-results.json",
+      "failures": [
+        {
+          "name": "next-story navigation retains filtered list context and browser Back",
+          "status": "FAIL",
+          "message": "page.waitForFunction: Timeout 8000ms exceeded."
+        }
+      ]
+    },
+    "previewMotionPilotRecheck": {
+      "passed": 1,
+      "total": 1,
+      "report": "public/motion-preview-pilot-recheck-results.json",
+      "failures": []
+    }
+  },
+  "extensionFileURLAccess": "User confirmed OFF after upload",
+  "limitations": [
+    "No-JavaScript search offers six starting links and an honest notice instead of server-filtered results.",
+    "WebKit aggregate prefetch diagnostics and intermittent public motion timing failures remain documented; focused reproduction passed.",
+    "No physical iPhone or actual Kakao message delivery test."
+  ]
+}

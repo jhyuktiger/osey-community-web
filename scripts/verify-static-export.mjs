@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+
+const output = path.resolve('out');
+const files = [];
+async function inspect(directory) {
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    assert.ok(!entry.isSymbolicLink(), `No export symlink: ${file}`);
+    if (entry.isDirectory()) await inspect(file);
+    else {
+      assert.ok(entry.isFile());
+      const relative = path.relative(output, file).split(path.sep).join('/');
+      assert.ok(!/(^|\/)(?:\.env[^/]*|\.git|node_modules|src|backups|AGENTS\.md|package(?:-lock)?\.json|DEPLOYMENT_MANIFEST\.json|_worker\.js)(?:\/|$)/i.test(relative), `Private or executable server file: ${relative}`);
+      assert.ok(!/\.(?:pem|key|map)$/i.test(relative), `No credentials/source maps: ${relative}`);
+      const size = (await fs.stat(file)).size;
+      assert.ok(size <= 25 * 1024 * 1024, `Static asset exceeds free limit: ${relative}`);
+      files.push({ file: relative, bytes: size });
+    }
+  }
+}
+await inspect(output);
+assert.ok(files.length > 40 && files.length <= 20000);
+for (const file of ['index.html', '404.html', 'search.html', 'academy.html', 'academy/01.html', 'academy/08.html', 'guides/node-basics.html', 'robots.txt', '_headers', 'academy/01.txt', 'academy/01/__next._tree.txt']) assert.ok(files.some(entry => entry.file === file), `Missing static route/payload: ${file}`);
+const config = JSON.parse(await fs.readFile('wrangler.jsonc', 'utf8'));
+assert.equal(config.main, undefined);
+assert.equal(config.bindings, undefined);
+assert.equal(config.assets.run_worker_first, undefined);
+assert.equal(config.assets.html_handling, 'drop-trailing-slash');
+assert.equal(config.assets.not_found_handling, '404-page');
+for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-academy-ivory-v2.jpg']) {
+  const hash = data => createHash('sha256').update(data).digest('hex');
+  assert.equal(hash(await fs.readFile(path.join(output, file))), hash(await fs.readFile(path.join('public', file))), `Approved original bytes: ${file}`);
+}
+const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
+assert.doesNotMatch(html, /\/_next\/image\?/);
+assert.match(html, /brand\/static\/osey-white-shirt-front-/);
+assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
+await fs.mkdir('test-results/free-static', { recursive: true });
+await fs.writeFile('test-results/free-static/export-manifest.json', JSON.stringify({ checkedAt: new Date().toISOString(), files: files.length, bytes: files.reduce((total, entry) => total + entry.bytes, 0), largest: files.toSorted((a, b) => b.bytes - a.bytes).slice(0, 5), staticOnly: true, entries: files }, null, 2) + '\n');
+console.log(`PASS static export: ${files.length} public files, no server script, limits/route payloads/original images verified.`);

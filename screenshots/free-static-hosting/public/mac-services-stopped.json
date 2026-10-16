@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-10-16T11:13:46.822302+00:00",
+  "services": [
+    {
+      "label": "com.osey.community-domain.tunnel",
+      "plist": "/Users/jktiger/Library/LaunchAgents/com.osey.community-domain.tunnel.plist",
+      "disableExit": 0,
+      "bootoutExit": "already unloaded",
+      "loadedAfter": false
+    },
+    {
+      "label": "com.osey.community-preview.tunnel",
+      "plist": "/private/tmp/odyssey-preview-runtime/com.osey.community-preview.tunnel.plist",
+      "disableExit": 0,
+      "bootoutExit": 0,
+      "loadedAfter": false
+    },
+    {
+      "label": "com.osey.community-preview.web",
+      "plist": "/Users/jktiger/Library/LaunchAgents/com.osey.community-preview.web.plist",
+      "disableExit": 0,
+      "bootoutExit": 0,
+      "loadedAfter": false
+    }
+  ],
+  "port3000Listening": false
+}

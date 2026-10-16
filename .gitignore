@@ -1,6 +1,7 @@
 node_modules/
 .next/
 out/
+out-pending/
 .env*
 !.env.example
 *.tsbuildinfo
@@ -8,3 +9,4 @@ out/
 test-results/
 .superpowers/
 deploy-artifacts/
+.wrangler/

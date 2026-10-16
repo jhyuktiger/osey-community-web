@@ -1,0 +1,399 @@
+{
+  "timings": [
+    {
+      "phase": "prepare-previous-case-all-eight-read",
+      "ms": 2386,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08",
+        "category": [],
+        "rows": [],
+        "title": "미국 주식과 FBAC, 어떤 계획일까요?",
+        "scrollY": 0,
+        "back": "/academy",
+        "next": "/academy",
+        "position": null,
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "filtered-list-ready",
+      "ms": 1017,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "q": "계획",
+        "category": [
+          "사업 구상"
+        ],
+        "rows": [
+          {
+            "id": "07",
+            "offset": 1206.078125
+          },
+          {
+            "id": "08",
+            "offset": 1407.578125
+          }
+        ],
+        "title": "쉽게 이해하는오디세이 이야기",
+        "scrollY": 0,
+        "position": null,
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "open07",
+      "ms": 295,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/07?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "category": [],
+        "rows": [],
+        "title": "AI 사업과 글로벌 확장 구상",
+        "scrollY": 0,
+        "back": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "next": "/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "uncheck07-if-read-then-check",
+      "ms": 70,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/07?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "category": [],
+        "rows": [],
+        "title": "AI 사업과 글로벌 확장 구상",
+        "scrollY": 980,
+        "back": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "next": "/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "next08",
+      "ms": 267,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "category": [],
+        "rows": [],
+        "title": "미국 주식과 FBAC, 어떤 계획일까요?",
+        "scrollY": 0,
+        "back": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "next": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "return-filtered-list",
+      "ms": 162,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "q": "계획",
+        "category": [
+          "사업 구상"
+        ],
+        "rows": [
+          {
+            "id": "07",
+            "offset": 377.078125
+          },
+          {
+            "id": "08",
+            "offset": 578.578125
+          }
+        ],
+        "title": "쉽게 이해하는오디세이 이야기",
+        "scrollY": 829,
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "restore07-row-offset-under12px",
+      "ms": 1,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "q": "계획",
+        "category": [
+          "사업 구상"
+        ],
+        "rows": [
+          {
+            "id": "07",
+            "offset": 377.078125
+          },
+          {
+            "id": "08",
+            "offset": 578.578125
+          }
+        ],
+        "title": "쉽게 이해하는오디세이 이야기",
+        "scrollY": 829,
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "browserBack08",
+      "ms": 7,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "category": [],
+        "rows": [],
+        "title": "미국 주식과 FBAC, 어떤 계획일까요?",
+        "scrollY": 827,
+        "back": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "next": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "browserBack07",
+      "ms": 4,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/07?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "category": [],
+        "rows": [],
+        "title": "AI 사업과 글로벌 확장 구상",
+        "scrollY": 802,
+        "back": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "next": "/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "return-filtered-again",
+      "ms": 458,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "q": "계획",
+        "category": [
+          "사업 구상"
+        ],
+        "rows": [
+          {
+            "id": "07",
+            "offset": 377.078125
+          },
+          {
+            "id": "08",
+            "offset": 578.578125
+          }
+        ],
+        "title": "쉽게 이해하는오디세이 이야기",
+        "scrollY": 829,
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "browserBack07-again",
+      "ms": 3,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/07?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "category": [],
+        "rows": [],
+        "title": "AI 사업과 글로벌 확장 구상",
+        "scrollY": 829,
+        "back": "/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "next": "/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    },
+    {
+      "phase": "browserForward-filtered-list",
+      "ms": 15,
+      "state": {
+        "url": "https://osey-community-web.jhyuktiger.workers.dev/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+        "q": "계획",
+        "category": [
+          "사업 구상"
+        ],
+        "rows": [
+          {
+            "id": "07",
+            "offset": 379.078125
+          },
+          {
+            "id": "08",
+            "offset": 580.578125
+          }
+        ],
+        "title": "쉽게 이해하는오디세이 이야기",
+        "scrollY": 827,
+        "position": "{\"id\":\"07\",\"target\":\"/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81\",\"scrollY\":829,\"offset\":377.078125}",
+        "read": "[\"01\",\"02\",\"03\",\"04\",\"05\",\"06\",\"07\",\"08\"]"
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "failed",
+      "phase": "prepare-previous-case-all-eight-read",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "prepare-previous-case-all-eight-read",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "prepare-previous-case-all-eight-read",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "prepare-previous-case-all-eight-read",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "filtered-list-ready",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/support",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "filtered-list-ready",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "filtered-list-ready",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/01",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "open07",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "open07",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "uncheck07-if-read-then-check",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "uncheck07-if-read-then-check",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "next08",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/guides/project-overview",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "next08",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/guides/oneai-overview",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "next08",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/guides/update-check",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "next08",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-list",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/06?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "browserBack07",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "browserBack07",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "browserBack07",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-again",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-again",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-again",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/guides/oneai-overview",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-again",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/guides/project-overview",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-again",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/guides/update-check",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-again",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/06?from=%2Facademy%3Fq%3D%25EA%25B3%2584%25ED%259A%258D%26category%3D%25EC%2582%25AC%25EC%2597%2585%2B%25EA%25B5%25AC%25EC%2583%2581",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "return-filtered-again",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "type": "failed",
+      "phase": "browserForward-filtered-list",
+      "url": "https://osey-community-web.jhyuktiger.workers.dev/academy/08",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "errors": []
+}

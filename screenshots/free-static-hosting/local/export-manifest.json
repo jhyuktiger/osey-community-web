@@ -1,0 +1,1014 @@
+{
+  "checkedAt": "2026-10-16T10:53:45.917Z",
+  "files": 246,
+  "bytes": 24195419,
+  "largest": [
+    {
+      "file": "sources/odyssey-v5.pdf",
+      "bytes": 11233667
+    },
+    {
+      "file": "sources/account-guide.pdf",
+      "bytes": 4996437
+    },
+    {
+      "file": "brand/osey-brand.png",
+      "bytes": 1548855
+    },
+    {
+      "file": "brand/osey-white-shirt-front.webp",
+      "bytes": 1309280
+    },
+    {
+      "file": "_next/static/chunks/37564n3qwqotq.js",
+      "bytes": 229598
+    }
+  ],
+  "staticOnly": true,
+  "entries": [
+    {
+      "file": "404.html",
+      "bytes": 27022
+    },
+    {
+      "file": "__next.__PAGE__.txt",
+      "bytes": 23956
+    },
+    {
+      "file": "__next._full.txt",
+      "bytes": 26147
+    },
+    {
+      "file": "__next._tree.txt",
+      "bytes": 218
+    },
+    {
+      "file": "_headers",
+      "bytes": 291
+    },
+    {
+      "file": "_next/static/8FLdQ6T4u28JRehP2oN67/_buildManifest.js",
+      "bytes": 219
+    },
+    {
+      "file": "_next/static/8FLdQ6T4u28JRehP2oN67/_clientMiddlewareManifest.js",
+      "bytes": 96
+    },
+    {
+      "file": "_next/static/8FLdQ6T4u28JRehP2oN67/_ssgManifest.js",
+      "bytes": 130
+    },
+    {
+      "file": "_next/static/chunks/0-w9c7idh812q.js",
+      "bytes": 3377
+    },
+    {
+      "file": "_next/static/chunks/052yk-qq1bl3u.js",
+      "bytes": 28740
+    },
+    {
+      "file": "_next/static/chunks/0cdj5huzghx7l.js",
+      "bytes": 15425
+    },
+    {
+      "file": "_next/static/chunks/0cz1d0mv5g_q7.js",
+      "bytes": 112594
+    },
+    {
+      "file": "_next/static/chunks/0twlalnp5kkbq.css",
+      "bytes": 18078
+    },
+    {
+      "file": "_next/static/chunks/0y47ti16wdxfh.js",
+      "bytes": 4121
+    },
+    {
+      "file": "_next/static/chunks/10g5ub5068kzx.js",
+      "bytes": 168635
+    },
+    {
+      "file": "_next/static/chunks/145hinb0a0fgx.css",
+      "bytes": 13787
+    },
+    {
+      "file": "_next/static/chunks/149m-s7gg29ap.css",
+      "bytes": 710
+    },
+    {
+      "file": "_next/static/chunks/15js-5v1jpwxb.js",
+      "bytes": 7844
+    },
+    {
+      "file": "_next/static/chunks/1ckvzn7sfprko.js",
+      "bytes": 5584
+    },
+    {
+      "file": "_next/static/chunks/1d_l5hwbo9hly.js",
+      "bytes": 5113
+    },
+    {
+      "file": "_next/static/chunks/1l_wlz4yu06ct.js",
+      "bytes": 46086
+    },
+    {
+      "file": "_next/static/chunks/1myjqu4vq99dx.js",
+      "bytes": 15715
+    },
+    {
+      "file": "_next/static/chunks/1vk__nomuoll2.css",
+      "bytes": 4483
+    },
+    {
+      "file": "_next/static/chunks/1z9jk2s3ckfsj.js",
+      "bytes": 8900
+    },
+    {
+      "file": "_next/static/chunks/1zktaschv_9zv.css",
+      "bytes": 3214
+    },
+    {
+      "file": "_next/static/chunks/25vrvaxc-pjsl.css",
+      "bytes": 3199
+    },
+    {
+      "file": "_next/static/chunks/282f65g_ghxgs.css",
+      "bytes": 3234
+    },
+    {
+      "file": "_next/static/chunks/299iaj196fue3.css",
+      "bytes": 6939
+    },
+    {
+      "file": "_next/static/chunks/2dd7yvks4jiei.js",
+      "bytes": 14866
+    },
+    {
+      "file": "_next/static/chunks/2ftbsq4ye4ouy.js",
+      "bytes": 13823
+    },
+    {
+      "file": "_next/static/chunks/2njofxs3lk7r4.js",
+      "bytes": 14246
+    },
+    {
+      "file": "_next/static/chunks/3459_lcwn9omv.css",
+      "bytes": 771
+    },
+    {
+      "file": "_next/static/chunks/37564n3qwqotq.js",
+      "bytes": 229598
+    },
+    {
+      "file": "_next/static/chunks/3ce4by8kmvoqp.css",
+      "bytes": 1959
+    },
+    {
+      "file": "_next/static/chunks/3slak37s4137k.css",
+      "bytes": 1962
+    },
+    {
+      "file": "_next/static/chunks/3su0wjqksk2e0.js",
+      "bytes": 54709
+    },
+    {
+      "file": "_next/static/chunks/3thpsji7ffhfv.css",
+      "bytes": 33692
+    },
+    {
+      "file": "_next/static/chunks/41yl9sx_nlkc-.js",
+      "bytes": 35383
+    },
+    {
+      "file": "_next/static/chunks/turbopack-3-ry682tkyiqk.js",
+      "bytes": 10030
+    },
+    {
+      "file": "_not-found/__next._full.txt",
+      "bytes": 9148
+    },
+    {
+      "file": "_not-found/__next._not-found.__PAGE__.txt",
+      "bytes": 8148
+    },
+    {
+      "file": "_not-found/__next._tree.txt",
+      "bytes": 218
+    },
+    {
+      "file": "_not-found.html",
+      "bytes": 27022
+    },
+    {
+      "file": "_not-found.txt",
+      "bytes": 9148
+    },
+    {
+      "file": "about/__next._full.txt",
+      "bytes": 22839
+    },
+    {
+      "file": "about/__next._tree.txt",
+      "bytes": 212
+    },
+    {
+      "file": "about/__next.about.__PAGE__.txt",
+      "bytes": 20909
+    },
+    {
+      "file": "about.html",
+      "bytes": 55864
+    },
+    {
+      "file": "about.txt",
+      "bytes": 22839
+    },
+    {
+      "file": "academy/01/__next._full.txt",
+      "bytes": 15968
+    },
+    {
+      "file": "academy/01/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/01/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14331
+    },
+    {
+      "file": "academy/01.html",
+      "bytes": 41591
+    },
+    {
+      "file": "academy/01.txt",
+      "bytes": 15968
+    },
+    {
+      "file": "academy/02/__next._full.txt",
+      "bytes": 15981
+    },
+    {
+      "file": "academy/02/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/02/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14344
+    },
+    {
+      "file": "academy/02.html",
+      "bytes": 41671
+    },
+    {
+      "file": "academy/02.txt",
+      "bytes": 15981
+    },
+    {
+      "file": "academy/03/__next._full.txt",
+      "bytes": 15749
+    },
+    {
+      "file": "academy/03/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/03/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14122
+    },
+    {
+      "file": "academy/03.html",
+      "bytes": 41233
+    },
+    {
+      "file": "academy/03.txt",
+      "bytes": 15749
+    },
+    {
+      "file": "academy/04/__next._full.txt",
+      "bytes": 16352
+    },
+    {
+      "file": "academy/04/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/04/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14603
+    },
+    {
+      "file": "academy/04.html",
+      "bytes": 42740
+    },
+    {
+      "file": "academy/04.txt",
+      "bytes": 16352
+    },
+    {
+      "file": "academy/05/__next._full.txt",
+      "bytes": 16333
+    },
+    {
+      "file": "academy/05/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/05/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14574
+    },
+    {
+      "file": "academy/05.html",
+      "bytes": 42686
+    },
+    {
+      "file": "academy/05.txt",
+      "bytes": 16333
+    },
+    {
+      "file": "academy/06/__next._full.txt",
+      "bytes": 15707
+    },
+    {
+      "file": "academy/06/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/06/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14070
+    },
+    {
+      "file": "academy/06.html",
+      "bytes": 41182
+    },
+    {
+      "file": "academy/06.txt",
+      "bytes": 15707
+    },
+    {
+      "file": "academy/07/__next._full.txt",
+      "bytes": 16353
+    },
+    {
+      "file": "academy/07/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/07/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14604
+    },
+    {
+      "file": "academy/07.html",
+      "bytes": 42731
+    },
+    {
+      "file": "academy/07.txt",
+      "bytes": 16353
+    },
+    {
+      "file": "academy/08/__next._full.txt",
+      "bytes": 16004
+    },
+    {
+      "file": "academy/08/__next._tree.txt",
+      "bytes": 451
+    },
+    {
+      "file": "academy/08/__next.academy.$d$id.__PAGE__.txt",
+      "bytes": 14367
+    },
+    {
+      "file": "academy/08.html",
+      "bytes": 41649
+    },
+    {
+      "file": "academy/08.txt",
+      "bytes": 16004
+    },
+    {
+      "file": "academy/__next._full.txt",
+      "bytes": 10930
+    },
+    {
+      "file": "academy/__next._tree.txt",
+      "bytes": 376
+    },
+    {
+      "file": "academy/__next.academy.__PAGE__.txt",
+      "bytes": 9751
+    },
+    {
+      "file": "academy.html",
+      "bytes": 43598
+    },
+    {
+      "file": "academy.txt",
+      "bytes": 10930
+    },
+    {
+      "file": "brand/botchain.png",
+      "bytes": 43970
+    },
+    {
+      "file": "brand/carypact.png",
+      "bytes": 46352
+    },
+    {
+      "file": "brand/odyssey.png",
+      "bytes": 10833
+    },
+    {
+      "file": "brand/oneai.png",
+      "bytes": 7595
+    },
+    {
+      "file": "brand/osey-academy-ivory-v2.jpg",
+      "bytes": 86484
+    },
+    {
+      "file": "brand/osey-brand.png",
+      "bytes": 1548855
+    },
+    {
+      "file": "brand/osey-brand.webp",
+      "bytes": 15612
+    },
+    {
+      "file": "brand/osey-white-shirt-front.webp",
+      "bytes": 1309280
+    },
+    {
+      "file": "brand/static/osey-white-shirt-front-1086.webp",
+      "bytes": 88568
+    },
+    {
+      "file": "brand/static/osey-white-shirt-front-640.webp",
+      "bytes": 36406
+    },
+    {
+      "file": "dashboard/__next._full.txt",
+      "bytes": 22103
+    },
+    {
+      "file": "dashboard/__next._tree.txt",
+      "bytes": 270
+    },
+    {
+      "file": "dashboard/__next.dashboard.__PAGE__.txt",
+      "bytes": 20297
+    },
+    {
+      "file": "dashboard.html",
+      "bytes": 53100
+    },
+    {
+      "file": "dashboard.txt",
+      "bytes": 22103
+    },
+    {
+      "file": "guides/__next._full.txt",
+      "bytes": 9570
+    },
+    {
+      "file": "guides/__next._tree.txt",
+      "bytes": 321
+    },
+    {
+      "file": "guides/__next.guides.__PAGE__.txt",
+      "bytes": 8470
+    },
+    {
+      "file": "guides/botchain-carypact/__next._full.txt",
+      "bytes": 19662
+    },
+    {
+      "file": "guides/botchain-carypact/__next._tree.txt",
+      "bytes": 519
+    },
+    {
+      "file": "guides/botchain-carypact/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 17829
+    },
+    {
+      "file": "guides/botchain-carypact.html",
+      "bytes": 52116
+    },
+    {
+      "file": "guides/botchain-carypact.txt",
+      "bytes": 19662
+    },
+    {
+      "file": "guides/computing-power/__next._full.txt",
+      "bytes": 16365
+    },
+    {
+      "file": "guides/computing-power/__next._tree.txt",
+      "bytes": 517
+    },
+    {
+      "file": "guides/computing-power/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 14804
+    },
+    {
+      "file": "guides/computing-power.html",
+      "bytes": 45447
+    },
+    {
+      "file": "guides/computing-power.txt",
+      "bytes": 16365
+    },
+    {
+      "file": "guides/issuance-supply/__next._full.txt",
+      "bytes": 18017
+    },
+    {
+      "file": "guides/issuance-supply/__next._tree.txt",
+      "bytes": 517
+    },
+    {
+      "file": "guides/issuance-supply/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 16456
+    },
+    {
+      "file": "guides/issuance-supply.html",
+      "bytes": 48290
+    },
+    {
+      "file": "guides/issuance-supply.txt",
+      "bytes": 18017
+    },
+    {
+      "file": "guides/market-connection/__next._full.txt",
+      "bytes": 15803
+    },
+    {
+      "file": "guides/market-connection/__next._tree.txt",
+      "bytes": 519
+    },
+    {
+      "file": "guides/market-connection/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 14250
+    },
+    {
+      "file": "guides/market-connection.html",
+      "bytes": 44522
+    },
+    {
+      "file": "guides/market-connection.txt",
+      "bytes": 15803
+    },
+    {
+      "file": "guides/node-basics/__next._full.txt",
+      "bytes": 16674
+    },
+    {
+      "file": "guides/node-basics/__next._tree.txt",
+      "bytes": 513
+    },
+    {
+      "file": "guides/node-basics/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15147
+    },
+    {
+      "file": "guides/node-basics.html",
+      "bytes": 45920
+    },
+    {
+      "file": "guides/node-basics.txt",
+      "bytes": 16674
+    },
+    {
+      "file": "guides/node-conditions/__next._full.txt",
+      "bytes": 16872
+    },
+    {
+      "file": "guides/node-conditions/__next._tree.txt",
+      "bytes": 517
+    },
+    {
+      "file": "guides/node-conditions/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15351
+    },
+    {
+      "file": "guides/node-conditions.html",
+      "bytes": 46229
+    },
+    {
+      "file": "guides/node-conditions.txt",
+      "bytes": 16872
+    },
+    {
+      "file": "guides/node-purchase/__next._full.txt",
+      "bytes": 17074
+    },
+    {
+      "file": "guides/node-purchase/__next._tree.txt",
+      "bytes": 515
+    },
+    {
+      "file": "guides/node-purchase/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15422
+    },
+    {
+      "file": "guides/node-purchase.html",
+      "bytes": 47284
+    },
+    {
+      "file": "guides/node-purchase.txt",
+      "bytes": 17074
+    },
+    {
+      "file": "guides/oneai-overview/__next._full.txt",
+      "bytes": 17630
+    },
+    {
+      "file": "guides/oneai-overview/__next._tree.txt",
+      "bytes": 516
+    },
+    {
+      "file": "guides/oneai-overview/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 16080
+    },
+    {
+      "file": "guides/oneai-overview.html",
+      "bytes": 48151
+    },
+    {
+      "file": "guides/oneai-overview.txt",
+      "bytes": 17630
+    },
+    {
+      "file": "guides/project-overview/__next._full.txt",
+      "bytes": 17838
+    },
+    {
+      "file": "guides/project-overview/__next._tree.txt",
+      "bytes": 518
+    },
+    {
+      "file": "guides/project-overview/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 16276
+    },
+    {
+      "file": "guides/project-overview.html",
+      "bytes": 48640
+    },
+    {
+      "file": "guides/project-overview.txt",
+      "bytes": 17838
+    },
+    {
+      "file": "guides/reading-sources/__next._full.txt",
+      "bytes": 17604
+    },
+    {
+      "file": "guides/reading-sources/__next._tree.txt",
+      "bytes": 517
+    },
+    {
+      "file": "guides/reading-sources/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 16063
+    },
+    {
+      "file": "guides/reading-sources.html",
+      "bytes": 48219
+    },
+    {
+      "file": "guides/reading-sources.txt",
+      "bytes": 17604
+    },
+    {
+      "file": "guides/return-pool/__next._full.txt",
+      "bytes": 17126
+    },
+    {
+      "file": "guides/return-pool/__next._tree.txt",
+      "bytes": 513
+    },
+    {
+      "file": "guides/return-pool/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15569
+    },
+    {
+      "file": "guides/return-pool.html",
+      "bytes": 46769
+    },
+    {
+      "file": "guides/return-pool.txt",
+      "bytes": 17126
+    },
+    {
+      "file": "guides/reward-weights/__next._full.txt",
+      "bytes": 17068
+    },
+    {
+      "file": "guides/reward-weights/__next._tree.txt",
+      "bytes": 516
+    },
+    {
+      "file": "guides/reward-weights/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15538
+    },
+    {
+      "file": "guides/reward-weights.html",
+      "bytes": 47210
+    },
+    {
+      "file": "guides/reward-weights.txt",
+      "bytes": 17068
+    },
+    {
+      "file": "guides/rewards-and-withdrawals/__next._full.txt",
+      "bytes": 16284
+    },
+    {
+      "file": "guides/rewards-and-withdrawals/__next._tree.txt",
+      "bytes": 525
+    },
+    {
+      "file": "guides/rewards-and-withdrawals/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 14725
+    },
+    {
+      "file": "guides/rewards-and-withdrawals.html",
+      "bytes": 45513
+    },
+    {
+      "file": "guides/rewards-and-withdrawals.txt",
+      "bytes": 16284
+    },
+    {
+      "file": "guides/signup-guide/__next._full.txt",
+      "bytes": 17069
+    },
+    {
+      "file": "guides/signup-guide/__next._tree.txt",
+      "bytes": 514
+    },
+    {
+      "file": "guides/signup-guide/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15418
+    },
+    {
+      "file": "guides/signup-guide.html",
+      "bytes": 47291
+    },
+    {
+      "file": "guides/signup-guide.txt",
+      "bytes": 17069
+    },
+    {
+      "file": "guides/staking-howto/__next._full.txt",
+      "bytes": 16066
+    },
+    {
+      "file": "guides/staking-howto/__next._tree.txt",
+      "bytes": 515
+    },
+    {
+      "file": "guides/staking-howto/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 14517
+    },
+    {
+      "file": "guides/staking-howto.html",
+      "bytes": 45126
+    },
+    {
+      "file": "guides/staking-howto.txt",
+      "bytes": 16066
+    },
+    {
+      "file": "guides/staking-terms/__next._full.txt",
+      "bytes": 17094
+    },
+    {
+      "file": "guides/staking-terms/__next._tree.txt",
+      "bytes": 515
+    },
+    {
+      "file": "guides/staking-terms/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15565
+    },
+    {
+      "file": "guides/staking-terms.html",
+      "bytes": 47185
+    },
+    {
+      "file": "guides/staking-terms.txt",
+      "bytes": 17094
+    },
+    {
+      "file": "guides/update-check/__next._full.txt",
+      "bytes": 16118
+    },
+    {
+      "file": "guides/update-check/__next._tree.txt",
+      "bytes": 514
+    },
+    {
+      "file": "guides/update-check/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 14570
+    },
+    {
+      "file": "guides/update-check.html",
+      "bytes": 45232
+    },
+    {
+      "file": "guides/update-check.txt",
+      "bytes": 16118
+    },
+    {
+      "file": "guides/vip-rewards/__next._full.txt",
+      "bytes": 19196
+    },
+    {
+      "file": "guides/vip-rewards/__next._tree.txt",
+      "bytes": 513
+    },
+    {
+      "file": "guides/vip-rewards/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 17649
+    },
+    {
+      "file": "guides/vip-rewards.html",
+      "bytes": 50765
+    },
+    {
+      "file": "guides/vip-rewards.txt",
+      "bytes": 19196
+    },
+    {
+      "file": "guides/wallet-check/__next._full.txt",
+      "bytes": 17157
+    },
+    {
+      "file": "guides/wallet-check/__next._tree.txt",
+      "bytes": 514
+    },
+    {
+      "file": "guides/wallet-check/__next.guides.$d$id.__PAGE__.txt",
+      "bytes": 15516
+    },
+    {
+      "file": "guides/wallet-check.html",
+      "bytes": 47438
+    },
+    {
+      "file": "guides/wallet-check.txt",
+      "bytes": 17157
+    },
+    {
+      "file": "guides.html",
+      "bytes": 65334
+    },
+    {
+      "file": "guides.txt",
+      "bytes": 9570
+    },
+    {
+      "file": "index.html",
+      "bytes": 64564
+    },
+    {
+      "file": "index.txt",
+      "bytes": 26147
+    },
+    {
+      "file": "nodes/__next._full.txt",
+      "bytes": 17668
+    },
+    {
+      "file": "nodes/__next._tree.txt",
+      "bytes": 266
+    },
+    {
+      "file": "nodes/__next.nodes.__PAGE__.txt",
+      "bytes": 16047
+    },
+    {
+      "file": "nodes.html",
+      "bytes": 51966
+    },
+    {
+      "file": "nodes.txt",
+      "bytes": 17668
+    },
+    {
+      "file": "previews/account-guide-cover.webp",
+      "bytes": 26246
+    },
+    {
+      "file": "previews/odyssey-v5-cover.webp",
+      "bytes": 44262
+    },
+    {
+      "file": "robots.txt",
+      "bytes": 120
+    },
+    {
+      "file": "search/__next._full.txt",
+      "bytes": 9223
+    },
+    {
+      "file": "search/__next._tree.txt",
+      "bytes": 267
+    },
+    {
+      "file": "search/__next.search.__PAGE__.txt",
+      "bytes": 8182
+    },
+    {
+      "file": "search.html",
+      "bytes": 33214
+    },
+    {
+      "file": "search.txt",
+      "bytes": 9223
+    },
+    {
+      "file": "share/osey/__next._full.txt",
+      "bytes": 27067
+    },
+    {
+      "file": "share/osey/__next._tree.txt",
+      "bytes": 313
+    },
+    {
+      "file": "share/osey/__next.share.osey.__PAGE__.txt",
+      "bytes": 24430
+    },
+    {
+      "file": "share/osey.html",
+      "bytes": 65653
+    },
+    {
+      "file": "share/osey.txt",
+      "bytes": 27067
+    },
+    {
+      "file": "sources/account-guide.pdf",
+      "bytes": 4996437
+    },
+    {
+      "file": "sources/odyssey-v5.pdf",
+      "bytes": 11233667
+    },
+    {
+      "file": "staking/__next._full.txt",
+      "bytes": 17154
+    },
+    {
+      "file": "staking/__next._tree.txt",
+      "bytes": 322
+    },
+    {
+      "file": "staking/__next.staking.__PAGE__.txt",
+      "bytes": 15634
+    },
+    {
+      "file": "staking.html",
+      "bytes": 47119
+    },
+    {
+      "file": "staking.txt",
+      "bytes": 17154
+    },
+    {
+      "file": "start/__next._full.txt",
+      "bytes": 17747
+    },
+    {
+      "file": "start/__next._tree.txt",
+      "bytes": 212
+    },
+    {
+      "file": "start/__next.start.__PAGE__.txt",
+      "bytes": 15993
+    },
+    {
+      "file": "start.html",
+      "bytes": 44687
+    },
+    {
+      "file": "start.txt",
+      "bytes": 17747
+    },
+    {
+      "file": "support/__next._full.txt",
+      "bytes": 13112
+    },
+    {
+      "file": "support/__next._tree.txt",
+      "bytes": 376
+    },
+    {
+      "file": "support/__next.support.__PAGE__.txt",
+      "bytes": 11804
+    },
+    {
+      "file": "support.html",
+      "bytes": 73295
+    },
+    {
+      "file": "support.txt",
+      "bytes": 13112
+    }
+  ]
+}

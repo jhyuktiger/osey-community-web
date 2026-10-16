@@ -1,5 +1,7 @@
 # 상시 호스팅 준비와 Cloudflare 호환성 검증
 
+> 이후 상태: [무료 Cloudflare 정적 호스팅 이전](26-free-static-hosting.md)에서 서버 검색·이미지 변환을 정적 구성에 맞춰 조정하고 별도 검증했다. 아래 내용은 당시 Node 서버 준비 및 어댑터 실험 기록이다.
+
 2026-10-15, 기준 `4f1b332`, 브랜치 `feat/odyssey-osey-community-mvp`.
 
 ## 결과와 현재 상태

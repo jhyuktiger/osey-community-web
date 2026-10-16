@@ -2,7 +2,7 @@
 
 기존 2026.10.08 HTML 시안을 기반으로 만든 로컬 안내 플랫폼입니다. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. 원본 HTML·기획서·V5 PDF는 수정하지 않고 보존했습니다.
 
-현재 외부 미리보기(2026-10-16 확인): [공유·홈 진입](https://designer-crown-experimental-which.trycloudflare.com/share/osey), [OSEY Academy](https://designer-crown-experimental-which.trycloudflare.com/academy). 이전 `worlds-whose-dash-amy` 임시 주소는 더 이상 동작하지 않습니다. [접속 복구·실행 관리 기록](docs/22-preview-recovery.md)을 참고하세요.
+현재 공개 주소(2026-10-16 확인): [홈](https://osey.app), [공유 진입](https://osey.app/share/osey), [OSEY Academy](https://osey.app/academy). Cloudflare 무료 정적 호스팅에서 제공하며 Mac 웹·터널 서비스 3개를 중지한 상태에서도 검증했습니다. 이전 임시 터널 주소는 종료했습니다. [운영·갱신·검증 기록](docs/26-free-static-hosting.md)을 참고하세요.
 
 ## 실행
 
@@ -24,6 +24,18 @@ npm start
 ```
 
 외부에 공유할 빌드는 `SITE_URL=https://실제-공개-호스트 npm run build`로 공개 주소를 지정하세요. 공유용 OSEY 이미지의 절대 주소가 정적 HTML에 반영되므로 미리보기 호스트나 도메인을 바꾸면 다시 빌드해야 합니다. 미지정 시 로컬 주소를 사용합니다. 설정 예시는 `.env.example`에 있습니다.
+
+현재 무료 호스팅용 빌드와 로컬 확인:
+
+```sh
+SITE_URL=https://osey.app npm run build:static
+npm run preview:static
+# 별도 터미널에서 정적 서버(3001) 검사
+TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 npm run test:deployment
+TEST_BASE_URL=http://127.0.0.1:3001 npm run test:static-search
+```
+
+Cloudflare에는 검증된 `out/`의 내용만 업로드합니다. 기존 디자인·학습 저장 키를 유지하며 통합 검색은 브라우저에서 처리합니다. JavaScript를 끄면 검색 대신 주요 페이지 6개와 사용 조건 안내를 제공합니다. 아래 일반 Node 서버 검사 중 서버 검색 전용 검사는 정적 배포의 검증과 구분합니다. 정적 배포 절차와 남은 자동화 진단은 [무료 호스팅 문서](docs/26-free-static-hosting.md)에 기록했습니다.
 
 검증:
 
@@ -116,8 +128,12 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 20. [OSEY 공유 이미지·Academy 이미지 로딩 보강](docs/20-osey-sharing-image.md)
 21. [첨부 OSEY 이미지 정정·새 공유 주소](docs/21-approved-osey-image-correction.md)
 22. [미리보기 접속 복구·백그라운드 실행·카카오 확인 범위](docs/22-preview-recovery.md)
+23. [모바일 읽기·공유 편의](docs/23-mobile-reading-sharing.md)
+24. [Academy 모션·목록 복귀](docs/24-academy-motion.md)
+25. [도메인 연결·이전 Mac 운영 기록](docs/25-osey-domain.md)
+26. [무료 Cloudflare 정적 호스팅·Mac 독립 검증](docs/26-free-static-hosting.md)
 
-상시 호스팅 준비에는 `npm run package:deploy`를 사용합니다. 실행 가능한 소스와 승인된 공개 자산·라이선스만 별도 폴더로 모으고 파일별 체크섬을 기록합니다. 생성된 폴더에서 `npm ci`, `npm run build`, `npm start`로 검증했습니다. 실제 외부 호스팅 배포와 도메인 연결은 아직 수행하지 않았으며 상세 결과와 실행 방법은 위 호스팅 문서에 있습니다.
+일반 Node 호스팅용 소스 패키지는 기존 `npm run package:deploy`로 만들 수 있습니다. 현재 운영 중인 Cloudflare 정적 호스팅 갱신에는 `build:static`과 검증된 `out/` 업로드를 사용합니다. 소스 패키지 전체를 정적 자산으로 업로드하지 않습니다.
 
 ## 파일 구조
 

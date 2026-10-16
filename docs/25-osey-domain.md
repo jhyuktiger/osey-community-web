@@ -1,5 +1,7 @@
 # osey.app 도메인 연결
 
+> 최신 운영 상태: [무료 Cloudflare 정적 호스팅 이전](26-free-static-hosting.md). `osey.app`과 `www.osey.app`은 이제 Cloudflare에서 직접 제공한다. 아래 Mac 웹·터널 구성은 이전 방식과 롤백 기록이며, 해당 세 서비스는 중지하고 자동 실행도 비활성화했다.
+
 2026-10-16. 사용자가 구매한 `osey.app`을 로그인된 Cloudflare 계정에서 기존 ODYSSEY × OSEY 커뮤니티 MVP에 연결했다. 새 유료 서비스나 요금제를 구매하지 않았다.
 
 ## 주소와 연결 구조
