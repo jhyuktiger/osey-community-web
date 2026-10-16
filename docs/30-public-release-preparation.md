@@ -36,13 +36,15 @@ npm run deploy:static
 
 `build:release`는 단위·타입 검사 후 격리된 소스에서 정적 빌드를 생성한다. 실패 시 다음 단계를 실행하지 않는다. `deploy:static`은 기존 서비스명·두 도메인·정적 자산 설정을 검사하고, 공개 릴리스의 정적 파일 검증을 다시 실행한 뒤 설치된 Wrangler를 사용한다. 서비스·경로를 바꾸는 CLI 인자는 받지 않는다. `--dry-run`은 외부 배포를 실행하지 않는다. 토큰을 소스·명령 인자·문서에 저장하지 않는다.
 
-## Git 자동 배포 연결안 — 아직 미연결
+## Git 자동 배포 연결
 
-사용자가 정확한 저장소·약99MB 소스와 이력 업로드·기존 서비스 연결을 승인해 [jhyuktiger/osey-community-web](https://github.com/jhyuktiger/osey-community-web) **비공개** 저장소를 생성했다. 생성 결과의 Private 표시와 기존 Git 인증 접근을 확인했다. 기존 개발 브랜치를 배포 브랜치로 사용하고 기존 Cloudflare `osey-community-web`을 유지한다. 소스 push와 Cloudflare Builds 연결 결과는 아래 공개 배포 기록과 함께 갱신한다.
+사용자가 정확한 저장소·약99MB 소스와 이력 업로드·기존 서비스 연결을 승인해 [jhyuktiger/osey-community-web](https://github.com/jhyuktiger/osey-community-web) **비공개** 저장소를 생성했다. 생성 결과의 Private 표시와 기존 Git 인증 접근을 확인했다. 검증 커밋 `f0e5547`까지 기존 개발 브랜치와 Git 이력을 push했고 원격 SHA 일치를 확인했다. GitHub 앱은 이 저장소 하나의 권한을 사용하며 사용자가 GitHub 추가 본인 확인을 직접 완료했다.
+
+2026-10-17, 기존 Cloudflare `osey-community-web`에 같은 개발 브랜치를 연결했다. 연결 후 대시보드에서 저장된 빌드·배포 명령, 환경 변수4개, 등록한 토큰 이름을 확인했다. 첫 빌드는 다음 Git push로 시작한다. 두 기존 도메인 `osey.app`·`www.osey.app`이 이 서비스에 연결돼 있음을 배포 전에 확인했다.
 
 | Cloudflare Builds 항목 | 설정안 |
 |---|---|
-| Root directory | `./` |
+| Root directory | `/` — 저장소 루트 |
 | Production branch | `feat/odyssey-osey-community-mvp` |
 | Build command | `npm ci --include=dev && npm run build:release` |
 | Deploy command | `npm run deploy:static` |
@@ -51,7 +53,11 @@ npm run deploy:static
 | SITE_URL / SITE_INDEXING | `https://osey.app` / `public-guides` |
 | Preview builds | 최초 연결에서는 비활성화 |
 
-이후 별도 미리보기 브랜치를 도입한다면 공개 릴리스 명령을 그대로 쓰지 않고 noindex 빌드로 분리한다. 승인하지 않은 다른 GitHub 저장소 권한이나 Cloudflare 유료 플랜을 변경하지 않는다. 기존 GitHub App이 있으면 해당 서비스에 필요한 범위만 사용한다. 배포 인증을 새로 만드는 단계는 실제 설정 화면에서 범위를 확인한다.
+이후 별도 미리보기 브랜치를 도입한다면 공개 릴리스 명령을 그대로 쓰지 않고 noindex 빌드로 분리한다. 다른 GitHub 저장소 권한이나 유료 플랜은 변경하지 않았다.
+
+배포 인증은 사용자가 최종 범위를 승인한 사용자 토큰 `OSEY community Git deploy`를 사용한다. 적용 대상은 기존 Cloudflare 계정 하나이며 **Workers Scripts: Edit**, **Workers Builds Configuration: Edit** 두 권한이다. 사용자 토큰은 같은 계정의 다른 Workers도 편집할 수 있어, 서비스 하나로 제한됐다고 표현하지 않는다. UI의 기본 자동 생성 토큰은 사용하지 않았다. 토큰 만료일은 **2027-10-17 00:00 KST**이며 만료 전 배포 인증을 갱신해야 한다. 토큰이 만료돼도 이미 배포한 정적 사이트가 자동 종료되는 것은 아니다.
+
+Cloudflare 공식 API로 토큰 활성 상태를 검증하고 Builds에 `osey-community-web-production-build` 이름으로 등록했다. 토큰 값은 채팅·소스·스크린샷에 기록하지 않았고, 전달용 로컬 파일은 권한0600으로만 사용한 뒤 삭제했다. 브라우저 클립보드도 비웠다. 등록 API 결과와 토큰 목록의 Active·만료일을 확인했으며, Cloudflare 설정에는 등록한 전용 토큰이 선택돼 있다. 기본 폼의 관련 없는 제품 권한 안내만으로 실제 배포에 필요하지 않은 권한을 추가하지 않았다.
 
 업로드 전 이력 감사: 추적810개 파일 약99.1MB, reachable29개 커밋, 최대 파일약11.2MB이며 확인된 비밀키·provider token·추적된 환경 비밀 파일은 없다(감사 기준 `7670aae`). 백업·기획서·QA 화면도 Git 이력에 포함되므로 공개 저장소를 기본값으로 삼지 않는다. 이미지 OCR이나 모든 사업 자료의 기밀성 검사를 완료했다는 뜻은 아니다. 원본·이력을 삭제하거나 재작성하지 않는다.
 
@@ -71,4 +77,4 @@ SITE_URL이 누락된 실제 정적 빌드에서 검색 허용 예외를 재현�
 
 [검증 집계](../screenshots/public-release/local-results.json), [PC 홈](../screenshots/public-release/home-desktop.png), [모바일 홈](../screenshots/public-release/home-mobile.png), [모바일 문의](../screenshots/public-release/support-mobile.png), [PC Academy](../screenshots/public-release/academy-desktop.png).
 
-현재 공개 배포는 이전 `05efd062`이며 이번 콘텐츠·SEO 변경은 아직 공개 전이다. 실제 Git push·Cloudflare Builds 연결·첫 공개 배포 검증 결과는 수행 후 추가한다.
+현재 공개 배포는 이전 `05efd062`이며 이번 콘텐츠·SEO 변경은 아직 공개 전이다. Git 연결을 저장했으며 이 기록을 push해 시작하는 첫 자동 빌드·배포와 공개 검증 결과는 완료 후 추가한다.
