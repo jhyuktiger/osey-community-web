@@ -1,0 +1,252 @@
+{
+  "chromium": {
+    "base": "https://osey.app",
+    "results": [
+      {
+        "name": "320px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "320px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "No browser runtime errors",
+        "status": "PASS"
+      }
+    ],
+    "errors": []
+  },
+  "http": {
+    "base": "https://osey.app",
+    "results": [
+      {
+        "name": "primary routes serve HTML with preview noindex and security headers",
+        "status": "PASS"
+      },
+      {
+        "name": "static search shell retains useful links and an honest JavaScript-free fallback",
+        "status": "PASS"
+      },
+      {
+        "name": "approved public assets preserve their exact source bytes and headers",
+        "status": "PASS"
+      },
+      {
+        "name": "prebuilt OSEY image is smaller and needs no image server",
+        "status": "PASS"
+      },
+      {
+        "name": "static flight payloads retain text MIME, clean routes and real missing-file responses",
+        "status": "PASS"
+      },
+      {
+        "name": "unknown detail pages and private project paths return 404",
+        "status": "PASS"
+      },
+      {
+        "name": "robots keeps the unapproved preview out of search indexing",
+        "status": "PASS"
+      }
+    ]
+  },
+  "webkitFirst": {
+    "base": "https://osey.app",
+    "results": [
+      {
+        "name": "320px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "FAIL",
+        "error": "Error: Browser requests did not settle within 5000ms and 500ms quiet. Pending: https://osey.app/guides/node-conditions/__next._tree.txt?_rsc=5CB68i4pnAekjehf\n    at Timeout.<anonymous> (file:///Users/jktiger/Desktop/%E1%84%8B%E1%85%A9%E1%84%83%E1%85%B5%E1%84%89%E1%85%A6%E1%84%8B%E1%85%B5/%E1%84%8B%E1%85%B0%E1%86%B8%E1%84%89%E1%85%A1%E1%84%8B%E1%85%B5%E1%84%90%E1%85%B3%20%E1%84%91%E1%85%B3%E1%84%85%E1%85%A9%E1%84%8C%E1%85%A6%E1%86%A8%E1%84%90%E1%85%B3/scripts/browser-engine.mjs:53:14)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)",
+        "failures": []
+      },
+      {
+        "name": "320px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "390px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "1440px reduce: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "No browser runtime errors",
+        "status": "PASS"
+      }
+    ],
+    "errors": []
+  },
+  "webkitRecheck": {
+    "base": "https://osey.app",
+    "results": [
+      {
+        "name": "320px no-preference: stable light → dark → light logos and persisted theme",
+        "status": "PASS"
+      },
+      {
+        "name": "No browser runtime errors",
+        "status": "PASS"
+      }
+    ],
+    "errors": []
+  },
+  "icons": {
+    "checkedAt": "2026-10-16T12:49:22.999Z",
+    "base": "https://osey.app",
+    "pages": [
+      {
+        "route": "/",
+        "status": 200,
+        "stripAbsent": true,
+        "links": [
+          "<link rel=\"icon\" href=\"/favicon.ico?v=osey-v1\" type=\"image/x-icon\" sizes=\"16x16 32x32 48x48\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-32-v1.png\" type=\"image/png\" sizes=\"32x32\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-192-v1.png\" type=\"image/png\" sizes=\"192x192\"/>",
+          "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png?v=osey-v1\" type=\"image/png\" sizes=\"180x180\"/>"
+        ]
+      },
+      {
+        "route": "/academy",
+        "status": 200,
+        "stripAbsent": true,
+        "links": [
+          "<link rel=\"icon\" href=\"/favicon.ico?v=osey-v1\" type=\"image/x-icon\" sizes=\"16x16 32x32 48x48\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-32-v1.png\" type=\"image/png\" sizes=\"32x32\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-192-v1.png\" type=\"image/png\" sizes=\"192x192\"/>",
+          "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png?v=osey-v1\" type=\"image/png\" sizes=\"180x180\"/>"
+        ]
+      },
+      {
+        "route": "/guides/node-basics",
+        "status": 200,
+        "stripAbsent": true,
+        "links": [
+          "<link rel=\"icon\" href=\"/favicon.ico?v=osey-v1\" type=\"image/x-icon\" sizes=\"16x16 32x32 48x48\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-32-v1.png\" type=\"image/png\" sizes=\"32x32\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-192-v1.png\" type=\"image/png\" sizes=\"192x192\"/>",
+          "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png?v=osey-v1\" type=\"image/png\" sizes=\"180x180\"/>"
+        ]
+      },
+      {
+        "route": "/share/osey",
+        "status": 200,
+        "stripAbsent": true,
+        "links": [
+          "<link rel=\"icon\" href=\"/favicon.ico?v=osey-v1\" type=\"image/x-icon\" sizes=\"16x16 32x32 48x48\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-32-v1.png\" type=\"image/png\" sizes=\"32x32\"/>",
+          "<link rel=\"icon\" href=\"/brand/osey-icon-192-v1.png\" type=\"image/png\" sizes=\"192x192\"/>",
+          "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png?v=osey-v1\" type=\"image/png\" sizes=\"180x180\"/>"
+        ]
+      }
+    ],
+    "icons": [
+      {
+        "file": "/favicon.ico?v=osey-v1",
+        "status": 200,
+        "type": "null",
+        "bytes": 6512,
+        "sha256": "774da3c3e396efd6e208edcee58a5806152411213e7a2cea1672db1efcdec97b",
+        "matchesPreparedAsset": true
+      },
+      {
+        "file": "/brand/osey-icon-32-v1.png",
+        "status": 200,
+        "type": "image/png",
+        "bytes": 1828,
+        "sha256": "1698c122c3e1448a6d76d9a3e1565c2bd217a753e919f9a3980539c0d12b804e",
+        "matchesPreparedAsset": true
+      },
+      {
+        "file": "/brand/osey-icon-192-v1.png",
+        "status": 200,
+        "type": "image/png",
+        "bytes": 36941,
+        "sha256": "ee8f9c6d22d1766a7f6a700b98222b7d340c5142ed16424308e78f213c003a9e",
+        "matchesPreparedAsset": true
+      },
+      {
+        "file": "/apple-touch-icon.png?v=osey-v1",
+        "status": 200,
+        "type": "image/png",
+        "bytes": 32868,
+        "sha256": "171b94441c6d87349d6f864dd9f10bc006551cca62f56b7162ad9112a7829b5f",
+        "matchesPreparedAsset": true
+      }
+    ],
+    "ports": [
+      {
+        "port": 3000,
+        "open": false
+      },
+      {
+        "port": 3001,
+        "open": false
+      }
+    ]
+  },
+  "browserIcons": {
+    "base": "https://osey.app",
+    "results": [
+      {
+        "width": 390,
+        "headerTop": 0,
+        "stripCount": 0,
+        "overflow": 0,
+        "icon": "https://osey.app/brand/osey-icon-192-v1.png",
+        "decodedIcon": {
+          "width": 192,
+          "height": 192
+        },
+        "status": "PASS"
+      },
+      {
+        "width": 1440,
+        "headerTop": 0,
+        "stripCount": 0,
+        "overflow": 0,
+        "icon": "https://osey.app/brand/osey-icon-192-v1.png",
+        "decodedIcon": {
+          "width": 192,
+          "height": 192
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  "deployment": {
+    "version": "05efd062",
+    "sourceCommit": "91aa371",
+    "app": "osey-community-web",
+    "status": "Ready",
+    "trafficPercent": 100,
+    "files": 251,
+    "temporaryFileURLPermission": "off-confirmed-by-user",
+    "originAccess": "explicitly authorized after automatic review rejection"
+  }
+}

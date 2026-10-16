@@ -26,4 +26,12 @@
 
 ## 공개 배포
 
-검증된251개 공개 파일의 ZIP을 준비했다. 기존 `osey-community-web` 업로드와 공개 주소 검증은 대기 중이다. 공개 사이트 반영을 위해 사용자의 임시 파일 업로드 권한 설정이 필요하며, 업로드 후 다시 해제한다.
+수정 커밋 `91aa371`의251개 공개 파일을 기존 Cloudflare `osey-community-web`에 배포했다. 버전 `05efd062`의 Ready·트래픽100%를 확인했다. 최초 대시보드 접근은 자동 승인 검토에서 별도 origin 허가 부족으로 차단됐으며, 사용자가 `dash.cloudflare.com` 접근·배포를 명시적으로 허용한 뒤 진행했다. 파일 업로드용 임시 권한은 배포 후 사용자가 다시 껐다고 확인했다.
+
+공개 `https://osey.app`의 HTTP·자산·보안 헤더7/7, Chrome 로고 전환7/7을 통과했다. WebKit 최초 실행은6통과·1실패였다. 실패는320px 일반 모션에서 프리패치 요청의 문서 준비5초 제한 초과였다. 같은 조건·제한을 유지해 해당 조합만 재검사했고 대상 및 런타임 검사2/2를 통과했다. 최초 실패와 재검사 결과를 모두 보존했다. 두 엔진의 로고 위치 변화는0px, 자바스크립트 런타임 오류0이다.
+
+홈·Academy·가이드·공유 경로가200으로 응답하고 상단 띠가 없으며, 새 아이콘 링크4개를 포함한다. 아이콘4개는 준비한 파일과 바이트까지 일치한다. PC1440·모바일390px의 실제 Chrome DOM에서 헤더 top0px·가로 넘침0px와 메타데이터의192px PNG 디코딩을 확인했다. 로컬3000·3001포트를 닫은 상태에서 확인했다.
+
+후속 품질 메모: Cloudflare 업로더가 ICO 파일의 `Content-Type`을 문자열 `null`로 반환한다. 이번 브라우저 아이콘은 메타데이터에 명시한 정상 `image/png` 응답의32·192px PNG로 제공하며 실제 디코딩을 확인했다. 다음 배포에서는 ICO 응답 타입도 `image/x-icon`으로 고정하는 보완을 권장한다.
+
+[공개 검증 결과](../screenshots/header-icons/public/results.json), [PC 라이트](../screenshots/header-icons/public/desktop-light.png), [PC 다크](../screenshots/header-icons/public/desktop-dark.png), [모바일 라이트](../screenshots/header-icons/public/mobile-light.png), [모바일 다크](../screenshots/header-icons/public/mobile-dark.png).
