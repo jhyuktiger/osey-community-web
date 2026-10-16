@@ -1,0 +1,27 @@
+{
+  "source": "assets/brand/odyssey-white-source.png",
+  "sourceHash": "27c062b9d4e154b0f4dfb2eb10ee68b9b267d062d25f17e18fe66ebb49054b88",
+  "sourceSize": {
+    "width": 1916,
+    "height": 821
+  },
+  "crop": {
+    "left": 47,
+    "top": 203,
+    "width": 1821,
+    "height": 361
+  },
+  "output": "public/brand/odyssey-white.png",
+  "canvas": {
+    "width": 296,
+    "height": 74
+  },
+  "artworkBox": {
+    "left": 15,
+    "top": 8,
+    "width": 270,
+    "height": 56
+  },
+  "blackCompositeMaxError": 0,
+  "method": "Deterministic black-matte removal, proportional resizing and transparent padding. No generated or redrawn artwork."
+}

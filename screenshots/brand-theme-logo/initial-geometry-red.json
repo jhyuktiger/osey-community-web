@@ -1,0 +1,16 @@
+{
+  "light": {
+    "x": 100,
+    "y": 55.5,
+    "width": 148,
+    "height": 45
+  },
+  "dark": {
+    "x": 100,
+    "y": 52.5,
+    "width": 172,
+    "height": 51
+  },
+  "widthShift": 24,
+  "heightShift": 6
+}

@@ -1,0 +1,35 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "staticSite": true,
+  "checkedAt": "2026-10-16T12:19:48.418Z",
+  "results": [
+    {
+      "name": "primary routes serve HTML with preview noindex and security headers",
+      "status": "PASS"
+    },
+    {
+      "name": "static search shell retains useful links and an honest JavaScript-free fallback",
+      "status": "PASS"
+    },
+    {
+      "name": "approved public assets preserve their exact source bytes and headers",
+      "status": "PASS"
+    },
+    {
+      "name": "prebuilt OSEY image is smaller and needs no image server",
+      "status": "PASS"
+    },
+    {
+      "name": "static flight payloads retain text MIME, clean routes and real missing-file responses",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown detail pages and private project paths return 404",
+      "status": "PASS"
+    },
+    {
+      "name": "robots keeps the unapproved preview out of search indexing",
+      "status": "PASS"
+    }
+  ]
+}

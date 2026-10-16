@@ -67,7 +67,10 @@ export function Header() {
   return <>
     <div className="proofbar"><div className="container"><span>ODYSSEY <span className="proof-x">×</span> OSEY <span className="proof-descriptor">COMMUNITY PLATFORM</span></span><span>로컬 미리보기 · 안내 및 데모</span></div></div>
     <header className="site-header"><div className="container header-inner">
-      <Link href="/" className="brand" aria-label="ODYSSEY 홈"><Image src="/brand/odyssey.png" alt="ODYSSEY" width={148} height={37} priority /></Link>
+      <Link href="/" className="brand" aria-label="ODYSSEY 홈">
+        <Image className="brand-light" src="/brand/odyssey.png" alt="ODYSSEY" width={148} height={37} priority />
+        <Image className="brand-dark" src="/brand/odyssey-white.png" alt="ODYSSEY" width={148} height={37} loading="eager" />
+      </Link>
       <nav className="desktop-nav" aria-label="주요 메뉴">{navigation.map(([href, label]) => <Link href={href} key={href} aria-current={isCurrentSection(href) ? 'page' : undefined}>{label}</Link>)}</nav>
       <div className="header-tools"><GlobalSearch onOpen={() => setOpen(false)} /><button className="icon-button" onClick={toggleTheme} aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button><Link className="dashboard-link" href="/dashboard" aria-current={isCurrentSection('/dashboard') ? 'page' : undefined}>대시보드 미리보기 <span className="demo-small">DEMO</span><ArrowUpRight size={15} aria-hidden="true" /></Link><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}>{open ? <X size={22} /> : <Menu size={22} />}</button></div>
     </div>
