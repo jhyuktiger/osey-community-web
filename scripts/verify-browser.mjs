@@ -78,7 +78,13 @@ try {
     await goto('/support'); assert.equal(await page.locator('.faq-item').count(), 20);
     await page.locator('#faq-search').fill('출금'); assert.ok(await page.locator('.faq-item').count() > 0); assert.ok(await page.locator('.faq-item').count() < 20);
     await page.locator('.faq-item summary').first().click(); assert.equal(await page.locator('.faq-item[open]').count(), 1);
-    assert.equal(await page.locator('#inquiry-template').getAttribute('readonly'), '');
+    assert.equal(await page.locator('#inquiry-template').isEditable(), true);
+    assert.equal(await page.locator('#inquiry-subject').isEditable(), true);
+    await page.locator('#inquiry-subject').fill('문의 & 📨');
+    await page.locator('#inquiry-template').fill('첫 줄\n다음 줄 + %');
+    const draft = new URL(await page.getByRole('link', { name: '작성한 내용으로 이메일 열기', exact: true }).getAttribute('href'));
+    assert.equal(draft.searchParams.get('subject'), '문의 & 📨');
+    assert.equal(draft.searchParams.get('body'), '첫 줄\r\n다음 줄 + %');
     assert.equal(await page.locator('button[type=submit]').count(), 0);
     await goto('/dashboard'); assert.ok(await page.getByText('DEMO / 샘플', { exact: true }).isVisible());
     for (const value of await page.locator('.demo-balances dd').allTextContents()) assert.equal(value, '--');

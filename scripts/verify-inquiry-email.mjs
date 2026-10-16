@@ -1,0 +1,159 @@
+import { launchBrowser, navigateDocument, assertDocumentResponse } from './browser-engine.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
+const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || process.env.TEST_REPORT_DIR || 'test-results/inquiry-email/focused');
+await fs.mkdir(output, { recursive: true });
+const browser = await launchBrowser();
+const results = [], errors = [];
+let storageBefore, initialBody;
+const recipient = '0sey7ya@gmail.com';
+const subjectText = '문의 비공개fixture 📨 & ? = # % +';
+const bodyText = '본문 비공개fixture 📨 & ? = # % +\n\n%0D%0ABcc:other@example.com\n마지막 줄';
+async function check(name, run) { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
+async function goto(page) { await assertDocumentResponse(await navigateDocument(page, `${base}/support#inquiry`, { waitUntil: 'networkidle' }), '/support'); }
+function assertMailto(value, subject, body) {
+  const uri = new URL(value);
+  assert.equal(uri.protocol, 'mailto:'); assert.equal(uri.pathname, recipient);
+  assert.deepEqual([...uri.searchParams.keys()], ['subject', 'body']);
+  assert.equal(uri.searchParams.get('subject'), subject);
+  assert.equal(uri.searchParams.get('body'), body.replace(/\r\n|\r|\n/g, '\r\n'));
+}
+const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
+await context.addInitScript(() => {
+  window.inquiryFixture = { writes: [], clicks: [], mode: 'success' };
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText(value) {
+    inquiryFixture.writes.push(value);
+    if (inquiryFixture.mode === 'error') return Promise.reject(new Error('denied'));
+    if (inquiryFixture.mode === 'pending') return new Promise(resolve => { inquiryFixture.resolve = resolve; });
+    return Promise.resolve();
+  } } });
+  // Capture only the external navigation's default. React validation still runs.
+  window.addEventListener('click', event => {
+    const anchor = event.target.closest?.('a[href^="mailto:"]');
+    if (anchor) { if (!event.defaultPrevented) inquiryFixture.clicks.push(anchor.href); event.preventDefault(); }
+  });
+});
+const page = await context.newPage();
+page.on('pageerror', error => errors.push(error.message));
+const requests = [];
+page.on('request', request => requests.push({ url: request.url(), method: request.method(), body: request.postData() }));
+try {
+  await check('Editable subject/body preserve custom drafts across topic and FAQ changes', async () => {
+    await goto(page);
+    assert.equal(await page.locator('#inquiry-subject').count(), 1, 'editable subject exists');
+    await page.locator('#inquiry-subject').waitFor({ state: 'visible' });
+    storageBefore = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href }));
+    initialBody = await page.locator('#inquiry-template').inputValue();
+    assert.equal(await page.locator('#inquiry-subject').inputValue(), '[OSEY 문의] 가입·구독');
+    assert.equal(await page.locator('#inquiry-template').getAttribute('readonly'), null);
+    assert.equal(await page.locator('#inquiry-subject').getAttribute('maxlength'), '120');
+    assert.equal(await page.locator('#inquiry-template').getAttribute('maxlength'), '4000');
+    await page.locator('#inquiry-topic').selectOption('노드');
+    assert.equal(await page.locator('#inquiry-subject').inputValue(), '[OSEY 문의] 노드');
+    assert.ok((await page.locator('#inquiry-template').inputValue()).startsWith('문의 주제: 노드\n'));
+    await page.locator('#inquiry-subject').fill(subjectText);
+    await page.locator('#inquiry-topic').selectOption('가입·구독');
+    assert.equal(await page.locator('#inquiry-subject').inputValue(), subjectText);
+    assert.equal(await page.locator('#inquiry-template').inputValue(), initialBody);
+    await page.locator('#inquiry-template').fill(bodyText);
+    await page.locator('#inquiry-topic').selectOption('노드');
+    await page.locator('#faq-search').fill('출금');
+    await page.getByRole('button', { name: '전체', exact: true }).click();
+    assert.equal(await page.locator('#inquiry-subject').inputValue(), subjectText);
+    assert.equal(await page.locator('#inquiry-template').inputValue(), bodyText);
+    assert.equal(await page.locator('button[type=submit]').count(), 0);
+  });
+  await check('Every email entry uses the current UTF-8 draft and copy includes subject/body without network/storage', async () => {
+    assert.ok(!JSON.stringify(await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href }))).includes('fixture'), 'draft sentinel never appears in storage or page URL');
+    for (const link of await page.locator('#inquiry a[href^="mailto:"]').all()) {
+      await link.click(); assertMailto((await page.evaluate(() => inquiryFixture.clicks)).at(-1), subjectText, bodyText);
+    }
+    assert.ok((await page.evaluate(() => inquiryFixture.clicks)).length >= 1);
+    const copy = page.locator('.inquiry-template .copy-feedback-button'); await copy.click();
+    await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').dataset.copyStatus === 'success');
+    assert.equal((await page.evaluate(() => inquiryFixture.writes)).at(-1), `제목: ${subjectText}\n\n${bodyText}`);
+    assert.deepEqual(await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href })), storageBefore);
+    assert.deepEqual(requests.filter(r => !['GET', 'HEAD'].includes(r.method)), []);
+    assert.ok(requests.every(r => !r.url.includes('fixture') && !r.body?.includes('fixture')));
+  });
+  await check('Blank drafts block mailto with associated errors and focus; preparation is voluntary', async () => {
+    const open = page.getByRole('link', { name: '작성한 내용으로 이메일 열기', exact: true });
+    const before = (await page.evaluate(() => inquiryFixture.clicks)).length;
+    await page.locator('#inquiry-subject').fill('   '); await open.click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-subject');
+    assert.equal(await page.locator('#inquiry-subject').getAttribute('aria-invalid'), 'true');
+    assert.ok(await page.locator(`#${await page.locator('#inquiry-subject').getAttribute('aria-describedby')}`).isVisible());
+    await page.locator('#inquiry-subject').fill(subjectText); await page.locator('#inquiry-template').fill(' \n '); await open.click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-template');
+    assert.equal(await page.locator('#inquiry-template').getAttribute('aria-invalid'), 'true');
+    assert.equal((await page.evaluate(() => inquiryFixture.clicks)).length, before);
+    await page.locator('#inquiry-template').fill(bodyText); await open.click();
+    assertMailto((await page.evaluate(() => inquiryFixture.clicks)).at(-1), subjectText, bodyText);
+    assert.equal(await page.locator('.inquiry-checklist input:checked').count(), 0);
+  });
+  await check('Pending copy stays locked and ignores completions after subject, body or topic edits', async () => {
+    const button = page.locator('.inquiry-template .copy-feedback-button');
+    for (const field of ['#inquiry-subject', '#inquiry-template', '#inquiry-topic']) {
+      await page.evaluate(() => { inquiryFixture.mode = 'pending'; }); await button.click();
+      assert.equal(await button.isDisabled(), true);
+      if (field === '#inquiry-topic') await page.locator(field).selectOption('노드'); else await page.locator(field).fill(`${field} 변경`);
+      assert.equal(await button.isDisabled(), true);
+      await page.evaluate(() => inquiryFixture.resolve());
+      await page.waitForFunction(() => !document.querySelector('.inquiry-template .copy-feedback-button').disabled);
+      assert.equal(await button.getAttribute('data-copy-status'), 'idle');
+    }
+    await page.evaluate(() => { inquiryFixture.mode = 'error'; }); await button.click();
+    await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').dataset.copyStatus === 'error');
+    assert.equal(await page.locator('#inquiry-template').isEditable(), true);
+    await page.evaluate(() => { inquiryFixture.mode = 'success'; }); await button.click();
+    await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').dataset.copyStatus === 'success');
+  });
+  await check('Desktop/mobile light/dark fields and actions fit, remain readable, and show focus', async () => {
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      for (const width of [1440, 390, 320]) {
+        await page.setViewportSize({ width, height: 1080 });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${theme}@${width}`);
+        for (const selector of ['#inquiry-topic', '#inquiry-subject', '#inquiry-template', '.inquiry-template .copy-feedback-button', '.inquiry-template a.button']) {
+          const bounds = await page.locator(selector).boundingBox();
+          assert.ok(bounds.height >= 44, `${selector}: ${bounds.height}px at ${width}px/${theme}`);
+          if (width <= 390 && selector.startsWith('#')) assert.ok(Number.parseFloat(await page.locator(selector).evaluate(el => getComputedStyle(el).fontSize)) >= 16, selector);
+        }
+        await page.locator('#inquiry-template').focus();
+        assert.notEqual(await page.locator('#inquiry-template').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+        await page.locator('#inquiry-template').screenshot({ path: `${output}/body-${theme}-${width}.png` });
+        await page.locator('#inquiry').screenshot({ path: `${output}/composer-${theme}-${width}.png`, style: '.site-header, .skip-link { visibility: hidden !important; }' });
+      }
+    }
+  });
+  await check('Long body remains complete in the link and clipboard; reload does not persist the draft', async () => {
+    const longBody = '한글 📨&'.repeat(500);
+    await page.locator('#inquiry-subject').fill(subjectText); await page.locator('#inquiry-template').fill(longBody);
+    await page.getByRole('link', { name: '작성한 내용으로 이메일 열기', exact: true }).click();
+    assertMailto((await page.evaluate(() => inquiryFixture.clicks)).at(-1), subjectText, longBody);
+    await page.locator('.inquiry-template .copy-feedback-button').click();
+    await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').dataset.copyStatus === 'success');
+    assert.equal((await page.evaluate(() => inquiryFixture.writes)).at(-1), `제목: ${subjectText}\n\n${longBody}`);
+    await assertDocumentResponse(await page.reload({ waitUntil: 'networkidle' }), '/support reload');
+    assert.equal(await page.locator('#inquiry-subject').inputValue(), '[OSEY 문의] 가입·구독');
+    assert.equal(await page.locator('#inquiry-template').inputValue(), initialBody);
+  });
+  await check('Unhydrated/no-JS fields cannot collect an unwired draft and direct email guidance stays honest', async () => {
+    const plainContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const plain = await plainContext.newPage(); await goto(plain);
+    assert.equal(await plain.locator('#inquiry-subject').isDisabled(), true);
+    assert.equal(await plain.locator('#inquiry-template').isDisabled(), true);
+    assert.equal(await plain.locator('#inquiry noscript a').getAttribute('href'), `mailto:${recipient}`);
+    assert.ok((await plain.locator('#inquiry noscript').innerText()).includes('자동으로 채워지지'));
+    await plainContext.close();
+  });
+  assert.deepEqual(errors, []);
+} catch (error) {
+  console.error(error); results.push({ name: 'failure', status: 'FAIL', message: error.message }); process.exitCode = 1;
+} finally {
+  await fs.writeFile(`${output}/verification-results.json`, JSON.stringify({ base, results, errors, safety: 'isolated clipboard; mailto external default prevented after React handlers; no OS email app' }, null, 2));
+  await browser.close();
+}

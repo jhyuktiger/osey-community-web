@@ -13,8 +13,9 @@ const originals = {
   'public/brand/osey-white-shirt-front.webp': '3345932b488326c7de1fff535da43aaeb9a20d2ece54bc4d077bb99afa41a0eb',
   'public/sources/odyssey-v5.pdf': '066279b84102c8a54f03a60a18e3de86bd64a2cb8725f65a6a7c205847c9a7a2',
   'public/sources/account-guide.pdf': 'd3343e65d364aeecb6a040961d888dfcfa5f9cebca9131af3f46fdc3a1c5f5c3',
-  'src/data/guides.json': '100ce29f51bfd672c1ef865cff1ce2793ee8a896e775dad33b9fea5027298b49',
-  'src/data/faqs.json': '7c2ae6b6ea3cb886c3d876db0f756a8efdb217c50f32e656baeb7dbf943a3473',
+  // Approved public links/contact wording from 7670aae; source unchanged in this task.
+  'src/data/guides.json': '204e98cb5d89c5a2440f5c9cfc8539e42c7c25fe7502a14167a7465680e3741f',
+  'src/data/faqs.json': 'fc5884db6d6c25103e468a93ac6aeae7be88f19278d3a4250e7c190e185831f6',
   // Approved terminology baseline from 4f1b332: the two 자유형 replacements only.
   'src/data/academy.ts': '9a84873534871c3321d27f9c974d09f08d24e335bd99b20d699ff3beb999eb6f',
 };
@@ -124,18 +125,23 @@ try {
     assert.match(await first.locator('summary > svg').evaluate(item => getComputedStyle(item).transitionDuration), /0\.18s/);
     await first.locator('summary').press('Space'); assert.equal(await first.evaluate(item => item.open), false);
     const button = page.locator('.inquiry-template .copy-feedback-button');
-    const template = await page.locator('#inquiry-template').inputValue(); await button.click();
-    assert.equal(await button.isDisabled(), true); assert.deepEqual(await page.evaluate(() => clipboardFixture.writes), [template]);
+    const template = await page.locator('#inquiry-template').inputValue();
+    const subject = await page.locator('#inquiry-subject').inputValue(); await button.click();
+    assert.equal(await button.isDisabled(), true); assert.deepEqual(await page.evaluate(() => clipboardFixture.writes), [`제목: ${subject}\n\n${template}`]);
     await page.locator('#inquiry-topic').selectOption('노드'); await page.evaluate(() => clipboardFixture.resolve());
     await page.waitForFunction(() => !document.querySelector('.inquiry-template .copy-feedback-button').disabled);
     assert.equal(await button.getAttribute('data-copy-status'), 'idle');
     assert.equal(await page.locator('.inquiry-template .lucide-check').count(), 0);
     await page.evaluate(() => { clipboardFixture.mode = 'success'; }); await button.click();
     await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').getAttribute('data-copy-status') === 'success');
-    assert.ok((await page.evaluate(() => clipboardFixture.writes)).at(-1).startsWith('문의 주제: 노드\n'));
+    assert.ok((await page.evaluate(() => clipboardFixture.writes)).at(-1).startsWith('제목: [OSEY 문의] 노드\n\n문의 주제: 노드\n'));
     await page.evaluate(() => { clipboardFixture.mode = 'error'; }); await button.click();
-    await page.getByText('자동 복사를 사용할 수 없어요. 아래 문구를 선택해 직접 복사하세요.', { exact: true }).waitFor();
-    assert.equal(await page.locator('#inquiry-template').getAttribute('readonly'), '');
+    await page.getByText('자동 복사를 사용할 수 없어요. 제목과 본문을 선택해 직접 복사하세요.', { exact: true }).waitFor();
+    assert.equal(await page.locator('#inquiry-template').isEditable(), true);
+    await page.locator('#inquiry-template').fill('직접 작성한 문의 본문');
+    await page.evaluate(() => { clipboardFixture.mode = 'success'; }); await button.click();
+    await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').getAttribute('data-copy-status') === 'success');
+    assert.equal((await page.evaluate(() => clipboardFixture.writes)).at(-1), '제목: [OSEY 문의] 노드\n\n직접 작성한 문의 본문');
     await page.locator('#faq-search').fill('no-match-zzzz');
     await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
     await page.locator('#global-search-input').fill('오디세이와 OneAI는 어떤 관계인가요?'); await pressKey(page, 'Enter');
@@ -197,7 +203,7 @@ try {
       await page.locator('.faq-section').evaluate(section => scrollTo({ top: section.getBoundingClientRect().top + scrollY - 110, behavior: 'instant' }));
       await page.screenshot({ path: `${output}/faq-${device}.png` });
       await page.evaluate(() => { clipboardFixture.mode = 'success'; }); await page.locator('.inquiry-template .copy-feedback-button').click();
-      await page.getByText('문의 준비 문구를 복사했어요. 확인된 상담 창에서 직접 완성하세요.', { exact: true }).waitFor();
+      await page.getByText('문의 준비 문구를 복사했어요. 이메일 앱에 붙여넣어 직접 전송하세요.', { exact: true }).waitFor();
       await page.locator('.inquiry-template').screenshot({ path: `${output}/copy-${device}.png` });
       await page.locator('.support-resources').scrollIntoViewIfNeeded();
       for (const image of await page.locator('.source-preview img').all()) await image.evaluate(image => image.decode());
