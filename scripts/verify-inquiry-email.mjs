@@ -40,6 +40,15 @@ const page = await context.newPage();
 page.on('pageerror', error => errors.push(error.message));
 const requests = [];
 page.on('request', request => requests.push({ url: request.url(), method: request.method(), body: request.postData() }));
+// Cloudflare injects performance beacons on the public host. They must never carry draft text.
+const isPerformanceBeacon = request => {
+  const url = new URL(request.url);
+  return request.method === 'POST' && url.origin === new URL(base).origin && url.pathname === '/cdn-cgi/rum';
+};
+function assertDraftPrivacy() {
+  assert.deepEqual(requests.filter(request => !['GET', 'HEAD'].includes(request.method) && !isPerformanceBeacon(request)), [], 'no application submission');
+  assert.ok(requests.every(request => !request.url.includes('fixture') && !request.body?.includes('fixture')), 'no draft sentinel in any observed request, including performance beacons');
+}
 try {
   await check('Editable subject/body preserve custom drafts across topic and FAQ changes', async () => {
     await goto(page);
@@ -66,7 +75,7 @@ try {
     assert.equal(await page.locator('#inquiry-template').inputValue(), bodyText);
     assert.equal(await page.locator('button[type=submit]').count(), 0);
   });
-  await check('Every email entry uses the current UTF-8 draft and copy includes subject/body without network/storage', async () => {
+  await check('Every email entry uses the current UTF-8 draft and copy includes subject/body without draft submission/storage', async () => {
     assert.ok(!JSON.stringify(await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href }))).includes('fixture'), 'draft sentinel never appears in storage or page URL');
     for (const link of await page.locator('#inquiry a[href^="mailto:"]').all()) {
       await link.click(); assertMailto((await page.evaluate(() => inquiryFixture.clicks)).at(-1), subjectText, bodyText);
@@ -76,8 +85,7 @@ try {
     await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').dataset.copyStatus === 'success');
     assert.equal((await page.evaluate(() => inquiryFixture.writes)).at(-1), `제목: ${subjectText}\n\n${bodyText}`);
     assert.deepEqual(await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href })), storageBefore);
-    assert.deepEqual(requests.filter(r => !['GET', 'HEAD'].includes(r.method)), []);
-    assert.ok(requests.every(r => !r.url.includes('fixture') && !r.body?.includes('fixture')));
+    assertDraftPrivacy();
   });
   await check('Blank drafts block mailto with associated errors and focus; preparation is voluntary', async () => {
     const open = page.getByRole('link', { name: '작성한 내용으로 이메일 열기', exact: true });
@@ -150,10 +158,11 @@ try {
     assert.ok((await plain.locator('#inquiry noscript').innerText()).includes('자동으로 채워지지'));
     await plainContext.close();
   });
+  assertDraftPrivacy();
   assert.deepEqual(errors, []);
 } catch (error) {
   console.error(error); results.push({ name: 'failure', status: 'FAIL', message: error.message }); process.exitCode = 1;
 } finally {
-  await fs.writeFile(`${output}/verification-results.json`, JSON.stringify({ base, results, errors, safety: 'isolated clipboard; mailto external default prevented after React handlers; no OS email app' }, null, 2));
+  await fs.writeFile(`${output}/verification-results.json`, JSON.stringify({ base, results, errors, performanceBeaconCount: requests.filter(isPerformanceBeacon).length, safety: 'isolated clipboard; mailto external default prevented after React handlers; no OS email app; observed requests checked for draft text, only existing same-origin Cloudflare performance POSTs allowed' }, null, 2));
   await browser.close();
 }
