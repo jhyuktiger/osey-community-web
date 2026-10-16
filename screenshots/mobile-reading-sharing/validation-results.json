@@ -1,0 +1,50 @@
+{
+  "unit": {
+    "pass": 79,
+    "fail": 0
+  },
+  "typecheck": "PASS",
+  "productionBuild": {
+    "status": "PASS",
+    "staticPages": 41
+  },
+  "engines": [
+    "Chrome155.0.8059.80",
+    "WebKit27.2"
+  ],
+  "mobileLayout": {
+    "groups": 10,
+    "status": "PASS",
+    "widths": [
+      320,
+      390,
+      760,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "guideReading": "PASS: fresh reopen, client list reentry, ordinary/reduced motion, directhash/history/focus, denied/corruptstorage, JSoff",
+  "nativeShare": {
+    "groupsPerEngine": 9,
+    "status": "PASS",
+    "scope": "API-boundary; no actual OS delivery"
+  },
+  "legacyRefero": {
+    "groups": 8,
+    "status": "PASS"
+  },
+  "guideReturn": {
+    "groups": 12,
+    "status": "PASS"
+  },
+  "publicImageDelivery": {
+    "groups": 7,
+    "status": "PASS"
+  },
+  "publicShare": "https://designer-crown-experimental-which.trycloudflare.com/share/osey",
+  "publicHTTP": 200,
+  "review": "all task gates and final scoped re-review approved"
+}

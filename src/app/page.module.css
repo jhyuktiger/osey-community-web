@@ -1,0 +1,32 @@
+.learningFeature {
+  display: grid;
+  grid-template-areas: "topline" "portrait" "caption" "status";
+}
+
+.learningFeature :global(.feature-topline) {
+  grid-area: topline;
+}
+
+.learningFeature :global(.feature-image) {
+  grid-area: portrait;
+}
+
+.learningFeature :global(.feature-caption) {
+  grid-area: caption;
+}
+
+.learningFeature :global(.feature-status) {
+  grid-area: status;
+}
+
+@media (max-width: 760px) {
+  .learningFeature {
+    grid-template-areas: "topline" "caption" "status" "portrait";
+  }
+
+  .learningFeature :global(.feature-status) {
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    padding-top: 0;
+  }
+}

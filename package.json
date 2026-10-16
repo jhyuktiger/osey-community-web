@@ -13,6 +13,7 @@
     "test:webkit": "node scripts/run-webkit-checks.mjs",
     "test:mobile-touch": "node scripts/verify-mobile-touch.mjs",
     "test:share-preview": "node scripts/verify-share-preview.mjs",
+    "test:reading-polish": "node scripts/verify-mobile-learning-layout.mjs && node scripts/verify-guide-reading-nav.mjs && node scripts/verify-native-share.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "node scripts/verify-browser.mjs",

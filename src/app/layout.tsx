@@ -13,5 +13,5 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ko" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: "try{const t=localStorage.getItem('odyssey-concept-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}" }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /></body></html>;
+  return <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: "try{const t=localStorage.getItem('odyssey-concept-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}" }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /></body></html>;
 }

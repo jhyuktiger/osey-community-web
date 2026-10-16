@@ -1,0 +1,43 @@
+{
+  "origin": "https://designer-crown-experimental-which.trycloudflare.com",
+  "capturedAt": "2026-10-16T08:07:36.162Z",
+  "screens": [
+    {
+      "route": "/",
+      "width": 1440,
+      "path": "screenshots/mobile-reading-sharing/home-desktop.jpg",
+      "status": 200
+    },
+    {
+      "route": "/academy",
+      "width": 1440,
+      "path": "screenshots/mobile-reading-sharing/academy-desktop.jpg",
+      "status": 200
+    },
+    {
+      "route": "/guides/node-basics#section-2",
+      "width": 1440,
+      "path": "screenshots/mobile-reading-sharing/guide-reading-desktop.jpg",
+      "status": 200
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "path": "screenshots/mobile-reading-sharing/home-mobile.jpg",
+      "status": 200
+    },
+    {
+      "route": "/academy",
+      "width": 390,
+      "path": "screenshots/mobile-reading-sharing/academy-mobile.jpg",
+      "status": 200
+    },
+    {
+      "route": "/guides/node-basics#section-2",
+      "width": 390,
+      "path": "screenshots/mobile-reading-sharing/guide-reading-mobile.jpg",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

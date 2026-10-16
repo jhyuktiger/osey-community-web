@@ -20,8 +20,9 @@ const originals = {
 };
 const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
-// The fixture exercises Clipboard Promise outcomes without changing the user's system clipboard.
+// This suite exercises the clipboard fallback; verify-native-share covers supported devices.
 await context.addInitScript(() => {
+  Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
   window.clipboardFixture = { mode: 'pending', writes: [] };
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
     writeText(value) {

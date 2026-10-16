@@ -1,0 +1,164 @@
+'use client';
+
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { ArrowDownRight, ChevronDown } from 'lucide-react';
+import { locateReadingPosition, readReadingPosition, saveReadingPosition, type ReadingPosition } from '@/lib/guide-reading-position';
+import './guide-reading-nav.css';
+
+// This observer survives client navigation, so an unmounted guide can recognize
+// an incoming history traversal before its own effects subscribe again.
+let traversal: string | null = null;
+if (typeof window !== 'undefined') {
+  if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward') traversal = location.href;
+  window.addEventListener('popstate', () => { traversal = location.href; });
+}
+
+type Props = { guideId: string; updatedAt: string; sections: { title: string }[]; related: boolean };
+export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props) {
+  const toc = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [active, setActive] = useState('section-1');
+  const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [persistent, setPersistent] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const entries = sections.map((section, index) => ({ id: `section-${index + 1}`, title: section.title }));
+  const allEntries = [...entries, { id: 'guide-source', title: '출처와 확인 상태' }, ...(related ? [{ id: 'guide-related', title: '이어서 읽기' }] : [])];
+
+  useEffect(() => {
+    const article = toc.current?.closest('article');
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const body = article?.querySelector<HTMLElement>('.guide-body');
+    if (!article || !body || !bar.current) return;
+    const path = location.pathname;
+    const nodes = [...body.querySelectorAll<HTMLElement>('.guide-section')];
+    const targets = [...nodes, ...article.querySelectorAll<HTMLElement>('#guide-source, #guide-related')];
+    let frame = 0;
+    let restoreFrame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let disposed = false;
+    let interacted = false;
+    let ready = false;
+    let latest: ReadingPosition | undefined;
+    let headerHeight = header?.getBoundingClientRect().height || 0;
+    let barHeight = 48;
+    const isTraversal = traversal === location.href;
+    traversal = null;
+    const saved = readReadingPosition(guideId);
+    setPersistent(saved.persistent);
+    const sameRoute = () => !disposed && location.pathname === path;
+    const flush = () => { if (latest && !saveReadingPosition(latest) && !disposed) setPersistent(false); };
+    const measure = () => {
+      headerHeight = header?.getBoundingClientRect().height || 0;
+      barHeight = bar.current?.getBoundingClientRect().height || 48;
+      article.style.setProperty('--reading-header', `${headerHeight}px`);
+      // html already supplies scroll-padding-top; add only the missing clearance.
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      article.style.setProperty('--reading-clearance', `${Math.max(20, headerHeight + barHeight + 16 - padding)}px`);
+    };
+    const update = (record = false) => {
+      if (!sameRoute()) return;
+      const line = headerHeight + barHeight + 16;
+      const geometry = nodes.map(node => ({ id: node.id, top: node.getBoundingClientRect().top, height: node.getBoundingClientRect().height }));
+      const position = locateReadingPosition(geometry, line);
+      const current = targets.findLast(node => node.getBoundingClientRect().top <= line);
+      if (current) setActive(current.id);
+      const last = targets.at(-1);
+      setVisible((toc.current?.getBoundingClientRect().bottom ?? Infinity) < headerHeight && (last?.getBoundingClientRect().bottom ?? 0) > line);
+      const firstTop = geometry[0]?.top || 0;
+      const end = geometry.at(-1);
+      setProgress(end ? Math.max(0, Math.min(1, (line - firstTop) / Math.max(1, end.top + end.height - firstTop))) : 0);
+      if (record && ready && position && body.getBoundingClientRect().bottom > line) {
+        latest = { guideId, updatedAt, ...position };
+        clearTimeout(timer);
+        timer = setTimeout(flush, 200);
+      }
+    };
+    const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => update(true)); };
+    const cancelRestore = () => { interacted = true; };
+    const onHistory = () => { cancelRestore(); latest = undefined; clearTimeout(timer); };
+    const observer = new ResizeObserver(() => { measure(); update(); });
+    if (header) observer.observe(header);
+    observer.observe(bar.current);
+    measure();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', cancelRestore, { passive: true });
+    window.addEventListener('touchstart', cancelRestore, { passive: true });
+    window.addEventListener('pointerdown', cancelRestore, { passive: true });
+    window.addEventListener('keydown', cancelRestore);
+    window.addEventListener('popstate', onHistory);
+    window.addEventListener('hashchange', cancelRestore);
+    window.addEventListener('pagehide', flush);
+    // The mount offset may still belong to the previous list. Check the actual
+    // offset after Next's route scroll reset; input, hash and history still win.
+    restoreFrame = requestAnimationFrame(() => {
+      restoreFrame = requestAnimationFrame(() => {
+        if (!sameRoute()) return;
+        const position = saved.position;
+        if (!interacted && !isTraversal && !location.hash && window.scrollY === 0 && position?.updatedAt === updatedAt) {
+          const target = nodes.find(node => node.id === position.section);
+          if (target) window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top + target.getBoundingClientRect().height * position.ratio - headerHeight - barHeight - 16, behavior: 'instant' });
+        }
+        ready = true;
+        update();
+      });
+    });
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      flush();
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(restoreFrame);
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', cancelRestore);
+      window.removeEventListener('touchstart', cancelRestore);
+      window.removeEventListener('pointerdown', cancelRestore);
+      window.removeEventListener('keydown', cancelRestore);
+      window.removeEventListener('popstate', onHistory);
+      window.removeEventListener('hashchange', cancelRestore);
+      window.removeEventListener('pagehide', flush);
+      article.style.removeProperty('--reading-header');
+      article.style.removeProperty('--reading-clearance');
+    };
+  }, [guideId, updatedAt]);
+
+  function navigate(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    event.preventDefault();
+    setOpen(false);
+    // Keep native anchor history and the existing public fragment IDs.
+    if (location.hash !== `#${id}`) {
+      history.pushState(history.state, '', `#${id}`);
+      // pushState does not emit hashchange; invalidate URL-bound share feedback.
+      window.dispatchEvent(new Event('odyssey:guide-fragment-change'));
+    }
+    requestAnimationFrame(() => {
+      if (!target.isConnected) return;
+      const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height || 0;
+      const height = bar.current?.getBoundingClientRect().height || 48;
+      window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - headerHeight - height - 16, behavior: 'instant' });
+      target.focus({ preventScroll: true });
+    });
+  }
+
+  return <>
+    <nav ref={toc} className="guide-contents" aria-labelledby="guide-contents-title">
+      <h2 id="guide-contents-title">이 가이드에서 확인할 내용</h2>
+      <ol>{entries.map((entry, index) => <li key={entry.id}><a href={`#${entry.id}`} onClick={event => navigate(event, entry.id)}><span className="guide-contents-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{entry.title}</span><ArrowDownRight size={15} aria-hidden="true" /></a></li>)}</ol>
+      <div className="guide-contents-resources">{allEntries.slice(entries.length).map(entry => <a key={entry.id} href={`#${entry.id}`} onClick={event => navigate(event, entry.id)}>{entry.title}<ArrowDownRight size={14} aria-hidden="true" /></a>)}</div>
+    </nav>
+    <nav ref={bar} className="guide-reading-nav" aria-label="읽기 위치" hidden={!visible} onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); toggle.current?.focus(); } }}>
+      <button ref={toggle} type="button" aria-expanded={open} aria-controls="guide-reading-sections" onClick={event => { event.currentTarget.focus(); setOpen(value => !value); }}>
+        <span className="guide-reading-current"><span className="guide-reading-count">{active.startsWith('section-') ? `${active.slice(8)} / ${sections.length}` : '참고'}</span><span>{allEntries.find(entry => entry.id === active)?.title}</span></span><span className="guide-reading-toggle">목차<ChevronDown size={15} aria-hidden="true" /></span>
+      </button>
+      <div className="guide-reading-progress" role="progressbar" aria-label="본문 읽기 위치" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div>
+      <ol id="guide-reading-sections" hidden={!open}>{allEntries.map(entry => <li key={entry.id}><a href={`#${entry.id}`} aria-current={active === entry.id ? 'location' : undefined} onClick={event => navigate(event, entry.id)}>{entry.title}</a></li>)}</ol>
+      {!persistent && <p className="guide-reading-storage" role="status">이 브라우저에서는 현재 탭에만 읽기 위치가 남아요.</p>}
+    </nav>
+  </>;
+}
