@@ -17,9 +17,9 @@ export function GuideLink({ id, label }: { id: string; label?: string }) {
   const guide = guides.find(item => item.id === id);
   return guide ? <Link href={`/guides/${id}`} className="resource-link"><BookOpen size={18} aria-hidden="true" /><span>{label || guide.title}</span><ArrowUpRight size={18} aria-hidden="true" /></Link> : null;
 }
-export function ExternalResource({ href, children }: { href: string; children: ReactNode }) {
+export function ExternalResource({ href, children, className = 'resource-link' }: { href: string; children: ReactNode; className?: string }) {
   const safe = safeExternalUrl(href);
-  return safe ? <a className="resource-link" href={safe} target="_blank" rel="noopener noreferrer"><span>{children}</span><ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only">새 탭에서 열림</span></a> : <span className="unavailable-link">{children} · 주소 확인 중</span>;
+  return safe ? <a className={className} href={safe} target="_blank" rel="noopener noreferrer"><span>{children}</span><ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only">새 탭에서 열림</span></a> : <span className="unavailable-link">{children} · 주소 확인 중</span>;
 }
 export function PendingAction({ label, description }: { label: string; description: string }) {
   return <div className="pending-action"><button type="button" className="button secondary" disabled>{label}</button><p>{description}</p></div>;

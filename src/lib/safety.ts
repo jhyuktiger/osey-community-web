@@ -1,4 +1,4 @@
-const resourceHosts = new Set(['www.botchain.ai', 'botchain.ai', 'dev-docs.botchain.ai', 'apps.apple.com', 'carypact.notion.site', 't.me']);
+const resourceHosts = new Set(['www.botchain.ai', 'botchain.ai', 'dev-docs.botchain.ai', 'apps.apple.com', 'carypact.notion.site', 't.me', 'www.odyssey.site', 'www.youtube.com']);
 
 export function safeExternalUrl(raw: string): string | null {
   try {
@@ -7,6 +7,8 @@ export function safeExternalUrl(raw: string): string | null {
     // Public read-only pages only. No invitation parameters or service transactions.
     if (url.hostname === 't.me' && url.pathname !== '/s/CaryPactGlobal') return null;
     if (url.hostname === 'apps.apple.com' && !url.pathname.endsWith('/bo-wallet/id6760277225')) return null;
+    if (url.hostname === 'www.odyssey.site' && url.pathname !== '/') return null;
+    if (url.hostname === 'www.youtube.com' && url.pathname !== '/@Osey-j7t') return null;
     return url.href;
   } catch { return null; }
 }
