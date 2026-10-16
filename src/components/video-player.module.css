@@ -1,0 +1,2 @@
+.pending { padding: 12px 16px; margin-bottom: 28px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.pending p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }

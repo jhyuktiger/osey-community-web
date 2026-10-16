@@ -68,7 +68,7 @@ try {
     await page.locator('.home-search button').click();
     await page.locator('#global-search-dialog[open]').waitFor();
     assert.equal(await page.locator('#global-search-input').inputValue(), '노드');
-    assert.ok(await page.getByRole('group', { name: 'Academy', exact: true }).isVisible());
+    assert.ok(await page.locator('.global-search-kind').filter({ hasText: /^Academy$/ }).count() > 0);
     await pressKey(page, 'Escape');
   });
   await check('Mobile retains title, introduction, actions, search and Academy order', async () => {

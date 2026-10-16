@@ -169,7 +169,7 @@ try {
     await searchClosed(page);
     await focused(page, '#main-content');
     await openSearch(page, 'node');
-    for (const name of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.getByRole('group', { name, exact: true }).isVisible(), name);
+    for (const name of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.locator('.global-search-kind').filter({ hasText: new RegExp(`^${name}$`) }).count() > 0, name);
     await screenshot(page, 'global-search-mobile-390');
     await page.locator('#global-search-results a[href="/nodes"]').tap();
     await page.waitForURL(url => url.pathname === '/nodes');

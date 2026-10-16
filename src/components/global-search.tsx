@@ -6,11 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search, X } from 'lucide-react';
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
-import { createSearchIndex, searchContent, type SearchKind, type SearchResult } from '@/lib/global-search';
+import { createSearchIndex, searchContent, type SearchResult } from '@/lib/global-search';
 import './global-search.css';
 
 const index = createSearchIndex({ guides, lessons, faqs });
-const kinds: SearchKind[] = ['페이지', '가이드', 'Academy', 'FAQ'];
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
 
 export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
@@ -24,8 +23,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const matches = searchContent(index, query);
-  const results = kinds.flatMap(kind => matches.filter(item => item.kind === kind));
+  const results = searchContent(index, query);
   const selected = results[active];
 
   function showSearch(initialQuery = '') {
@@ -111,13 +109,11 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           router.push(selected.href);
         }
       }} />{query && <button type="button" className="icon-button" aria-label="통합 검색어 지우기" onClick={() => { setQuery(''); setActive(0); input.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}</div>
-      <p className="global-search-count" role="status">{query.trim() ? `${results.length}개 결과${results.length === 24 ? ' · 관련도 높은 순' : ''}` : '처음이라면, 여기서 시작하세요.'}</p>
+      <p className="global-search-count" role="status">{query.trim() ? results.length === 24 ? '관련도 높은 상위 24개 결과' : `${results.length}개 결과` : '처음이라면, 여기서 시작하세요.'}</p>
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
-        {kinds.map(kind => {
-          const group = results.filter(item => item.kind === kind);
-          if (!group.length) return null;
-          const Icon = icons[kind];
-          return <div role="group" aria-label={kind} className="global-search-group" key={kind}><div className="global-search-group-label" aria-hidden="true">{kind}</div>{group.map(item => <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onClick={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small>{item.description}</small></span><ArrowUpRight size={17} aria-hidden="true" /></Link>)}</div>;
+        {results.map(item => {
+          const Icon = icons[item.kind];
+          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onClick={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{item.kind}</span> · {item.description}</small></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
       {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span></div>}

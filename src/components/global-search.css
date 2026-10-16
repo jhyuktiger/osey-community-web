@@ -14,7 +14,6 @@
 .global-search-field .icon-button { flex-shrink: 0; margin-right: -10px; }
 .global-search-count { margin: 16px 26px 10px; color: var(--muted); font-size: 12px; }
 .global-search-results { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 0 14px 14px; }
-.global-search-group-label { padding: 10px 12px 6px; font-size: 11px; font-weight: 650; color: var(--muted); letter-spacing: .04em; }
 .global-search-result { display: flex; align-items: center; gap: 14px; padding: 12px; min-height: 64px; border-radius: 6px; border: 1px solid transparent; }
 .global-search-result > svg { flex-shrink: 0; color: var(--muted); }
 .global-search-result > svg:last-child { margin-left: auto; }

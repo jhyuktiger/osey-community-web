@@ -52,7 +52,7 @@ try {
   });
   await check('home node aliases return the same four content groups as header search', async () => {
     await submitHome('node'); await dialogReady();
-    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.getByRole('group', { name: kind, exact: true }).isVisible(), kind);
+    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.locator('.global-search-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);
     const english = await hrefs(page, '#global-search-results a');
     for (const destination of ['/nodes', '/guides/node-basics', '/academy/05', '/support#faq-9']) assert.ok(english.includes(destination), destination);
     await pressKey(page, 'Escape');
@@ -83,7 +83,7 @@ try {
   await check('empty and unmatched home queries keep useful states and reusable keyboard dismissal', async () => {
     await submitHome(''); await dialogReady();
     assert.equal(await page.getByRole('option').count(), 6);
-    assert.ok(await page.getByRole('group', { name: '페이지', exact: true }).isVisible());
+    assert.equal(await page.locator('.global-search-kind').filter({ hasText: /^페이지$/ }).count(), 6);
     await pressKey(page, 'Escape');
     await submitHome('no-match-zzzz'); await dialogReady();
     assert.equal(await page.getByRole('option').count(), 0);
@@ -152,7 +152,7 @@ try {
       await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
       // Native URL arrival precedes the static search page's client query/results commit.
       await target.waitForFunction(query => document.querySelector('#search-page-query')?.value === query &&
-        document.querySelector('main #search-page-group-2') !== null, '오디세이의 출발점');
+        document.querySelector('main .search-page-result[href="/academy/01"]') !== null, '오디세이의 출발점');
       assert.equal(await target.locator('main a[href="/academy/01"]').count(), 1);
     } finally { await fallback.close(); }
   });

@@ -71,11 +71,11 @@ try {
       }
     } finally { await native.close(); }
   });
-  await check('direct and refreshed URL queries retain all four groups and bilingual aliases', async () => {
+  await check('direct and refreshed URL queries retain all four result kinds and bilingual aliases', async () => {
     await goto(page, '/search?q=node');
     assert.equal(await input(page).inputValue(), 'node');
     const english = await hrefs(page);
-    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.getByRole('region', { name: `${kind} 검색 결과`, exact: true }).isVisible());
+    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.locator('.search-result-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);
     for (const href of ['/nodes', '/guides/node-basics', '/academy/05', '/support#faq-9']) assert.ok(english.includes(href), href);
     await page.reload({ waitUntil: 'networkidle' });
     assert.deepEqual(await hrefs(page), english);

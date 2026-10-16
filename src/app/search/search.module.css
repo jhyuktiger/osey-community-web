@@ -9,10 +9,8 @@
 .field button { flex-shrink: 0; }
 .count { margin-bottom: 30px; font-size: 14px; }
 .results { display: grid; gap: 32px; }
-.group > h2 { display: flex; align-items: center; gap: 12px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 18px; letter-spacing: -.03em; }
-.group > h2 > span:last-child { color: var(--muted); font-size: 13px; font-weight: 400; }
-.group > ul { list-style: none; margin: 0; padding: 0; }
-.group li { border-bottom: 1px solid var(--line); }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { border-bottom: 1px solid var(--line); }
 .result { display: flex; align-items: flex-start; gap: 14px; padding: 18px 12px; min-height: 76px; overflow-wrap: anywhere; }
 .result > svg { margin-top: 4px; color: var(--muted); }
 .result > svg:last-child { margin-left: auto; }

@@ -50,7 +50,7 @@ try {
     await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '통합 검색 열기');
     await pressKey(page, 'Meta+k');
     await page.locator('#global-search-input').fill('node');
-    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.getByRole('group', { name: kind, exact: true }).isVisible());
+    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.locator('.global-search-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);
     const english = await page.getByRole('option').evaluateAll(items => items.map(item => item.id));
     await page.locator('#global-search-input').fill('노드');
     assert.deepEqual(await page.getByRole('option').evaluateAll(items => items.map(item => item.id)), english);
