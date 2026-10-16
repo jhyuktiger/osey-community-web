@@ -2,7 +2,7 @@
 
 기존 2026.10.08 HTML 시안을 기반으로 만든 로컬 안내 플랫폼입니다. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. 원본 HTML·기획서·V5 PDF는 수정하지 않고 보존했습니다.
 
-현재 공개 주소(2026-10-16 확인): [홈](https://osey.app), [공유 진입](https://osey.app/share/osey), [OSEY Academy](https://osey.app/academy). Cloudflare 무료 정적 호스팅에서 제공하며 Mac 웹·터널 서비스 3개를 중지한 상태에서도 검증했습니다. 이전 임시 터널 주소는 종료했습니다. [운영·갱신·검증 기록](docs/26-free-static-hosting.md)을 참고하세요.
+현재 공개 주소(2026-10-17 확인): [홈](https://osey.app), [공유 진입](https://osey.app/share/osey), [OSEY Academy](https://osey.app/academy). Cloudflare 무료 정적 호스팅에서 제공하며 Mac 웹·터널 서비스 3개를 중지한 상태에서도 검증했습니다. 이전 임시 터널 주소는 종료했습니다. [jhyuktiger/osey-community-web 비공개 저장소](https://github.com/jhyuktiger/osey-community-web)의 기존 개발 브랜치를 Cloudflare Builds에 연결했으며 `git push`로 자동 검사·빌드·배포합니다. [최신 공개 검증·배포 기록](docs/30-public-release-preparation.md)과 [이전 수동 호스팅 기록](docs/26-free-static-hosting.md)을 참고하세요.
 
 ## 실행
 
@@ -37,7 +37,7 @@ TEST_BASE_URL=http://127.0.0.1:3001 npm run test:static-search
 
 Cloudflare에는 검증된 `out/`의 내용만 업로드합니다. 기존 디자인·학습 저장 키를 유지하며 통합 검색은 브라우저에서 처리합니다. JavaScript를 끄면 검색 대신 주요 페이지 6개와 사용 조건 안내를 제공합니다. 아래 일반 Node 서버 검사 중 서버 검색 전용 검사는 정적 배포의 검증과 구분합니다. 정적 배포 절차와 남은 자동화 진단은 [무료 호스팅 문서](docs/26-free-static-hosting.md)에 기록했습니다.
 
-`build:release`는 단위 검사→타입 검사→정적 빌드를 순서대로 실행하고 실패 시 중단합니다. 공개 주소와 승인된 부분 검색 노출 설정을 함께 고정하며 배포는 실행하지 않습니다. 검증된 `out/`은 `npm run deploy:static -- --dry-run`으로 업로드 없이 검사하고, 인증된 환경에서 `npm run deploy:static`으로 기존 `osey-community-web` 서비스에 배포할 수 있습니다. 서비스명·도메인·정적 자산 설정 변경이나 미리보기용 noindex 빌드는 배포 검증에서 거부합니다. Git 자동 배포 연결은 별도 계정 권한 승인이 필요하며, 준비 상태와 설정은 [공개 콘텐츠·배포 준비](docs/30-public-release-preparation.md)에 구분했습니다.
+`build:release`는 단위 검사→타입 검사→정적 빌드를 순서대로 실행하고 실패 시 중단합니다. 공개 주소와 승인된 부분 검색 노출 설정을 함께 고정하며 배포는 실행하지 않습니다. 검증된 `out/`은 `npm run deploy:static -- --dry-run`으로 업로드 없이 검사하고, 인증된 환경에서 `npm run deploy:static`으로 기존 `osey-community-web` 서비스에 배포할 수 있습니다. 서비스명·도메인·정적 자산 설정 변경이나 미리보기용 noindex 빌드는 배포 검증에서 거부합니다. Git 자동 배포는 연결·첫 공개 검증을 마쳤으며, 설정·토큰 범위와 갱신 시점은 [공개 콘텐츠·배포 기록](docs/30-public-release-preparation.md)에 구분했습니다.
 
 검증:
 
@@ -139,7 +139,7 @@ Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이
 29. [상단 안내 띠 제거·사이트 아이콘](docs/29-header-and-site-icons.md)
 30. [공개 콘텐츠·부분 검색 노출·Git 배포 준비](docs/30-public-release-preparation.md)
 
-일반 Node 호스팅용 소스 패키지는 기존 `npm run package:deploy`로 만들 수 있습니다. 현재 운영 중인 Cloudflare 정적 호스팅 갱신에는 `build:static`과 검증된 `out/` 업로드를 사용합니다. 소스 패키지 전체를 정적 자산으로 업로드하지 않습니다.
+일반 Node 호스팅용 소스 패키지는 기존 `npm run package:deploy`로 만들 수 있습니다. 현재 운영 중인 Cloudflare 정적 호스팅 갱신은 기존 개발 브랜치를 push하면 `build:release`→`deploy:static`으로 자동 실행합니다. 수동 복구에는 검증된 `out/`만 사용하며 소스 패키지 전체를 정적 자산으로 업로드하지 않습니다.
 
 ## 파일 구조
 

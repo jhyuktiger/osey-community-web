@@ -77,4 +77,14 @@ SITE_URL이 누락된 실제 정적 빌드에서 검색 허용 예외를 재현�
 
 [검증 집계](../screenshots/public-release/local-results.json), [PC 홈](../screenshots/public-release/home-desktop.png), [모바일 홈](../screenshots/public-release/home-mobile.png), [모바일 문의](../screenshots/public-release/support-mobile.png), [PC Academy](../screenshots/public-release/academy-desktop.png).
 
-현재 공개 배포는 이전 `05efd062`이며 이번 콘텐츠·SEO 변경은 아직 공개 전이다. Git 연결을 저장했으며 이 기록을 push해 시작하는 첫 자동 빌드·배포와 공개 검증 결과는 완료 후 추가한다.
+## 첫 자동 배포와 공개 검증 완료
+
+2026-10-17, 설정 기록 커밋 `fc7c34a`를 개발 브랜치에 push해 첫 자동 빌드 `443a70b6-8d0a-49cb-94af-8145a6121288`를 시작했다. Cloudflare가 Node24.14.0·npm10.9.2를 선택하고 명시한 npm ci·검증 릴리스·배포 명령을 실행했다. 약1분20초 후 새 버전 **`221227ae`가 Ready·트래픽100%**로 적용됐다. 이전 수동 배포 `05efd062`는 롤백 가능한 이전 버전으로 남아 있다. 새 과금·서버·데이터베이스를 추가하지 않았다.
+
+실제 `https://osey.app`에서 HTTP·자산·보안 헤더·공개8개 정책 검사7/7, Chrome 핵심 기능·PC/모바일·자동 접근성10/10, WebKit27.2 핵심10/10·정적 검색7/7, 공유 메타데이터·승인 이미지7/7을 통과했다. 두 브라우저 런타임 오류0이다. 승인된 공식 홈·채널·메일 링크3개, `www.osey.app` 홈·깊은 경로의 HTTPS·대표 주소 설정2개도 통과했다.
+
+공유 검사는 크롤러 HTML·공개 이미지 응답과 승인 원본 바이트 일치를 확인한 결과다. 실제 카카오톡 앱의 캐시 갱신이나 실물 iPhone Safari 검사를 다시 수행했다고 표현하지 않는다. 검색 허용 설정이 적용됐지만 Google·네이버의 실제 색인 완료·순위는 보장하지 않는다.
+
+[공개 검증 집계](../screenshots/public-release/live/results.json), [공개 PC 홈](../screenshots/public-release/live/home-desktop.png), [공개 모바일 홈](../screenshots/public-release/live/home-mobile.png), [공개 모바일 Academy](../screenshots/public-release/live/academy-mobile.png).
+
+이후 갱신은 같은 개발 브랜치의 검증된 변경을 `git push`하면 Cloudflare가 자동 실행한다. 파일 업로드용 브라우저 확장 권한을 다시 켤 필요가 없다. 로컬 미리보기와 Mac 전원은 공개 호스팅의 실행 조건이 아니다. 이번 실제 배포 뒤 소스 동작을 바꾸지 않은 운영 기록·화면 커밋도 같은 자동 빌드를 사용한다. 문서·화면만 바뀐 기록 커밋에서는 브라우저 기능 검사를 중복 실행하지 않으며 CI의 단위·타입·정적 빌드 검증은 유지한다.

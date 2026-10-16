@@ -1,0 +1,77 @@
+{
+  "base": "https://osey.app",
+  "source": "fc7c34a5b9deb24f14fc170205072690c5f76a5e",
+  "deployment": "221227ae",
+  "buildId": "443a70b6-8d0a-49cb-94af-8145a6121288",
+  "deploymentStatus": "Ready;100%traffic;80seconds",
+  "checks": [
+    {
+      "name": "Chrome core",
+      "total": 10,
+      "passed": 10,
+      "runtimeErrors": []
+    },
+    {
+      "name": "WebKit core",
+      "total": 10,
+      "passed": 10,
+      "runtimeErrors": []
+    },
+    {
+      "name": "WebKit static search",
+      "total": 7,
+      "passed": 7,
+      "runtimeErrors": []
+    }
+  ],
+  "http": {
+    "passed": 7,
+    "total": 7
+  },
+  "sharePreview": {
+    "passed": 7,
+    "total": 7
+  },
+  "approvedLinksAndWww": [
+    {
+      "route": "/start",
+      "href": "https://www.odyssey.site/",
+      "status": "PASS"
+    },
+    {
+      "route": "/academy",
+      "href": "https://www.youtube.com/@Osey-j7t",
+      "status": "PASS"
+    },
+    {
+      "route": "/support",
+      "href": "mailto:0sey7ya@gmail.com",
+      "status": "PASS"
+    },
+    {
+      "origin": "https://www.osey.app",
+      "route": "/",
+      "canonical": "https://osey.app",
+      "status": "PASS"
+    },
+    {
+      "origin": "https://www.osey.app",
+      "route": "/guides/project-overview",
+      "canonical": "https://osey.app/guides/project-overview",
+      "status": "PASS"
+    }
+  ],
+  "indexablePages": 8,
+  "approvedImages": "Byte-identical original portrait and Academy/share JPEG",
+  "token": {
+    "permissions": [
+      "Workers Scripts:Edit",
+      "Workers Builds Configuration:Edit"
+    ],
+    "accountScope": "existingCloudflareaccountOnly; otherWorkersInThisAccountAlsoEditable; approvedByUser",
+    "expiresAtKST": "2027-10-17 00:00",
+    "localSecretFileRemoved": true
+  },
+  "realIPhoneSafari": "Not tested",
+  "kakaoApp": "Actual messenger cache not re-tested; crawler metadata/image HTTP checks passed"
+}
