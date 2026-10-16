@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { indexingMetadata } from '@/lib/indexing-policy';
 import Link from 'next/link';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { PageIntro, ExternalResource, GuideLink } from '@/components/ui';
 import { participation } from '@/data/content';
-export const metadata: Metadata = { title: '처음 시작하는 이용자 가이드' };
+export const metadata: Metadata = { ...indexingMetadata('/start'), title: '처음 시작하는 이용자 가이드' };
 export default function Start(){
   const steps=[
     {title:'먼저 프로젝트를 이해해요',text:'ODYSSEY·OSEY의 역할과 BOT Chain·CaryPact의 관계를 읽어보세요.',href:'/about',label:'프로젝트 소개'},

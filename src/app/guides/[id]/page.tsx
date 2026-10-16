@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { indexingMetadata } from '@/lib/indexing-policy';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Info } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';
@@ -16,7 +17,7 @@ export function generateStaticParams() { return guides.map(guide => ({ id: guide
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const guide = guides.find(item => item.id === id);
-  return guide ? { title: guide.title, description: guide.desc, openGraph: { ...sharedOpenGraph, title: guide.title, description: guide.desc, type: 'article' } } : { title: '가이드를 찾을 수 없어요' };
+  return guide ? { ...indexingMetadata(`/guides/${id}`), title: guide.title, description: guide.desc, openGraph: { ...sharedOpenGraph, title: guide.title, description: guide.desc, type: 'article' } } : { title: '가이드를 찾을 수 없어요' };
 }
 
 export default async function GuidePage({ params }: Props) {

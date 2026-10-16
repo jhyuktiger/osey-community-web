@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 
 const output = path.resolve('out');
 const files = [];
@@ -23,7 +24,7 @@ async function inspect(directory) {
 }
 await inspect(output);
 assert.ok(files.length > 40 && files.length <= 20000);
-for (const file of ['index.html', '404.html', 'search.html', 'academy.html', 'academy/01.html', 'academy/08.html', 'guides/node-basics.html', 'robots.txt', '_headers', 'academy/01.txt', 'academy/01/__next._tree.txt']) assert.ok(files.some(entry => entry.file === file), `Missing static route/payload: ${file}`);
+for (const file of ['index.html', '404.html', 'search.html', 'academy.html', 'academy/01.html', 'academy/08.html', 'guides/node-basics.html', 'robots.txt', 'sitemap.xml', '_headers', 'academy/01.txt', 'academy/01/__next._tree.txt']) assert.ok(files.some(entry => entry.file === file), `Missing static route/payload: ${file}`);
 const config = JSON.parse(await fs.readFile('wrangler.jsonc', 'utf8'));
 assert.equal(config.main, undefined);
 assert.equal(config.bindings, undefined);
@@ -38,6 +39,18 @@ const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 assert.doesNotMatch(html, /\/_next\/image\?/);
 assert.match(html, /brand\/static\/osey-white-shirt-front-/);
 assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
+const approved = indexablePaths(process.env.SITE_URL || PRIMARY_SITE_URL, process.env.SITE_INDEXING);
+for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
+  const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
+  const page = await fs.readFile(path.join(output, entry.file), 'utf8');
+  const expectedRobots = approved.includes(route) ? 'index, follow' : 'noindex, nofollow';
+  assert.ok(page.includes(`<meta name="robots" content="${expectedRobots}"`), `Indexing metadata: ${route}`);
+  if (approved.includes(route)) {
+    const canonical = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    assert.ok(canonical, `Canonical: ${route}`);
+    assert.equal(new URL(canonical).href, new URL(route, PRIMARY_SITE_URL).href, `Canonical: ${route}`);
+  }
+}
 await fs.mkdir('test-results/free-static', { recursive: true });
 await fs.writeFile('test-results/free-static/export-manifest.json', JSON.stringify({ checkedAt: new Date().toISOString(), files: files.length, bytes: files.reduce((total, entry) => total + entry.bytes, 0), largest: files.toSorted((a, b) => b.bytes - a.bytes).slice(0, 5), staticOnly: true, entries: files }, null, 2) + '\n');
 console.log(`PASS static export: ${files.length} public files, no server script, limits/route payloads/original images verified.`);

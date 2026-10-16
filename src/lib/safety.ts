@@ -7,8 +7,8 @@ export function safeExternalUrl(raw: string): string | null {
     // Public read-only pages only. No invitation parameters or service transactions.
     if (url.hostname === 't.me' && url.pathname !== '/s/CaryPactGlobal') return null;
     if (url.hostname === 'apps.apple.com' && !url.pathname.endsWith('/bo-wallet/id6760277225')) return null;
-    if (url.hostname === 'www.odyssey.site' && url.pathname !== '/') return null;
-    if (url.hostname === 'www.youtube.com' && url.pathname !== '/@Osey-j7t') return null;
+    if (url.hostname === 'www.odyssey.site' && (url.pathname !== '/' || url.hash)) return null;
+    if (url.hostname === 'www.youtube.com' && (url.pathname !== '/@Osey-j7t' || url.hash)) return null;
     return url.href;
   } catch { return null; }
 }

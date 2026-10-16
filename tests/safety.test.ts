@@ -17,6 +17,7 @@ test('guide search indexes only displayed words, never hidden JSON schema keys',
   for (const query of ['text', 'title', 'rows', 'headers', 'caption', 'bullets']) assert.equal(matchesQuery(text, query), false, query);
 });
 test('approved OSEY channel and ODYSSEY home allow only the exact read-only destinations', () => {
+  for (const url of ['https://www.odyssey.site/#/staking', 'https://www.youtube.com/@Osey-j7t#other']) assert.equal(safeExternalUrl(url), null, url);
   for (const url of ['https://www.youtube.com/@Osey-j7t', 'https://www.odyssey.site/']) assert.equal(safeExternalUrl(url), url);
   for (const url of ['https://www.youtube.com/@SomeoneElse', 'https://www.youtube.com/watch?v=AbCdef123_-', 'https://www.youtube.com/@Osey-j7t?ref=someone', 'https://www.odyssey.site/signup', 'https://www.odyssey.site/?ref=someone', 'https://www.odyssey.site.evil.test/', 'https://user@www.odyssey.site/', 'http://www.odyssey.site/']) assert.equal(safeExternalUrl(url), null, url);
 });

@@ -3,9 +3,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
+import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const site = new URL(process.env.TEST_SITE_URL || base);
+const approvedIndexPaths = indexablePaths(PRIMARY_SITE_URL, process.env.TEST_SITE_INDEXING || 'disabled');
 const imagePath = '/brand/osey-academy-ivory-v2.jpg';
 const expectedImage = new URL(imagePath, site).href;
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/share-preview');
@@ -21,7 +23,7 @@ async function decoded(image) {
   await image.evaluate(async element => { await element.decode(); if (!element.naturalWidth) throw new Error('Image has no decoded pixels'); });
 }
 try {
-  await check('social bots can fetch the fresh share entry while general crawling stays restricted', async () => {
+  await check('social bots retain access while general crawling follows the selected indexing mode', async () => {
     const context = await browser.newContext({ userAgent: 'facebookexternalhit/1.1; kakaotalk-scrap/1.0' });
     try {
       const response = await context.request.get(`${base}/robots.txt`);
@@ -33,7 +35,8 @@ try {
         assert.ok(matches.length, `${bot} needs an explicit social preview allow group`);
         assert.ok(matches.every(group => group.some(line => /^allow:\s*\/$/i.test(line)) && !group.some(line => /^disallow:\s*\/$/i.test(line))));
       }
-      assert.ok(groups.some(group => agents(group).includes('*') && group.some(line => /^disallow:\s*\/$/i.test(line))), 'Search crawling remains restricted');
+      const directive = approvedIndexPaths.length ? /^allow:\s*\/$/i : /^disallow:\s*\/$/i;
+      assert.ok(groups.some(group => agents(group).includes('*') && group.some(line => directive.test(line))), 'General crawling follows the approved indexing mode');
       const entry = await context.request.get(`${base}/share/osey`);
       assert.equal(entry.status(), 200);
       assert.equal(new URL(entry.url()).pathname, '/share/osey', 'Fresh entry must not redirect to an old cached URL');
@@ -63,7 +66,7 @@ try {
           assert.equal(await value('og:description'), description);
           assert.equal(await page.locator('head meta[name="twitter:image"]').getAttribute('content'), expectedImage);
           assert.equal(await page.locator('head meta[name="twitter:card"]').getAttribute('content'), 'summary');
-          assert.equal(await page.locator('head meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
+          assert.equal(await page.locator('head meta[name="robots"]').getAttribute('content'), approvedIndexPaths.includes(route) ? 'index, follow' : 'noindex, nofollow');
         }
       } finally { await context.close(); }
     }

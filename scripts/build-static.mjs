@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import sharp from 'sharp';
 import { prepareDeployment } from './package-deployment.ts';
+import { indexingMetadata, isPublicIndexingEnabled } from '../src/lib/indexing-policy.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = path.join(root, 'public/brand/osey-white-shirt-front.webp');
@@ -32,4 +33,21 @@ await fs.rm(pending, { recursive: true, force: true });
 await fs.cp(path.join(directory, 'out'), pending, { recursive: true });
 await fs.rm(path.join(root, 'out'), { recursive: true, force: true });
 await fs.rename(pending, path.join(root, 'out'));
+const siteUrl = process.env.SITE_URL || 'https://osey.app';
+if (isPublicIndexingEnabled(siteUrl, process.env.SITE_INDEXING)) {
+  const headerFile = path.join(root, 'out/_headers');
+  let headers = await fs.readFile(headerFile, 'utf8');
+  const blocked = '  X-Robots-Tag: noindex, nofollow\n';
+  if (!headers.includes(blocked)) throw new Error('Expected the default preview indexing header before preparing public routes');
+  // A global noindex would override page-level permission. Use exact route rules
+  // so approved informational pages and excluded pages have consistent headers.
+  headers = headers.replace(blocked, '');
+  for (const file of (await fs.readdir(path.join(root, 'out'), { recursive: true })).filter(file => file.endsWith('.html')).sort()) {
+    const route = file === 'index.html' ? '/' : '/' + file.slice(0, -5).split(path.sep).join('/');
+    const allowed = indexingMetadata(route, siteUrl, process.env.SITE_INDEXING).robots.index;
+    headers += `\n${route}\n  X-Robots-Tag: ${allowed ? 'index, follow' : 'noindex, nofollow'}\n`;
+  }
+  headers += '\n/sources/*\n  X-Robots-Tag: noindex, nofollow\n\n/brand/*\n  X-Robots-Tag: noindex, nofollow\n\n/*.txt\n  X-Robots-Tag: noindex, nofollow\n';
+  await fs.writeFile(headerFile, headers);
+}
 console.log('Static assets ready in out/. The legacy .next build was not changed.');

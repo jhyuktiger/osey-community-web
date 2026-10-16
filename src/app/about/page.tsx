@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { indexingMetadata } from '@/lib/indexing-policy';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PageIntro, GuideLink, SourceNote, ExternalResource, ButtonLink } from '@/components/ui';
-export const metadata: Metadata = { title: 'ODYSSEY 프로젝트 소개' };
+export const metadata: Metadata = { ...indexingMetadata('/about'), title: 'ODYSSEY 프로젝트 소개' };
 export default function About() {
   return <div className="container"><PageIntro eyebrow="ABOUT ODYSSEY" title="기술과 사람 서비스를 연결하는 여정" description="ODYSSEY는 사용자·교육·커뮤니티와 AI 서비스를 연결하는 플랫폼을 목표로 합니다. 그 배경과 사업 구상을 함께 살펴보세요." /><section className="about-overview section"><p className="large-statement">ODYSSEY는 플랫폼<br /><span>OSEY는 여러분의 가이드</span></p><div><p>ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.</p><p>브랜드의 역할을 구분하고, 이미 공개된 기반과 발표자료에 제시된 계획을 함께 확인합니다.</p><ButtonLink href="/academy" secondary>오세이와 프로젝트 이해하기</ButtonLink></div></section><section className="section"><div className="section-heading"><div><p className="eyebrow">ECOSYSTEM</p><h2>생태계를 읽는 세 가지 이름</h2></div><span className="quiet-label">공개 자료와 사업 구상 구분</span></div><div className="about-ecosystem">{[
       ['botchain','BOT Chain','관련 블록체인 인프라','EVM 호환 네트워크와 개발 문서를 공개합니다. AI 서비스와 분산 컴퓨팅 생태계의 기반으로 소개됩니다.','공개 문서 확인'],

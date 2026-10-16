@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { indexingMetadata } from '@/lib/indexing-policy';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, BookOpen, Layers, Play, Compass } from 'lucide-react';
@@ -7,6 +9,7 @@ import { OseyFeatureImage } from '@/components/osey-feature-image';
 import { HomeJourney, HomeJourneyWord } from '@/components/home-journey';
 import { HomeRecentLearning } from '@/components/home-recent-learning';
 import styles from './page.module.css';
+export const metadata: Metadata = indexingMetadata('/');
 export default function Home() {
   return <div className="home-page">
     <div className="container"><section className="home-hero" aria-labelledby="home-title"><div className="hero-copy"><p className="eyebrow"><span className="eyebrow-dot" /> A COMMUNITY FOR YOUR NEXT CHAPTER</p><h1 id="home-title">이해에서 시작되는<br />새로운 <HomeJourneyWord /></h1><p className="hero-lead">ODYSSEY의 프로젝트와 참여 방법을 알아가는 곳.<br className="desktop-break" /> 오세이의 설명과 함께, 한 단계씩 시작하세요.</p><div className="hero-actions"><ButtonLink href="/start">처음 시작하기</ButtonLink><Link className="text-link" href="/about">ODYSSEY 알아보기<ArrowUpRight size={18} aria-hidden="true" /></Link></div><HomeSearch /><HomeJourney /><HomeRecentLearning /></div>

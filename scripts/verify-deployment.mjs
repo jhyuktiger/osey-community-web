@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const staticSite = process.env.TEST_STATIC_EXPORT === '1';
+const approvedIndexPaths = indexablePaths(PRIMARY_SITE_URL, process.env.TEST_SITE_INDEXING || 'disabled');
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/deployment');
 const results = [];
 async function request(route) {
@@ -22,14 +24,17 @@ async function check(name, run) {
   catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
 }
 
-await check('primary routes serve HTML with preview noindex and security headers', async () => {
+await check('primary routes serve HTML with the selected indexing policy and security headers', async () => {
   for (const route of ['/', '/about', '/start', '/academy', '/academy/01', '/academy/08', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/dashboard', '/search?q=node']) {
     const response = await request(route);
     assert.equal(response.status, 200, route);
     assert.match(response.headers.get('content-type'), /text\/html/);
     securityHeaders(response);
     const html = await response.text();
-    assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+    const indexed = approvedIndexPaths.includes(new URL(route, base).pathname);
+    const expectedRobots = indexed ? 'index, follow' : 'noindex, nofollow';
+    assert.ok(html.includes(`<meta name="robots" content="${expectedRobots}"`), route);
+    if (staticSite) assert.equal(response.headers.get('x-robots-tag'), expectedRobots, route);
     assert.match(html, /<h1(?:\s|>)/);
   }
 });
@@ -92,10 +97,28 @@ await check('unknown detail pages and private project paths return 404', async (
     assert.equal((await request(route)).status, 404, route);
   }
 });
-await check('robots keeps the unapproved preview out of search indexing', async () => {
+await check('robots and sitemap match the approved public scope or the private preview mode', async () => {
   const response = await request('/robots.txt');
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /User-Agent: \*\s+Disallow: \//i);
+  const robots = await response.text();
+  if (approvedIndexPaths.length) {
+    assert.match(robots, /User-Agent: \*\s+Allow: \/\s/i);
+    assert.ok(robots.includes(`Sitemap: ${PRIMARY_SITE_URL}/sitemap.xml`));
+  } else assert.match(robots, /User-Agent: \*\s+Disallow: \//i);
+  const sitemap = await request('/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type'), /xml/);
+  const locations = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(locations, approvedIndexPaths.map(route => `${PRIMARY_SITE_URL}${route}`));
+  for (const route of approvedIndexPaths) {
+    const page = await request(route);
+    const html = await page.text();
+    assert.ok(html.includes('<meta name="robots" content="index, follow"'), route);
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    assert.ok(canonical, route);
+    assert.equal(new URL(canonical).href, new URL(route, PRIMARY_SITE_URL).href, route);
+    if (staticSite) assert.equal(page.headers.get('x-robots-tag'), 'index, follow', route);
+  }
 });
 await fs.mkdir(output, { recursive: true });
 await fs.writeFile(path.join(output, 'deployment-results.json'), JSON.stringify({ base, staticSite, checkedAt: new Date().toISOString(), results }, null, 2));
