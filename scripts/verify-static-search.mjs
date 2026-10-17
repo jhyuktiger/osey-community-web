@@ -64,7 +64,7 @@ try {
     try {
       for (const route of ['/search', '/search?q=node', '/search?q=no-match-zzzz']) {
         await goto(target, route);
-        assert.equal(await links(target).count(), 6, 'static HTML must retain one six-link starter catalog for every query');
+        assert.equal(await links(target).count(), 7, 'static HTML must retain one seven-link starter catalog for every query');
         assert.equal(await input(target).inputValue(), '', 'static HTML cannot claim that a URL query has been applied');
         assert.ok(await target.getByText('검색은 JavaScript가 켜진 브라우저에서 사용할 수 있어요. 아래 주요 페이지에서 원하는 내용을 살펴보세요.', { exact: true }).isVisible());
         assert.deepEqual(await target.locator('[id]').evaluateAll(items => items.map(item => item.id).filter((id, i, all) => all.indexOf(id) !== i)), []);
@@ -85,7 +85,7 @@ try {
   });
   await check('native GET form, edited reset, back and forward keep query and results in sync', async () => {
     await goto(page, '/search');
-    assert.equal(await links(page).count(), 6);
+    assert.equal(await links(page).count(), 7);
     await input(page).fill('오디세이의 출발점');
     await page.getByRole('button', { name: '검색', exact: true }).click();
     await page.waitForURL(url => url.pathname.replace(/\/$/, '') === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
@@ -106,7 +106,7 @@ try {
     await page.waitForURL(url => url.pathname.replace(/\/$/, '') === '/search' && !url.search);
     await page.waitForFunction(() => document.querySelector('#search-page-query')?.value === '');
     assert.equal(await input(page).inputValue(), '');
-    assert.equal(await links(page).count(), 6);
+    assert.equal(await links(page).count(), 7);
   });
   await check('URL input remains bounded and escaped and repeated q keeps original empty-query behavior', async () => {
     const unsafe = '<img src=x onerror=alert(1)>';
@@ -118,9 +118,9 @@ try {
     assert.equal(await input(page).getAttribute('maxlength'), '160');
     await goto(page, '/search?q=node&q=staking');
     assert.equal(await input(page).inputValue(), '');
-    assert.equal(await links(page).count(), 6);
+    assert.equal(await links(page).count(), 7);
     await goto(page, '/search?q=%20%20');
-    assert.equal(await links(page).count(), 6);
+    assert.equal(await links(page).count(), 7);
     assert.ok(await page.getByRole('status').filter({ hasText: '처음이라면, 여기서 시작하세요.' }).isVisible());
   });
   await check('FAQ result navigation opens the real answer and keyboard focus', async () => {

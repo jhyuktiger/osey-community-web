@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { NodesPanel } from '@/components/nodes-panel';
 import { NodePolicyNotice } from '@/components/node-policy-notice';
 import { TermHelp } from '@/components/term-help';
-import { PageIntro, SourceNote, GuideLink, ButtonLink, PendingAction } from '@/components/ui';
+import { PageIntro, SourceNote, GuideLink, ButtonLink } from '@/components/ui';
 import '@/components/participation.css';
 import { NodesHashFocus } from './nodes-hash-focus';
 import styles from './nodes.module.css';
@@ -46,7 +46,7 @@ export default function NodesPage() {
 
     <section className="section participation-next" aria-labelledby="node-next-title">
       <div><h2 id="node-next-title">참여 전에 안내를 더 읽어보세요</h2><p>노드와 VIP 기준은 별도로 확인하고, 구매 전후에 필요한 항목을 정리해 두세요.</p><div className="participation-guide-links"><GuideLink id="node-conditions" /><GuideLink id="vip-rewards" /></div></div>
-      <PendingAction label="공식 노드 서비스 연결 준비 중" description="운영 주체와 최신 주소를 확인한 뒤 연결합니다. 현재 화면은 노드 조건을 읽고 비교하는 안내입니다." />
+      <div className="participation-official-action"><p>이 사이트에서는 노드 구매를 진행하지 않습니다</p><ButtonLink href="/support#official-links" secondary>공식 사이트·자료 확인</ButtonLink></div>
     </section>
   </div>;
 }

@@ -41,7 +41,7 @@ try {
     await page.getByRole('button', { name: '통합 검색 열기', exact: true }).focus();
     await pressKey(page, 'Control+k');
     await page.waitForFunction(() => document.activeElement?.id === 'global-search-input');
-    assert.equal(await page.getByRole('option').count(), 6);
+    assert.equal(await page.getByRole('option').count(), 7);
     for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
       await pressKey(page, key);
       assert.ok(await page.evaluate(() => document.querySelector('dialog').contains(document.activeElement)));
@@ -58,7 +58,7 @@ try {
     assert.equal(await page.getByRole('option').count(), 0);
     assert.ok(await page.getByText('일치하는 내용을 찾지 못했어요.', { exact: true }).isVisible());
     await page.getByRole('button', { name: '통합 검색어 지우기', exact: true }).click();
-    assert.equal(await page.getByRole('option').count(), 6);
+    assert.equal(await page.getByRole('option').count(), 7);
     await page.locator('#global-search-input').fill('노드 알아보기');
     assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), 'search-result-page-nodes');
     await pressKey(page, 'Enter'); await page.waitForURL(`${base}/nodes`);

@@ -82,14 +82,14 @@ try {
   });
   await check('empty and unmatched home queries keep useful states and reusable keyboard dismissal', async () => {
     await submitHome(''); await dialogReady();
-    assert.equal(await page.getByRole('option').count(), 6);
-    assert.equal(await page.locator('.global-search-kind').filter({ hasText: /^페이지$/ }).count(), 6);
+    assert.equal(await page.getByRole('option').count(), 7);
+    assert.equal(await page.locator('.global-search-kind').filter({ hasText: /^페이지$/ }).count(), 7);
     await pressKey(page, 'Escape');
     await submitHome('no-match-zzzz'); await dialogReady();
     assert.equal(await page.getByRole('option').count(), 0);
     assert.ok(await page.getByText('일치하는 내용을 찾지 못했어요.', { exact: true }).isVisible());
     await page.getByRole('button', { name: '통합 검색어 지우기', exact: true }).click();
-    assert.equal(await page.getByRole('option').count(), 6);
+    assert.equal(await page.getByRole('option').count(), 7);
     await pressKey(page, 'Escape');
     await page.waitForFunction(() => document.activeElement?.id === 'home-search');
     assert.equal(await page.locator('#home-search').inputValue(), 'no-match-zzzz');
@@ -176,9 +176,9 @@ try {
     await page.waitForURL(`${base}/search`);
     // History changes before the input effect and result tree reflect the reset query.
     await page.waitForFunction(() => document.querySelector('#search-page-query')?.value === '' &&
-      document.querySelectorAll('main .search-page-result').length === 6);
+      document.querySelectorAll('main .search-page-result').length === 7);
     assert.equal(await page.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), '');
-    assert.equal(await page.locator('main .search-page-result').count(), 6);
+    assert.equal(await page.locator('main .search-page-result').count(), 7);
   });
   await check('home and full search retain responsive layout and accessible light/dark controls', async () => {
     for (const theme of ['light', 'dark']) {

@@ -123,11 +123,11 @@ try {
       await page.locator('#global-search-input').fill(query);
       const destination = page.locator('#global-search-results a[href="/support"]');
       assert.equal(await destination.count(), 1, query);
-      assert.equal(await destination.locator('strong').innerText(), '도움말·자료');
+      assert.equal(await destination.locator('strong').innerText(), '도움말·문의');
     }
     await pressKey(page, 'Escape');
     await goto(`/search?q=${encodeURIComponent('커뮤니티')}`);
-    assert.ok(await page.locator('main a[href="/support"]').getByText('도움말·자료', { exact: true }).isVisible());
+    assert.ok(await page.locator('main a[href="/support"]').getByText('도움말·문의', { exact: true }).isVisible());
   });
   await check('mobile current state supports dark mode keyboard focus and accessible navigation', async () => {
     await open('/academy/04');

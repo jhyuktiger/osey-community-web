@@ -178,7 +178,7 @@ try {
     await openSearch(page, 'no-match-zzzz');
     assert.equal(await page.getByRole('option').count(), 0);
     await page.getByRole('button', { name: '통합 검색어 지우기', exact: true }).tap();
-    assert.equal(await page.getByRole('option').count(), 6);
+    assert.equal(await page.getByRole('option').count(), 7);
     await focused(page, '#global-search-input');
     await page.getByRole('button', { name: '통합 검색 닫기', exact: true }).tap();
     await searchClosed(page);

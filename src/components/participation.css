@@ -65,9 +65,9 @@
 .participation-preparation > .source-note { margin-top: 32px; }
 .participation-next { display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px; padding-top: 40px; border-top: 2px solid var(--ink); }
 .participation-guide-links { display: grid; gap: 4px; }
-.participation-next .pending-action { align-self: center; min-width: 0; }
-.participation-next .pending-action .button { width: 100%; white-space: normal; text-align: center; }
-.participation-next .pending-action p { font-size: 15px; line-height: 1.85; }
+.participation-official-action { align-self: center; min-width: 0; }
+.participation-official-action .button { width: 100%; white-space: normal; text-align: center; }
+.participation-official-action p { margin: 0 0 16px; font-size: 15px; line-height: 1.85; }
 .staking-periods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; min-width: 0; border: 0; margin: 0; padding: 0; }
 .staking-period { position: relative; min-width: 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; }
 .staking-period:hover { border-color: var(--blue); }

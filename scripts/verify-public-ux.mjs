@@ -51,8 +51,9 @@ try {
       const ranked = await hrefs(options);
       assert.equal(ranked.length, 24);
       assert.ok(await page.getByRole('status').filter({ hasText: '관련도 높은 상위 24개 결과' }).isVisible());
-      assert.equal(ranked[0], '/guides/reading-sources', 'the best title match must precede type groups');
-      assert.match(ranked[1], /^\/support#faq-/u, 'FAQ title match comes next');
+      assert.equal(ranked[0], '/guides', 'the library title match appears before related content');
+      assert.equal(ranked[1], '/guides/reading-sources', 'the related guide remains a top title match');
+      assert.match(ranked[2], /^\/support#faq-/u, 'FAQ title match follows library and guide');
       assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), await options.first().getAttribute('id'));
       assert.match(await options.first().innerText(), /가이드/u);
       await pressKey(page, 'ArrowDown');
@@ -66,8 +67,8 @@ try {
       assert.deepEqual(await hrefs(page.locator('main .search-page-result')), ranked);
       assert.ok(await page.getByRole('status').filter({ hasText: '관련도 높은 상위 24개 결과' }).isVisible());
       await openSearch(page, '자료');
-      await pressKey(page, 'ArrowDown'); await pressKey(page, 'Enter');
-      await page.waitForURL(base + ranked[1]);
+      await pressKey(page, 'ArrowDown'); await pressKey(page, 'ArrowDown'); await pressKey(page, 'Enter');
+      await page.waitForURL(base + ranked[2]);
       await page.waitForFunction(() => document.activeElement === document.querySelector(`${location.hash} summary`));
     });
     await check(`${width}: official card targets visible focused links and supports inquiry/back`, async () => {
@@ -108,11 +109,11 @@ try {
     });
     await check(`${width}: empty, clear, aliases, FAQ focus and saved learning remain usable`, async () => {
       await goto(page, '/'); await openSearch(page);
-      assert.equal(await page.getByRole('option').count(), 6);
+      assert.equal(await page.getByRole('option').count(), 7);
       await page.locator('#global-search-input').fill('no-match-zzzz');
       assert.equal(await page.getByRole('option').count(), 0);
       await page.getByRole('button', { name: '통합 검색어 지우기', exact: true }).click();
-      assert.equal(await page.getByRole('option').count(), 6);
+      assert.equal(await page.getByRole('option').count(), 7);
       await page.locator('#global-search-input').fill('node');
       const english = await hrefs(page.getByRole('option'));
       await page.locator('#global-search-input').fill('노드');

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { StakingPanel } from '@/components/staking-panel';
-import { PageIntro, SourceNote, GuideLink, PendingAction } from '@/components/ui';
+import { PageIntro, SourceNote, GuideLink, ButtonLink } from '@/components/ui';
 import '@/components/participation.css';
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ export default function StakingPage() {
 
     <section className="section participation-next" aria-labelledby="staking-withdraw-title">
       <div><p className="eyebrow">만기와 출금</p><h2 id="staking-withdraw-title">수수료의 적용 대상을 확인하세요</h2><p>자료의 스왑 수수료와 스테이킹 해제·출금 비용은 별도 항목입니다. 현재 출금 비용과 절차는 최신 운영 정책에서 확인해야 합니다.</p><div className="participation-guide-links"><GuideLink id="rewards-and-withdrawals" /><GuideLink id="return-pool" /><GuideLink id="staking-terms" /></div></div>
-      <PendingAction label="공식 스테이킹 서비스 연결 준비 중" description="지원 자산, 적용 정책과 공식 주소가 확인되면 연결합니다. 현재 화면에서는 지갑 연결이나 예치·출금을 진행하지 않습니다." />
+      <div className="participation-official-action"><p>이 사이트에서는 지갑 연결이나 예치·출금을 진행하지 않습니다</p><ButtonLink href="/support#official-links" secondary>공식 사이트·자료 확인</ButtonLink></div>
     </section>
   </div>;
 }

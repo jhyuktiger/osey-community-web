@@ -12,12 +12,20 @@
 .composer .fields input,
 .composer .fields select,
 .composer .fields textarea { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 5px; padding: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.8; margin: 0 0 24px; }
-.composer .fields textarea { min-height: 330px; resize: vertical; }
+.composer .fields textarea { min-height: 190px; resize: vertical; }
 /* WebKit's native menu ignores min-height; retain its arrow with an explicit height. */
 .composer .fields select { height: 3.5rem; }
 .composer .fields :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .composer .fields [aria-invalid="true"] { border-color: var(--blue); margin-bottom: 8px; }
 .error { color: var(--ink); font-size: .85rem; font-weight: 650; line-height: 1.7; margin: 0 0 24px; }
+.situation { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.situation summary { min-height: 48px; cursor: pointer; padding-block: 12px; font-size: .9rem; font-weight: 650; }
+.situation summary:hover { color: var(--blue); }
+.situation summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.situation[open] summary { margin-bottom: 12px; }
+.situation .situationHint { font-size: .85rem; color: var(--muted); line-height: 1.8; margin: -2px 0 12px; }
+.composer .fields .situation textarea { min-height: 140px; margin-bottom: 16px; }
+.privacy { font-size: .8rem; color: var(--muted); line-height: 1.8; margin: 0 0 16px; }
 .optional { color: var(--muted); font-weight: 400; }
 .actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
 .actions :global(.button) { min-height: 48px; white-space: normal; text-align: center; line-height: 1.65; padding: 14px 16px; }

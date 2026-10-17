@@ -27,7 +27,11 @@ test('visible titles rank first and hidden metadata/schema keys are not searchab
 });
 
 test('blank queries offer local pages and FAQ destinations remain stable under filtering', () => {
-  assert.ok(searchContent(index, '').every(item => item.kind === '페이지'));
+  const starters = searchContent(index, '');
+  assert.ok(starters.every(item => item.kind === '페이지'));
+  assert.ok(starters.some(item => item.href === '/guides' && item.title === '자료·가이드'), 'library entry is discoverable without a query');
+  assert.equal(starters.find(item => item.href === '/support')?.title, '도움말·문의');
+  assert.ok(searchContent(index, '도움말 자료').some(item => item.href === '/support'), 'existing help wording remains searchable');
   assert.ok(index.every(item => item.href.startsWith('/') && !item.href.startsWith('//')));
   faqs.forEach((faq: { q: string }, i: number) => assert.ok(searchContent(index, faq.q).some(item => item.href === `/support#faq-${i + 1}`)));
 });
