@@ -29,11 +29,23 @@ async function goto(page, route) {
 async function visibleTarget(page, id, focused = true) {
   await page.locator(`#${id}`).waitFor({ state: 'visible' });
   if (focused) await page.waitForFunction(id => document.activeElement?.id === id, id);
-  await page.waitForFunction(id => {
+  const targetFitsViewport = id => {
     const target = document.getElementById(id).getBoundingClientRect();
     const header = document.querySelector('.site-header').getBoundingClientRect();
     return target.top >= header.bottom && target.bottom <= innerHeight;
-  }, id);
+  };
+  if (focused) await page.waitForFunction(targetFitsViewport, id);
+  else {
+    // Disabled page JavaScript stops Chrome's RAF poller after its first sample.
+    // Keep the same geometry assertion and deadline, polling from Node instead.
+    const deadline = Date.now() + 7000;
+    let visible = await page.evaluate(targetFitsViewport, id);
+    while (!visible && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, Math.min(50, deadline - Date.now())));
+      visible = await page.evaluate(targetFitsViewport, id);
+    }
+    assert.equal(visible, true, `${id}: native hash target must be below the sticky header and inside the viewport within 7000ms`);
+  }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'No horizontal document overflow');
 }
 async function targetSize(link) {
