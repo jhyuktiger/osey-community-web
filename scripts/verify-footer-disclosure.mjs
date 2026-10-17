@@ -32,6 +32,7 @@ try {
       assert.deepEqual(await details.locator('p').allTextContents(), paragraphs);
       for (const text of await details.locator('p').all()) assert.equal(await text.isVisible(), false);
       await footer.scrollIntoViewIfNeeded();
+      for (const logo of await footer.locator('img:visible').all()) await logo.evaluate(img => img.decode());
       const collapsed = await footer.locator('.footer-bottom').boundingBox();
       assert.ok(collapsed.height <= (width > 760 ? 112 : 160), `closed notice must stay compact: ${collapsed.height}px`);
       assert.ok((await summary.boundingBox()).height >= 44);
