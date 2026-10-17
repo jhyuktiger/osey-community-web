@@ -83,7 +83,10 @@ try {
   });
   await check('inquiry arrival shows subject on mobile with semantic writing-before-preparation order', async () => {
     for (const width of [390, 320]) {
-      await page.setViewportSize({ width, height: 844 }); await goto('/support#inquiry');
+      await page.setViewportSize({ width, height: 844 });
+      // Each width tests a genuine hash arrival, independent of reload scroll restoration.
+      await goto('/about');
+      await goto('/support#inquiry');
       await page.locator('#inquiry-subject').waitFor({ state: 'visible' });
       await page.screenshot({ path: path.join(output, `inquiry-arrival-${width}.png`) });
       const subject = await page.locator('#inquiry-subject').boundingBox();
