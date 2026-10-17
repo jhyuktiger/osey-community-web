@@ -1,0 +1,29 @@
+'use client';
+
+import { useEffect } from 'react';
+
+export function StartHashFocus() {
+  useEffect(() => {
+    let frame = 0;
+    const focus = () => {
+      cancelAnimationFrame(frame);
+      // Wait for the route commit and header focus before focusing the checklist.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (window.location.hash === '#participation-checklist') {
+            document.getElementById('participation-checklist')?.focus({ preventScroll: true });
+          }
+        });
+      });
+    };
+    focus();
+    window.addEventListener('hashchange', focus);
+    window.addEventListener('popstate', focus);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', focus);
+      window.removeEventListener('popstate', focus);
+    };
+  }, []);
+  return null;
+}

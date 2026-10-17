@@ -4,20 +4,21 @@ import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties 
 import { useSearchParams } from 'next/navigation';
 import { Check, ArrowDown, ArrowLeftRight } from 'lucide-react';
 import { nodes } from '@/data/content';
+import styles from './node-value-notes.module.css';
 
 type NodeTier = (typeof nodes)[number];
 const defaults = ['explorer', 'warrior'];
 const format = (value: number) => value.toLocaleString('ko-KR');
-const rows: { label: string; value: (node: NodeTier) => string }[] = [
-  { label: '자료상 가격', value: node => `${format(node.price)} U` },
-  { label: '한정 발행 수량', value: node => `${format(node.quantity)}개` },
+const rows: { label: string; note?: string; value: (node: NodeTier) => string }[] = [
+  { label: '자료상 가격', note: '원문 U 단위 · 환산 별도 확인', value: node => `${format(node.price)} U` },
+  { label: '한정 발행 수량', note: '현재 잔량 아님', value: node => `${format(node.quantity)}개` },
   { label: 'Odyssey 기본 컴퓨팅 파워', value: () => '제공 표기' },
-  { label: 'Odyssey 컴퓨팅 파워 인센티브', value: () => '25%' },
-  { label: 'BOT 클라우드 컴퓨팅 파워 권익', value: () => '25%' },
-  { label: '거래 수수료 배당 가중치', value: node => `${node.feeWeight}%` },
-  { label: 'Odyssey DAO 생태계 분배', value: node => node.dao ? '제공 표기' : '항목 미기재' },
+  { label: 'Odyssey 컴퓨팅 파워 인센티브', note: '컴퓨팅 권익 · 현금 수익률 아님', value: () => '25%' },
+  { label: 'BOT 클라우드 컴퓨팅 파워 권익', note: '컴퓨팅 권익 · 현금 수익률 아님', value: () => '25%' },
+  { label: '거래 수수료 배당 가중치', note: '상대 가중치 · 현금 수익률 아님', value: node => `${node.feeWeight}%` },
+  { label: 'Odyssey DAO 생태계 분배', note: '실제 분배 조건 확인 필요', value: node => node.dao ? '제공 표기' : '항목 미기재' },
   { label: 'OneAI 구독 제공 기간', value: node => `${node.months}개월` },
-  { label: '자료상 주식 인센티브', value: node => `${node.stockIncentive}% 상당` },
+  { label: '자료상 주식 인센티브', note: '실제 부여 조건 확인 필요', value: node => `${node.stockIncentive}% 상당` },
 ];
 
 function readSelected() {
@@ -122,9 +123,10 @@ export function NodesPanel() {
           <span className="node-choice-top"><span className="node-number">0{index + 1}</span><span className="node-choice-check"><Check size={16} aria-hidden="true" /></span></span>
           <span className="node-choice-name">{node.ko}<small>{node.name}</small></span>
           <span className="node-amount">{format(node.price)} <small>U</small></span>
-          <span className="node-amount-label">발표자료 기준 가격</span>
+          <span className={`node-amount-label ${styles.cardNote}`} data-node-note="price">원문 U 단위 · 환산 별도 확인</span>
           <span className="node-choice-detail"><span>OneAI 구독</span><strong>{node.months}개월</strong></span>
           <span className="node-issued">한정 발행 {format(node.quantity)}개</span>
+          <span className={styles.cardNote} data-node-note="quantity">현재 잔량 아님</span>
         </label>)}
       </div>
       <a ref={comparisonJump} className="node-comparison-jump" href="#node-comparison-title" onClick={event => {
@@ -150,7 +152,7 @@ export function NodesPanel() {
           <table id="node-comparison-data" className="node-comparison-table" style={{ '--node-count': compared.length } as CSSProperties}>
             <caption>V5 발표자료 39쪽에 제시된 노드별 조건<span className="node-comparison-mobile-hint">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 9항목 보기로 공통 조건도 확인할 수 있습니다.` : '전체 9항목 표시.'}</span></caption>
             <thead><tr><th scope="col">비교 항목</th>{compared.map(node => <th scope="col" key={node.id}>{node.ko}<small>{node.name}</small></th>)}</tr></thead>
-            <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}</th>{compared.map(node => <td key={node.id}>{row.value(node)}</td>)}</tr>)}</tbody>
+            <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}{row.note && <span className={styles.rowNote} data-node-note="condition">{row.note}</span>}</th>{compared.map(node => <td key={node.id}>{row.value(node)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </> : <div className="node-comparison-empty"><h3>비교할 노드를 선택해 주세요.</h3><p>위의 유형을 선택하거나 전체 비교를 누르면 가격과 권익을 함께 볼 수 있습니다.</p><button type="button" className="button secondary" onClick={() => updateSelection(defaults)}>탐험가·전사 비교하기</button></div>}

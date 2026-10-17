@@ -46,7 +46,8 @@ try {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 1080 }); await goto();
       const cards = await page.locator('.node-options').boundingBox();
-      assert.ok(cards.height <= 490, `${width}px selection grid is ${cards.height}px high`);
+      // Adjacent unit/issuance notes add 85px across the two mobile rows; keep a bounded compact grid.
+      assert.ok(cards.height <= 560, `${width}px selection grid is ${cards.height}px high`);
       const box = await page.locator('.node-comparison-scroll').boundingBox();
       const row = visibleRows().first();
       const label = await row.locator('th').boundingBox();
@@ -57,7 +58,7 @@ try {
   });
   await check('mobile shows computed differences first and can reveal every sourced condition', async () => {
     await page.setViewportSize({ width: 390, height: 1080 }); await goto();
-    assert.deepEqual(await visibleRows().locator('th').allTextContents(), ['자료상 가격', '한정 발행 수량', 'OneAI 구독 제공 기간']);
+    assert.deepEqual(await visibleRows().locator('th').evaluateAll(cells => cells.map(cell => cell.firstChild.textContent)), ['자료상 가격', '한정 발행 수량', 'OneAI 구독 제공 기간']);
     assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 6항목/);
     await fullToggle().click(); assert.equal(await visibleRows().count(), 9);
     await page.getByRole('button', { name: '차이만 보기', exact: true }).click();
@@ -80,7 +81,7 @@ try {
       ['OneAI 구독 제공 기간', '1개월', '6개월', '12개월', '36개월'],
       ['자료상 주식 인센티브', '100% 상당', '100% 상당', '150% 상당', '200% 상당'],
     ];
-    assert.deepEqual(await page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.children, cell => cell.textContent))), expected);
+    assert.deepEqual(await page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.children, cell => cell.tagName === 'TH' ? cell.firstChild.textContent : cell.textContent))), expected);
     assert.ok(await page.getByRole('button', { name: '공식 노드 서비스 연결 준비 중', exact: true }).isDisabled());
   });
   await check('single and empty selections avoid a misleading zero-difference summary and preserve history', async () => {
