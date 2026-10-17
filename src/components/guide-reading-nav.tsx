@@ -24,7 +24,7 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
   const [persistent, setPersistent] = useState(true);
   const [progress, setProgress] = useState(0);
   const entries = sections.map((section, index) => ({ id: `section-${index + 1}`, title: section.title }));
-  const allEntries = [...entries, { id: 'guide-source', title: '출처와 확인 상태' }, ...(related ? [{ id: 'guide-related', title: '이어서 읽기' }] : [])];
+  const allEntries = [...entries, { id: 'guide-source', title: '출처와 확인 상태' }, ...(related ? [{ id: 'guide-related', title: '관련 가이드' }] : [])];
 
   useEffect(() => {
     const article = toc.current?.closest('article');
