@@ -19,7 +19,7 @@ export function AcademyResume() {
   return <div className={`academy-resume ${styles.actions}`}>
     {selection.mode === 'complete' ? <>
       <p className={styles.complete} role="status">8편 읽음</p>
-      <Link className="button" href="/support">궁금한 내용 확인하기<ArrowRight size={18} aria-hidden="true" /></Link>
+      <Link className="button" href="/start#participation-checklist">참여 전 확인 목록 읽기<ArrowRight size={18} aria-hidden="true" /></Link>
       <Link className={`text-link ${styles.secondary}`} href="/academy/01">첫 이야기 다시 읽기<ArrowRight size={15} aria-hidden="true" /></Link>
     </> : <>
       <Link className="button" href={`/academy/${selection.primaryId}`}>{label}<ArrowRight size={18} aria-hidden="true" /></Link>

@@ -85,7 +85,7 @@ try {
     for (const [name, state, primaryLabel, href] of [
       ['resume', { last: '04', read: ['01', '02'] }, '이어서 읽기 · 04', '/academy/04'],
       ['next', { last: '02', read: ['01', '02'] }, '다음 이야기 읽기 · 03', '/academy/03'],
-      ['complete', { last: '08', read: ['01', '02', '03', '04', '05', '06', '07', '08'] }, '궁금한 내용 확인하기', '/support'],
+      ['complete', { last: '08', read: ['01', '02', '03', '04', '05', '06', '07', '08'] }, '참여 전 확인 목록 읽기', '/start#participation-checklist'],
       ['storage-denied', { blocked: true }, '첫 번째 이야기 읽기', '/academy/01'],
     ]) {
       const { context, page } = await fixture({}, state);

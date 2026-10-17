@@ -143,7 +143,7 @@ try {
       assert.equal(await page.evaluate(readKey => localStorage.getItem(readKey), readKey), '["01","02","02","unknown"]');
       await seed(page, '08', allIds);
       await page.locator('.academy-resume').getByText('8편 읽음', { exact: true }).waitFor();
-      await primary(page, '궁금한 내용 확인하기', '/support');
+      await primary(page, '참여 전 확인 목록 읽기', '/start#participation-checklist');
       await primary(page, '첫 이야기 다시 읽기', '/academy/01');
       await count(page, 8);
       assert.ok(await page.getByText('학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.', { exact: true }).isVisible());
