@@ -115,7 +115,7 @@ export function NodesPanel() {
     <Suspense fallback={null}><NodesUrlRestore restore={restore} /></Suspense>
     <section className="node-selection" aria-labelledby="node-selection-title">
       <div className="participation-section-head">
-        <div><p className="eyebrow">네 가지 유형</p><h2 id="node-selection-title">어떤 노드를 비교할까요?</h2></div>
+        <div><p className="eyebrow">네 가지 유형</p><h2 id="node-selection-title" tabIndex={-1}>어떤 노드를 비교할까요?</h2></div>
         <p>유형을 선택하면 아래 비교표가 바뀝니다.</p>
       </div>
       <div className="node-options">

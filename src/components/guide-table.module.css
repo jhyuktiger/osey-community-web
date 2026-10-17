@@ -1,0 +1,51 @@
+.frame {
+  max-width: 100%;
+  margin-top: 24px;
+}
+
+.hint {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.hint > span:first-child {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+
+.edges {
+  position: relative;
+}
+
+.frame .scroll {
+  margin-top: 0;
+}
+
+.edges::before,
+.edges::after {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  opacity: .45;
+  pointer-events: none;
+}
+
+.edges[data-overflow-left]::before {
+  content: '';
+  left: -4px;
+}
+
+.edges[data-overflow-right]::after {
+  content: '';
+  right: -4px;
+}

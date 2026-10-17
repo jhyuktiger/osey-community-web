@@ -23,6 +23,19 @@ try {
       assert.match(await policy.innerText(), /신규.*가입/u);
       assert.match(await policy.innerText(), /기타.*혜택.*기존/u);
       assert.match(await policy.innerText(), /현금.*수익률/u);
+      const disclosure = policy.locator('details');
+      assert.equal(await disclosure.count(), 1);
+      assert.equal(await disclosure.getAttribute('open'), null, 'detailed criteria must start collapsed');
+      assert.deepEqual(await policy.locator('ul li').allTextContents(), [
+        'ODYSSEY 컴퓨팅 파워 인센티브25% → 20%',
+        'BOT 클라우드 컴퓨팅 파워 혜택25% → 20%',
+      ], 'both benefit names and their individual rate changes must remain visible before expansion');
+      for (const item of await policy.locator('ul li').all()) assert.ok(await item.isVisible());
+      const summary = policy.locator('summary');
+      assert.equal(await summary.innerText(), '적용 기준 및 공고 원문');
+      assert.ok((await summary.boundingBox()).height >= 44);
+      await summary.click();
+      assert.notEqual(await disclosure.getAttribute('open'), null);
       assert.deepEqual(await policy.locator('thead time').allTextContents(), ['2026.11.01', '2026.11.01']);
       for (const date of await policy.locator('thead time').all()) {
         assert.ok(await date.evaluate(el => {
@@ -91,6 +104,16 @@ try {
   try {
     const page = await plain.newPage();
     await assertDocumentResponse(await navigateDocument(page, `${base}/nodes`, { waitUntil: 'networkidle' }));
+    const policy = page.locator('#node-policy');
+    assert.equal(await policy.locator('details').getAttribute('open'), null);
+    assert.match(await policy.innerText(), /2026\.11\.01/u);
+    assert.match(await policy.innerText(), /신규.*가입/u);
+    assert.match(await policy.innerText(), /기타.*혜택.*기존/u);
+    assert.match(await policy.innerText(), /현금.*수익률/u);
+    for (const item of await policy.locator('ul li').all()) assert.ok(await item.isVisible());
+    await policy.locator('summary').click();
+    assert.notEqual(await policy.locator('details').getAttribute('open'), null, 'native disclosure must open without JavaScript');
+    assert.ok(await policy.locator('table').isVisible());
     assert.equal(await page.locator('#node-policy tbody tr').count(), 2);
     assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);

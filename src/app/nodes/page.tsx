@@ -4,6 +4,8 @@ import { NodePolicyNotice } from '@/components/node-policy-notice';
 import { TermHelp } from '@/components/term-help';
 import { PageIntro, SourceNote, GuideLink, ButtonLink, PendingAction } from '@/components/ui';
 import '@/components/participation.css';
+import { NodesHashFocus } from './nodes-hash-focus';
+import styles from './nodes.module.css';
 
 export const metadata: Metadata = {
   title: '노드 비교',
@@ -11,8 +13,13 @@ export const metadata: Metadata = {
 };
 
 export default function NodesPage() {
-  return <div className="container participation-page">
+  return <div className={`container participation-page ${styles.page}`}>
+    <NodesHashFocus />
     <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="가격과 구독 기간, 컴퓨팅 파워와 유형별 권익을 한 표에서 살펴봅니다." />
+    <nav className={styles.taskNav} aria-label="노드 안내 바로가기">
+      <a href="#node-selection-title">노드 선택</a>
+      <a href="#node-comparison-title">선택한 노드 비교</a>
+    </nav>
     <NodePolicyNotice />
     <TermHelp terms={['u', 'rights', 'dao']} />
     <SourceNote pages="39">가격·구독·유형별 권익의 기본 자료입니다. 두 컴퓨팅 혜택의 가입 시점별 변경은 위 공고와 함께 읽으세요. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
