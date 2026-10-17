@@ -33,9 +33,9 @@ try {
     await page.waitForFunction(() => document.activeElement?.id === 'main-content', undefined, { timeout: 2500 });
     assert.equal(new URL(page.url()).pathname, '/');
   });
-  await check('The current Guides page also closes its additional mobile navigation link', async () => {
+  await check('The current Guides page also closes its primary mobile navigation link', async () => {
     await openMenu('/guides');
-    await page.locator('#mobile-navigation').getByRole('link', { name: '전체 가이드', exact: true }).click();
+    await page.locator('#mobile-navigation').getByRole('link', { name: '자료·가이드', exact: true }).click();
     await closedMenu();
     assert.equal(new URL(page.url()).pathname, '/guides');
   });

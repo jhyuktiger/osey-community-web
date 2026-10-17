@@ -60,13 +60,13 @@ try {
       await page.setViewportSize({ width: 1191, height: 844 });
       await closed();
       assert.equal(await page.locator('.desktop-nav a[aria-current="page"]').count(), 0);
-      assert.equal(await page.locator('.dashboard-link').getAttribute('aria-current'), null);
+      assert.equal(await page.locator('.site-header a[href="/dashboard"]').count(), 0);
     }
   });
   await check('mobile labels describe available services and preserve their destinations and DEMO', async () => {
     await open('/dashboard');
     const menu = page.locator('#mobile-navigation');
-    assert.equal(await menu.getByRole('link', { name: '도움말·자료', exact: true }).getAttribute('href'), '/support');
+    assert.equal(await menu.getByRole('link', { name: '도움말·문의', exact: true }).getAttribute('href'), '/support');
     const demo = menu.getByRole('link', { name: '대시보드 미리보기 · DEMO', exact: true });
     assert.equal(await demo.getAttribute('href'), '/dashboard');
     assert.equal(await demo.getAttribute('aria-current'), 'page');
@@ -78,8 +78,9 @@ try {
       await goto('/academy/04');
       assert.equal(await page.locator('.desktop-nav a[href="/academy"]').getAttribute('aria-current'), 'page');
       assert.equal(await page.locator('.desktop-nav a[aria-current="page"]').count(), 1);
-      assert.equal(await page.locator('.desktop-nav').getByRole('link', { name: '도움말·자료', exact: true }).getAttribute('href'), '/support');
-      assert.match(await page.locator('.dashboard-link').innerText(), /대시보드 미리보기\s*DEMO/);
+      assert.equal(await page.locator('.desktop-nav').getByRole('link', { name: '도움말·문의', exact: true }).getAttribute('href'), '/support');
+      assert.equal(await page.locator('.site-header a[href="/dashboard"]').count(), 0);
+      assert.match(await page.locator('.site-footer a[href="/dashboard"]').innerText(), /대시보드 미리보기[\s·]*DEMO/);
       const nav = await page.locator('.desktop-nav').boundingBox();
       const tools = await page.locator('.header-tools').boundingBox();
       assert.ok(nav.x + nav.width <= tools.x + 1, `${width}px desktop menu must not overlap the tools`);
@@ -135,7 +136,9 @@ try {
     // The click that opened the menu leaves the browser in pointer modality.
     // Tab through the actual menu to check the keyboard-only focus-visible ring.
     await page.locator('#menu-toggle').focus();
-    for (let index = 0; index < 5; index++) await pressKey(page, 'Tab');
+    const academyIndex = await page.locator('#mobile-navigation a').evaluateAll(links => links.findIndex(link => link.getAttribute('href') === '/academy'));
+    assert.ok(academyIndex >= 0);
+    for (let index = 0; index <= academyIndex; index++) await pressKey(page, 'Tab');
     const focused = page.locator('#mobile-navigation a[href="/academy"]');
     assert.equal(await focused.evaluate(el => document.activeElement === el && el.matches(':focus-visible')), true);
     assert.equal(await focused.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');

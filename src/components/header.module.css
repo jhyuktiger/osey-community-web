@@ -1,0 +1,6 @@
+.secondary {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  color: var(--muted);
+}

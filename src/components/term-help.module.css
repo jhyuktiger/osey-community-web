@@ -1,0 +1,99 @@
+.group {
+  min-width: 0;
+  margin-block: 16px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.controls {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.group[data-enhanced='true'] .controls { display: flex; }
+.group[data-enhanced='true'] .fallback { display: none; }
+
+.label {
+  color: var(--muted);
+  margin-right: 4px;
+  font-size: 14px;
+}
+
+.trigger,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.trigger:hover,
+.close:hover { background: var(--soft); border-color: var(--muted); }
+.trigger:active,
+.close:active { background: var(--cream); }
+.trigger[aria-expanded='true'] { background: var(--soft); border-color: var(--blue); }
+
+.definition {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  animation: reveal 180ms var(--ease);
+}
+
+.definition[hidden] { display: none; }
+.group .definition p {
+  min-width: 0;
+  max-width: 68ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.definition strong { font-weight: 650; }
+.close { flex-shrink: 0; margin-left: auto; color: var(--muted); }
+
+.fallback summary {
+  min-height: 44px;
+  padding-block: 8px;
+  color: var(--blue);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.fallback dl { margin: 8px 0 0; }
+.fallback dl > div { margin-block: 12px; }
+.fallback dt { font-weight: 650; }
+.fallback dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; word-break: normal; }
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 380px) {
+  .label { flex-basis: 100%; }
+  .definition { flex-direction: column; gap: 8px; }
+  .close { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .definition { animation: none; }
+  .group button { transition: none; }
+}

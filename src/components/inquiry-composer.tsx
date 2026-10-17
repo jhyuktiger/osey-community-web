@@ -43,14 +43,10 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   const copyMessage = copyPending ? '문의 준비 문구를 복사하고 있어요.' : copyStatus === 'success' ? '문의 준비 문구를 복사했어요. 이메일 앱에 붙여넣어 직접 전송하세요.' : copyStatus === 'error' ? '자동 복사를 사용할 수 없어요. 제목과 본문을 선택해 직접 복사하세요.' : '제목과 본문은 이 기기에만 머물며, 이 페이지에서 서버로 전송하지 않습니다.';
 
   return <section className={`inquiry-section section ${styles.composer}`} id="inquiry" tabIndex={-1} aria-labelledby="inquiry-title">
-    <div>
+    <div className={styles.intro}>
       <p className="eyebrow">BEFORE CONTACT</p>
       <h2 id="inquiry-title">문의 전에 함께 정리해요</h2>
       <p className="lead">문의 제목과 본문을 작성하면 이메일 앱에 채워 열어요. 이메일 앱에서 내용을 확인한 뒤 직접 전송하세요.</p>
-      <div className="inquiry-checklist"><h3>준비 체크 <span className={styles.optional}>(선택)</span></h3>{preparation.map((item, index) => <label key={item}><input type="checkbox" disabled={!ready} checked={checked.includes(index)} onChange={() => setChecked(current => current.includes(index) ? current.filter(value => value !== index) : [...current, index])} /><span>{item}</span></label>)}</div>
-      <p className="inquiry-status" role="status">{checked.length} / {preparation.length} 항목 확인</p>
-      <div className={`pending-action ${styles.recipient}`}><p>받는 사람<br /><a href={mailto} onClick={openEmail}>{email}</a><br />이 페이지에서는 자동으로 발송하지 않습니다.</p></div>
-      <noscript><p className={styles.guidance}>JavaScript가 꺼져 있어 문의 내용을 이 페이지에서 작성할 수 없고, 이메일 앱에도 자동으로 채워지지 않아요. <a href={`mailto:${email}`}>운영 이메일 열기</a>로 이동해 제목과 본문을 직접 작성하고 전송하세요.</p></noscript>
     </div>
     <div className={`inquiry-template ${styles.card}`}>
       <fieldset className={styles.fields} disabled={!ready}>
@@ -63,6 +59,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
         <label htmlFor="inquiry-template">문의 본문</label>
         <textarea ref={bodyInput} id="inquiry-template" maxLength={4000} value={body} rows={12} aria-invalid={errors.body || undefined} aria-describedby={errors.body ? 'inquiry-body-error' : undefined} onChange={event => { setBody(event.target.value); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
         {errors.body && <p className={styles.error} id="inquiry-body-error">문의 본문을 입력하세요.</p>}
+        <p className={styles.recipient}>받는 사람 <a href={mailto} onClick={openEmail}>{email}</a><br />이 페이지에서는 자동으로 발송하지 않습니다.</p>
         <div className={styles.actions}>
           <a className="button" href={mailto} aria-disabled={!ready || undefined} tabIndex={ready ? undefined : -1} onClick={openEmail}>작성한 내용으로 이메일 열기</a>
           <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => copy(`제목: ${subject}\n\n${body}`)}><span className="copy-feedback-icon">{copyStatus === 'success' ? <Check size={18} aria-hidden="true" /> : <Clipboard size={18} aria-hidden="true" />}</span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>
@@ -70,6 +67,11 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
       </fieldset>
       <p className="inquiry-copy-status" role="status" aria-live="polite" aria-atomic="true">{copyMessage}</p>
       <p className={styles.guidance}>이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요. 제목과 본문을 확인한 뒤 직접 전송합니다.</p>
+      <noscript><p className={styles.guidance}>JavaScript가 꺼져 있어 문의 내용을 이 페이지에서 작성할 수 없고, 이메일 앱에도 자동으로 채워지지 않아요. <a href={`mailto:${email}`}>운영 이메일 열기</a>로 이동해 제목과 본문을 직접 작성하고 전송하세요.</p></noscript>
     </div>
+    <details className={styles.preparation}>
+      <summary>준비 체크 <span className={styles.optional}>(선택)</span><span className={`inquiry-status ${styles.count}`} role="status">{checked.length} / {preparation.length} 항목 확인</span></summary>
+      <div className="inquiry-checklist">{preparation.map((item, index) => <label key={item}><input type="checkbox" disabled={!ready} checked={checked.includes(index)} onChange={() => setChecked(current => current.includes(index) ? current.filter(value => value !== index) : [...current, index])} /><span>{item}</span></label>)}</div>
+    </details>
   </section>;
 }

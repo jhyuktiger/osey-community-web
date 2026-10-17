@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { NodesPanel } from '@/components/nodes-panel';
+import { TermHelp } from '@/components/term-help';
 import { PageIntro, SourceNote, GuideLink, ButtonLink, PendingAction } from '@/components/ui';
 import '@/components/participation.css';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function NodesPage() {
   return <div className="container participation-page">
     <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="가격과 구독 기간, 컴퓨팅 파워와 유형별 권익을 한 표에서 살펴봅니다." />
+    <TermHelp terms={['u', 'rights', 'dao']} />
     <SourceNote pages="39">아래 가격과 권익은 발표자료에 제시된 내용입니다. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
     <NodesPanel />
 
