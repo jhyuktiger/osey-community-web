@@ -1,23 +1,25 @@
 import type { Metadata } from 'next';
 import { NodesPanel } from '@/components/nodes-panel';
+import { NodePolicyNotice } from '@/components/node-policy-notice';
 import { TermHelp } from '@/components/term-help';
 import { PageIntro, SourceNote, GuideLink, ButtonLink, PendingAction } from '@/components/ui';
 import '@/components/participation.css';
 
 export const metadata: Metadata = {
   title: '노드 비교',
-  description: 'ODYSSEY의 탐험가·전사·현자·캡틴 노드를 가격, OneAI 구독 기간과 자료상 권익으로 비교합니다.',
+  description: '2026년 11월 1일부터 신규 가입하는 노드의 두 컴퓨팅 혜택이 각각 25%에서 20%로 조정됩니다. 네 가지 노드의 가격과 구독·권익을 함께 비교합니다.',
 };
 
 export default function NodesPage() {
   return <div className="container participation-page">
     <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="가격과 구독 기간, 컴퓨팅 파워와 유형별 권익을 한 표에서 살펴봅니다." />
+    <NodePolicyNotice />
     <TermHelp terms={['u', 'rights', 'dao']} />
-    <SourceNote pages="39">아래 가격과 권익은 발표자료에 제시된 내용입니다. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
+    <SourceNote pages="39">가격·구독·유형별 권익의 기본 자료입니다. 두 컴퓨팅 혜택의 가입 시점별 변경은 위 공고와 함께 읽으세요. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
     <NodesPanel />
 
     <section className="section participation-explainer" aria-labelledby="node-rights-title">
-      <div><p className="eyebrow">권익을 읽는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>25% 컴퓨팅 파워 권익과 거래 수수료 배당 가중치는 서로 다른 항목입니다. 주식 인센티브도 별도 조건을 확인해야 하는 권익입니다.</p></div>
+      <div><p className="eyebrow">권익을 읽는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>가입 시점별 25%·20% 컴퓨팅 파워 권익과 거래 수수료 배당 가중치는 서로 다른 항목입니다. 주식 인센티브도 별도 조건을 확인해야 하는 권익입니다.</p></div>
       <dl className="participation-definition-list">
         <div><dt>컴퓨팅 파워</dt><dd>Odyssey와 BOT의 파워 관련 항목입니다. 참여 금액에 대한 현금 지급률로 합산하지 않습니다.</dd></div>
         <div><dt>배당 가중치</dt><dd>100%·150%·200%는 배분에 적용하는 상대 가중치입니다. 노드 가격에 곱한 현금이 지급된다는 뜻이 아닙니다.</dd></div>
