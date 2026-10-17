@@ -83,7 +83,7 @@ try {
       assert.match(await official.getAttribute('rel'), /noopener/u);
       await pressKey(page, 'Tab');
       assert.equal(await official.evaluate(element => document.activeElement === element), true, 'tab continues into official links');
-      const inquiry = page.getByRole('link', { name: '운영 이메일 문의 안내', exact: true });
+      const inquiry = page.getByRole('link', { name: '이 사이트 운영 문의 안내', exact: true });
       assert.equal(await inquiry.getAttribute('href'), '/support#inquiry');
       await page.screenshot({ path: `${output}/official-${width}.png` });
       await inquiry.click(); await page.waitForURL(base + '/support#inquiry');

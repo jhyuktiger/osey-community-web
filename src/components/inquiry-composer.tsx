@@ -59,7 +59,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
         <label htmlFor="inquiry-template">문의 본문</label>
         <textarea ref={bodyInput} id="inquiry-template" maxLength={4000} value={body} rows={12} aria-invalid={errors.body || undefined} aria-describedby={errors.body ? 'inquiry-body-error' : undefined} onChange={event => { setBody(event.target.value); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
         {errors.body && <p className={styles.error} id="inquiry-body-error">문의 본문을 입력하세요.</p>}
-        <p className={styles.recipient}>받는 사람 <a href={mailto} onClick={openEmail}>{email}</a><br />이 페이지에서는 자동으로 발송하지 않습니다.</p>
+        <p className={styles.recipient}>받는 사람 <a href={mailto} onClick={openEmail}>{email}</a><br />이 사이트의 안내·콘텐츠 문의 창구입니다.<br />이 페이지에서는 자동으로 발송하지 않습니다.</p>
         <div className={styles.actions}>
           <a className="button" href={mailto} aria-disabled={!ready || undefined} tabIndex={ready ? undefined : -1} onClick={openEmail}>작성한 내용으로 이메일 열기</a>
           <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => copy(`제목: ${subject}\n\n${body}`)}><span className="copy-feedback-icon">{copyStatus === 'success' ? <Check size={18} aria-hidden="true" /> : <Clipboard size={18} aria-hidden="true" />}</span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>

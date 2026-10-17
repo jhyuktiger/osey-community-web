@@ -1,3 +1,11 @@
 .secondary { margin-top: 18px; }
 .secondary a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 13px; color: var(--muted); }
 .secondary a:hover { color: var(--blue); }
+.bottom { align-items: flex-start; }
+.bottom > span { flex-shrink: 0; }
+.notice { max-width: 740px; min-width: 0; }
+.bottom .notice p { margin: 0 0 8px; font-size: 14px; line-height: 1.85; text-align: left; }
+.bottom .notice p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .notice { margin-top: 20px; }
+}
