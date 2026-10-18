@@ -31,7 +31,50 @@
   overflow-wrap: anywhere;
 }
 
+.nextActions:global(.journey-grid) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+
+.nextActions:global(.journey-grid) > li {
+  min-width: 0;
+  padding: 0;
+}
+
+.nextActions:global(.journey-grid) > li > a {
+  display: block;
+  height: 100%;
+  padding: 26px 30px 26px 0;
+  overflow-wrap: anywhere;
+}
+
+.nextActions:global(.journey-grid) > li + li > a {
+  padding-inline: 30px 0;
+}
+
+.nextActions:global(.journey-grid) h3 {
+  margin: 0 0 10px;
+}
+
+.nextActions:global(.journey-grid) h3 svg {
+  flex-shrink: 0;
+}
+
 @media (max-width: 760px) {
+  .nextActions:global(.journey-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nextActions:global(.journey-grid) > li + li {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .nextActions:global(.journey-grid) > li > a,
+  .nextActions:global(.journey-grid) > li + li > a {
+    padding: 20px 0;
+  }
+
   .home :global(.home-hero) {
     grid-template-columns: minmax(0, 1fr);
   }
