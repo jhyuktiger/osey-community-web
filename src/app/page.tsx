@@ -8,6 +8,8 @@ import { HomeSearch } from '@/components/home-search';
 import { OseyFeatureImage } from '@/components/osey-feature-image';
 import { HomeJourney, HomeJourneyWord } from '@/components/home-journey';
 import { HomeRecentLearning } from '@/components/home-recent-learning';
+import { ContentLibrarySummary } from '@/components/content-library-summary';
+import { CommunityContact } from '@/components/community-contact';
 import styles from './page.module.css';
 import ecosystemStyles from './home-ecosystem.module.css';
 export const metadata: Metadata = indexingMetadata('/');
@@ -21,7 +23,7 @@ export default function Home() {
       {logo:'carypact',width:164,height:43,step:'02',name:'CaryPact',role:'선행 생태계 프로젝트',copy:'여러 곳의 컴퓨터 연산 자원을 연결하는 첫 대표 서비스.',tag:'공식 로드맵 기준'},
       {logo:'odyssey',width:160,height:40,step:'03',name:'ODYSSEY',role:'프로젝트·커뮤니티 플랫폼',copy:'사용자와 커뮤니티, AI 서비스를 잇는 사업 구상.',tag:'발표자료상 구상'},
     ].map(item=><div className="ecosystem-item" key={item.name}><div className="ecosystem-number">{item.step}<ArrowRight size={20} aria-hidden="true" /></div><div className="ecosystem-logo"><Image src={`/brand/${item.logo}.png`} alt={item.name} width={item.width} height={item.height} /></div><h3>{item.role}</h3><p>{item.copy}</p><span className="quiet-label">{item.tag}</span></div>)}</div><div className="ecosystem-footnote"><span>ODYSSEY 내 OneAI는 발표자료에 제시된 AI 서비스 구상입니다.</span><Link className="text-link" href="/about">전체 구조 보기<ArrowUpRight size={17} aria-hidden="true" /></Link></div></section>
-    </div><section className="academy-band"><div className="container academy-band-inner"><div><p className="eyebrow">YOUR GUIDE OSEY</p><h2>복잡한 이야기는 쉽게<br />오세이와 함께 배우세요</h2><p>프로젝트의 출발점부터 노드와 스테이킹<br />AI 사업 구상까지 이어지는 8편의 학습 여정</p><ButtonLink href="/academy">OSEY Academy 둘러보기</ButtonLink></div><div className="academy-preview">{[['01','오디세이의 출발점','기반 기술과 생태계 관계'],['02','OneAI는 무엇을 만들까요?','AI 서비스와 구독 구상'],['03','ODS는 어떻게 나뉠까요?','발행과 배분 구조']].map(([id,title,desc])=><Link key={id} href={`/academy/${id}`}><span className="lesson-number">{id}</span><div><h3>{title}</h3><p>{desc}</p></div><ArrowUpRight size={21} aria-hidden="true" /></Link>)}<p className="academy-preview-note"><Play size={14} aria-hidden="true" /> 영상 공개 전에도 학습 요약을 읽을 수 있어요.</p></div></div></section>
+    </div><section className="academy-band"><div className="container academy-band-inner"><div><p className="eyebrow">YOUR GUIDE OSEY</p><h2>복잡한 이야기는 쉽게<br />오세이와 함께 배우세요</h2><p>프로젝트의 출발점부터 노드와 스테이킹<br />AI 사업 구상까지 이어지는 8편의 학습 여정</p><ButtonLink href="/academy">OSEY Academy 둘러보기</ButtonLink></div><div className="academy-preview"><ContentLibrarySummary />{[['01','오디세이의 출발점','기반 기술과 생태계 관계'],['02','OneAI는 무엇을 만들까요?','AI 서비스와 구독 구상'],['03','ODS는 어떻게 나뉠까요?','발행과 배분 구조']].map(([id,title,desc])=><Link key={id} href={`/academy/${id}`}><span className="lesson-number">{id}</span><div><h3>{title}</h3><p>{desc}</p></div><ArrowUpRight size={21} aria-hidden="true" /></Link>)}<p className="academy-preview-note"><Play size={14} aria-hidden="true" /> 영상 공개 전에도 학습 요약을 읽을 수 있어요.</p></div></div></section>
     <div className="container"><section className="section journey-section" aria-labelledby="home-next-title">
       <div className="section-heading"><div><p className="eyebrow">BEFORE YOU BEGIN</p><h2 id="home-next-title">다음으로 확인할 내용</h2></div></div>
       <ul className={`journey-grid ${styles.nextActions}`}>
@@ -30,6 +32,6 @@ export default function Home() {
           ['공식 사이트·문의', '공식 주소와 자료를 확인하고 궁금한 점을 문의해요.', '/support#official-links'],
         ].map(([title, description, href]) => <li key={href}><Link href={href}><h3>{title}<ArrowUpRight size={18} aria-hidden="true" /></h3><p>{description}</p></Link></li>)}
       </ul>
-    </section><section className="section reading-links"><div><p className="eyebrow">GOOD TO KNOW</p><h2>참여 전에 읽어보세요</h2><p>조건을 충분히 이해하는 것이 첫걸음입니다.</p></div><div><GuideLink id="wallet-check" /><GuideLink id="node-conditions" /><GuideLink id="rewards-and-withdrawals" /><Link href="/guides" className="resource-link"><span>19개 가이드 전체 보기</span><ArrowUpRight size={18} aria-hidden="true" /></Link></div></section></div>
+    </section><section className="section reading-links"><div><p className="eyebrow">GOOD TO KNOW</p><h2>참여 전에 읽어보세요</h2><p>조건을 충분히 이해하는 것이 첫걸음입니다.</p></div><div><GuideLink id="wallet-check" /><GuideLink id="node-conditions" /><GuideLink id="rewards-and-withdrawals" /><Link href="/guides" className="resource-link"><span>19개 가이드 전체 보기</span><ArrowUpRight size={18} aria-hidden="true" /></Link></div></section><CommunityContact /></div>
   </div>;
 }

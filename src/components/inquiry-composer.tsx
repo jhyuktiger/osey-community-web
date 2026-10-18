@@ -48,7 +48,12 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
     <div className={styles.intro}>
       <p className="eyebrow">BEFORE CONTACT</p>
       <h2 id="inquiry-title">문의 전에 함께 정리해요</h2>
-      <p className="lead">문의 제목과 본문을 작성하면 이메일 앱에 채워 열어요. 이메일 앱에서 내용을 확인한 뒤 직접 전송하세요.</p>
+      <p className="lead">안내·콘텐츠에 관한 궁금한 점을 적어주세요.</p>
+      <ol className={styles.steps} aria-label="이메일 문의 절차">
+        <li><span aria-hidden="true">01</span>문의 내용 정리</li>
+        <li><span aria-hidden="true">02</span>이메일 앱에서 확인</li>
+        <li><span aria-hidden="true">03</span>직접 전송</li>
+      </ol>
     </div>
     <div className={`inquiry-template ${styles.card}`}>
       <fieldset className={styles.fields} disabled={!ready}>

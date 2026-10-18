@@ -1,5 +1,8 @@
 .composer { align-items: start; grid-template-areas: "intro card" "preparation card"; grid-template-rows: auto 1fr; row-gap: 28px; }
 .intro { grid-area: intro; min-width: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+.steps li { min-width: 0; font-size: .875rem; line-height: 1.8; color: var(--ink); overflow-wrap: anywhere; }
+.steps li > span { display: block; margin-bottom: 8px; font-size: .75rem; line-height: 1.5; color: var(--blue); font-variant-numeric: tabular-nums; }
 .card { grid-area: card; min-width: 0; }
 .preparation { grid-area: preparation; min-width: 0; border-top: 1px solid var(--line); padding-top: 12px; }
 .preparation summary { min-height: 48px; cursor: pointer; font-size: .9rem; font-weight: 650; padding-block: 10px; }
