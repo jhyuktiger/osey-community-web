@@ -82,7 +82,8 @@ try {
       ['자료상 주식 인센티브', '100% 상당', '100% 상당', '150% 상당', '200% 상당'],
     ];
     assert.deepEqual(await page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.children, cell => cell.tagName === 'TH' ? cell.firstChild.textContent : cell.textContent))), expected);
-    assert.ok(await page.getByRole('button', { name: '공식 노드 서비스 연결 준비 중', exact: true }).isDisabled());
+    assert.equal(await page.getByRole('link', { name: '공식 사이트·자료 확인', exact: true }).getAttribute('href'), '/support#official-links');
+    assert.ok(await page.getByText('이 사이트에서는 노드 구매를 진행하지 않습니다', { exact: true }).isVisible());
   });
   await check('single and empty selections avoid a misleading zero-difference summary and preserve history', async () => {
     await goto('/nodes?nodes=explorer,invalid');
@@ -118,7 +119,7 @@ try {
     await checkbox.focus(); await pressKey(page, 'Space');
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
   });
-  for (const [name, selector] of [['jump link', '.node-comparison-jump'], ['condition toggle', '.node-comparison-summary button']]) {
+  for (const [name, selector] of [['jump link', '.node-comparison-jump']]) {
     await check(`resizing hidden mobile node ${name} preserves keyboard focus on the comparison heading`, async () => {
       for (const width of [761, 901]) {
         await page.setViewportSize({ width: 390, height: 1080 }); await goto();
@@ -164,7 +165,7 @@ try {
     assert.ok(end.top >= 0 && end.top <= 3, `header offset ${end.top}px`);
     assert.ok(Math.abs(end.align) <= 1); assert.ok(end.right <= end.regionRight + 1);
   });
-  await check('desktop keeps all nine conditions and mobile layouts pass light/dark accessibility', async () => {
+  await check('all widths show computed differences and pass light/dark accessibility', async () => {
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 1080 });
       for (const theme of ['light', 'dark']) {
@@ -172,8 +173,8 @@ try {
         await page.evaluate(theme => { localStorage.setItem('odyssey-concept-theme', theme); document.documentElement.dataset.theme = theme; }, theme);
         await settled();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${width}/${theme}`);
-        assert.equal(await visibleRows().count(), width <= 760 ? 3 : 9);
-        assert.equal(await page.locator('.node-comparison-summary').isVisible(), width <= 760);
+        assert.equal(await visibleRows().count(), 3);
+        assert.equal(await page.locator('.node-comparison-summary').isVisible(), true);
         const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })), [], `${width}/${theme}`);
         await page.bringToFront(); await settled();

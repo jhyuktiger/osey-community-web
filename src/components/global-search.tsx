@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search, X } from 'lucide-react';
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
+import { SearchPreview } from '@/components/search-preview';
 import { createSearchIndex, searchContent, type SearchResult } from '@/lib/global-search';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import './global-search.css';
@@ -163,7 +164,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
         {results.map(item => {
           const Icon = icons[item.kind];
-          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{item.kind}</span> · {item.description}</small></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
+          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{item.kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
       {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span></div>}

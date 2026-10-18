@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search } from 'lucide-react';
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
+import { SearchPreview } from '@/components/search-preview';
 import { createSearchIndex, searchContent } from '@/lib/global-search';
 import styles from './search.module.css';
 
@@ -35,7 +36,7 @@ export function SearchPageContent({ query, ready }: { query: string; ready: bool
     <div className={styles.results}>
       {!!results.length && <ul className={styles.list} aria-label="통합 검색 결과">{results.map(item => {
         const Icon = icons[item.kind];
-        return <li key={item.id}><Link href={item.href} prefetch={ready ? null : false} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{item.kind}</span> · {item.description}</small></span><ArrowUpRight size={18} aria-hidden="true" /></Link></li>;
+        return <li key={item.id}><Link href={item.href} prefetch={ready ? null : false} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{item.kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></Link></li>;
       })}</ul>}
       {!results.length && <div className={styles.empty}><BookOpen size={24} aria-hidden="true" /><h2>일치하는 내용을 찾지 못했어요</h2><p>짧은 단어로 다시 검색해 보세요.</p><Link href="/search" className="text-link">검색 초기화<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
     </div>

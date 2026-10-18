@@ -1,9 +1,9 @@
 import { matchesQuery, normalizeQuery, searchableSections } from './search.ts';
-import type { Guide } from '../data/content';
+import type { Guide, GuideSection } from '../data/content';
 import type { Lesson } from '../data/academy';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
-export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string };
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[] };
 type Faq = { q: string; a: string; group: string };
 
 const pages: SearchResult[] = [
@@ -16,12 +16,20 @@ const pages: SearchResult[] = [
   { id: 'page-support', kind: '페이지', title: '도움말·문의', description: '자주 묻는 질문과 문의 준비', href: '/support', text: '도움말 자료 커뮤니티 지원 FAQ 자주 묻는 질문 문의 도움' },
 ];
 
+function sectionSources(section: GuideSection): string[] {
+  const table = section.table;
+  return [section.title, section.text || '', ...(section.bullets || []), ...(table ? [
+    table.caption || '',
+    ...table.rows.map(row => [section.title, table.caption !== section.title ? table.caption || '' : '', ...row.flatMap((cell, i) => [table.headers[i] || '', cell])].filter(Boolean).join(' · ')),
+  ] : [])].filter(Boolean);
+}
+
 export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[] }): SearchResult[] {
   return [
     ...pages,
-    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: [guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' ') })),
-    ...content.lessons.map(lesson => ({ id: `lesson-${lesson.id}`, kind: 'Academy' as const, title: lesson.title, description: `${lesson.id}편 · ${lesson.subtitle}`, href: `/academy/${lesson.id}`, text: [lesson.title, lesson.subtitle, lesson.category, ...lesson.points, lesson.summary].join(' ') })),
-    ...content.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#faq-${index + 1}`, text: `${faq.q} ${faq.a} ${faq.group}` })),
+    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: [guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
+    ...content.lessons.map(lesson => ({ id: `lesson-${lesson.id}`, kind: 'Academy' as const, title: lesson.title, description: `${lesson.id}편 · ${lesson.subtitle}`, href: `/academy/${lesson.id}`, text: [lesson.title, lesson.subtitle, lesson.category, ...lesson.points, lesson.summary].join(' '), sources: [...lesson.points, lesson.summary] })),
+    ...content.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#faq-${index + 1}`, text: `${faq.q} ${faq.a} ${faq.group}`, sources: [faq.a] })),
   ];
 }
 

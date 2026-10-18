@@ -1,0 +1,2 @@
+.preview { display: block; margin-top: 7px; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.65; overflow-wrap: anywhere; }
+.preview mark { color: var(--ink); background: color-mix(in srgb, var(--blue) 16%, transparent); border-radius: 2px; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

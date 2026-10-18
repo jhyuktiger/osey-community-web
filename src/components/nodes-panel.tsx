@@ -41,7 +41,6 @@ export function NodesPanel() {
   const [enhanced, setEnhanced] = useState(false);
   const comparisonTitle = useRef<HTMLHeadingElement>(null);
   const comparisonJump = useRef<HTMLAnchorElement>(null);
-  const comparisonSummary = useRef<HTMLDivElement>(null);
   const restore = useCallback(() => setSelected(readSelected()), []);
 
   useEffect(() => {
@@ -64,14 +63,14 @@ export function NodesPanel() {
     };
     const rememberFocus = () => {
       const focused = document.activeElement;
-      lastFocused = focused === comparisonJump.current || comparisonSummary.current?.contains(focused) ? focused : null;
+      lastFocused = focused === comparisonJump.current ? focused : null;
     };
     const restoreVisibleFocus = (event: MediaQueryListEvent) => {
       cancelScroll();
       if (event.matches) return;
       // CSS can blur a disappearing control before the media query event arrives.
       const focused = document.activeElement === document.body ? lastFocused : document.activeElement;
-      if (focused === comparisonJump.current || comparisonSummary.current?.contains(focused)) {
+      if (focused === comparisonJump.current) {
         comparisonTitle.current?.focus({ preventScroll: true });
         firstFrame = window.requestAnimationFrame(() => {
           firstFrame = undefined;
@@ -144,14 +143,14 @@ export function NodesPanel() {
         <div className="comparison-actions"><button type="button" onClick={() => updateSelection(nodes.map(node => node.id))}>전체 비교</button><button type="button" onClick={() => updateSelection([])}>선택 지우기</button></div>
       </div>
       {compared.length ? <>
-        <div ref={comparisonSummary} className="node-comparison-summary">
+        <div className="node-comparison-summary">
           <p role="status">{compared.length === 1 ? '1종 선택 · 전체 9항목을 확인하세요.' : showDifferences ? `차이 ${differenceCount}항목 · 같은 조건 ${commonCount}항목 생략` : `전체 9항목 · 같은 조건 ${commonCount}항목 포함`}</p>
           {canCompareDifferences && <button type="button" aria-controls="node-comparison-data" aria-expanded={!differencesOnly} onClick={() => setDifferencesOnly(!differencesOnly)}>{differencesOnly ? '전체 9항목 보기' : '차이만 보기'}</button>}
         </div>
         <p className="comparison-scroll-hint" id="node-comparison-scroll-help"><span className="node-comparison-desktop-hint">작은 화면에서는 표를 좌우로 움직여 확인하세요.</span><span className="node-comparison-mobile-hint">표가 화면을 넘으면 좌우·위아래로 움직여 확인하세요. 항목과 노드명은 고정됩니다.</span></p>
         <div className="node-comparison-scroll" role="region" tabIndex={0} aria-label="선택한 노드 권익 비교표" aria-describedby="node-comparison-scroll-help">
           <table id="node-comparison-data" className="node-comparison-table" style={{ '--node-count': compared.length } as CSSProperties}>
-            <caption>V5 발표자료 39쪽과 2026.10.16 공고의 노드별 조건 · 두 컴퓨팅 혜택은 2026.11.01 신규 가입부터 조정<span className="node-comparison-mobile-hint">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 9항목 보기로 공통 조건도 확인할 수 있습니다.` : '전체 9항목 표시.'}</span></caption>
+            <caption>V5 발표자료 39쪽과 2026.10.16 공고의 노드별 조건 · 두 컴퓨팅 혜택은 2026.11.01 신규 가입부터 조정<span className="node-comparison-row-count">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 9항목 보기로 공통 조건도 확인할 수 있습니다.` : '전체 9항목 표시.'}</span></caption>
             <thead><tr><th scope="col">비교 항목</th>{compared.map(node => <th scope="col" key={node.id}>{node.ko}<small>{node.name}</small></th>)}</tr></thead>
             <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}{row.note && <span className={styles.rowNote} data-node-note="condition">{row.note}</span>}</th>{compared.map(node => <td key={node.id}>{row.value(node)}</td>)}</tr>)}</tbody>
           </table>
