@@ -100,16 +100,22 @@ try {
           const actions = page.locator('.academy-resume');
           const geometry = await actions.evaluate(element => ({
             bounds: element.getBoundingClientRect().toJSON(),
-            links: [...element.querySelectorAll('a')].map(link => { const rect = link.getBoundingClientRect(); return { y: rect.y, bottom: rect.bottom, height: rect.height, right: rect.right }; }),
+            links: [...element.querySelectorAll('a')].map(link => { const rect = link.getBoundingClientRect(); return { x: rect.x, y: rect.y, bottom: rect.bottom, height: rect.height, right: rect.right }; }),
             noteY: document.querySelector('.academy-note').getBoundingClientRect().y,
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
             viewport: innerWidth,
           }));
           const { bounds, links, noteY, overflow } = geometry;
           measurements.push({ state: name, width, ...geometry });
-          assert.ok(links.every(link => link.height >= 44 && link.right <= width), `${name} ${width}px actions remain usable`);
+          assert.ok(links.every(link => link.height >= 44 && link.x >= 0 && link.right <= width), `${name} ${width}px actions remain usable`);
           assert.ok(links.every(link => link.bottom <= bounds.y + bounds.height + 1), `${name} ${width}px actions grow around wrapped content`);
-          for (let index = 1; index < links.length; index++) assert.ok(links[index].y >= links[index - 1].bottom - 1, `${name} ${width}px sequential action targets must not overlap`);
+          // Compact mobile actions may share a line; compare both axes for every pair.
+          for (let index = 0; index < links.length; index++) for (let other = index + 1; other < links.length; other++) {
+            const a = links[index], b = links[other];
+            const overlapX = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+            const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+            assert.ok(overlapX <= 1 || overlapY <= 1, `${name} ${width}px action targets ${index}/${other} must not overlap`);
+          }
           assert.ok(noteY >= bounds.y + bounds.height, `${name} ${width}px source note follows every action`);
           assert.equal(overflow, false, `${name} ${width}px document must not overflow`);
           assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-academy-guide-gesture-v1')), true);

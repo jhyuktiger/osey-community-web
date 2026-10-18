@@ -117,7 +117,7 @@ try {
     }
   });
 
-  await check('failed Academy portrait uses the safe OSEY logo without changing frame or labels', async () => {
+  await check('failed Academy portrait uses the safe OSEY logo without changing the reserved frame', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
     try {
       let release;
@@ -138,8 +138,8 @@ try {
       assert.ok(intercepted.length > 0, 'Actual gesture request was aborted');
       for (const key of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(before[key] - after[key]) <= 1, `Fallback must preserve document frame ${key}`);
       assert.equal(await image.getAttribute('alt'), '따뜻한 아이보리 바탕의 OSEY 브랜드 이미지');
-      assert.match(await frame.innerText(), /YOUR GUIDE TO ODYSSEY/);
-      assert.match(await frame.innerText(), /OSEY ACADEMY/);
+      assert.equal(await frame.locator('span').count(), 0, 'Decorative captions stay off the portrait');
+      assert.match(await page.locator('.academy-hero h1').innerText(), /오디세이 이야기/);
       await frame.screenshot({ path: `${output}/academy-image-retry.png` });
     } finally { await context.close(); }
   });

@@ -33,14 +33,49 @@
   color: var(--blue);
 }
 
+.resumeRow {
+  background: var(--soft);
+}
+
+.resumeRow h3 {
+  color: var(--blue);
+}
+
+.lessonCopy :global(.lesson-meta) {
+  flex-wrap: wrap;
+}
+
+.resumeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.resumeBadge svg {
+  flex-shrink: 0;
+}
+
 @media (max-width: 760px) {
   .lessonRow .lessonLink {
     grid-template-columns: 35px minmax(0, 1fr);
     gap: 10px 18px;
-    padding: 24px 0;
+    padding: 20px 0;
+  }
+
+  .lessonCopy :global(.lesson-meta) {
+    margin-bottom: 4px;
   }
 
   .lessonCopy > p:last-child {
     font-size: 15px;
+  }
+
+  .resumeBadge {
+    font-size: 13px;
   }
 }

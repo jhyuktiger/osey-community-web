@@ -45,6 +45,25 @@
 @media (max-width: 760px) {
   .actions {
     margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .actions :global(.button) {
+    max-width: 100%;
+  }
+
+  .title,
+  .secondary,
+  .complete,
+  .storageNote {
+    flex-basis: 100%;
+  }
+
+  .listJump {
+    margin-top: 0;
   }
 
   .secondary {
