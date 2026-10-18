@@ -71,8 +71,13 @@ try {
   await navigateDocument(page, `${process.env.TEST_BASE_URL || 'http://127.0.0.1:3001'}/support`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
   await input.fill('노드');
-  await page.locator('#global-search-results a[href^="/support#faq-"]').first().click();
-  await page.waitForTimeout(300);
+  const faqLink = page.locator('#global-search-results a[href^="/support#faq-"]').first();
+  const faqHref = await faqLink.getAttribute('href');
+  await faqLink.click();
+  // Closing the dialog precedes Next's asynchronous hash commit. Back must
+  // start from the actual focused FAQ destination, including on a cold route.
+  await page.waitForURL(url => url.pathname + url.hash === faqHref);
+  await page.waitForFunction(() => document.activeElement === document.querySelector(`${location.hash} summary`));
   assert.equal(await page.locator('#global-search-dialog').evaluate(el => el.open), false);
   await page.goBack();
   await page.waitForTimeout(400);
