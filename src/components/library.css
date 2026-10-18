@@ -244,3 +244,8 @@
   .demo-flow ol { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .library-options button, .library-saved, .library-recovery button, .faq-item summary > svg { transition: none; } .library-recovery,.library-results,.library-guide { animation:none; } }
+
+@media (max-width: 360px) {
+  .library-result-tools { gap: 2px; }
+  .library-recent { padding-inline: 3px; }
+}

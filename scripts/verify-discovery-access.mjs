@@ -77,7 +77,7 @@ try {
     await activate(page,nav.getByRole('link',{name:'이메일 문의',exact:true}),'inquiry');
     const subject=page.getByRole('textbox',{name:'이메일 제목',exact:true}),body=page.getByRole('textbox',{name:'문의 본문',exact:true});
     await subject.fill('안내 페이지 질문');await body.fill('작성 중인 내용 유지 확인');
-    await activate(page,nav.getByRole('link',{name:'공식 자료',exact:true}),'resources-title');
+    await activate(page,nav.getByRole('link',{name:'원문·공개 링크',exact:true}),'resources-title');
     await page.goBack();await focusedVisible(page,'inquiry');assert.equal(await subject.inputValue(),'안내 페이지 질문');assert.equal(await body.inputValue(),'작성 중인 내용 유지 확인');
     await activate(page,nav.getByRole('link',{name:'이메일 문의',exact:true}),'inquiry',true);
     for(const id of ['faq','resources-title','official-links','inquiry']){await page.goto('about:blank');await visit(page,`/support#${id}`);await focusedVisible(page,id);}
@@ -99,7 +99,7 @@ try {
    await visit(page,'/nodes');await page.getByRole('navigation',{name:'노드 안내 바로가기'}).getByRole('link',{name:'노드 선택',exact:true}).click();assert.equal(new URL(page.url()).hash,'#node-selection-title');
    await page.locator('#node-policy details summary').click();assert.equal(await page.locator('#node-policy tbody tr:visible').count(),2);
    await visit(page,'/guides/node-basics');const table=page.locator('.guide-table-scroll');assert.equal(await table.locator('thead th').count(),4);await table.evaluate(el=>el.scrollLeft=el.scrollWidth);assert.ok(await table.evaluate(el=>el.scrollLeft>0));
-   await visit(page,'/support');await page.getByRole('navigation',{name:'도움말 바로가기'}).getByRole('link',{name:'공식 자료',exact:true}).click();assert.equal(new URL(page.url()).hash,'#resources-title');await noOverflow(page);await context.close();
+   await visit(page,'/support');await page.getByRole('navigation',{name:'도움말 바로가기'}).getByRole('link',{name:'원문·공개 링크',exact:true}).click();assert.equal(new URL(page.url()).hash,'#resources-title');await noOverflow(page);await context.close();
   });
   assert.deepEqual(errors,[]);
  }
