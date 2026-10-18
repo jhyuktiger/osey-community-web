@@ -1,0 +1,58 @@
+/* Keep the desktop flow intact; mobile rows share one readable text edge. */
+@media (max-width: 760px) {
+  .mobileLayout :global(.ecosystem-flow) > :global(.ecosystem-item) {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 16px;
+    row-gap: 8px;
+    padding: 18px 0;
+  }
+
+  .mobileLayout :global(.ecosystem-flow) :global(.ecosystem-number) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    line-height: 1;
+  }
+
+  .mobileLayout :global(.ecosystem-flow) :global(.ecosystem-logo) {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    height: 45px;
+    margin: 0;
+  }
+
+  .mobileLayout :global(.ecosystem-logo) img {
+    width: auto;
+    height: auto;
+    max-width: min(150px, 100%);
+    max-height: 45px;
+    object-fit: contain;
+  }
+
+  .mobileLayout :global(.ecosystem-flow) > :global(.ecosystem-item) > h3,
+  .mobileLayout :global(.ecosystem-flow) > :global(.ecosystem-item) > p,
+  .mobileLayout :global(.ecosystem-flow) :global(.quiet-label) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .mobileLayout :global(.ecosystem-flow) > :global(.ecosystem-item) > p {
+    min-height: 0;
+    max-width: none;
+  }
+
+  :global(:root[data-theme='dark']) .mobileLayout :global(.ecosystem-logo) {
+    height: auto;
+    min-height: 59px;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .mobileLayout :global(.ecosystem-footnote) {
+    display: grid;
+    gap: 8px;
+    padding: 18px 0 0;
+  }
+}

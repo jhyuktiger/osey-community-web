@@ -1,10 +1,13 @@
 .learningFeature {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "topline" "portrait" "caption" "status";
 }
 
 .learningFeature :global(.feature-topline) {
   grid-area: topline;
+  font-size: 12px;
+  padding-block: 16px;
 }
 
 .learningFeature :global(.feature-image) {
@@ -19,7 +22,36 @@
   grid-area: status;
 }
 
+.learningFeature :global(.feature-caption h2) {
+  margin: 0 0 8px;
+}
+
+.learningFeature :global(.feature-caption > div) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 760px) {
+  .home :global(.home-hero) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home :global(.home-search input) {
+    font-size: 16px;
+  }
+
+  .home :global(.hero-actions > a) {
+    max-width: 100%;
+  }
+
+  .learningFeature :global(.feature-topline) {
+    padding-block: 12px;
+  }
+
+  .learningFeature :global(.feature-caption) {
+    padding-block: 18px;
+  }
+
   .learningFeature {
     grid-template-areas: "topline" "caption" "status" "portrait";
   }

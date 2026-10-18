@@ -118,7 +118,7 @@ try {
       await target.locator('#home-search').fill('오디세이의 출발점');
       await target.locator('#home-search').press('Enter');
       await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
-      const startingLinks = ['/start', '/about', '/academy', '/nodes', '/staking', '/support'];
+      const startingLinks = ['/start', '/about', '/academy', '/nodes', '/staking', '/guides', '/support'];
       const assertStartingLinks = async () => {
         assert.deepEqual(await hrefs(target, 'main .search-page-result'), startingLinks);
         assert.equal(await target.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), '');
