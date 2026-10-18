@@ -112,7 +112,7 @@ try {
           for (let index = 1; index < links.length; index++) assert.ok(links[index].y >= links[index - 1].bottom - 1, `${name} ${width}px sequential action targets must not overlap`);
           assert.ok(noteY >= bounds.y + bounds.height, `${name} ${width}px source note follows every action`);
           assert.equal(overflow, false, `${name} ${width}px document must not overflow`);
-          assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-white-shirt-open')), true);
+          assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-academy-guide-gesture-v1')), true);
           if (width === 390) await page.locator('.academy-hero').screenshot({ path: `${output}/academy-${name}-390.png` });
         }
         await jump(page).click();

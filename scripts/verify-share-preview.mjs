@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 
+const gesture = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json'));
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const site = new URL(process.env.TEST_SITE_URL || base);
 const approvedIndexPaths = indexablePaths(PRIMARY_SITE_URL, process.env.TEST_SITE_INDEXING || 'disabled');
@@ -63,7 +64,10 @@ try {
           assert.equal(await value('og:type'), route.startsWith('/guides/') ? 'article' : 'website');
           assert.ok((await value('og:title')).includes((await page.title()).split(' | ')[0]));
           const description = await page.locator('head meta[name="description"]').getAttribute('content');
-          assert.equal(await value('og:description'), description);
+          // General pages retain the root layout's approved social disclaimer;
+          // guides provide their own article description. They need not match SEO copy.
+          const expectedDescription = route.startsWith('/guides/') ? description : 'ODYSSEY 관련 자료를 정리해 프로젝트 이해를 돕습니다. 프로젝트 운영사나 관련 회사를 대변하지 않습니다.';
+          assert.equal(await value('og:description'), expectedDescription);
           assert.equal(await page.locator('head meta[name="twitter:image"]').getAttribute('content'), expectedImage);
           assert.equal(await page.locator('head meta[name="twitter:card"]').getAttribute('content'), 'summary');
           assert.equal(await page.locator('head meta[name="robots"]').getAttribute('content'), approvedIndexPaths.includes(route) ? 'index, follow' : 'noindex, nofollow');
@@ -96,8 +100,14 @@ try {
         await assertDocumentResponse(await page.goto(`${base}/academy`, { waitUntil: 'networkidle' }));
         const image = page.locator('.academy-brand-visual img');
         await decoded(image);
-        assert.match(await image.evaluate(element => element.currentSrc), /osey-white-shirt-open/);
-        assert.ok(Math.abs(await image.evaluate(element => element.naturalWidth / element.naturalHeight) - 1584 / 2816) < 0.001, 'Proportional approved portrait');
+        assert.match(await image.evaluate(element => element.currentSrc), /osey-academy-guide-gesture-v1/);
+        const selectedDimensions = await image.evaluate(async element => {
+          const selected = new Image();
+          selected.src = element.currentSrc;
+          await selected.decode();
+          return { width: selected.naturalWidth, height: selected.naturalHeight };
+        });
+        assert.equal(selectedDimensions.height, Math.round(gesture.height * selectedDimensions.width / gesture.width), 'Proportional approved gesture including integer pixel rounding');
         assert.equal(await image.evaluate(element => getComputedStyle(element).objectFit), 'contain');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
         await page.screenshot({ path: `${output}/academy-${width}.png`, fullPage: width === 390 });
@@ -112,19 +122,21 @@ try {
     try {
       let release;
       const gate = new Promise(resolve => { release = resolve; });
-      await context.route(/osey-white-shirt-open/, async route => { await gate; await route.abort('failed'); });
+      const intercepted = [];
+      await context.route(/osey-academy-guide-gesture-v1/, async route => { intercepted.push(route.request().url()); await gate; await route.abort('failed'); });
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`${base}/academy`, { waitUntil: 'domcontentloaded' });
       const frame = page.locator('.academy-brand-visual');
-      const before = await frame.boundingBox();
+      const measure = () => frame.evaluate(element => { const rect = element.getBoundingClientRect(); return { x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height }; });
+      const before = await measure();
       release();
       const image = frame.locator('img');
       await page.waitForFunction(() => document.querySelector('.academy-brand-visual img')?.getAttribute('src')?.includes('osey-brand.webp'), undefined, { timeout: 5000 });
       await decoded(image);
-      const after = await frame.boundingBox();
-      assert.ok(Math.abs(before.width - after.width) <= 1 && Math.abs(before.height - after.height) <= 1);
-      assert.ok(Math.abs(before.y - after.y) <= 1, 'Fallback must not shift the reserved frame');
+      const after = await measure();
+      assert.ok(intercepted.length > 0, 'Actual gesture request was aborted');
+      for (const key of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(before[key] - after[key]) <= 1, `Fallback must preserve document frame ${key}`);
       assert.equal(await image.getAttribute('alt'), '따뜻한 아이보리 바탕의 OSEY 브랜드 이미지');
       assert.match(await frame.innerText(), /YOUR GUIDE TO ODYSSEY/);
       assert.match(await frame.innerText(), /OSEY ACADEMY/);
@@ -132,13 +144,13 @@ try {
     } finally { await context.close(); }
   });
 
-  await check('home keeps the approved white-shirt portrait and one appearance', async () => {
+  await check('home keeps the approved Academy guide gesture image and one appearance', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
     try {
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`${base}/share/osey`, { waitUntil: 'networkidle' });
-      const portrait = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이');
+      const portrait = page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이');
       assert.equal(await portrait.count(), 1);
       await decoded(portrait);
       assert.equal(await portrait.evaluate(element => getComputedStyle(element).objectFit), 'contain');

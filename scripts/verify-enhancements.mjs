@@ -190,7 +190,7 @@ try {
   await check('Desktop/mobile screenshots preserve the approved portrait and mobile start/search order', async () => {
     for (const [device, width, height] of [['desktop', 1440, 1080], ['mobile', 390, 1120]]) {
       await page.setViewportSize({ width, height }); await goto(page, '/');
-      const photo = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이');
+      const photo = page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이');
       assert.equal(await photo.count(), 1);
       assert.equal(await photo.evaluate(image => getComputedStyle(image).objectFit), 'contain');
       await photo.evaluate(image => image.decode());

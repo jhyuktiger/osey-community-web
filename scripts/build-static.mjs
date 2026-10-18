@@ -17,6 +17,9 @@ for (const width of [640, 1086]) {
   await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(generated, `osey-white-shirt-open-${width}.webp`));
 }
 
+// Prepare the current Academy photo while retaining all prior portrait assets.
+await import('./prepare-osey-academy-gesture.mjs');
+
 // Next16.4 always uses .next internally for export. Build a checked source copy
 // so creating the static site cannot replace the still-running legacy build.
 const { directory } = await prepareDeployment(root, path.join(root, 'deploy-artifacts'));

@@ -159,7 +159,7 @@ try {
     try {
       await visit(page, '/');
       assert.equal(await page.locator('.feature-status').evaluate(node => parseFloat(getComputedStyle(node).fontSize)), 11);
-      assert.equal(await page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이').count(), 1);
+      assert.equal(await page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이').count(), 1);
       await noOverflow(page);
       await visit(page, '/support');
       await noOverflow(page);

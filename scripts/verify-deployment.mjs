@@ -73,12 +73,12 @@ await check('approved public assets preserve their exact source bytes and header
   }
 });
 await check(staticSite ? 'prebuilt OSEY image is smaller and needs no image server' : 'OSEY image optimization returns a smaller real image', async () => {
-  const response = await request(staticSite ? '/brand/static/osey-white-shirt-open-640.webp' : '/_next/image?url=%2Fbrand%2Fosey-white-shirt-open.webp&w=640&q=75');
+  const response = await request(staticSite ? '/brand/static/osey-academy-guide-gesture-v1-640.webp' : '/_next/image?url=%2Fbrand%2Fosey-academy-guide-gesture-v1.webp&w=640&q=75');
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^image\//);
   const image = Buffer.from(await response.arrayBuffer());
-  assert.ok(image.length > 1000 && image.length < (await fs.stat('public/brand/osey-white-shirt-open.webp')).size);
-  if (staticSite) assert.equal((await request('/_next/image?url=%2Fbrand%2Fosey-white-shirt-open.webp&w=640&q=75')).status, 404);
+  assert.ok(image.length > 1000 && image.length < (await fs.stat('public/brand/osey-academy-guide-gesture-v1.webp')).size);
+  if (staticSite) assert.equal((await request('/_next/image?url=%2Fbrand%2Fosey-academy-guide-gesture-v1.webp&w=640&q=75')).status, 404);
 });
 if (staticSite) await check('static flight payloads retain text MIME, clean routes and real missing-file responses', async () => {
   for (const route of ['/academy/01.txt', '/academy/01/__next._tree.txt', '/guides/node-basics.txt']) {

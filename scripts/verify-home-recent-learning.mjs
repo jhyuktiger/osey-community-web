@@ -60,7 +60,7 @@ try {
       await goto(page);
       assert.equal(await recent(page).count(), 0);
       assert.equal(await page.locator('.hero-feature').getAttribute('href'), '/academy/01');
-      assert.equal(await page.locator('.hero-feature img').getAttribute('alt'), '흰 셔츠를 입은 안내 캐릭터 오세이');
+      assert.equal(await page.locator('.hero-feature img').getAttribute('alt'), '한 손을 펼쳐 학습을 안내하는 오세이');
       assert.ok(await page.locator('.hero-actions a[href="/start"]').isVisible());
       assert.ok(await page.locator('#home-search').isVisible());
       assert.equal(await page.evaluate(visitKey => localStorage.getItem(visitKey), visitKey), null);
@@ -155,7 +155,7 @@ try {
           await finishTransitions(page);
           const layout = await page.evaluate(() => {
             const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
-            return { viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth, start: rect('.hero-actions'), search: rect('.home-search'), journey: rect('nav[aria-label="처음 이용하는 순서"]'), recent: rect('.home-recent-learning'), portraitCount: document.querySelectorAll('img[alt="흰 셔츠를 입은 안내 캐릭터 오세이"]').length };
+            return { viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth, start: rect('.hero-actions'), search: rect('.home-search'), journey: rect('nav[aria-label="처음 이용하는 순서"]'), recent: rect('.home-recent-learning'), portraitCount: document.querySelectorAll('img[alt="한 손을 펼쳐 학습을 안내하는 오세이"]').length };
           });
           assert.ok(layout.scrollWidth <= layout.viewport + 1, JSON.stringify(layout));
           assert.ok(layout.start.bottom <= layout.search.top + 1, 'start controls precede search');

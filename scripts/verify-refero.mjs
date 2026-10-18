@@ -208,7 +208,7 @@ try {
       await page.locator('.support-resources').scrollIntoViewIfNeeded();
       for (const image of await page.locator('.source-preview img').all()) await image.evaluate(image => image.decode());
       await page.locator('.support-resources').screenshot({ path: `${output}/resources-${device}.png` });
-      await goto(page, '/'); assert.equal(await page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이').count(), 1);
+      await goto(page, '/'); assert.equal(await page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이').count(), 1);
       await page.screenshot({ path: `${output}/home-${device}.png` });
     }
     assert.deepEqual(errors, []);

@@ -80,7 +80,7 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${route} must fit the mobile viewport`);
       assert.ok(!(await page.locator('.site-footer').innerText()).includes('비공식 정보 공유'));
       if (route === '/') {
-        const portrait = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이', { exact: true });
+        const portrait = page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이', { exact: true });
         assert.equal(await portrait.count(), 1); await portrait.evaluate(img => img.decode());
         assert.ok(!(await page.locator('meta[name="description"]').getAttribute('content')).includes('비공식'));
         assert.ok(!(await page.locator('meta[property="og:description"]').getAttribute('content')).includes('비공식'));

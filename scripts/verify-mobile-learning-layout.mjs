@@ -47,10 +47,10 @@ try {
           await assetsAndOverflow(page);
           const home = await geometry(page, { card: '.hero-feature', title: '.hero-feature h2', caption: '.feature-caption', status: '.feature-status', portrait: '.feature-image', start: '.hero-actions', search: '.home-search' });
           measurements.push({ route: '/', width, theme, ...home });
-          const portrait = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이');
+          const portrait = page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이');
           assert.equal(await portrait.count(), 1, 'One approved portrait');
-          assert.equal(await portrait.evaluate(image => getComputedStyle(image).objectFit), 'contain', 'Portrait retains the full head and shoulders');
-          assert.match(await portrait.evaluate(image => image.currentSrc), /osey-white-shirt-open/);
+          assert.equal(await portrait.evaluate(image => getComputedStyle(image).objectFit), 'contain', 'Guide image retains the whole generated canvas');
+          assert.match(await portrait.evaluate(image => image.currentSrc), /osey-academy-guide-gesture-v1/);
           assert.equal(await page.locator('.hero-feature').getAttribute('href'), '/academy/01');
           assert.equal(await page.locator('.hero-feature h2').count(), 1, 'One lesson title');
           if (width <= 760) {
@@ -69,7 +69,7 @@ try {
           const academy = await geometry(page, { intro: '.academy-hero', brand: '.academy-brand-visual', row: '.lesson-list article', title: '.lesson-list h3', primary: '.academy-resume .button', shortcut: '.academy-resume a[href="#curriculum-title"]' });
           measurements.push({ route: '/academy', width, theme, ...academy });
           assert.equal(await page.locator('.academy-brand-visual img').count(), 1, 'One approved Academy portrait');
-          assert.match(new URL(await page.locator('.academy-brand-visual img').evaluate(image => image.currentSrc)).pathname, /\/brand\/(?:static\/)?osey-white-shirt-open(?:-\d+)?\.webp$/);
+          assert.match(new URL(await page.locator('.academy-brand-visual img').evaluate(image => image.currentSrc)).pathname, /\/brand\/(?:static\/)?osey-academy-guide-gesture-v1(?:-\d+)?\.webp$/);
           assert.ok(academy.brand.height >= 130, 'Branding remains visible');
           assert.ok(academy.shortcut.height >= 44 && academy.primary.height >= 44, 'Reading and list links remain touch accessible');
           if (width <= 760 && academy.row.y >= 1200) failures.push(`First Academy row must precede the 1230px baseline with at least 30px gained; got ${academy.row.y}`);

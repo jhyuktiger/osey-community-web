@@ -120,11 +120,11 @@ try {
   await check('Home portrait, mobile content order and 320px route layouts', async page => {
     await goto(page);
     assert.equal(await page.locator('h1').count(), 1);
-    const portrait = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이', { exact: true });
+    const portrait = page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이', { exact: true });
     assert.equal(await portrait.count(), 1);
     const portraitURL = new URL(await portrait.getAttribute('src'), base);
     const portraitSource = portraitURL.pathname === '/_next/image' ? portraitURL.searchParams.get('url') : portraitURL.pathname;
-    assert.ok(['/brand/osey-white-shirt-open.webp', '/brand/static/osey-white-shirt-open-640.webp', '/brand/static/osey-white-shirt-open-1086.webp'].includes(portraitSource), `Approved portrait source: ${portraitSource}`);
+    assert.ok(['/brand/osey-academy-guide-gesture-v1.webp', '/brand/static/osey-academy-guide-gesture-v1-640.webp', '/brand/static/osey-academy-guide-gesture-v1-1086.webp'].includes(portraitSource), `Approved portrait source: ${portraitSource}`);
     await portrait.evaluate(image => image.decode());
     assert.equal(await portrait.evaluate(image => getComputedStyle(image).objectFit), 'contain');
     const order = await page.locator('#home-title, .hero-lead, .hero-actions, .home-search, .hero-feature').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));

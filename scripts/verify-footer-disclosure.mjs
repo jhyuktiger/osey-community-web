@@ -88,10 +88,10 @@ try {
         assert.equal(await details.locator('p').first().evaluate(el => getComputedStyle(el).fontSize), '26px');
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-      const portrait = page.getByAltText('흰 셔츠를 입은 안내 캐릭터 오세이', { exact: true });
+      const portrait = page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이', { exact: true });
       assert.equal(await portrait.count(), 1); await portrait.evaluate(img => img.decode());
-      results.push({ name: javaScriptEnabled ? '200% text reflow and original portrait' : 'native no-JavaScript disclosure and original portrait', status: 'PASS' });
-      console.log(`PASS ${javaScriptEnabled ? '200% text reflow' : 'no JavaScript'}: full notice and original portrait remain available`);
+      results.push({ name: javaScriptEnabled ? '200% text reflow and approved guide image' : 'native no-JavaScript disclosure and approved guide image', status: 'PASS' });
+      console.log(`PASS ${javaScriptEnabled ? '200% text reflow' : 'no JavaScript'}: full notice and approved guide image remain available`);
     } finally { await context.close(); }
   }
   assert.deepEqual(errors, []);

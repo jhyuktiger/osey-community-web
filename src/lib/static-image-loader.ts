@@ -1,9 +1,12 @@
 import type { ImageLoaderProps } from 'next/image';
 
-// Keep every approved original. Only the large portrait needs prebuilt sizes.
+// Keep every approved original. Large guide images use prebuilt sizes.
 export default function staticImageLoader({ src, width }: ImageLoaderProps) {
   if (src === '/brand/osey-white-shirt-open.webp') {
     return `/brand/static/osey-white-shirt-open-${width <= 640 ? 640 : 1086}.webp`;
+  }
+  if (src === '/brand/osey-academy-guide-gesture-v1.webp') {
+    return `/brand/static/osey-academy-guide-gesture-v1-${width <= 640 ? 640 : 1086}.webp`;
   }
   return src;
 }

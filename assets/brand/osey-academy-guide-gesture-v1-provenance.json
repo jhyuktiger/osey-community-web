@@ -1,0 +1,47 @@
+{
+  "source": "User-requested OSEY Academy gesture based on the new black-top reference",
+  "tool": "Built-in image_gen imagegen (identity-preserve reference edit)",
+  "toolOutput": "/Users/jktiger/.codex/generated_images/01a129bf-b0d0-7660-99da-cd1cab92b5e0/exec-7a5559f7-25cb-497e-8eee-93c1efe05b26.png",
+  "referenceInput": "User-supplied 오세이 레퍼런스(그록).png (black-top front reference; not the archived white-shirt portrait)",
+  "reference": {
+    "file": "assets/brand/osey-academy-guide-gesture-v1-reference.png",
+    "width": 1584,
+    "height": 2816,
+    "bytes": 5669686,
+    "sha256": "919e6f2df4578eaa56397281f05f26b7667689757a2c48b1bc5aaaa95d07a0d2"
+  },
+  "prompt": {
+    "file": "assets/brand/osey-academy-guide-gesture-v1-prompt.txt",
+    "bytes": 1864,
+    "sha256": "9a04aad69ee2b0384537cfaa7bf60cef822b499ee7ff05cd48a0664198d6315e"
+  },
+  "privateOriginal": "assets/brand/osey-academy-guide-gesture-v1-generated.png",
+  "width": 1586,
+  "height": 992,
+  "bytes": 1820742,
+  "sha256": "496cece0e766a041fc79040b86cfcc5899e7210124df732c1212088213f12078",
+  "processing": "Whole generated canvas, proportional resize and WebP quality 82 only; integer pixel rounding. No crop, face/hand edit, retouch, recolor, composite, distortion or additional generation.",
+  "outputs": [
+    {
+      "file": "public/brand/osey-academy-guide-gesture-v1.webp",
+      "width": 1586,
+      "height": 992,
+      "bytes": 54170,
+      "sha256": "832ed1c94d732c0c8cf9841f78dea2cf852ef15b7462a6dfef26bee246452cae"
+    },
+    {
+      "file": "public/brand/static/osey-academy-guide-gesture-v1-640.webp",
+      "width": 640,
+      "height": 400,
+      "bytes": 12230,
+      "sha256": "7d3920cd39f2ec25c35a34b67b9493bf13d6a51acd56cf8519d10e8aa80ca98f"
+    },
+    {
+      "file": "public/brand/static/osey-academy-guide-gesture-v1-1086.webp",
+      "width": 1086,
+      "height": 679,
+      "bytes": 30064,
+      "sha256": "b188254926c19f655bade8e5e50632957567227be7d57ee4d3bd2d7f4796c9ec"
+    }
+  ]
+}

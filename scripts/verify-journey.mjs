@@ -61,7 +61,7 @@ try {
     assert.ok(done.length >= 5, 'Word underline and journey track are present');
     assert.ok(done.every(item => item.state === 'finished' && item.iterations === 1));
     assert.deepEqual(await geometry(), before);
-    assert.equal(await page.getByRole('img', { name: '흰 셔츠를 입은 안내 캐릭터 오세이', exact: true }).count(), 1);
+    assert.equal(await page.getByRole('img', { name: '한 손을 펼쳐 학습을 안내하는 오세이', exact: true }).count(), 1);
     assert.equal(await page.locator('.feature-image img').evaluate(image => getComputedStyle(image).objectFit), 'contain');
     assert.equal(await page.locator('.feature-image').evaluate(element => element.getAnimations({ subtree: true }).length), 0);
     await page.locator('.home-search input').fill('노드');
@@ -105,7 +105,7 @@ try {
     const staticPage = await staticContext.newPage(); await goto(staticPage);
     const nav = staticPage.getByRole('navigation', { name: '처음 이용하는 순서', exact: true });
     assert.equal(await nav.getByRole('link').count(), 3);
-    assert.ok(await staticPage.getByRole('img', { name: '흰 셔츠를 입은 안내 캐릭터 오세이', exact: true }).isVisible());
+    assert.ok(await staticPage.getByRole('img', { name: '한 손을 펼쳐 학습을 안내하는 오세이', exact: true }).isVisible());
     await nav.getByRole('link', { name: '프로젝트 이해', exact: true }).click(); await staticPage.waitForURL(`${base}/about`);
     await staticContext.close();
   });

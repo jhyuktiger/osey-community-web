@@ -31,14 +31,20 @@ assert.equal(config.bindings, undefined);
 assert.equal(config.assets.run_worker_first, undefined);
 assert.equal(config.assets.html_handling, 'drop-trailing-slash');
 assert.equal(config.assets.not_found_handling, '404-page');
-for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt-open.webp', 'brand/osey-academy-ivory-v2.jpg']) {
+for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt-open.webp', 'brand/osey-academy-ivory-v2.jpg', 'brand/osey-academy-guide-gesture-v1.webp', 'brand/static/osey-academy-guide-gesture-v1-640.webp', 'brand/static/osey-academy-guide-gesture-v1-1086.webp']) {
   const hash = data => createHash('sha256').update(data).digest('hex');
   assert.equal(hash(await fs.readFile(path.join(output, file))), hash(await fs.readFile(path.join('public', file))), `Approved original bytes: ${file}`);
 }
-assert.ok(!files.some(entry => /osey-white-shirt-open-source|provenance/.test(entry.file)), 'Private portrait source excluded');
+assert.ok(!files.some(entry => /osey-white-shirt-open-source|osey-academy-guide-gesture-v1-(?:reference|generated|prompt)|provenance/.test(entry.file)), 'Private portrait source excluded');
 const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 assert.doesNotMatch(html, /\/_next\/image\?/);
-assert.match(html, /brand\/static\/osey-white-shirt-open-/);
+assert.match(html, /brand\/static\/osey-academy-guide-gesture-v1-/);
+const academyHtml = await fs.readFile(path.join(output, 'academy.html'), 'utf8');
+for (const page of [html, academyHtml]) {
+  assert.equal((page.match(/alt="한 손을 펼쳐 학습을 안내하는 오세이"/g) || []).length, 1, 'One active gesture image per page');
+  assert.match(page, /brand\/static\/osey-academy-guide-gesture-v1-/);
+  assert.doesNotMatch(page, /\/_next\/image\?/);
+}
 assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
 const approved = indexablePaths(process.env.SITE_URL, process.env.SITE_INDEXING);
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
