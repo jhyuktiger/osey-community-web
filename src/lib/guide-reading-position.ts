@@ -3,6 +3,8 @@ import guides from '../data/guides.json' with { type: 'json' };
 export const GUIDE_READING_POSITION_KEY = 'odyssey-osey-guide-position-v1';
 export type ReadingPosition = { guideId: string; updatedAt: string; section: string; ratio: number };
 const memory = new Map<string, ReadingPosition>();
+// A denied write must not resurrect a cleared position if storage later returns.
+const cleared = new Set<string>();
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 /** Rebuild only public, current records; never retain arbitrary stored properties. */
@@ -32,17 +34,29 @@ export function locateReadingPosition(sections: readonly { id: string; top: numb
 export function readReadingPosition(guideId: string): { position?: ReadingPosition; persistent: boolean } {
   try {
     const position = parseReadingPositions(window.localStorage.getItem(GUIDE_READING_POSITION_KEY)).find(item => item.guideId === guideId);
-    return { position: memory.get(guideId) || position, persistent: true };
+    return { position: cleared.has(guideId) ? undefined : memory.get(guideId) || position, persistent: true };
   } catch { return { position: memory.get(guideId), persistent: false }; }
 }
 
 export function saveReadingPosition(position: ReadingPosition): boolean {
   const normalized = parseReadingPositions(JSON.stringify([position]))[0];
   if (!normalized) return false;
+  cleared.delete(position.guideId);
   memory.set(position.guideId, normalized);
   try {
     const existing = parseReadingPositions(window.localStorage.getItem(GUIDE_READING_POSITION_KEY));
     window.localStorage.setItem(GUIDE_READING_POSITION_KEY, JSON.stringify([...existing.filter(item => item.guideId !== position.guideId), normalized]));
+    return true;
+  } catch { return false; }
+}
+
+/** Forget this guide alone, including the current tab's storage-denied fallback. */
+export function clearReadingPosition(guideId: string): boolean {
+  memory.delete(guideId);
+  cleared.add(guideId);
+  try {
+    const existing = parseReadingPositions(window.localStorage.getItem(GUIDE_READING_POSITION_KEY));
+    window.localStorage.setItem(GUIDE_READING_POSITION_KEY, JSON.stringify(existing.filter(item => item.guideId !== guideId)));
     return true;
   } catch { return false; }
 }

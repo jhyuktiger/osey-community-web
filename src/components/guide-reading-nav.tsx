@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowDownRight, ChevronDown } from 'lucide-react';
-import { locateReadingPosition, readReadingPosition, saveReadingPosition, type ReadingPosition } from '@/lib/guide-reading-position';
+import { clearReadingPosition, locateReadingPosition, readReadingPosition, saveReadingPosition, type ReadingPosition } from '@/lib/guide-reading-position';
 import './guide-reading-nav.css';
 
 // This observer survives client navigation, so an unmounted guide can recognize
@@ -18,11 +19,13 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
   const toc = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const startOver = useRef<(() => void) | null>(null);
   const [active, setActive] = useState('section-1');
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [persistent, setPersistent] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [resumed, setResumed] = useState(false);
   const entries = sections.map((section, index) => ({ id: `section-${index + 1}`, title: section.title }));
   const allEntries = [...entries, { id: 'guide-source', title: '출처와 확인 상태' }, ...(related ? [{ id: 'guide-related', title: '관련 가이드' }] : [])];
 
@@ -40,6 +43,7 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
     let disposed = false;
     let interacted = false;
     let ready = false;
+    let awaitingReadingInput = false;
     let latest: ReadingPosition | undefined;
     let headerHeight = header?.getBoundingClientRect().height || 0;
     let barHeight = 48;
@@ -69,7 +73,7 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       const firstTop = geometry[0]?.top || 0;
       const end = geometry.at(-1);
       setProgress(end ? Math.max(0, Math.min(1, (line - firstTop) / Math.max(1, end.top + end.height - firstTop))) : 0);
-      if (record && ready && position && body.getBoundingClientRect().bottom > line) {
+      if (record && ready && !awaitingReadingInput && position && body.getBoundingClientRect().bottom > line) {
         latest = { guideId, updatedAt, ...position };
         clearTimeout(timer);
         timer = setTimeout(flush, 200);
@@ -77,17 +81,43 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
     };
     const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => update(true)); };
     const cancelRestore = () => { interacted = true; };
+    const onInput = () => { cancelRestore(); awaitingReadingInput = false; };
     const onHistory = () => { cancelRestore(); latest = undefined; clearTimeout(timer); };
+    startOver.current = () => {
+      if (!sameRoute()) return;
+      cancelRestore();
+      cancelAnimationFrame(restoreFrame);
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      latest = undefined;
+      // Focus/layout and this scroll are not new reading. Wait for the reader's
+      // next input before allowing another position or cleanup save.
+      awaitingReadingInput = true;
+      setResumed(false);
+      setOpen(false);
+      setPersistent(clearReadingPosition(guideId));
+      if (location.hash) {
+        history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+        window.dispatchEvent(new Event('odyssey:guide-fragment-change'));
+      }
+      const heading = article.querySelector<HTMLElement>('.guide-heading h1');
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      measure();
+      window.scrollTo({ top: window.scrollY + heading.getBoundingClientRect().top - headerHeight - 16, behavior: 'instant' });
+      update();
+    };
     const observer = new ResizeObserver(() => { measure(); update(); });
     if (header) observer.observe(header);
     observer.observe(bar.current);
     measure();
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('wheel', cancelRestore, { passive: true });
-    window.addEventListener('touchstart', cancelRestore, { passive: true });
-    window.addEventListener('pointerdown', cancelRestore, { passive: true });
-    window.addEventListener('keydown', cancelRestore);
+    window.addEventListener('wheel', onInput, { passive: true });
+    window.addEventListener('touchstart', onInput, { passive: true });
+    window.addEventListener('pointerdown', onInput, { passive: true });
+    window.addEventListener('keydown', onInput);
     window.addEventListener('popstate', onHistory);
     window.addEventListener('hashchange', cancelRestore);
     window.addEventListener('pagehide', flush);
@@ -99,7 +129,14 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
         const position = saved.position;
         if (!interacted && !isTraversal && !location.hash && window.scrollY === 0 && position?.updatedAt === updatedAt) {
           const target = nodes.find(node => node.id === position.section);
-          if (target) window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top + target.getBoundingClientRect().height * position.ratio - headerHeight - barHeight - 16, behavior: 'instant' });
+          if (target) {
+            // At enlarged text sizes the notice reflows. Commit its hidden UI
+            // before measuring so the single restore clears the actual bar.
+            flushSync(() => setResumed(true));
+            measure();
+            window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top + target.getBoundingClientRect().height * position.ratio - headerHeight - barHeight - 16, behavior: 'instant' });
+            if (window.scrollY === 0) setResumed(false);
+          }
         }
         ready = true;
         update();
@@ -112,11 +149,12 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       cancelAnimationFrame(frame);
       cancelAnimationFrame(restoreFrame);
       observer.disconnect();
+      startOver.current = null;
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('wheel', cancelRestore);
-      window.removeEventListener('touchstart', cancelRestore);
-      window.removeEventListener('pointerdown', cancelRestore);
-      window.removeEventListener('keydown', cancelRestore);
+      window.removeEventListener('wheel', onInput);
+      window.removeEventListener('touchstart', onInput);
+      window.removeEventListener('pointerdown', onInput);
+      window.removeEventListener('keydown', onInput);
       window.removeEventListener('popstate', onHistory);
       window.removeEventListener('hashchange', cancelRestore);
       window.removeEventListener('pagehide', flush);
@@ -152,10 +190,13 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       <ol>{entries.map((entry, index) => <li key={entry.id}><a href={`#${entry.id}`} onClick={event => navigate(event, entry.id)}><span className="guide-contents-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{entry.title}</span><ArrowDownRight size={15} aria-hidden="true" /></a></li>)}</ol>
       <div className="guide-contents-resources">{allEntries.slice(entries.length).map(entry => <a key={entry.id} href={`#${entry.id}`} onClick={event => navigate(event, entry.id)}>{entry.title}<ArrowDownRight size={14} aria-hidden="true" /></a>)}</div>
     </nav>
-    <nav ref={bar} className="guide-reading-nav" aria-label="읽기 위치" hidden={!visible} onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); toggle.current?.focus(); } }}>
-      <button ref={toggle} type="button" aria-expanded={open} aria-controls="guide-reading-sections" onClick={event => { event.currentTarget.focus(); setOpen(value => !value); }}>
-        <span className="guide-reading-current"><span className="guide-reading-count">{active.startsWith('section-') ? `${active.slice(8)} / ${sections.length}` : '참고'}</span><span>{allEntries.find(entry => entry.id === active)?.title}</span></span><span className="guide-reading-toggle">목차<ChevronDown size={15} aria-hidden="true" /></span>
-      </button>
+    <nav ref={bar} className="guide-reading-nav" data-resumed={resumed || undefined} aria-label="읽기 위치" hidden={!visible} onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); toggle.current?.focus(); } }}>
+      <div className="guide-reading-controls">
+        <button ref={toggle} type="button" aria-expanded={open} aria-controls="guide-reading-sections" onClick={event => { event.currentTarget.focus(); setOpen(value => !value); }}>
+          <span className="guide-reading-current">{resumed && <span className="guide-reading-resume-copy" role="status">이전 위치에서 이어 읽는 중</span>}<span className="guide-reading-location"><span className="guide-reading-count">{active.startsWith('section-') ? `${active.slice(8)} / ${sections.length}` : '참고'}</span><span>{allEntries.find(entry => entry.id === active)?.title}</span></span></span><span className="guide-reading-toggle">목차<ChevronDown size={15} aria-hidden="true" /></span>
+        </button>
+        {resumed && <button type="button" className="guide-reading-start-over" onClick={() => startOver.current?.()}>처음부터</button>}
+      </div>
       <div className="guide-reading-progress" role="progressbar" aria-label="본문 읽기 위치" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div>
       <ol id="guide-reading-sections" hidden={!open}>{allEntries.map(entry => <li key={entry.id}><a href={`#${entry.id}`} aria-current={active === entry.id ? 'location' : undefined} onClick={event => navigate(event, entry.id)}>{entry.title}</a></li>)}</ol>
       {!persistent && <p className="guide-reading-storage" role="status">이 브라우저에서는 현재 탭에만 읽기 위치가 남아요.</p>}

@@ -52,7 +52,7 @@
 .library-guide h3 a:hover { color: var(--blue); }
 .library-guide h3 svg { flex-shrink: 0; align-self: center; color: var(--blue); }
 .library-guide-body > p:not(.library-guide-kind) { font-size: .84rem; line-height: 1.8; margin: 0; color: var(--muted); }
-.library-guide-meta { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .68rem; margin-top: 16px; }
+.library-guide-meta { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .8125rem; margin-top: 16px; }
 .library-guide-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:12px; }
 .library-guide-actions .library-guide-meta { margin-top:0; }
 .library-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }

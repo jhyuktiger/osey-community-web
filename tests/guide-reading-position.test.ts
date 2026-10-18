@@ -33,3 +33,66 @@ test('storage denial retains only a valid position in same-tab memory and writes
   assert.deepEqual(api.readReadingPosition(valid.guideId), { position: { ...valid, ratio: 0.7 }, persistent: false });
   Reflect.deleteProperty(globalThis, 'window');
 });
+
+test('starting over clears only the current guide from persistent and same-tab positions', () => {
+  assert.equal(typeof api.clearReadingPosition, 'function', 'current-guide clearing is implemented');
+  const other = { guideId: 'node-basics', updatedAt: '2026-10-17', section: 'section-2', ratio: 0.2 };
+  const values = new Map([
+    [api.GUIDE_READING_POSITION_KEY, JSON.stringify([valid, other])],
+    ['odyssey-osey-reading-progress-v1', '["01","03"]'],
+    ['odyssey-osey-academy-resume-v1', '04'],
+    ['odyssey-osey-saved-guides-v1', '["project-overview"]'],
+  ]);
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+  } } });
+  try {
+    assert.equal(api.saveReadingPosition(valid), true);
+    assert.equal(api.clearReadingPosition(valid.guideId), true);
+    assert.deepEqual(api.readReadingPosition(valid.guideId), { position: undefined, persistent: true });
+    assert.deepEqual(JSON.parse(values.get(api.GUIDE_READING_POSITION_KEY)!), [other]);
+    assert.equal(values.get('odyssey-osey-reading-progress-v1'), '["01","03"]');
+    assert.equal(values.get('odyssey-osey-academy-resume-v1'), '04');
+    assert.equal(values.get('odyssey-osey-saved-guides-v1'), '["project-overview"]');
+    assert.deepEqual(api.readReadingPosition(other.guideId).position, other);
+  } finally { Reflect.deleteProperty(globalThis, 'window'); }
+});
+
+test('denied clearing forgets the current fallback without resurrecting stale storage when access returns', () => {
+  assert.equal(typeof api.clearReadingPosition, 'function');
+  const other = { guideId: 'node-purchase', updatedAt: '2026-10-08', section: 'section-2', ratio: 0.3 };
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { get localStorage() { throw new Error('denied'); } } });
+  try {
+    assert.equal(api.saveReadingPosition(valid), false);
+    assert.equal(api.saveReadingPosition(other), false);
+    assert.equal(api.clearReadingPosition(valid.guideId), false);
+    assert.deepEqual(api.readReadingPosition(valid.guideId), { position: undefined, persistent: false });
+    assert.deepEqual(api.readReadingPosition(other.guideId).position, other);
+    const values = new Map([[api.GUIDE_READING_POSITION_KEY, JSON.stringify([valid, other])]]);
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    } } });
+    assert.deepEqual(api.readReadingPosition(valid.guideId), { position: undefined, persistent: true });
+    assert.equal(api.saveReadingPosition({ ...valid, ratio: 0.6 }), true, 'later intentional reading may save again');
+    assert.deepEqual(api.readReadingPosition(valid.guideId).position, { ...valid, ratio: 0.6 });
+    assert.deepEqual(api.readReadingPosition(other.guideId).position, other);
+  } finally { Reflect.deleteProperty(globalThis, 'window'); }
+});
+
+test('clearing malformed storage is safe and never revives a previous guide revision', () => {
+  assert.equal(typeof api.clearReadingPosition, 'function');
+  const values = new Map([[api.GUIDE_READING_POSITION_KEY, '{broken'], ['unrelated', 'keep']]);
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+  } } });
+  try {
+    assert.equal(api.clearReadingPosition(valid.guideId), true);
+    assert.deepEqual(JSON.parse(values.get(api.GUIDE_READING_POSITION_KEY)!), []);
+    assert.equal(values.get('unrelated'), 'keep');
+    assert.equal(api.saveReadingPosition({ ...valid, updatedAt: 'old' }), false);
+    assert.equal(api.readReadingPosition(valid.guideId).position, undefined);
+  } finally { Reflect.deleteProperty(globalThis, 'window'); }
+});

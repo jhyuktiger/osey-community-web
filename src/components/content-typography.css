@@ -1,0 +1,6 @@
+/* Keep these section labels independent of their surrounding prose sizing. */
+.lesson-page .reading > .eyebrow,
+.oneai-section > div > .eyebrow {
+  font-size: 11px;
+  line-height: 1.7;
+}
