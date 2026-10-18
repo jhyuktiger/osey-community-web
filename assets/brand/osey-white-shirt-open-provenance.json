@@ -1,0 +1,32 @@
+{
+  "source": "User supplied portrait-grok-white-shirt-open.png",
+  "privateOriginal": "assets/brand/osey-white-shirt-open-source.png",
+  "width": 1584,
+  "height": 2816,
+  "bytes": 4800897,
+  "sha256": "a941e09ab33ef542b27fb8bd9bf65729e9247039e925750f6db0b46e50f18545",
+  "processing": "Proportional resize and WebP quality 82 only; no crop, retouch, recolor, generation or distortion.",
+  "outputs": [
+    {
+      "file": "public/brand/osey-white-shirt-open.webp",
+      "width": 1584,
+      "height": 2816,
+      "bytes": 214212,
+      "sha256": "c1938747adabe4d498764415d443a82f221340819b735198872d97b4eaa1f93b"
+    },
+    {
+      "file": "public/brand/static/osey-white-shirt-open-640.webp",
+      "width": 640,
+      "height": 1138,
+      "bytes": 44858,
+      "sha256": "e653bb80b3bdecda39038183090437d5d059252e2b05a53eae685adcfba665d0"
+    },
+    {
+      "file": "public/brand/static/osey-white-shirt-open-1086.webp",
+      "width": 1086,
+      "height": 1931,
+      "bytes": 110366,
+      "sha256": "6d36c677f711817fa016a81e0c74542c7573a4b4ceeb8ef5fb4402e7abd34b72"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 .frame {
-  background-color: #dfd3c2;
+  background-color: #ead8ca;
 }
 
-.frame .portrait {
+.portrait.portrait {
   object-fit: contain;
   object-position: center;
 }

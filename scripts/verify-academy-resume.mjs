@@ -280,7 +280,7 @@ try {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
         const heroLinks = await page.locator('.academy-resume a').evaluateAll(elements => elements.map(element => { const { width, height } = element.getBoundingClientRect(); return { width, height }; }));
         assert.ok(heroLinks.every(rect => rect.width >= 44 && rect.height >= 44));
-        assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-academy-ivory-v2.jpg')), true);
+        assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-white-shirt-open')), true);
         const main = page.locator('.academy-resume').getByRole('link', { name: '이어서 읽기 · 04', exact: true });
         await main.focus();
         assert.notEqual(await main.evaluate(element => getComputedStyle(element).outlineStyle), 'none');

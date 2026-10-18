@@ -31,13 +31,14 @@ assert.equal(config.bindings, undefined);
 assert.equal(config.assets.run_worker_first, undefined);
 assert.equal(config.assets.html_handling, 'drop-trailing-slash');
 assert.equal(config.assets.not_found_handling, '404-page');
-for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-academy-ivory-v2.jpg']) {
+for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt-open.webp', 'brand/osey-academy-ivory-v2.jpg']) {
   const hash = data => createHash('sha256').update(data).digest('hex');
   assert.equal(hash(await fs.readFile(path.join(output, file))), hash(await fs.readFile(path.join('public', file))), `Approved original bytes: ${file}`);
 }
+assert.ok(!files.some(entry => /osey-white-shirt-open-source|provenance/.test(entry.file)), 'Private portrait source excluded');
 const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 assert.doesNotMatch(html, /\/_next\/image\?/);
-assert.match(html, /brand\/static\/osey-white-shirt-front-/);
+assert.match(html, /brand\/static\/osey-white-shirt-open-/);
 assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
 const approved = indexablePaths(process.env.SITE_URL, process.env.SITE_INDEXING);
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {

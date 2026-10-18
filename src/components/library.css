@@ -249,3 +249,10 @@
   .library-result-tools { gap: 2px; }
   .library-recent { padding-inline: 3px; }
 }
+
+.library-mobile-saved { display: none; }
+@media (max-width: 900px) {
+  .library-mobile-saved { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; max-width: 100%; margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: .875rem; cursor: pointer; }
+  .library-mobile-saved > svg { flex-shrink: 0; }
+  .library-mobile-saved[aria-pressed="true"] { color: var(--blue); border-color: currentColor; }
+}

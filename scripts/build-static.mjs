@@ -10,11 +10,11 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 // The fallback public origin is for share-image URLs only. It must not opt an
 // incompletely configured preview into public indexing.
 const publicIndexing = isPublicIndexingEnabled(process.env.SITE_URL, process.env.SITE_INDEXING);
-const source = path.join(root, 'public/brand/osey-white-shirt-front.webp');
+const source = path.join(root, 'assets/brand/osey-white-shirt-open-source.png');
 const generated = path.join(root, 'public/brand/static');
 await fs.mkdir(generated, { recursive: true });
 for (const width of [640, 1086]) {
-  await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(generated, `osey-white-shirt-front-${width}.webp`));
+  await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(generated, `osey-white-shirt-open-${width}.webp`));
 }
 
 // Next16.4 always uses .next internally for export. Build a checked source copy

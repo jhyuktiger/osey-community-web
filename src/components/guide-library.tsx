@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Bookmark, LayoutGrid, List, RotateCcw, Search, X } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';
@@ -44,6 +44,9 @@ export function GuideLibrary() {
   const [today, setToday] = useState<number | null>(null);
   const { savedIds, storageAvailable } = useGuideBookmarks();
   const savedFilterRef = useRef<HTMLButtonElement>(null);
+  const mobileSavedRef = useRef<HTMLButtonElement>(null);
+  const lastLibraryFocus = useRef<HTMLElement | null>(null);
+  const libraryRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const lastWrittenUrl = useRef<string | null>(null);
   const returnTo = guideListReturnTarget(state);
@@ -68,6 +71,28 @@ export function GuideLibrary() {
     window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
   }, [returnTo, initialized]);
 
+  useEffect(() => {
+    const remember = () => {
+      const focused = document.activeElement;
+      lastLibraryFocus.current = focused instanceof HTMLElement && libraryRef.current?.contains(focused) ? focused : null;
+    };
+    const query = window.matchMedia('(max-width: 900px)');
+    const resize = () => {
+      if (!query.matches && mobileSavedRef.current && lastLibraryFocus.current === mobileSavedRef.current) searchRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener('focusin', remember);
+    query.addEventListener('change', resize);
+    return () => { document.removeEventListener('focusin', remember); query.removeEventListener('change', resize); };
+  }, []);
+
+  useLayoutEffect(() => {
+    // Storage reconciliation can remove a focused shortcut or saved result.
+    // Remember the actual control before React detaches it; never steal focus
+    // from a still-connected control or from another part of the page.
+    const previous = lastLibraryFocus.current;
+    if (previous && !previous.isConnected && document.activeElement === document.body) searchRef.current?.focus({ preventScroll: true });
+  }, [savedIds]);
+
   const results = useMemo(() => filterGuides(guides, state, today, savedIds), [state, today, savedIds]);
   const recoveries = useMemo(() => getFilterRecoveries(guides, state, today, savedIds), [state, today, savedIds]);
 
@@ -81,17 +106,18 @@ export function GuideLibrary() {
   const active = state.q || state.stage !== 'all' || state.topic !== 'all' || state.recent || state.saved || state.sort !== 'recommended';
   const activeFilterCount = [state.stage !== 'all', state.topic !== 'all', state.recent, state.saved].filter(Boolean).length;
   const focusSavedFilter = () => {
-    const target = savedFilterRef.current?.getClientRects().length ? savedFilterRef.current : document.getElementById('guide-filter-toggle');
+    const target = savedFilterRef.current?.getClientRects().length ? savedFilterRef.current : searchRef.current;
     target?.focus({ preventScroll: true });
   };
 
-  return <section className="library" aria-label="가이드 검색과 자료실">
+  return <section ref={libraryRef} className="library" aria-label="가이드 검색과 자료실">
     <Suspense fallback={null}><GuideUrlRestore restore={restoreNavigation} /></Suspense>
     <div className="library-search">
       <label htmlFor="guide-search">어떤 내용이 궁금한가요?</label>
       <div className="library-search-field"><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => { searchRef.current?.focus({ preventScroll: true }); change({ q: '' }); }} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
       <p>제목과 본문, 표까지 검색합니다. 오디세이·Odyssey·ODS를 함께 찾을 수 있어요.</p>
     </div>
+    {savedIds.length > 0 && <button ref={mobileSavedRef} type="button" className="library-mobile-saved" aria-label="저장한 가이드 빠르게 보기" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved })}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드</span><strong>{savedIds.length}</strong></button>}
     <div className="library-layout">
       <GuideFiltersPanel activeCount={activeFilterCount} resultCount={results.length}>
         <div className="library-filter-head"><h2>자료 좁혀보기</h2><button type="button" className="library-reset" onClick={reset} disabled={!active}><RotateCcw size={15} aria-hidden="true" />초기화</button></div>

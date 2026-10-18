@@ -7,6 +7,7 @@ import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search, 
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { createSearchIndex, searchContent, type SearchResult } from '@/lib/global-search';
+import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import './global-search.css';
 
 const index = createSearchIndex({ guides, lessons, faqs });
@@ -18,15 +19,25 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const opener = useRef<HTMLElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const resultsArea = useRef<HTMLDivElement>(null);
+  const generation = useRef(0);
+  const restoring = useRef(false);
+  const navigating = useRef(false);
+  const currentPath = useRef('');
   const router = useRouter();
   const pathname = usePathname();
+  currentPath.current = pathname;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const results = searchContent(index, query);
   const selected = results[active];
 
-  function showSearch(initialQuery = '') {
+  function clearReturn() {
+    generation.current++;
+    try { window.history.replaceState(searchReturnState(window.history.state, null), ''); } catch { /* Search remains usable if history writes are denied. */ }
+  }
+  function showSearch(initialQuery = '', restore = false) {
+    if (!restore) clearReturn();
     if (!dialog.current || typeof dialog.current.showModal !== 'function') return false;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     onOpen();
@@ -38,9 +49,13 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     resultsArea.current?.scrollTo({ top: 0 });
     return true;
   }
-  function closeSearch() { dialog.current?.close(); }
+  function closeSearch() { clearReturn(); dialog.current?.close(); }
   function prepareNavigation(item: SearchResult) {
-    closeSearch();
+    generation.current++;
+    const url = window.location.pathname + window.location.search + window.location.hash;
+    try { window.history.replaceState(searchReturnState(window.history.state, { url, query, selectedId: item.id, scroll: Math.min(100000, Math.max(0, resultsArea.current?.scrollTop || 0)) }), ''); } catch { /* Navigation must still work. */ }
+    navigating.current = true;
+    dialog.current?.close();
     if (item.kind === 'FAQ' && pathname === '/support') window.dispatchEvent(new CustomEvent('odyssey:focus-faq', { detail: item.id }));
   }
 
@@ -64,7 +79,40 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       window.removeEventListener('odyssey:open-search', requestedSearch);
     };
   });
-  useEffect(() => { closeSearch(); }, [pathname]);
+  useEffect(() => { dialog.current?.close(); }, [pathname]);
+  useEffect(() => {
+    const restore = (event: PopStateEvent) => {
+      const ticket = ++generation.current;
+      const url = window.location.pathname + window.location.search + window.location.hash;
+      const value = event.state?.[SEARCH_RETURN_KEY];
+      const candidateQuery = value && typeof value.query === 'string' && value.query.length <= 160 ? value.query : '';
+      const restoredResults = searchContent(index, candidateQuery);
+      const snapshot = parseSearchReturn(value, url, restoredResults.map(item => item.id));
+      if (!snapshot) { dialog.current?.close(); return; }
+      const started = performance.now();
+      const settle = () => {
+        if (ticket !== generation.current || url !== window.location.pathname + window.location.search + window.location.hash) return;
+        if (currentPath.current !== window.location.pathname) {
+          if (performance.now() - started < 2000) window.setTimeout(settle, 30);
+          return;
+        }
+        restoring.current = true;
+        if (!showSearch(snapshot.query, true)) { restoring.current = false; return; }
+        setActive(restoredResults.findIndex(item => item.id === snapshot.selectedId));
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (ticket === generation.current && dialog.current?.open) {
+            if (resultsArea.current) resultsArea.current.scrollTop = snapshot.scroll;
+            input.current?.focus({ preventScroll: true });
+          }
+          restoring.current = false;
+        }));
+      };
+      // Route focus and dialog-close effects run before restoring modal focus.
+      window.setTimeout(settle, 120);
+    };
+    window.addEventListener('popstate', restore);
+    return () => { generation.current++; window.removeEventListener('popstate', restore); };
+  }, []);
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
@@ -72,13 +120,15 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     return () => { document.body.style.overflow = previousOverflow; };
   }, [open]);
   useEffect(() => {
-    if (open && selected) document.getElementById(`search-result-${selected.id}`)?.scrollIntoView({ block: 'nearest' });
+    if (open && selected && !restoring.current) document.getElementById(`search-result-${selected.id}`)?.scrollIntoView({ block: 'nearest' });
   }, [active, open, selected?.id]);
 
   return <>
     <button ref={toggle} type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
     <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onClose={() => {
       setOpen(false);
+      if (!navigating.current) clearReturn();
+      navigating.current = false;
       const active = document.activeElement;
       const previous = opener.current;
       // Opening search closes mobile navigation, which can remove its native return target.
@@ -98,7 +148,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeSearch();
     }}>
       <div className="global-search-heading"><div><p className="eyebrow">FIND YOUR NEXT STEP</p><h2 id="global-search-title">궁금한 내용을 한곳에서</h2></div><button type="button" className="icon-button" aria-label="통합 검색 닫기" onClick={closeSearch}><X size={20} aria-hidden="true" /></button></div>
-      <div className="global-search-field"><Search size={20} aria-hidden="true" /><label className="sr-only" htmlFor="global-search-input">가이드·Academy·FAQ 통합 검색</label><input ref={input} id="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="global-search-results" aria-activedescendant={selected ? `search-result-${selected.id}` : undefined} autoComplete="off" maxLength={160} placeholder="노드, 가입, 스테이킹…" value={query} onChange={event => { setQuery(event.target.value); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); }} onKeyDown={event => {
+      <div className="global-search-field"><Search size={20} aria-hidden="true" /><label className="sr-only" htmlFor="global-search-input">가이드·Academy·FAQ 통합 검색</label><input ref={input} id="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="global-search-results" aria-activedescendant={selected ? `search-result-${selected.id}` : undefined} autoComplete="off" maxLength={160} placeholder="노드, 가입, 스테이킹…" value={query} onChange={event => { clearReturn(); setQuery(event.target.value); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); }} onKeyDown={event => {
         if (event.nativeEvent.isComposing) return;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
@@ -108,12 +158,12 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           prepareNavigation(selected);
           router.push(selected.href);
         }
-      }} />{query && <button type="button" className="icon-button" aria-label="통합 검색어 지우기" onClick={() => { setQuery(''); setActive(0); input.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}</div>
+      }} />{query && <button type="button" className="icon-button" aria-label="통합 검색어 지우기" onClick={() => { clearReturn(); setQuery(''); setActive(0); input.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}</div>
       <p className="global-search-count" role="status">{query.trim() ? results.length === 24 ? '관련도 높은 상위 24개 결과' : `${results.length}개 결과` : '처음이라면, 여기서 시작하세요.'}</p>
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
         {results.map(item => {
           const Icon = icons[item.kind];
-          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onClick={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{item.kind}</span> · {item.description}</small></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
+          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{item.kind}</span> · {item.description}</small></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
       {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span></div>}

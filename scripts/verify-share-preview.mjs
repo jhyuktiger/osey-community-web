@@ -87,7 +87,7 @@ try {
     } finally { await context.close(); }
   });
 
-  await check('Academy directly decodes the supplied JPEG at mobile and desktop widths', async () => {
+  await check('Academy decodes the approved portrait at mobile and desktop widths', async () => {
     for (const width of [320, 390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       try {
@@ -96,10 +96,9 @@ try {
         await assertDocumentResponse(await page.goto(`${base}/academy`, { waitUntil: 'networkidle' }));
         const image = page.locator('.academy-brand-visual img');
         await decoded(image);
-        assert.equal(new URL(await image.evaluate(element => element.currentSrc)).pathname, imagePath);
-        assert.equal(await image.evaluate(element => element.naturalWidth), 1254);
-        assert.equal(await image.evaluate(element => element.naturalHeight), 1254);
-        assert.equal(await image.getAttribute('srcset'), null, 'Supplied JPEG is served without an optimizer request');
+        assert.match(await image.evaluate(element => element.currentSrc), /osey-white-shirt-open/);
+        assert.ok(Math.abs(await image.evaluate(element => element.naturalWidth / element.naturalHeight) - 1584 / 2816) < 0.001, 'Proportional approved portrait');
+        assert.equal(await image.evaluate(element => getComputedStyle(element).objectFit), 'contain');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
         await page.screenshot({ path: `${output}/academy-${width}.png`, fullPage: width === 390 });
         if (width === 390) await page.screenshot({ path: `${output}/academy-mobile-viewport.png` });
@@ -108,12 +107,12 @@ try {
     }
   });
 
-  await check('failed Academy image retries the same supplied JPEG without changing frame or labels', async () => {
+  await check('failed Academy portrait uses the safe OSEY logo without changing frame or labels', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
     try {
       let release;
       const gate = new Promise(resolve => { release = resolve; });
-      await context.route(`**${imagePath}`, async route => { await gate; await route.abort('failed'); });
+      await context.route(/osey-white-shirt-open/, async route => { await gate; await route.abort('failed'); });
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`${base}/academy`, { waitUntil: 'domcontentloaded' });
@@ -121,12 +120,12 @@ try {
       const before = await frame.boundingBox();
       release();
       const image = frame.locator('img');
-      await page.waitForFunction(imagePath => document.querySelector('.academy-brand-visual img')?.getAttribute('src') === `${imagePath}?retry=1`, imagePath, { timeout: 5000 });
+      await page.waitForFunction(() => document.querySelector('.academy-brand-visual img')?.getAttribute('src')?.includes('osey-brand.webp'), undefined, { timeout: 5000 });
       await decoded(image);
       const after = await frame.boundingBox();
       assert.ok(Math.abs(before.width - after.width) <= 1 && Math.abs(before.height - after.height) <= 1);
       assert.ok(Math.abs(before.y - after.y) <= 1, 'Fallback must not shift the reserved frame');
-      assert.equal(await image.getAttribute('alt'), 'OSEY 최신 제공 브랜드 이미지');
+      assert.equal(await image.getAttribute('alt'), '따뜻한 아이보리 바탕의 OSEY 브랜드 이미지');
       assert.match(await frame.innerText(), /YOUR GUIDE TO ODYSSEY/);
       assert.match(await frame.innerText(), /OSEY ACADEMY/);
       await frame.screenshot({ path: `${output}/academy-image-retry.png` });
