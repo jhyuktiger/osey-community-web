@@ -2,7 +2,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import sharp from 'sharp';
 import { prepareDeployment } from './package-deployment.ts';
 import { indexingMetadata, isPublicIndexingEnabled } from '../src/lib/indexing-policy.ts';
 
@@ -10,15 +9,13 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 // The fallback public origin is for share-image URLs only. It must not opt an
 // incompletely configured preview into public indexing.
 const publicIndexing = isPublicIndexingEnabled(process.env.SITE_URL, process.env.SITE_INDEXING);
-const source = path.join(root, 'assets/brand/osey-white-shirt-open-source.png');
-const generated = path.join(root, 'public/brand/static');
-await fs.mkdir(generated, { recursive: true });
-for (const width of [640, 1086]) {
-  await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(generated, `osey-white-shirt-open-${width}.webp`));
-}
-
-// Prepare the current Academy photo while retaining all prior portrait assets.
-await import('./prepare-osey-academy-gesture.mjs');
+// Ship reviewed, committed image bytes. Encoding again on another build platform
+// can change a resized image and silently replace its provenance before checks.
+await new Promise((resolve, reject) => {
+  const child = spawn(process.execPath, [path.join(root, 'scripts/verify-approved-portrait.mjs'), '--assets-only'], { cwd: root, stdio: 'inherit' });
+  child.once('error', reject);
+  child.once('exit', code => code === 0 ? resolve() : reject(new Error(`Approved image verification exited with ${code}`)));
+});
 
 // Next16.4 always uses .next internally for export. Build a checked source copy
 // so creating the static site cannot replace the still-running legacy build.
