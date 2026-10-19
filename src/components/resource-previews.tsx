@@ -1,4 +1,5 @@
 'use client';
+import { OriginalLanguageNote } from '@/i18n/original-language-note';
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Maximize2 } from 'lucide-react';
@@ -17,6 +18,7 @@ export function ResourcePreviews() {
   }, []);
 
   return <div className="source-preview-list">
+    <OriginalLanguageNote locale="ko" />
     {sourceResources.map(resource => <article className="source-preview" key={resource.id}>
       <a className="source-preview-cover-link" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-label={`${resource.title} 원문 열기 · 새 탭에서 열림`}>
         <ResourcePreviewImage src={resource.preview.src} width={resource.preview.width} height={resource.preview.height} title={resource.title} />

@@ -10,3 +10,13 @@
 @media(max-width:390px){.container{width:calc(100% - 36px)}.home-hero h1{font-size:43px}.hero-actions{gap:15px}.hero-actions .button{padding-inline:19px}.hero-actions .text-link{font-size:13px}.footer-links{gap:8px 20px}.lesson-list h3{font-size:21px}.journey-grid{column-gap:17px}.journey-grid h3{font-size:18px}.journey-grid h3 svg{width:15px}.academy-hero h1{font-size:37px}}
 @media(max-width:360px){.header-inner{gap:8px}.brand img{width:120px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:0s!important;scroll-behavior:auto!important}}
+
+/* Locale typography keeps the existing visual system while allowing longer words. */
+html:not([lang=ko]) h1,html:not([lang=ko]) h2,html:not([lang=ko]) h3,html:not([lang=ko]) p{overflow-wrap:anywhere;word-break:normal}
+html:not([lang=ko]) .home-hero h1{font-size:clamp(36px,4.2vw,62px);line-height:1.16}
+.original-language-note{margin:0 0 22px;font-size:12px;line-height:1.8;color:var(--muted);max-width:780px}
+@media(max-width:1399px){html:not([lang=ko]) .desktop-nav{display:none}html:not([lang=ko]) .mobile-menu-toggle{display:grid}html:not([lang=ko]) .header-tools{margin-left:auto}}
+@media(max-width:760px){html:not([lang=ko]) .home-hero h1{font-size:clamp(36px,9vw,54px)}html:not([lang=ko]) .hero-actions{flex-wrap:wrap;gap:10px 18px}.original-language-note{font-size:12px}}
+
+@media(max-width:760px){html:not([lang=ko]) .node-choice-detail{flex-direction:column;align-items:flex-start;gap:4px}html:not([lang=ko]) .node-choice-detail strong{flex-shrink:1;white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:760px){html:not([lang=ko]) .academy-band-inner{grid-template-columns:minmax(0,1fr)}html:not([lang=ko]) .academy-band-inner>*{min-width:0}}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import robots from '../src/app/robots.ts';
 import sitemap from '../src/app/sitemap.ts';
+import { languageAlternates } from '../src/i18n/locales.ts';
 import { indexablePaths, indexingMetadata, isPublicIndexingEnabled } from '../src/lib/indexing-policy.ts';
 
 const approvedPaths = [
@@ -59,7 +60,7 @@ test('indexing requires the explicit mode and the exact production origin', () =
       assert.equal(isPublicIndexingEnabled(siteUrl, mode), false, `${siteUrl}, ${mode}`);
       assert.deepEqual(indexablePaths(siteUrl, mode), [], `${siteUrl}, ${mode}`);
       assert.deepEqual(indexingMetadata('/about', siteUrl, mode), {
-        robots: { index: false, follow: false }, alternates: { canonical: 'https://osey.app/about' },
+        robots: { index: false, follow: false }, alternates: { canonical: 'https://osey.app/about', languages: languageAlternates('/about') },
       });
     }
   });
@@ -69,7 +70,7 @@ test('only the eight approved pages receive index and follow metadata', () => {
   for (const pathname of approvedPaths) {
     assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', 'public-guides'), {
       robots: { index: true, follow: true },
-      alternates: { canonical: `https://osey.app${pathname}` },
+      alternates: { canonical: `https://osey.app${pathname}`, languages: languageAlternates(pathname) },
     });
   }
 });
@@ -81,7 +82,7 @@ test('financial, Academy, search, support and unapproved guide pages remain noin
   ]) {
     assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', 'public-guides'), {
       robots: { index: false, follow: false },
-      alternates: { canonical: `https://osey.app${pathname}` },
+      alternates: { canonical: `https://osey.app${pathname}`, languages: languageAlternates(pathname) },
     });
   }
 });
@@ -104,14 +105,14 @@ test('policy defaults observe the current environment instead of enabling an old
     assert.equal(isPublicIndexingEnabled(), true);
     assert.deepEqual(indexablePaths(), approvedPaths);
     assert.deepEqual(indexingMetadata('/'), {
-      robots: { index: true, follow: true }, alternates: { canonical: 'https://osey.app/' },
+      robots: { index: true, follow: true }, alternates: { canonical: 'https://osey.app/', languages: languageAlternates('/') },
     });
   });
   withIndexingEnvironment('https://preview.workers.dev', 'public-guides', () => {
     assert.equal(isPublicIndexingEnabled(), false);
     assert.deepEqual(indexablePaths(), []);
     assert.deepEqual(indexingMetadata('/'), {
-      robots: { index: false, follow: false }, alternates: { canonical: 'https://osey.app/' },
+      robots: { index: false, follow: false }, alternates: { canonical: 'https://osey.app/', languages: languageAlternates('/') },
     });
   });
 });
@@ -133,16 +134,16 @@ test('inactive and preview robots preserve sharing bots without advertising any 
 
 test('production sitemap contains exactly the approved canonical URLs without invented modification dates', () => {
   withIndexingEnvironment('https://osey.app', 'public-guides', () => {
-    assert.deepEqual(sitemap(), [
-      { url: 'https://osey.app/' },
-      { url: 'https://osey.app/about' },
-      { url: 'https://osey.app/start' },
-      { url: 'https://osey.app/guides' },
-      { url: 'https://osey.app/guides/project-overview' },
-      { url: 'https://osey.app/guides/botchain-carypact' },
-      { url: 'https://osey.app/guides/wallet-check' },
-      { url: 'https://osey.app/guides/reading-sources' },
-    ]);
+    const result = sitemap();
+    assert.equal(result.length, 48);
+    const locales = ['', '/en', '/zh-CN', '/ja', '/es', '/id'];
+    for (const pathname of approvedPaths) for (const locale of locales) {
+      const url = `https://osey.app${locale}${pathname === '/' && locale ? '' : pathname}`;
+      const entry = result.find(item => item.url === url);
+      assert.ok(entry, url);
+      assert.equal(entry.lastModified, undefined);
+      assert.deepEqual(entry.alternates?.languages, languageAlternates(pathname));
+    }
   });
 });
 

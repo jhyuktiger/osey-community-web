@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { stripLocale } from '../src/i18n/locales.ts';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 
 const output = path.resolve('out');
@@ -50,9 +51,9 @@ const approved = indexablePaths(process.env.SITE_URL, process.env.SITE_INDEXING)
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
   const page = await fs.readFile(path.join(output, entry.file), 'utf8');
-  const expectedRobots = approved.includes(route) ? 'index, follow' : 'noindex, nofollow';
+  const expectedRobots = approved.includes(stripLocale(route)) ? 'index, follow' : 'noindex, nofollow';
   assert.ok(page.includes(`<meta name="robots" content="${expectedRobots}"`), `Indexing metadata: ${route}`);
-  if (approved.includes(route)) {
+  if (approved.includes(stripLocale(route))) {
     const canonical = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(canonical, `Canonical: ${route}`);
     assert.equal(new URL(canonical).href, new URL(route, PRIMARY_SITE_URL).href, `Canonical: ${route}`);

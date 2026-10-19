@@ -1,4 +1,5 @@
 'use client';
+import { AcademyReadingLabel } from '@/i18n/learning-count-labels';
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check, Play } from 'lucide-react';
@@ -81,7 +82,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     <div className="section-heading"><div><h2 id="curriculum-title" tabIndex={-1}>하나씩 차근차근</h2></div><p>순서대로 읽거나 주제를 골라보세요.</p></div>
     <div className="academy-reading-progress">
       <div className="academy-reading-summary">
-        <p className="academy-reading-count" aria-live="polite" aria-atomic="true"><strong>{readCount}/{lessons.length}편</strong> 읽음</p>
+        <p className="academy-reading-count" aria-live="polite" aria-atomic="true"><AcademyReadingLabel locale="ko" read={readCount} total={lessons.length} /></p>
         <p className="academy-reading-note" role="status">{storageAvailable ? '학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.' : '저장 공간을 사용할 수 없어 현재 화면에서만 체크가 유지됩니다.'}</p>
       </div>
       <div className="academy-reading-track" role="progressbar" aria-label="학습 내용 읽기 진행" aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={readCount} aria-valuetext={`${readCount}/${lessons.length}편 읽음`}><span style={{ transform: `scaleX(${readCount / lessons.length})` }} /></div>

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, X, Moon, Sun, ArrowUpRight } from 'lucide-react';
 import { GlobalSearch } from './global-search';
 import styles from './header.module.css';
+import { LanguageSwitcher } from '@/i18n/language-switcher';
 
 const navigation = [['/', '홈'], ['/about', '프로젝트'], ['/nodes', '노드'], ['/staking', '스테이킹'], ['/academy', 'OSEY Academy'], ['/guides', '자료·가이드'], ['/support', '도움말·문의']] as const;
 export function Header() {
@@ -20,14 +21,14 @@ export function Header() {
     previousPath.current = pathname;
   }, [pathname]);
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 1190px)');
+    const mobile = window.matchMedia(document.documentElement.lang === 'ko' ? '(max-width: 1190px)' : '(max-width: 1399px)');
     let lastFocused = document.activeElement;
     const rememberFocus = () => { lastFocused = document.activeElement; };
     const update = () => {
       // CSS may hide and blur a navigation link before the media change fires.
       const focused = document.activeElement === document.body ? lastFocused : document.activeElement;
       if (mobile.matches) {
-        if (focused?.closest('.desktop-nav')) document.getElementById('menu-toggle')?.focus({ preventScroll: true });
+        if (focused?.closest('.desktop-nav, [data-language-switcher]')) document.getElementById('menu-toggle')?.focus({ preventScroll: true });
         return;
       }
       const menuHadFocus = focused?.id === 'menu-toggle' || document.getElementById('mobile-navigation')?.contains(focused);
@@ -72,9 +73,9 @@ export function Header() {
         <Image className="brand-dark" src="/brand/odyssey-white.png" alt="ODYSSEY" width={148} height={37} loading="eager" />
       </Link>
       <nav className="desktop-nav" aria-label="주요 메뉴">{navigation.map(([href, label]) => <Link href={href} key={href} aria-current={isCurrentSection(href) ? 'page' : undefined}>{label}</Link>)}</nav>
-      <div className="header-tools"><GlobalSearch onOpen={() => setOpen(false)} /><button className="icon-button" onClick={toggleTheme} aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}>{open ? <X size={22} /> : <Menu size={22} />}</button></div>
+      <div className="header-tools"><LanguageSwitcher locale="ko" /><GlobalSearch onOpen={() => setOpen(false)} /><button className="icon-button" onClick={toggleTheme} aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}>{open ? <X size={22} /> : <Menu size={22} />}</button></div>
     </div>
-    {open && <nav id="mobile-navigation" className="mobile-navigation container" aria-label="모바일 주요 메뉴">{navigation.map(([href, label]) => <Link key={href} href={href} onNavigate={() => selectMenuPage(href)} aria-current={isCurrentSection(href) ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={isCurrentSection('/dashboard') ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link></nav>}
+    {open && <nav id="mobile-navigation" className="mobile-navigation container" aria-label="모바일 주요 메뉴">{navigation.map(([href, label]) => <Link key={href} href={href} onNavigate={() => selectMenuPage(href)} aria-current={isCurrentSection(href) ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={isCurrentSection('/dashboard') ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><LanguageSwitcher locale="ko" mobile /></nav>}
     </header>
   </>;
 }

@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 const staticExport = process.env.NEXT_STATIC_EXPORT === '1';
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: { globalNotFound: true },
   devIndicators: false,
   turbopack: { root: process.env.ODYSSEY_BUILD_ROOT || process.cwd() },
   ...(staticExport ? {

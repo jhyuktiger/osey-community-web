@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { languageAlternates } from '../i18n/locales.ts';
 
 export const PRIMARY_SITE_URL = 'https://osey.app';
 export const PUBLIC_INDEXABLE_PATHS = Object.freeze([
@@ -23,6 +24,6 @@ export function indexingMetadata(pathname: string, siteUrl = process.env.SITE_UR
   const index = validPath && isPublicIndexingEnabled(siteUrl, mode) && approvedPaths.has(pathname);
   return {
     robots: { index, follow: index },
-    ...(validPath ? { alternates: { canonical: `${PRIMARY_SITE_URL}${pathname}` } } : {}),
+    ...(validPath ? { alternates: { canonical: `${PRIMARY_SITE_URL}${pathname}`, languages: languageAlternates(pathname) } } : {}),
   };
 }

@@ -18,3 +18,9 @@
   .summary { gap: 12px; }
   .counts { gap: 0 12px; }
 }
+@media(max-width:760px){
+  :global(html:not([lang=ko])) .summary{flex-wrap:wrap;align-items:flex-start}
+  :global(html:not([lang=ko])) .materials{flex-shrink:1;min-width:0;max-width:100%}
+  :global(html:not([lang=ko])) .materialLabel{white-space:normal;max-width:100%}
+  :global(html:not([lang=ko])) .counts{flex-basis:100%;gap:0 16px}
+}

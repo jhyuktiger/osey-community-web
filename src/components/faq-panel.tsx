@@ -114,7 +114,8 @@ export function FaqPanel() {
   return <>
     <section className="faq-section section faq-feedback" id="faq" tabIndex={-1} aria-labelledby="faq-title" onClickCapture={event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
-      const link = event.target.closest('a[href^="/guides/"]');
+      const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
+      const link = anchor?.getAttribute('href')?.startsWith('/guides/') ? anchor : null;
       const item = link?.closest<HTMLDetailsElement>('.faq-item');
       if (item) change({ originId: item.id });
     }}><div className="faq-heading"><div><p className="eyebrow">QUICK ANSWERS</p><h2 id="faq-title">자주 묻는 질문</h2></div><p>설명은 짧게, 확인할 자료는 가까이.</p></div><div className="faq-search"><label htmlFor="faq-search">질문 검색</label><div className="library-search-field"><Search size={20} aria-hidden="true" /><input ref={search} id="faq-search" type="search" maxLength={160} value={query} onChange={event => change({ query: event.target.value.slice(0, 160), originId: null })} placeholder="구독, 노드, 출금…" autoComplete="off" />{query && <button type="button" aria-label="질문 검색어 지우기" onClick={clearSearch}><X size={18} aria-hidden="true" /></button>}</div></div><div className="faq-categories" role="group" aria-label="FAQ 카테고리">{categories.map(group => <button type="button" key={group} aria-pressed={category === group} onClick={() => change({ category: group, originId: null })}>{group}</button>)}</div><p className="faq-count" role="status" aria-live="polite">{results.length}개 질문</p><div className="faq-results">{results.map(faq => <details className="faq-item" id={`faq-${faqs.indexOf(faq) + 1}`} key={faq.q} open={openIds.includes(`faq-${faqs.indexOf(faq) + 1}`)} onToggle={event => {

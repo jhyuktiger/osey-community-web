@@ -2,9 +2,9 @@
 const aliases: [RegExp, string][] = [
   [/odyssey|오디세이|오딧세이|\bods\b|\bodys\b/gi, ' odyssey '],
   [/one\s*ai|원에이아이/gi, ' oneai '],
-  [/스테이킹|staking/gi, ' staking '],
-  [/지갑|wallet/gi, ' wallet '],
-  [/노드|\bnode\b/gi, ' node '],
+  [/스테이킹|质押|ステーキング|staking/gi, ' staking '],
+  [/지갑|钱包|ウォレット|billetera|cartera|dompet|wallet/gi, ' wallet '],
+  [/노드|节点|ノード|\bnodos?\b|\bsimpul\b|\bnodes?\b/gi, ' node '],
   [/봇\s*체인|bot\s*chain/gi, ' botchain '],
   [/컴퓨팅\s*파워|해시(?:값)?|hash/gi, ' computing '],
   [/스왑|swap/gi, ' swap '],

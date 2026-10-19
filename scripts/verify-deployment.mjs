@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { LOCALES, localePath } from '../src/i18n/locales.ts';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
@@ -109,7 +110,7 @@ await check('robots and sitemap match the approved public scope or the private p
   assert.equal(sitemap.status, 200);
   assert.match(sitemap.headers.get('content-type'), /xml/);
   const locations = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(locations, approvedIndexPaths.map(route => `${PRIMARY_SITE_URL}${route}`));
+  assert.deepEqual(locations, approvedIndexPaths.flatMap(route => LOCALES.map(locale => `${PRIMARY_SITE_URL}${localePath(route, locale)}`)));
   for (const route of approvedIndexPaths) {
     const page = await request(route);
     const html = await page.text();
