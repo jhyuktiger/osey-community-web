@@ -63,6 +63,7 @@ async function openSearch(page, query) {
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
   const context = await browser.newContext(emulation);
+  await context.route('https://www.youtube-nocookie.com/embed/*', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>YouTube fixture</title><body>Video player</body></html>' }));
   context.setDefaultTimeout(7000);
   context.setDefaultNavigationTimeout(20000);
   const page = await context.newPage();
@@ -227,8 +228,8 @@ try {
     await goto(page, '/academy');
     await page.locator('.academy-resume').getByRole('link', { name: '첫 번째 이야기 읽기', exact: true }).tap();
     await page.waitForURL(url => url.pathname === '/academy/01');
-    assert.ok(await page.getByRole('button', { name: '영상 불러오기', exact: true }).isVisible());
-    assert.equal(await page.locator('iframe').count(), 0);
+    assert.equal(await page.getByRole('button', { name: '영상 불러오기', exact: true }).count(), 0);
+    assert.equal(await page.locator('iframe').count(), 1);
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).tap();
     assert.equal(await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).getAttribute('aria-pressed'), 'true');
     await page.reload({ waitUntil: 'networkidle' });

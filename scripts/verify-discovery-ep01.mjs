@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { launchBrowser, navigateDocument, assertDocumentResponse, waitForDocumentRequests, pressKey } from './browser-engine.mjs';
+import { launchBrowser, navigateDocument, assertDocumentResponse, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/discovery-ep01/focused');
@@ -17,6 +17,8 @@ async function check(name, run) {
 async function fixture(width, route, theme='light', javaScriptEnabled=true) {
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',javaScriptEnabled});
   await context.addInitScript(theme=>localStorage.setItem('odyssey-concept-theme',theme),theme);
+  // Test our local embed/reading behavior without depending on YouTube's live transport.
+  await context.route('https://www.youtube-nocookie.com/embed/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><title>YouTube transport fixture</title><body>Video player</body></html>'}));
   const page=await context.newPage();page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));
   await assertDocumentResponse(await navigateDocument(page,base+route,{waitUntil:'networkidle'}));
   return {context,page};
@@ -56,34 +58,34 @@ try {
       assert.ok(await page.getByText('영상 공개 준비 중',{exact:true}).isVisible());assert.equal(await page.locator('iframe').count(),0);
     } finally {await waitForDocumentRequests(page);await context.close();}
   });
-  await check('EP01 loads only by request with a validated nocookie URL and never marks learning complete',async()=>{
+  await check('EP01 immediately displays a validated nocookie player without autoplay or marking learning complete',async()=>{
     const {context,page}=await fixture(390,'/academy/01');
     try {
-      assert.equal(await page.locator('iframe').count(),0);
+      assert.equal(await page.locator('iframe').count(),1);
+      assert.equal(await page.getByRole('button',{name:'영상 불러오기',exact:true}).count(),0);
       const video=page.getByRole('region',{name:'설명 영상',exact:true});
       assert.ok(await video.getByText('오디세이, 어떤 프로젝트인가요? | EP.01',{exact:true}).isVisible());
       const external=video.getByRole('link',{name:/YouTube에서 보기/});
       assert.equal(await external.getAttribute('href'),'https://www.youtube.com/watch?v=lgdE_U85d4I');
       assert.equal(await external.getAttribute('target'),'_blank');assert.match(await external.getAttribute('rel'),/noopener/);
-      // Deterministic iframe transport: this proves our activation and URL, not YouTube playback rights.
-      await page.route('https://www.youtube-nocookie.com/embed/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body>YouTube transport fixture</body></html>'}));
-      const button=video.getByRole('button',{name:'영상 불러오기',exact:true});await button.focus();await pressKey(page,'Enter');
       const iframe=page.locator('iframe');await iframe.waitFor();
       assert.equal(await iframe.getAttribute('src'),'https://www.youtube-nocookie.com/embed/lgdE_U85d4I');
       assert.equal(await iframe.getAttribute('title'),'오디세이, 어떤 프로젝트인가요? | EP.01');
       assert.equal(new URL(await iframe.getAttribute('src')).searchParams.has('autoplay'),false);
+      assert.equal((await iframe.getAttribute('allow')).split(';').some(value=>value.trim()==='autoplay'),false);
+      assert.equal(await iframe.evaluate(element=>element===document.activeElement),false,'The player never takes initial keyboard focus');
       assert.equal(await page.getByRole('button',{name:'읽음으로 표시',exact:true}).getAttribute('aria-pressed'),'false');
       assert.equal(await page.evaluate(()=>localStorage.getItem('odyssey-osey-reading-progress-v1')),null);
       await page.locator('.lesson-pagination a').last().click();await page.waitForURL(url=>url.pathname==='/academy/02');
       assert.ok(await page.getByText('영상 공개 준비 중',{exact:true}).isVisible());
       await page.goBack();await page.waitForURL(url=>url.pathname==='/academy/01');
-      assert.equal(await page.locator('iframe').count(),0,'Returning requires an explicit video load again');
+      assert.equal(await page.locator('iframe').count(),1,'Returning displays the player immediately');
     } finally {await waitForDocumentRequests(page);await context.close();}
   });
   await check('EP01 direct YouTube fallback and learning summary remain available without JavaScript',async()=>{
     const {context,page}=await fixture(320,'/academy/01','light',false);
     try {
-      assert.equal(await page.locator('iframe').count(),0);
+      assert.equal(await page.locator('iframe').count(),1);
       assert.equal(await page.getByRole('link',{name:/YouTube에서 보기/}).getAttribute('href'),'https://www.youtube.com/watch?v=lgdE_U85d4I');
       assert.ok(await page.getByRole('heading',{name:'이번 이야기의 핵심',exact:true}).isVisible());
     } finally {await waitForDocumentRequests(page);await context.close();}

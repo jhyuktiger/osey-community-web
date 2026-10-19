@@ -9,6 +9,8 @@ const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots');
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 }, reducedMotion: 'reduce' });
+// Keep deterministic local UI checks separate from actual YouTube service observation.
+await context.route('https://www.youtube-nocookie.com/embed/*', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>YouTube fixture</title><body>Video player</body></html>' }));
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -69,7 +71,7 @@ try {
   await check('Academy has 8 reading pages, a published first video and local reading progress', async () => {
     await goto('/academy'); assert.equal(await page.locator('.lesson-list article').count(), 8);
     await page.locator('#academy-search').fill('노드'); assert.ok(await page.locator('.lesson-list article').count() > 0);
-    await goto('/academy/01'); assert.ok(await page.getByRole('button', { name: '영상 불러오기', exact: true }).isVisible()); assert.equal(await page.locator('iframe').count(), 0);
+    await goto('/academy/01'); assert.equal(await page.getByRole('button', { name: '영상 불러오기', exact: true }).count(), 0); assert.equal(await page.locator('iframe').count(), 1);
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
     await waitForDocumentRequests(page);
     await page.reload({ waitUntil: 'networkidle' }); assert.ok(await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).isVisible());
