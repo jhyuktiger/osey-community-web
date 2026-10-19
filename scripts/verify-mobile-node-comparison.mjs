@@ -1,4 +1,4 @@
-import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, scrollHorizontally } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, scrollHorizontally, waitForDocumentRequests } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -39,6 +39,20 @@ try {
       assert.equal(await plain.locator('.node-comparison-table tbody td:visible').count(), 18);
       assert.equal(await plain.locator('.node-comparison-summary').isVisible(), false);
       assert.match(await plain.locator('.node-comparison-table caption').innerText(), /전체 9항목 표시/);
+      const returnLink = plain.getByRole('link', { name: '비교할 노드 바꾸기', exact: true });
+      assert.equal(await returnLink.getAttribute('href'), '#node-selection-title');
+      await returnLink.click();
+      assert.equal(new URL(plain.url()).hash, '#node-selection-title');
+      // Disabled page JavaScript cannot run recurring RAF/timer callbacks.
+      // Observe the native smooth scroll from Node without moving it ourselves.
+      const scrollDeadline = Date.now() + 5000;
+      const header = await plain.locator('.site-header').boundingBox();
+      let selection = await plain.locator('#node-selection-title').boundingBox();
+      while (selection.y < header.y + header.height - 1 && Date.now() < scrollDeadline) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        selection = await plain.locator('#node-selection-title').boundingBox();
+      }
+      assert.ok(selection.y >= 73 && selection.y < 500, `no-JS selection heading y=${selection.y}`);
       assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
     } finally { await noScript.close(); }
   });
@@ -118,6 +132,54 @@ try {
     const checkbox = page.getByRole('checkbox', { name: '전사 Warrior 비교 선택', exact: true });
     await checkbox.focus(); await pressKey(page, 'Space');
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
+  });
+  await check('comparison return preserves selected nodes and restores a visible selection focus through Back', async () => {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 1080 });
+      // Back ends at the same fragment; reset the document before the next width.
+      await goto('/nodes');
+      await goto('/nodes?nodes=sage,captain#node-comparison-title');
+      const returnLink = page.getByRole('link', { name: '비교할 노드 바꾸기', exact: true });
+      assert.ok((await returnLink.boundingBox()).height >= 44, `${width}px return target must be at least 44px high`);
+      await returnLink.focus(); await pressKey(page, 'Enter');
+      await page.waitForFunction(() => document.activeElement?.id === 'node-selection-title');
+      assert.equal(new URL(page.url()).hash, '#node-selection-title');
+      assert.equal(new URL(page.url()).searchParams.get('nodes'), 'sage,captain');
+      assert.deepEqual(await page.getByRole('checkbox', { checked: true }).evaluateAll(inputs => inputs.map(input => input.getAttribute('aria-label'))), ['현자 Sage 비교 선택', '캡틴 Captain 비교 선택']);
+      const selection = await page.locator('#node-selection-title').boundingBox();
+      const header = await page.locator('.site-header').boundingBox();
+      assert.ok(selection.y >= header.y + header.height - 1 && selection.y + selection.height <= 1081, `${width}px selection heading is outside the viewport`);
+      assert.equal(await page.locator('#node-selection-title').evaluate(item => getComputedStyle(item).outlineStyle), 'solid');
+      // A repeated native fragment activation must focus the destination again.
+      await returnLink.focus(); await pressKey(page, 'Enter');
+      await page.waitForFunction(() => document.activeElement?.id === 'node-selection-title');
+      const warrior = page.getByRole('checkbox', { name: '전사 Warrior 비교 선택', exact: true });
+      await warrior.focus(); await pressKey(page, 'Space');
+      await page.waitForURL(url => url.searchParams.get('nodes') === 'warrior,sage,captain');
+      await waitForDocumentRequests(page);
+      assert.equal(new URL(page.url()).searchParams.get('nodes'), 'warrior,sage,captain');
+      assert.ok(await warrior.evaluate(item => item === document.activeElement), 'pending hash focus must not take focus from the user’s next control');
+      await page.goBack();
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('.node-choice input:checked')).length === 2);
+      assert.equal(new URL(page.url()).searchParams.get('nodes'), 'sage,captain');
+      await page.goBack();
+      await page.waitForFunction(() => document.activeElement?.id === 'node-comparison-title');
+      assert.equal(new URL(page.url()).hash, '#node-comparison-title');
+      assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 2);
+    }
+  });
+  await check('node basics guide hands off to the comparison destination and retains browser return', async () => {
+    await page.setViewportSize({ width: 390, height: 1080 });
+    await goto('/guides/node-basics');
+    const compare = page.getByRole('main').getByRole('link', { name: '노드 유형 비교하기', exact: true });
+    assert.equal(await compare.getAttribute('href'), '/nodes#node-comparison-title');
+    assert.ok((await compare.boundingBox()).height >= 44);
+    await compare.click();
+    await page.waitForURL('**/nodes#node-comparison-title');
+    await page.waitForFunction(() => document.activeElement?.id === 'node-comparison-title');
+    assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 2);
+    await page.goBack(); await page.waitForURL('**/guides/node-basics');
+    assert.ok(await page.getByRole('heading', { level: 1, name: '네 가지 노드 비교', exact: true }).isVisible());
   });
   for (const [name, selector] of [['jump link', '.node-comparison-jump']]) {
     await check(`resizing hidden mobile node ${name} preserves keyboard focus on the comparison heading`, async () => {

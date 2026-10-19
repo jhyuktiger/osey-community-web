@@ -17,7 +17,9 @@ export function youtubeVideoId(raw: string): string | null {
   try {
     const url = new URL(raw);
     if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
-    const id = url.hostname === 'youtu.be' ? url.pathname.slice(1) : ['youtube.com', 'www.youtube.com'].includes(url.hostname) && url.pathname === '/watch' ? url.searchParams.get('v') : null;
+    const id = url.hostname === 'youtu.be' ? url.pathname.slice(1) : ['youtube.com', 'www.youtube.com'].includes(url.hostname)
+      ? url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/shorts\/([A-Za-z0-9_-]{11})\/?$/)?.[1]
+      : null;
     return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
   } catch { return null; }
 }

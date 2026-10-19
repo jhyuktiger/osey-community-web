@@ -36,7 +36,7 @@ try {
     const page = await context.newPage(); page.setDefaultTimeout(5000);
     page.on('pageerror', error => errors.push(error.message));
     await check(`${width}: missing video uses a notice no taller than 110px`, async () => {
-      await goto(page, '/academy/01');
+      await goto(page, '/academy/02');
       const notice = page.locator('.lesson-page').getByText('영상 공개 준비 중', { exact: true }).locator('..');
       const bounds = await notice.boundingBox();
       assert.ok(bounds && bounds.height <= 110, `notice height ${bounds?.height}px exceeds 110px`);

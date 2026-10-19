@@ -8,6 +8,11 @@ const guides = JSON.parse(readFileSync(new URL('../src/data/guides.json', import
 const faqs = JSON.parse(readFileSync(new URL('../src/data/faqs.json', import.meta.url), 'utf8'));
 const index = createSearchIndex({ guides, lessons, faqs });
 
+test('published EP01 is discoverable by its visible video title without changing its lesson destination', () => {
+  assert.ok(searchContent(index, '어떤 프로젝트인가요').some(item => item.href === '/academy/01'));
+  assert.ok(searchContent(index, 'EP.01').some(item => item.href === '/academy/01'));
+});
+
 test('global search keeps bilingual aliases and conjunctions across guides, lessons and FAQ', () => {
   assert.deepEqual(searchContent(index, 'node').map(item => item.id), searchContent(index, '노드').map(item => item.id));
   const results = searchContent(index, '노드');

@@ -5,7 +5,7 @@
 .library-search > label, .faq-search > label, .inquiry-template > label { display: block; margin-bottom: 10px; font-weight: 650; font-size: .9rem; }
 .library-search-field { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--blue); }
 .library-search-field:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
-.library-search-field input { min-width: 0; flex: 1; width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; }
+.library-search-field input { min-width: 0; min-height: 56px; align-self: stretch; flex: 1; width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; }
 .library-search-field input::-webkit-search-cancel-button { appearance: none; }
 .library-search-field button { display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); width: 44px; height: 44px; cursor: pointer; flex-shrink: 0; }
 .library-search > p { margin: 10px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.7; }

@@ -2,10 +2,11 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, ArrowDown, ArrowLeftRight } from 'lucide-react';
+import { Check, ArrowDown, ArrowUp, ArrowLeftRight } from 'lucide-react';
 import { nodes } from '@/data/content';
 import { nodeBenefitPolicy } from '@/data/node-policy';
 import styles from './node-value-notes.module.css';
+import nodeStyles from '@/app/nodes/nodes.module.css';
 
 type NodeTier = (typeof nodes)[number];
 const defaults = ['explorer', 'warrior'];
@@ -140,7 +141,7 @@ export function NodesPanel() {
     <section className={`node-comparison section${enhanced ? ' node-comparison-enhanced' : ''}${showDifferences ? ' node-comparison-differences' : ''}`} aria-labelledby="node-comparison-title">
       <div className="participation-section-head comparison-toolbar">
         <div><p className="eyebrow"><ArrowLeftRight size={17} aria-hidden="true" /> 선택 비교</p><h2 id="node-comparison-title" ref={comparisonTitle} tabIndex={-1} aria-live="polite">선택한 노드 {compared.length}종</h2></div>
-        <div className="comparison-actions"><button type="button" onClick={() => updateSelection(nodes.map(node => node.id))}>전체 비교</button><button type="button" onClick={() => updateSelection([])}>선택 지우기</button></div>
+        <div className="comparison-actions"><a className={`node-comparison-return ${nodeStyles.comparisonReturn}`} href="#node-selection-title"><ArrowUp size={16} aria-hidden="true" />비교할 노드 바꾸기</a><button type="button" onClick={() => updateSelection(nodes.map(node => node.id))}>전체 비교</button><button type="button" onClick={() => updateSelection([])}>선택 지우기</button></div>
       </div>
       {compared.length ? <>
         <div className="node-comparison-summary">

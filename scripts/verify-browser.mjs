@@ -40,7 +40,10 @@ try {
     await page.locator('.staking-period').filter({ hasText: '360일' }).click();
     assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '360');
     assert.match(await page.locator('.staking-selected-value').innerText(), /2\.5/);
-    assert.ok(await page.locator('button:disabled').count() >= 1);
+    assert.ok(await page.getByText('이 사이트에서는 지갑 연결이나 예치·출금을 진행하지 않습니다', { exact: true }).isVisible());
+    assert.equal(await page.getByRole('link', { name: '공식 사이트·자료 확인', exact: true }).getAttribute('href'), '/support#official-links');
+    assert.equal(await page.locator('main form').count(), 0);
+    assert.equal(await page.getByRole('button', { name: /지갑 연결|예치 신청|출금 신청/ }).count(), 0);
     assert.equal(await page.locator('input[type=number]').count(), 0);
   });
   await check('Preserved guide search, filters, reset, grid, URL and empty state work', async () => {
@@ -63,10 +66,10 @@ try {
     assert.equal(await page.locator('#guide-sort').inputValue(), 'title');
     await page.locator('#guide-search').fill('headers'); assert.equal(await page.locator('.library-guide').count(), 0);
   });
-  await check('Academy has 8 real reading pages, pending videos and local reading progress', async () => {
+  await check('Academy has 8 reading pages, a published first video and local reading progress', async () => {
     await goto('/academy'); assert.equal(await page.locator('.lesson-list article').count(), 8);
     await page.locator('#academy-search').fill('노드'); assert.ok(await page.locator('.lesson-list article').count() > 0);
-    await goto('/academy/01'); assert.ok(await page.getByText('영상 공개 준비 중', { exact: true }).isVisible()); assert.equal(await page.locator('iframe').count(), 0);
+    await goto('/academy/01'); assert.ok(await page.getByRole('button', { name: '영상 불러오기', exact: true }).isVisible()); assert.equal(await page.locator('iframe').count(), 0);
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
     await waitForDocumentRequests(page);
     await page.reload({ waitUntil: 'networkidle' }); assert.ok(await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).isVisible());

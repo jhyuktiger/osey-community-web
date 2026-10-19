@@ -26,6 +26,14 @@ test('YouTube uses a validated actual video ID, never a fabricated player URL', 
   assert.equal(youtubeVideoId('https://www.youtube.com/watch?v=AbCdef123_-'), 'AbCdef123_-');
   for (const url of ['', 'https://evil.test/watch?v=AbCdef123_-', 'https://youtube.com.evil.test/watch?v=AbCdef123_-', 'https://youtu.be/short', 'https://user@youtu.be/AbCdef123_-']) assert.equal(youtubeVideoId(url), null);
 });
+test('approved Shorts links extract only a validated YouTube video ID', () => {
+  for (const url of ['https://youtube.com/shorts/lgdE_U85d4I?feature=share', 'https://www.youtube.com/shorts/lgdE_U85d4I']) {
+    assert.equal(youtubeVideoId(url), 'lgdE_U85d4I', url);
+  }
+  for (const url of ['https://youtube.com.evil.test/shorts/lgdE_U85d4I', 'http://youtube.com/shorts/lgdE_U85d4I', 'https://user@youtube.com/shorts/lgdE_U85d4I', 'https://youtube.com:444/shorts/lgdE_U85d4I', 'https://youtube.com/shorts/short', 'https://youtube.com/shorts/lgdE_U85d4I/other', 'https://youtube.com/shorts/lgdE_U85d4I%22']) {
+    assert.equal(youtubeVideoId(url), null, url);
+  }
+});
 test('existing bilingual search recognizes aliases, token conjunction and price punctuation', () => {
   assert.equal(matchesQuery('ODS 스테이킹 1,000 U', 'staking 1000'), true);
   assert.equal(matchesQuery('BOT Chain 노드', '봇체인 node'), true);

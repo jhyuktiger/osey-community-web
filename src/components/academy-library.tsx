@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
+import { ArrowUpRight, Search, BookOpen, Check, Play } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
 import { useReadingProgress } from './use-reading-progress';
@@ -75,7 +75,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     lastWrittenUrl.current = `${returnTo}${window.location.hash}`;
     window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
   }, [returnTo, initialized]);
-  const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, ...lesson.points, lesson.summary].join(' '), query));
+  const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, lesson.videoTitle || '', ...lesson.points, lesson.summary].join(' '), query));
   return <section className="academy-curriculum" aria-labelledby="curriculum-title">
     <Suspense fallback={null}><AcademyUrlRestore restore={restoreNavigation} /></Suspense>
     <div className="section-heading"><div><h2 id="curriculum-title" tabIndex={-1}>하나씩 차근차근</h2></div><p>순서대로 읽거나 주제를 골라보세요.</p></div>
@@ -100,9 +100,9 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
               {isResume && <span id={`lesson-resume-${lesson.id}`} className={styles.resumeBadge}><BookOpen size={13} aria-hidden="true" />읽던 편</span>}
             </div>
             <AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity>
-            <p>{lesson.subtitle}</p>
+            <p>{lesson.subtitle}</p>{lesson.videoTitle && <p className={styles.videoTitle}>{lesson.videoTitle}</p>}
           </div>
-          <div className="lesson-availability"><span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />내용 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div>
+          <div className="lesson-availability"><span className={`text-link ${styles.readingCue}`}>{lesson.youtubeUrl ? <Play size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}{lesson.youtubeUrl ? '영상·요약 보기' : '내용 읽기'}<ArrowUpRight size={17} aria-hidden="true" /></span></div>
         </AcademyResultLink>
       </article>;
     })}</div>

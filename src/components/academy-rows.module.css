@@ -23,7 +23,7 @@
   color: var(--blue);
 }
 
-.lessonCopy > p:last-child {
+.lessonCopy > p {
   margin: 0;
   font-size: 14px;
 }
@@ -71,7 +71,7 @@
     margin-bottom: 4px;
   }
 
-  .lessonCopy > p:last-child {
+  .lessonCopy > p {
     font-size: 15px;
   }
 
@@ -79,3 +79,5 @@
     font-size: 13px;
   }
 }
+
+.lessonCopy .videoTitle { margin-top: 6px; color: var(--blue); font-size: 13px; line-height: 1.6; }

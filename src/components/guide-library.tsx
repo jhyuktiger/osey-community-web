@@ -114,7 +114,9 @@ export function GuideLibrary() {
     <Suspense fallback={null}><GuideUrlRestore restore={restoreNavigation} /></Suspense>
     <div className="library-search">
       <label htmlFor="guide-search">어떤 내용이 궁금한가요?</label>
-      <div className="library-search-field"><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => { searchRef.current?.focus({ preventScroll: true }); change({ q: '' }); }} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
+      <div className="library-search-field" onClick={event => {
+        if (event.target instanceof Element && !event.target.closest('input, button')) searchRef.current?.focus();
+      }}><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => { searchRef.current?.focus({ preventScroll: true }); change({ q: '' }); }} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
       <p>제목과 본문, 표까지 검색합니다. 오디세이·Odyssey·ODS를 함께 찾을 수 있어요.</p>
     </div>
     {savedIds.length > 0 && <button ref={mobileSavedRef} type="button" className="library-mobile-saved" aria-label="저장한 가이드 빠르게 보기" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved })}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드</span><strong>{savedIds.length}</strong></button>}

@@ -28,7 +28,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
   return [
     ...pages,
     ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: [guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
-    ...content.lessons.map(lesson => ({ id: `lesson-${lesson.id}`, kind: 'Academy' as const, title: lesson.title, description: `${lesson.id}편 · ${lesson.subtitle}`, href: `/academy/${lesson.id}`, text: [lesson.title, lesson.subtitle, lesson.category, ...lesson.points, lesson.summary].join(' '), sources: [...lesson.points, lesson.summary] })),
+    ...content.lessons.map(lesson => ({ id: `lesson-${lesson.id}`, kind: 'Academy' as const, title: lesson.title, description: `${lesson.id}편 · ${lesson.subtitle}`, href: `/academy/${lesson.id}`, text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', lesson.category, ...lesson.points, lesson.summary].join(' '), sources: [...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary] })),
     ...content.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#faq-${index + 1}`, text: `${faq.q} ${faq.a} ${faq.group}`, sources: [faq.a] })),
   ];
 }

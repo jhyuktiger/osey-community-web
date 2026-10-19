@@ -16,6 +16,23 @@
   text-decoration-color: var(--line);
 }
 .taskNav a:hover { text-decoration-color: currentColor; }
+.comparisonReturn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 2px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--line);
+}
+.comparisonReturn:hover { text-decoration-color: currentColor; }
+@media (max-width: 760px) {
+  .comparisonReturn { flex-basis: 100%; min-height: 44px; }
+}
 .page :global(#node-selection-title),
 .page :global(#node-comparison-title) { scroll-margin-top: 12px; }
 .page :global(#node-selection-title:focus-visible),

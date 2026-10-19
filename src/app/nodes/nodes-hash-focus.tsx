@@ -9,12 +9,16 @@ export function NodesHashFocus() {
     let frame = 0;
     const reveal = () => {
       cancelAnimationFrame(frame);
+      const hash = window.location.hash;
+      const focusedAtNavigation = document.activeElement;
       // Allow native navigation and query-based selection restoration to finish.
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
-          const id = window.location.hash.slice(1);
-          if (!destinations.has(id)) return;
+          const id = hash.slice(1);
+          if (window.location.hash !== hash || !destinations.has(id)) return;
           const target = document.getElementById(id);
+          // A user may already have moved to the next control during these frames.
+          if (document.activeElement !== focusedAtNavigation && document.activeElement !== target) return;
           target?.focus({ preventScroll: true });
           target?.scrollIntoView({ block: 'start', behavior: 'instant' });
         });
@@ -23,7 +27,7 @@ export function NodesHashFocus() {
     const repeatAnchor = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target instanceof Element
-        ? event.target.closest<HTMLAnchorElement>('nav[aria-label="노드 안내 바로가기"] a[href^="#"]')
+        ? event.target.closest<HTMLAnchorElement>('nav[aria-label="노드 안내 바로가기"] a[href^="#"], .node-comparison-return[href="#node-selection-title"]')
         : null;
       if (anchor && destinations.has(anchor.hash.slice(1))) reveal();
     };

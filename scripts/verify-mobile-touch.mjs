@@ -227,7 +227,7 @@ try {
     await goto(page, '/academy');
     await page.locator('.academy-resume').getByRole('link', { name: '첫 번째 이야기 읽기', exact: true }).tap();
     await page.waitForURL(url => url.pathname === '/academy/01');
-    assert.ok(await page.getByText('영상 공개 준비 중', { exact: true }).isVisible());
+    assert.ok(await page.getByRole('button', { name: '영상 불러오기', exact: true }).isVisible());
     assert.equal(await page.locator('iframe').count(), 0);
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).tap();
     assert.equal(await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).getAttribute('aria-pressed'), 'true');
