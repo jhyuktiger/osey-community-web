@@ -9,14 +9,13 @@ import './action-feedback.css';
 
 const preparation = ['문의한 페이지나 서비스를 확인했어요.', '안내 자료의 날짜와 내 이용 시점을 대조했어요.', '발생 단계와 현재 표시된 상태를 정리했어요.', '개인키·복구 문구·인증번호를 제외했어요.'];
 const defaultSubject = (topic: string) => `[OSEY 문의] ${topic}`;
-const defaultBody = (topic: string) => `문의 주제: ${topic}\n문의한 페이지: \n\n궁금한 내용: `;
 
 export function InquiryComposer({ email, topics }: { email: string; topics: string[] }) {
   const initialTopic = topics[0] ?? '프로젝트';
   const [ready, setReady] = useState(false);
   const [topic, setTopic] = useState(initialTopic);
   const [subject, setSubject] = useState(defaultSubject(initialTopic));
-  const [body, setBody] = useState(defaultBody(initialTopic));
+  const [body, setBody] = useState('');
   const [situation, setSituation] = useState('');
   const [checked, setChecked] = useState<number[]>([]);
   const [errors, setErrors] = useState({ subject: false, body: false });
@@ -27,18 +26,19 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
 
   function changeTopic(next: string) {
     setSubject(current => current === defaultSubject(topic) ? defaultSubject(next) : current);
-    setBody(current => current === defaultBody(topic) ? defaultBody(next) : current);
     setTopic(next);
     resetCopy();
   }
-  function openEmail(event: MouseEvent<HTMLAnchorElement>) {
+  function validateDraft() {
+    if (!ready) return false;
     const invalid = { subject: !subject.trim(), body: !body.trim() };
     setErrors(invalid);
-    if (!ready || invalid.subject || invalid.body) {
-      event.preventDefault();
-      if (invalid.subject) subjectInput.current?.focus();
-      else if (invalid.body) bodyInput.current?.focus();
-    }
+    if (invalid.subject) subjectInput.current?.focus();
+    else if (invalid.body) bodyInput.current?.focus();
+    return !invalid.subject && !invalid.body;
+  }
+  function openEmail(event: MouseEvent<HTMLAnchorElement>) {
+    if (!validateDraft()) event.preventDefault();
   }
   const messageBody = situation.trim() ? `${body}\n\n상세 상황:\n${situation}` : body;
   const mailto = ready ? createInquiryMailto(email, subject, messageBody) : undefined;
@@ -64,7 +64,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
         <input ref={subjectInput} id="inquiry-subject" type="text" maxLength={120} value={subject} autoComplete="off" aria-invalid={errors.subject || undefined} aria-describedby={errors.subject ? 'inquiry-subject-error' : undefined} onChange={event => { setSubject(event.target.value); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
         {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
         <label htmlFor="inquiry-template">문의 본문</label>
-        <textarea ref={bodyInput} id="inquiry-template" maxLength={4000} value={body} rows={6} aria-invalid={errors.body || undefined} aria-describedby={errors.body ? 'inquiry-body-error' : undefined} onChange={event => { setBody(event.target.value); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
+        <textarea ref={bodyInput} id="inquiry-template" maxLength={4000} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || undefined} aria-describedby={errors.body ? 'inquiry-body-error' : undefined} onChange={event => { setBody(event.target.value); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
         {errors.body && <p className={styles.error} id="inquiry-body-error">문의 본문을 입력하세요.</p>}
         <details className={styles.situation} id="inquiry-situation-details">
           <summary>상세 상황 추가 <span className={styles.optional}>(선택)</span></summary>
@@ -76,7 +76,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
         <p className={styles.recipient}>받는 사람 <span data-inquiry-recipient>{email}</span><br />이 사이트의 안내·콘텐츠 문의 창구입니다.<br />이 페이지에서는 자동으로 발송하지 않습니다.</p>
         <div className={styles.actions}>
           <a className="button" href={mailto} aria-disabled={!ready || undefined} tabIndex={ready ? undefined : -1} onClick={openEmail}>작성한 내용으로 이메일 열기</a>
-          <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => copy(`제목: ${subject}\n\n${messageBody}`)}><span className="copy-feedback-icon">{copyStatus === 'success' ? <Check size={18} aria-hidden="true" /> : <Clipboard size={18} aria-hidden="true" />}</span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>
+          <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => { if (validateDraft()) void copy(`제목: ${subject}\n\n${messageBody}`); }}><span className="copy-feedback-icon">{copyStatus === 'success' ? <Check size={18} aria-hidden="true" /> : <Clipboard size={18} aria-hidden="true" />}</span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>
         </div>
       </fieldset>
       <p className="inquiry-copy-status" role="status" aria-live="polite" aria-atomic="true">{copyMessage}</p>

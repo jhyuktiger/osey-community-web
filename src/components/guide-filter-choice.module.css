@@ -1,0 +1,37 @@
+.compact {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .choice .desktop {
+    display: none;
+  }
+
+  .choice .compact {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .compact:disabled {
+    cursor: default;
+    opacity: .6;
+  }
+
+  .compact:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+}

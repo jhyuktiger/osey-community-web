@@ -33,6 +33,9 @@ export function GuideFiltersPanel({ children, activeCount, resultCount }: GuideF
         // The sidebar becomes a closed disclosure, so move focus before hiding its controls.
         if (panelRef.current?.contains(activeElement)) toggleRef.current?.focus({ preventScroll: true });
         setOpen(false);
+      } else if (activeElement instanceof HTMLElement && activeElement.matches('[data-guide-filter-select]')) {
+        // The native select is replaced by its equivalent desktop choice.
+        activeElement.closest('[data-guide-filter-choice]')?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({ preventScroll: true });
       } else if (activeElement === toggleRef.current || activeElement === resultsRef.current) {
         panelRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
       }

@@ -38,6 +38,7 @@ await context.addInitScript(() => {
   });
 });
 const page = await context.newPage();
+page.setDefaultTimeout(5000);
 page.on('pageerror', error => errors.push(error.message));
 const requests = [];
 page.on('request', request => requests.push({ url: request.url(), method: request.method(), body: request.postData() }));
@@ -91,6 +92,8 @@ try {
     await page.locator('#inquiry-subject').waitFor({ state: 'visible' });
     storageBefore = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href }));
     initialBody = await page.locator('#inquiry-template').inputValue();
+    assert.equal(initialBody, '', 'writing cues are a placeholder, never a populated draft');
+    assert.ok((await page.locator('#inquiry-template').getAttribute('placeholder'))?.trim(), 'the empty question provides a writing example');
     initialTopic = await page.locator('#inquiry-topic').inputValue();
     assert.equal(initialTopic, '프로젝트', 'simple project questions are not preselected as account/subscription incidents');
     assert.equal(await page.locator('#inquiry-subject').inputValue(), `[OSEY 문의] ${initialTopic}`);
@@ -99,7 +102,7 @@ try {
     assert.equal(await page.locator('#inquiry-template').getAttribute('maxlength'), '4000');
     await page.locator('#inquiry-topic').selectOption('노드');
     assert.equal(await page.locator('#inquiry-subject').inputValue(), '[OSEY 문의] 노드');
-    assert.ok((await page.locator('#inquiry-template').inputValue()).startsWith('문의 주제: 노드\n'));
+    assert.equal(await page.locator('#inquiry-template').inputValue(), '', 'topic selection never inserts text into the question');
     await page.locator('#inquiry-subject').fill(subjectText);
     await page.locator('#inquiry-topic').selectOption(initialTopic);
     assert.equal(await page.locator('#inquiry-subject').inputValue(), subjectText);
@@ -124,17 +127,21 @@ try {
     assert.deepEqual(await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href })), storageBefore);
     assertDraftPrivacy();
   });
-  await check('Blank drafts block mailto with associated errors and focus; preparation is voluntary', async () => {
+  await check('Blank drafts block mailto and copy with associated errors and focus; preparation is voluntary', async () => {
     const open = page.getByRole('link', { name: '작성한 내용으로 이메일 열기', exact: true });
     const before = (await page.evaluate(() => inquiryFixture.clicks)).length;
-    await page.locator('#inquiry-subject').fill('   '); await open.click();
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-subject');
-    assert.equal(await page.locator('#inquiry-subject').getAttribute('aria-invalid'), 'true');
-    assert.ok(await page.locator(`#${await page.locator('#inquiry-subject').getAttribute('aria-describedby')}`).isVisible());
-    await page.locator('#inquiry-subject').fill(subjectText); await page.locator('#inquiry-template').fill(' \n '); await open.click();
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-template');
-    assert.equal(await page.locator('#inquiry-template').getAttribute('aria-invalid'), 'true');
+    const copiesBefore = (await page.evaluate(() => inquiryFixture.writes)).length;
+    for (const action of [open, page.locator('.inquiry-template .copy-feedback-button')]) {
+      await page.locator('#inquiry-subject').fill('   '); await action.click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-subject');
+      assert.equal(await page.locator('#inquiry-subject').getAttribute('aria-invalid'), 'true');
+      assert.ok(await page.locator(`#${await page.locator('#inquiry-subject').getAttribute('aria-describedby')}`).isVisible());
+      await page.locator('#inquiry-subject').fill(subjectText); await page.locator('#inquiry-template').fill(' \n '); await action.click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-template');
+      assert.equal(await page.locator('#inquiry-template').getAttribute('aria-invalid'), 'true');
+    }
     assert.equal((await page.evaluate(() => inquiryFixture.clicks)).length, before);
+    assert.equal((await page.evaluate(() => inquiryFixture.writes)).length, copiesBefore);
     await page.locator('#inquiry-template').fill(bodyText); await open.click();
     assertMailto((await page.evaluate(() => inquiryFixture.clicks)).at(-1), subjectText, bodyText);
     assert.equal(await page.locator('.inquiry-checklist input:checked').count(), 0);

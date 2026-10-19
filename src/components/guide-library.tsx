@@ -9,6 +9,7 @@ import { GuideBookmark } from '@/components/guide-bookmark';
 import { useGuideBookmarks } from '@/components/use-guide-bookmarks';
 import { ShareButton } from '@/components/share-button';
 import { GuideFiltersPanel } from '@/components/guide-filters-panel';
+import { GuideFilterChoice } from '@/components/guide-filter-choice';
 import { GuideResultLink } from '@/components/guide-result-link';
 import { GuideListRestore } from '@/components/guide-list-restore';
 import { guideListReturnTarget } from '@/lib/guide-return';
@@ -126,8 +127,8 @@ export function GuideLibrary() {
         <div className="library-filter-head"><h2>자료 좁혀보기</h2><button type="button" className="library-reset" onClick={reset} disabled={!active}><RotateCcw size={15} aria-hidden="true" />초기화</button></div>
         <button ref={savedFilterRef} type="button" className="library-saved" aria-label="저장한 가이드만" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved })}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드만</span><strong>{savedIds.length}</strong></button>
         <p className="library-saved-note">{storageAvailable ? '이 기기에만 저장됩니다.' : '브라우저 저장이 제한되어 이번 방문 동안만 유지됩니다.'}</p>
-        <fieldset><legend>학습 단계</legend><div className="library-options">{Object.entries(stages).map(([key, label]) => <button type="button" key={key} aria-pressed={state.stage === key} onClick={() => change({ stage: key })}>{label}</button>)}</div></fieldset>
-        <fieldset><legend>주제</legend><div className="library-options">{Object.entries(topics).map(([key, label]) => <button type="button" key={key} aria-pressed={state.topic === key} onClick={() => change({ topic: key })}>{label}</button>)}</div></fieldset>
+        <GuideFilterChoice name="stage" label="학습 단계" options={stages} value={state.stage} ready={initialized} onChange={stage => change({ stage })} />
+        <GuideFilterChoice name="topic" label="주제" options={topics} value={state.topic} ready={initialized} onChange={topic => change({ topic })} />
         <p className="library-filter-note">같은 기준자료로 정리한 {guides.length}개 안내입니다. 단계와 주제를 함께 선택하세요.</p>
       </GuideFiltersPanel>
       <div className="library-results-area">

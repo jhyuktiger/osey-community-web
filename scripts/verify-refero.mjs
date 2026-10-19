@@ -39,7 +39,8 @@ const results = [], errors = [];
 await fs.mkdir(output, { recursive: true });
 function watch(page) { page.on('pageerror', error => errors.push(error.message)); return page; }
 const page = watch(await context.newPage());
-async function check(name, run) { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
+page.setDefaultTimeout(5000);
+async function check(name, run) { if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return; await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
 async function goto(target, route) { const response = await navigateDocument(target, `${base}${route}`, { waitUntil: 'networkidle' }); await assertDocumentResponse(response, route); }
 async function overflow(target = page) { return target.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); }
 async function copied(button, status) { await button.evaluate((button, status) => button.getAttribute('data-copy-status') === status, status).then(async ready => { if (!ready) await page.waitForFunction(({ selector, status }) => document.querySelector(selector)?.getAttribute('data-copy-status') === status, { selector: '.share-control .copy-feedback-button', status }); }); }
@@ -125,7 +126,9 @@ try {
     assert.match(await first.locator('summary > svg').evaluate(item => getComputedStyle(item).transitionDuration), /0\.18s/);
     await first.locator('summary').press('Space'); assert.equal(await first.evaluate(item => item.open), false);
     const button = page.locator('.inquiry-template .copy-feedback-button');
-    const template = await page.locator('#inquiry-template').inputValue();
+    const template = '노드 참여 조건에 관해 궁금한 점이 있어요. fixture 📨 & ?';
+    assert.equal(await page.locator('#inquiry-template').inputValue(), '', 'questions start empty rather than copying example text');
+    await page.locator('#inquiry-template').fill(template);
     const subject = await page.locator('#inquiry-subject').inputValue(); await button.click();
     assert.equal(await button.isDisabled(), true); assert.deepEqual(await page.evaluate(() => clipboardFixture.writes), [`제목: ${subject}\n\n${template}`]);
     await page.locator('#inquiry-topic').selectOption('노드'); await page.evaluate(() => clipboardFixture.resolve());
@@ -134,9 +137,9 @@ try {
     assert.equal(await page.locator('.inquiry-template .lucide-check').count(), 0);
     await page.evaluate(() => { clipboardFixture.mode = 'success'; }); await button.click();
     await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').getAttribute('data-copy-status') === 'success');
-    assert.ok((await page.evaluate(() => clipboardFixture.writes)).at(-1).startsWith('제목: [OSEY 문의] 노드\n\n문의 주제: 노드\n'));
+    assert.equal((await page.evaluate(() => clipboardFixture.writes)).at(-1), `제목: [OSEY 문의] 노드\n\n${template}`, 'topic changes preserve the written question');
     await page.evaluate(() => { clipboardFixture.mode = 'error'; }); await button.click();
-    await page.getByText('자동 복사를 사용할 수 없어요. 제목과 본문을 선택해 직접 복사하세요.', { exact: true }).waitFor();
+    await page.getByText('자동 복사를 사용할 수 없어요. 제목과 작성 내용을 선택해 직접 복사하세요.', { exact: true }).waitFor();
     assert.equal(await page.locator('#inquiry-template').isEditable(), true);
     await page.locator('#inquiry-template').fill('직접 작성한 문의 본문');
     await page.evaluate(() => { clipboardFixture.mode = 'success'; }); await button.click();
@@ -202,6 +205,7 @@ try {
       await goto(page, '/support'); await page.locator('.faq-item summary').first().click();
       await page.locator('.faq-section').evaluate(section => scrollTo({ top: section.getBoundingClientRect().top + scrollY - 110, behavior: 'instant' }));
       await page.screenshot({ path: `${output}/faq-${device}.png` });
+      await page.locator('#inquiry-template').fill('노드 참여 전에 확인할 조건이 궁금해요.');
       await page.evaluate(() => { clipboardFixture.mode = 'success'; }); await page.locator('.inquiry-template .copy-feedback-button').click();
       await page.getByText('문의 준비 문구를 복사했어요. 이메일 앱에 붙여넣어 직접 전송하세요.', { exact: true }).waitFor();
       await page.locator('.inquiry-template').screenshot({ path: `${output}/copy-${device}.png` });
@@ -213,6 +217,7 @@ try {
     }
     assert.deepEqual(errors, []);
   });
+  assert.deepEqual(errors, []);
 } catch (error) {
   console.error(error); results.push({ name: 'failure', status: 'FAIL', message: error.message }); process.exitCode = 1;
 } finally {

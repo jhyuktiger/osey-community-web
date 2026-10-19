@@ -54,7 +54,7 @@ try {
     assert.equal(await toggle().getAttribute('aria-expanded'), 'true');
     assert.ok(await panel().isVisible());
     assert.ok(await page.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible());
-    await panel().getByRole('group', { name: '학습 단계', exact: true }).getByRole('button', { name: '처음 시작', exact: true }).click();
+    await panel().getByRole('combobox', { name: '학습 단계', exact: true }).selectOption('start');
     await page.waitForFunction(() => new URL(location.href).searchParams.get('stage') === 'start');
     assert.equal(await toggle().getAttribute('aria-expanded'), 'true', 'choosing a filter keeps controls available');
     const resultCount = await page.locator('.library-guide').count();
@@ -69,7 +69,7 @@ try {
     assert.ok(resultBounds.y >= 0 && resultBounds.y < 844, 'result count is scrolled into view');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'grid');
     await toggle().click();
-    assert.equal(await panel().getByRole('group', { name: '학습 단계', exact: true }).getByRole('button', { name: '처음 시작', exact: true }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await panel().getByRole('combobox', { name: '학습 단계', exact: true }).inputValue(), 'start');
   });
 
   await check('filter count represents stage topic recent and saved without counting search or sorting', async () => {
@@ -108,7 +108,7 @@ try {
     assert.equal(await panel().getByRole('button', { name: /^결과 \d+개 보기$/ }).isVisible(), false);
   });
 
-  await check('removing the last saved result on collapsed mobile returns focus to the visible filter toggle', async () => {
+  await check('removing the last saved result on collapsed mobile returns focus to the visible search field', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await goto('/guides/node-basics');
     await page.evaluate(() => localStorage.removeItem('odyssey-osey-saved-guides-v1'));
@@ -120,7 +120,7 @@ try {
     await page.locator('[data-guide-bookmark="node-basics"]').focus();
     await pressKey(page, 'Enter');
     assert.equal(await page.locator('.library-guide').count(), 0);
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-filter-toggle');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-search');
   });
 
   await check('without JavaScript mobile filters remain accessible in the server rendered page', async () => {

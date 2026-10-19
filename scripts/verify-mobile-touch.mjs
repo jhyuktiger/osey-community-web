@@ -192,7 +192,7 @@ try {
     const toggle = page.locator('#guide-filter-toggle');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     await toggle.tap();
-    await page.locator('#guide-filter-panel').getByRole('group', { name: '주제', exact: true }).getByRole('button', { name: '노드', exact: true }).tap();
+    await page.locator('#guide-topic').selectOption('nodes');
     await page.waitForFunction(() => new URL(location.href).searchParams.get('topic') === 'nodes');
     assert.equal(await page.locator('.library-guide').count(), 3);
     await page.locator('#guide-filter-panel').getByRole('button', { name: '결과 3개 보기', exact: true }).tap();

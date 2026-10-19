@@ -20,6 +20,7 @@
 .composer .fields select,
 .composer .fields textarea { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 5px; padding: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.8; margin: 0 0 24px; }
 .composer .fields textarea { min-height: 190px; resize: vertical; }
+.composer .fields textarea::placeholder { color: var(--muted); opacity: 1; }
 /* WebKit's native menu ignores min-height; retain its arrow with an explicit height. */
 .composer .fields select { height: 3.5rem; }
 .composer .fields :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

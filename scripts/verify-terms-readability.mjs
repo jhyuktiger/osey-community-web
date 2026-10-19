@@ -143,6 +143,7 @@ try {
         if (!fallback && browser.browserType().name() === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
         if (fallback) await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new DOMException('Blocked', 'NotAllowedError')) } }));
         await visit(page, '/support');
+        await page.locator('#inquiry-template').fill('노드 참여 전 확인할 조건을 알고 싶습니다.');
         await page.getByRole('button', { name: '문의 문구 복사', exact: true }).click();
         await page.waitForFunction(expected => document.querySelector('.copy-feedback-button').dataset.copyStatus === expected, fallback ? 'error' : 'success');
         const message = await page.locator('.inquiry-copy-status').innerText();
