@@ -1,0 +1,50 @@
+/* Preserve the Latin brand face while choosing native CJK sans-serif glyphs. */
+html:lang(ja) {
+  --font: 'Avenir Next', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', Meiryo, sans-serif;
+}
+
+html:lang(zh-CN) {
+  --font: 'Avenir Next', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+/* Normal CJK wrapping respects punctuation; long Latin strings break only as needed. */
+html:is(:lang(ja), :lang(zh-CN)) body {
+  line-break: strict;
+}
+
+html:is(:lang(ja), :lang(zh-CN)) body :is(
+  h1, h2, h3, p, li, dt, dd, th, td, summary,
+  .lead, .large-statement, .lesson-pagination strong,
+  .lesson-next-step strong, .node-choice-name, .node-issued
+) {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Korean display tracking compresses Japanese and Chinese glyphs too tightly. */
+html:is(:lang(ja), :lang(zh-CN)) body :is(h1, h2, h3, .large-statement) {
+  letter-spacing: -.015em;
+}
+
+html:is(:lang(ja), :lang(zh-CN)) body :is(h1, h2, h3) {
+  line-height: 1.35;
+}
+
+html:is(:lang(ja), :lang(zh-CN)) :is(
+  .home-hero, .academy-hero, .page-intro, .lesson-page-intro
+) h1 {
+  letter-spacing: -.015em;
+  line-height: 1.3;
+}
+
+/* Conditions, source notes, and reading feedback stay readable at narrow widths. */
+html:is(:lang(ja), :lang(zh-CN)) body :is(
+  .source-note, .source-note p, .source-note a,
+  .small-note, .pending-action p, .academy-note,
+  .academy-reading-note, .reading-progress p,
+  .guide-reading-storage, .library-saved-note,
+  .original-language-note, [role='status']
+) {
+  font-size: 14px;
+  line-height: 1.8;
+}

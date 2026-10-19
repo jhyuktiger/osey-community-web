@@ -44,3 +44,23 @@
 @media (max-width: 900px) {
   .composer { grid-template-areas: "intro" "card" "preparation"; grid-template-rows: auto; }
 }
+
+/* Full-width steps keep long Latin words intact on narrow phones. */
+@media (max-width: 600px) {
+  :global(html:is(:lang(en), :lang(es), :lang(id))) .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  :global(html:is(:lang(en), :lang(es), :lang(id))) .steps li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+    overflow-wrap: break-word;
+  }
+
+  :global(html:is(:lang(en), :lang(es), :lang(id))) .steps li > span {
+    margin: 0;
+  }
+}

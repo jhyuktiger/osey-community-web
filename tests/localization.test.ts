@@ -64,3 +64,23 @@ test('localized FAQ related-guide detection follows the localized guide route',a
  const localized=translateSource(source,{locale:'en',file:'src/components/faq-panel.tsx',dictionary});
  assert.ok(localized.includes('"/en/guides/"')||localized.includes("'/en/guides/'"));
 });
+
+test('Latin UI count phrases separate numbers from the following words', async () => {
+  const fs = await import('node:fs/promises');
+  for (const locale of ['en', 'es', 'id']) {
+    const dictionary = JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'));
+    for (const template of [
+      '선택한 ${count}종 비교 보기',
+      '결과 ${count}개 보기',
+      '제공된 원문 자료 ${count}개 보기',
+      '같은 기준자료로 정리한 ${count}개 안내입니다. 단계와 주제를 함께 선택하세요.',
+      '선택한 노드 ${count}종',
+    ]) {
+      const source = 'const label = `' + template + '`;';
+      const compiled = translateSource(source, { locale, file: 'src/components/count-label.ts', dictionary });
+      const label = Function('count', compiled + ';return label;')(4) as string;
+      assert.match(label, /4\s+\p{L}/u, `${locale}: ${label}`);
+      assert.doesNotMatch(label, /\d\p{L}/u, `${locale}: ${label}`);
+    }
+  }
+});

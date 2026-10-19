@@ -5,6 +5,8 @@ import { brandShareImage, sharedOpenGraph } from '@/lib/site-metadata';
 import './globals.css';
 import '@/components/mobile-readability.css';
 import '@/components/content-typography.css';
+import '@/i18n/locale-typography.css';
+import '@/i18n/cjk-typography.css';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || 'http://127.0.0.1:3000'),
   title: { default: 'ODYSSEY × OSEY | 함께 이해하는 커뮤니티', template: '%s | ODYSSEY × OSEY' },

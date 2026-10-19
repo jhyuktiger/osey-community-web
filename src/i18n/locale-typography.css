@@ -1,0 +1,205 @@
+/* Keep one layout system; translated text needs its own reading rhythm. */
+html:not([lang='ko']) body :is(h1, h2, h3, p, li, dt, dd, label, summary) {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+html:not([lang='ko']) body :is(h1, h2, h3) {
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+html:not([lang='ko']) .home-hero h1 {
+  font-size: clamp(36px, 4.1vw, 59px);
+  letter-spacing: -.04em;
+  line-height: 1.18;
+}
+
+html:not([lang='ko']) :is(.lead, .large-statement, .lesson-pagination strong, .lesson-next-step strong) {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+html:not([lang='ko']) .large-statement {
+  letter-spacing: -.025em;
+}
+
+html:not([lang='ko']) body :is(.guide-section p, .guide-section li, .reading p, .faq-item p) {
+  word-break: normal;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+html:not([lang='ko']) .guide-heading h1 {
+  letter-spacing: -.035em;
+}
+
+/* Let labels and icons keep their own space without compressing the words. */
+html:not([lang='ko']) :is(.hero-copy, .academy-hero > div, .section-heading > div, .academy-preview > a > div) {
+  min-width: 0;
+}
+
+html:not([lang='ko']) :is(.hero-actions, .academy-channel, .academy-tools, .participation-section-head) {
+  flex-wrap: wrap;
+}
+
+html:not([lang='ko']) :is(.button, .text-link, .resource-link, .filter-pills button) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+html:not([lang='ko']) .resource-link > span {
+  min-width: 0;
+}
+
+html:not([lang='ko']) .mobile-navigation {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+html:not([lang='ko']) .mobile-navigation > a {
+  align-items: center;
+  gap: 12px;
+  line-height: 1.6;
+}
+
+html:not([lang='ko']) :is(.library-count, .academy-reading-count) {
+  white-space: normal;
+}
+
+html:not([lang='ko']) .academy-reading-summary {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+html:not([lang='ko']) .academy-reading-note {
+  max-width: 70ch;
+}
+
+html:not([lang='ko']) .node-choice-detail {
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+html:not([lang='ko']) :is(.node-choice-name, .node-choice-name small, .node-issued) {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+html:not([lang='ko']) .participation-explainer > *,
+html:not([lang='ko']) .participation-definition-list dd {
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  html:not([lang='ko']) .participation-explainer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  html:not([lang='ko']) .participation-definition-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+/* Keep long descriptions out of the tight two-column tablet hero. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  html:not([lang='ko']) :is(.home-hero, .academy-hero) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  html:not([lang='ko']) .hero-feature,
+  html:not([lang='ko']) .academy-brand-visual {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  html:not([lang='ko']) .home-hero h1 {
+    font-size: clamp(44px, 6.4vw, 59px);
+  }
+
+  html:not([lang='ko']) .academy-tools .search-field {
+    flex: 1 1 290px;
+  }
+}
+
+@media (max-width: 760px) {
+  html:not([lang='ko']) .home-hero h1 {
+    font-size: clamp(36px, 9vw, 54px);
+  }
+
+  html:not([lang='ko']) .hero-actions {
+    gap: 8px 20px;
+    align-items: flex-start;
+  }
+
+  html:not([lang='ko']) .hero-actions > a {
+    min-height: 48px;
+  }
+
+  html:not([lang='ko']) .academy-hero h1 {
+    font-size: clamp(34px, 8.8vw, 42px);
+  }
+
+  html:not([lang='ko']) :is(.section-heading, .academy-channel) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  html:not([lang='ko']) .section-heading > p {
+    max-width: none;
+  }
+
+  html:not([lang='ko']) :is(.original-language-note, .academy-note, .academy-reading-note) {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  html:not([lang='ko']) .lesson-availability {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+
+  /* Latin labels need wider columns; the existing scroll region remains usable. */
+  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table {
+    min-width: calc(160px + var(--node-count) * 136px);
+  }
+
+  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table caption {
+    position: sticky;
+    left: 0;
+    width: min(100%, calc(100vw - 44px));
+  }
+
+  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table :is(th, td) {
+    min-width: 136px;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table th:first-child {
+    width: 160px;
+    min-width: 160px;
+    max-width: 160px;
+  }
+}
+
+@media (max-width: 360px) {
+  html:not([lang='ko']) .mobile-navigation {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: calc(100svh - 73px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  html:not([lang='ko']) .hero-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
