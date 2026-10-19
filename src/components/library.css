@@ -17,7 +17,8 @@
 .library-saved strong { margin-left:auto; font-weight:600; font-variant-numeric:tabular-nums; }
 .library-saved[aria-pressed='true'] { color:var(--blue); background:var(--soft); border-color:var(--blue); }
 .library-saved-note { margin:8px 0 0; color:var(--muted); font-size:.7rem; line-height:1.7; }
-.library-reset { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; border: 0; background: none; color: var(--muted); padding: 0; font: inherit; font-size: .75rem; cursor: pointer; }
+.library-reset { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; min-height: 44px; min-width: 0; border: 0; background: none; color: var(--muted); padding: 0; font: inherit; font-size: .75rem; text-align: end; cursor: pointer; }
+.library-reset > svg { flex-shrink: 0; }
 .library-reset:disabled { opacity: .5; cursor: default; }
 .library-filters fieldset { padding: 22px 0 0; margin: 0; border: 0; min-width: 0; }
 .library-filters legend { padding: 20px 0 0; font-size: .78rem; font-weight: 650; color: var(--muted); }
@@ -41,6 +42,14 @@
 .library-view button { display: grid; place-items: center; width: 44px; cursor: pointer; }
 .library-view button[aria-pressed='true'] { color: var(--blue); background: var(--soft); }
 .library-context { margin: 0 0 18px; color: var(--blue); font-size: .8rem; overflow-wrap: anywhere; }
+.library-search-context { margin: 0; line-height: 1.7; }
+.library-active-conditions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.library-search-context + .library-active-conditions { margin-top: 8px; }
+.library-active-conditions button { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 44px; min-height: 44px; max-width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); color: var(--blue); font: inherit; font-size: .875rem; line-height: 1.5; text-align: start; cursor: pointer; }
+.library-active-conditions button > span { min-width: 0; overflow-wrap: anywhere; }
+.library-active-conditions button > svg { flex-shrink: 0; }
+.library-active-conditions button:hover { border-color: var(--blue); }
+.library-active-conditions button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .library-results { border-top: 1px solid var(--line); }
 .library-guide { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
 .library-guide-label { display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: .72rem; }

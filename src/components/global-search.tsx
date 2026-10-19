@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search, X } from 'lucide-react';
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { SearchPreview } from '@/components/search-preview';
+import { ResultCount } from '@/i18n/search-count-components';
 import { createSearchIndex, searchContent, type SearchResult } from '@/lib/global-search';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import './global-search.css';
@@ -24,7 +25,6 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const restoring = useRef(false);
   const navigating = useRef(false);
   const currentPath = useRef('');
-  const router = useRouter();
   const pathname = usePathname();
   currentPath.current = pathname;
   const [open, setOpen] = useState(false);
@@ -156,11 +156,10 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           if (results.length) setActive(current => (current + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length);
         } else if (event.key === 'Enter' && selected) {
           event.preventDefault();
-          prepareNavigation(selected);
-          router.push(selected.href);
+          document.getElementById(`search-result-${selected.id}`)?.click();
         }
       }} />{query && <button type="button" className="icon-button" aria-label="통합 검색어 지우기" onClick={() => { clearReturn(); setQuery(''); setActive(0); input.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}</div>
-      <p className="global-search-count" role="status">{query.trim() ? results.length === 24 ? '관련도 높은 상위 24개 결과' : `${results.length}개 결과` : '처음이라면, 여기서 시작하세요.'}</p>
+      <p className="global-search-count" role="status">{query.trim() ? <ResultCount locale="ko" count={results.length} top={results.length === 24} /> : '처음이라면, 여기서 시작하세요.'}</p>
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
         {results.map(item => {
           const Icon = icons[item.kind];

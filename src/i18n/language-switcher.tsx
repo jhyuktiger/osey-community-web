@@ -46,6 +46,8 @@ export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpe
 
   useEffect(() => {
     const dismiss = (event: PointerEvent) => {
+      // A confirmation modal may temporarily sit above the open language menu.
+      if (document.querySelector('dialog[open]')) return;
       if (details.current && !details.current.contains(event.target as Node)) details.current.open = false;
     };
     document.addEventListener('pointerdown', dismiss);

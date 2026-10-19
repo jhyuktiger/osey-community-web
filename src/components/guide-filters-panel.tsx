@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
+import type { SiteLocale } from '@/i18n/locales';
+import { selectedFilterCountLabel } from '@/i18n/search-count-labels';
+import { ViewResultsLabel } from '@/i18n/search-count-components';
 import styles from './guide-filters-panel.module.css';
 
 type GuideFiltersPanelProps = {
   children: ReactNode;
   activeCount: number;
   resultCount: number;
+  locale?: SiteLocale;
 };
 
-export function GuideFiltersPanel({ children, activeCount, resultCount }: GuideFiltersPanelProps) {
+export function GuideFiltersPanel({ children, activeCount, resultCount, locale = 'ko' }: GuideFiltersPanelProps) {
   const [enhanced, setEnhanced] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState(false);
@@ -60,12 +64,12 @@ export function GuideFiltersPanel({ children, activeCount, resultCount }: GuideF
   };
 
   return <aside ref={asideRef} className={`library-filters ${styles.filters}`} aria-label="자료 좁혀보기" data-enhanced={enhanced} data-open={open}>
-    <button ref={toggleRef} id="guide-filter-toggle" type="button" className={styles.toggle} aria-label={`필터, ${activeCount}개 선택됨`} aria-expanded={mobile ? open : true} aria-controls="guide-filter-panel" onClick={() => setOpen(current => !current)}>
+    <button ref={toggleRef} id="guide-filter-toggle" type="button" className={styles.toggle} aria-label={selectedFilterCountLabel(locale, activeCount)} aria-expanded={mobile ? open : true} aria-controls="guide-filter-panel" onClick={() => setOpen(current => !current)}>
       <SlidersHorizontal size={18} aria-hidden="true" /><span>필터</span><span className={styles.count} aria-hidden="true">{activeCount}</span>{open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
     </button>
     <div ref={panelRef} id="guide-filter-panel" className={styles.body}>
       {children}
-      <button ref={resultsRef} type="button" className={styles.resultsAction} onClick={showResults}>결과 {resultCount}개 보기<ArrowDown size={17} aria-hidden="true" /></button>
+      <button ref={resultsRef} type="button" className={styles.resultsAction} onClick={showResults}><ViewResultsLabel locale={locale} count={resultCount} /><ArrowDown size={17} aria-hidden="true" /></button>
     </div>
   </aside>;
 }

@@ -39,6 +39,8 @@ await context.addInitScript(() => {
 });
 const page = await context.newPage();
 page.setDefaultTimeout(5000);
+// These fixtures intentionally reload between drafts; the dedicated guard suite tests cancel.
+page.on('dialog', async dialog => { assert.equal(dialog.type(), 'beforeunload', 'Only intentional draft-reset reloads may prompt'); await dialog.accept(); });
 page.on('pageerror', error => errors.push(error.message));
 const requests = [];
 page.on('request', request => requests.push({ url: request.url(), method: request.method(), body: request.postData() }));

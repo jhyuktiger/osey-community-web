@@ -127,10 +127,14 @@ try {
     assert.equal(await page.locator('.library-guide').count(), 0, 'Stage intersects topic and query');
     await page.locator('.library-reset').click();
     await focused(page, '#guide-search');
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.ok(await page.locator('.library-guide').count() > 3, 'Filter reset retains query results beyond the removed topic');
+    assert.ok(await page.locator('.library-guide').count() < 19, 'Filter reset retains the node search');
     assert.equal(await page.locator('#guide-stage').inputValue(), 'all');
     assert.equal(await page.locator('#guide-topic').inputValue(), 'all');
-    assert.equal(new URL(page.url()).search, '?view=grid');
+    assert.equal(new URL(page.url()).search, '?q=node&sort=title&view=grid');
+    assert.equal(await page.locator('#guide-search').inputValue(), 'node');
+    assert.equal(await page.locator('#guide-sort').inputValue(), 'title');
+    assert.ok(await page.locator('.library-reset').isDisabled(), 'Search and sort do not count as selected filters');
     await noOverflow(page, `${locale}: reset and Back preserve layout`);
   });
 

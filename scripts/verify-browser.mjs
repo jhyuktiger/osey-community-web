@@ -60,7 +60,7 @@ try {
     assert.equal(await page.locator('.library-guide').count(), 19);
     await page.getByRole('button', { name: 'ODS·스테이킹', exact: true }).click();
     assert.ok(await page.locator('.library-guide').count() > 0);
-    await page.getByRole('button', { name: '초기화', exact: true }).click();
+    await page.locator('.library-reset').click();
     assert.equal(await page.locator('.library-guide').count(), 19);
     await page.locator('#guide-sort').selectOption('title');
     await waitForDocumentRequests(page);

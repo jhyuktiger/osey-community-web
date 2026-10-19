@@ -6,6 +6,7 @@ import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search }
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { SearchPreview } from '@/components/search-preview';
+import { ResultCount } from '@/i18n/search-count-components';
 import { createSearchIndex, searchContent } from '@/lib/global-search';
 import styles from './search.module.css';
 
@@ -32,7 +33,7 @@ export function SearchPageContent({ query, ready }: { query: string; ready: bool
       <label htmlFor="search-page-query">가이드·Academy·FAQ 통합 검색</label>
       <div className={styles.field}><Search size={20} aria-hidden="true" /><input ref={input} id="search-page-query" name="q" type="search" defaultValue={query} maxLength={160} autoComplete="off" placeholder="노드, 가입, 스테이킹…" /><button type="submit" className="button small">검색</button></div>
     </form>
-    <p className={styles.count} role="status">{query.trim() ? results.length === 24 ? '관련도 높은 상위 24개 결과' : `${results.length}개 결과` : '처음이라면, 여기서 시작하세요.'}</p>
+    <p className={styles.count} role="status">{query.trim() ? <ResultCount locale="ko" count={results.length} top={results.length === 24} /> : '처음이라면, 여기서 시작하세요.'}</p>
     <div className={styles.results}>
       {!!results.length && <ul className={styles.list} aria-label="통합 검색 결과">{results.map(item => {
         const Icon = icons[item.kind];

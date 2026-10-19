@@ -80,10 +80,14 @@ try {
     assert.equal(await panel().isVisible(), false);
     assert.ok(await page.locator('.library-context').isVisible(), 'selected conditions stay visible outside the collapsed controls');
     await toggle().click();
-    await panel().getByRole('button', { name: '초기화', exact: true }).click();
+    await panel().locator('.library-reset').click();
     await page.waitForFunction(() => new URL(location.href).searchParams.get('stage') === null);
     assert.match(await toggle().getAttribute('aria-label'), /0개 선택/);
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.ok(await page.locator('.library-guide').count() > 0);
+    assert.ok(await page.locator('.library-guide').count() < 19, 'Filter reset retains the node search');
+    assert.equal(await page.locator('#guide-search').inputValue(), 'node');
+    assert.equal(await page.locator('#guide-sort').inputValue(), 'title');
+    assert.ok(await page.locator('.library-reset').isDisabled());
     assert.equal(new URL(page.url()).searchParams.get('view'), 'grid');
   });
 

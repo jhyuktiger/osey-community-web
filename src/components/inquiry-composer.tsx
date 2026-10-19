@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Check, Clipboard } from 'lucide-react';
 import { createInquiryMailto } from '@/lib/inquiry-email';
+import { InquiryNavigationGuard } from '@/i18n/inquiry-navigation-guard';
 import { useCopyFeedback } from './use-copy-feedback';
 import styles from './inquiry-composer.module.css';
 import './action-feedback.css';
@@ -42,9 +43,11 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   }
   const messageBody = situation.trim() ? `${body}\n\n상세 상황:\n${situation}` : body;
   const mailto = ready ? createInquiryMailto(email, subject, messageBody) : undefined;
+  const dirty = ready && (subject !== defaultSubject(topic) || body.length > 0 || situation.length > 0);
   const copyMessage = copyPending ? '문의 준비 문구를 복사하고 있어요.' : copyStatus === 'success' ? '문의 준비 문구를 복사했어요. 이메일 앱에 붙여넣어 직접 전송하세요.' : copyStatus === 'error' ? '자동 복사를 사용할 수 없어요. 제목과 작성 내용을 선택해 직접 복사하세요.' : '작성한 내용은 이 페이지에서 서버로 전송하거나 저장하지 않습니다.';
 
   return <section className={`inquiry-section section ${styles.composer}`} id="inquiry" tabIndex={-1} aria-labelledby="inquiry-title">
+    <InquiryNavigationGuard dirty={dirty} locale="ko" onDiscard={() => { setSubject(defaultSubject(topic)); setBody(''); setSituation(''); setErrors({ subject: false, body: false }); resetCopy(); }} />
     <div className={styles.intro}>
       <p className="eyebrow">BEFORE CONTACT</p>
       <h2 id="inquiry-title" className={styles.title} tabIndex={-1}>문의 전에 함께 정리해요</h2>
