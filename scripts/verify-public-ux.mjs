@@ -89,7 +89,7 @@ try {
       await page.screenshot({ path: `${output}/official-${width}.png` });
       await inquiry.click(); await page.waitForURL(base + '/support#inquiry');
       await assertInView(page, '#inquiry-title');
-      await page.waitForFunction(() => document.activeElement?.id === 'inquiry');
+      await page.waitForFunction(() => document.activeElement?.id === 'inquiry-title');
       assert.ok(await page.locator('#inquiry a[href^="mailto:"]').first().isVisible());
       await page.goBack(); await page.waitForURL(base + '/support#official-links');
       await assertInView(page, '#official-links');
@@ -103,7 +103,7 @@ try {
       await page.waitForFunction(() => document.activeElement?.id === 'official-links');
       await goto(page, '/');
       await goto(page, '/support#inquiry');
-      await page.waitForFunction(() => document.activeElement?.id === 'inquiry');
+      await page.waitForFunction(() => document.activeElement?.id === 'inquiry-title');
       await assertInView(page, '#inquiry-title');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
     });

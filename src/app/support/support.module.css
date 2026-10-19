@@ -4,6 +4,6 @@
 .taskNav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .supportPage :global(#faq) { margin-top: 40px; }
 .supportPage :global(#faq), .supportPage :global(#inquiry), .destination { scroll-margin-top: 16px; }
-.supportPage :global(#faq):focus-visible, .supportPage :global(#inquiry):focus-visible, .destination:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.supportPage :global(#faq):focus-visible, .destination:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .officialLinks { scroll-margin-top: 120px; }
 .officialLinks:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }

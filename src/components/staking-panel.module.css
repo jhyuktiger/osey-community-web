@@ -5,3 +5,58 @@
   font-size: 15px;
   line-height: 1.85;
 }
+
+.selectedDetail:global(.staking-selected-detail) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+  padding: 24px 0;
+}
+
+.selectedDetail :global(.staking-selected-value) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  min-width: 0;
+}
+
+.selectedDetail :global(.staking-selected-value > span) {
+  font-size: 14px;
+}
+
+.selectedDetail :global(.staking-selected-value strong) {
+  display: inline-flex;
+  align-items: baseline;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.selectedDetail :global(.staking-selected-value strong small) {
+  margin-left: 4px;
+  font-size: 16px;
+}
+
+.selectedDetail :global(.staking-selected-value p) {
+  font-size: 14px;
+}
+
+.selectedDetail :global(.staking-selected-copy) {
+  max-width: 880px;
+}
+
+@media (max-width: 720px) {
+  .selectedDetail :global(.staking-selected-value) {
+    column-gap: 12px;
+  }
+
+  .selectedDetail :global(.staking-selected-value p) {
+    flex-basis: 100%;
+  }
+
+  .selectedDetail :global(.staking-selected-copy h3) {
+    margin-bottom: 8px;
+    font-size: 22px;
+  }
+}

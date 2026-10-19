@@ -12,6 +12,7 @@ async function visit(page,route){await assertDocumentResponse(await navigateDocu
 async function check(name,run){try{await run();results.push({name,status:'PASS'});console.log(`PASS ${name}`);}catch(error){results.push({name,status:'FAIL',message:error.stack});console.error(`FAIL ${name}: ${error.message}`);process.exitCode=1;}}
 async function noOverflow(page){assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}
 async function focusedVisible(page,id){
+ if(id==='inquiry')id='inquiry-title';
  await page.waitForFunction(id=>document.activeElement?.id===id,id,{timeout:5000});
  await page.waitForFunction(id=>{const r=document.getElementById(id).getBoundingClientRect(),h=document.querySelector('.site-header').getBoundingClientRect();return r.y>=h.bottom-2&&r.y<innerHeight-30;},id,{timeout:5000});
 }

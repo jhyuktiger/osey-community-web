@@ -58,7 +58,7 @@ export function StakingPanel() {
       </label>)}
     </fieldset>
     <p id="staking-period-help" className="participation-unit-note">기간 선택은 자료의 조건을 확인하는 기능입니다. 예치 신청이나 예상 수익 계산을 진행하지 않습니다.</p>
-    <div className="staking-selected-detail" aria-live="polite" aria-atomic="true">
+    <div className={`staking-selected-detail ${styles.selectedDetail}`} aria-live="polite" aria-atomic="true">
       <div className="staking-selected-value"><span>선택한 기간 · {chosen.label}</span><strong>{chosen.multiplier}<small>M</small></strong><p>자료상 기준 배수</p></div>
       <div className="staking-selected-copy"><h3>{chosen.label} 조건을 읽는 방법</h3><p>{chosen.description}</p><p>배수는 당시 적용되는 M을 기준으로 합니다. 비율이 높게 표기되어 있어도 실제 지급 수량이나 현금 수익이 보장되는 것은 아닙니다.</p></div>
     </div>

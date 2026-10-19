@@ -1,5 +1,9 @@
 .composer { align-items: start; grid-template-areas: "intro card" "preparation card"; grid-template-rows: auto 1fr; row-gap: 28px; }
 .intro { grid-area: intro; min-width: 0; }
+.title { width: fit-content; max-width: 100%; scroll-margin-top: 16px; }
+/* Native #inquiry links still focus the section without JavaScript. */
+.composer:focus-visible { outline: none; }
+.title:focus-visible, .composer:focus-visible .title { outline: 2px solid var(--blue); outline-offset: 6px; border-radius: 2px; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
 .steps li { min-width: 0; font-size: .875rem; line-height: 1.8; color: var(--ink); overflow-wrap: anywhere; }
 .steps li > span { display: block; margin-bottom: 8px; font-size: .75rem; line-height: 1.5; color: var(--blue); font-variant-numeric: tabular-nums; }
@@ -35,7 +39,7 @@
 .actions [aria-disabled="true"] { opacity: .55; cursor: default; }
 .guidance { font-size: .8rem; color: var(--muted); line-height: 1.85; margin: 16px 0 0; overflow-wrap: anywhere; }
 .recipient { font-size: .85rem; line-height: 1.8; margin: 0 0 20px; overflow-wrap: anywhere; }
-.recipient a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); overflow-wrap: anywhere; }
+.recipient [data-inquiry-recipient] { user-select: text; color: var(--ink); overflow-wrap: anywhere; }
 .guidance a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) {
   .composer { grid-template-areas: "intro" "card" "preparation"; grid-template-rows: auto; }

@@ -14,8 +14,8 @@ async function check(name, run) {
   try { await run(); results.push({name,status:'PASS'}); console.log(`PASS ${name}`); }
   catch (error) { results.push({name,status:'FAIL',message:error.message}); console.error(`FAIL ${name}: ${error.message}`); process.exitCode=1; }
 }
-async function fixture(width, route, theme='light', javaScriptEnabled=true) {
-  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',javaScriptEnabled});
+async function fixture(width, route, theme='light', javaScriptEnabled=true, height=900) {
+  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',javaScriptEnabled});
   await context.addInitScript(theme=>localStorage.setItem('odyssey-concept-theme',theme),theme);
   // Test our local embed/reading behavior without depending on YouTube's live transport.
   await context.route('https://www.youtube-nocookie.com/embed/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><title>YouTube transport fixture</title><body>Video player</body></html>'}));
@@ -90,12 +90,29 @@ try {
       assert.ok(await page.getByRole('heading',{name:'이번 이야기의 핵심',exact:true}).isVisible());
     } finally {await waitForDocumentRequests(page);await context.close();}
   });
+  await check('portrait video preserves its ratio in short landscape viewports',async()=>{
+    for(const [width,height] of [[844,390],[1440,500]]) {
+      const {context,page}=await fixture(width,'/academy/01','light',true,height);
+      try {
+        const frame=page.locator('.youtube-player'),box=await frame.boundingBox();
+        assert.ok(Math.abs(box.width/box.height-9/16)<.01);
+        assert.ok(box.height<=560 && box.width>=200);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+        assert.ok((await page.getByRole('link',{name:/YouTube에서 보기/}).boundingBox()).height>=44);
+        await page.getByRole('region',{name:'설명 영상',exact:true}).screenshot({path:path.join(output,`ep01-landscape-${width}x${height}.png`)});
+      } finally {await waitForDocumentRequests(page);await context.close();}
+    }
+  });
   await check('EP01 PC and mobile light dark layouts keep portrait and accessible local controls',async()=>{
     for(const width of [320,390,1440]) for(const theme of ['light','dark']) {
       const {context,page}=await fixture(width,'/academy/01',theme);
       try {
         const frame=page.locator('.youtube-player');const bounds=await frame.boundingBox();
-        assert.ok(bounds.height>0 && Math.abs(bounds.width/bounds.height-16/9)<.03);
+        assert.ok(bounds.height>0 && Math.abs(bounds.width/bounds.height-9/16)<.03);
+        assert.ok(bounds.height <= (width<=760 ? 480 : 560)+1,'Portrait frame height remains bounded');
+        assert.ok(bounds.width>=200,'YouTube player stays wide enough for its controls');
+        const auditBox=await page.getByRole('region',{name:'설명 영상',exact:true}).boundingBox();
+        assert.ok(Math.abs(auditBox.x+auditBox.width/2-width/2)<2,'Portrait player is centered');
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
         const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);

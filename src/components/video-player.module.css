@@ -3,8 +3,14 @@
 .video { margin-bottom: 36px; }
 .title { margin: 0 0 12px; font-weight: 650; font-size: 17px; line-height: 1.6; }
 .video .frame { margin-bottom: 8px; border: 1px solid var(--line); }
+.portraitVideo { width: min(100%, calc(clamp(360px, 68svh, 560px) * 9 / 16)); margin-inline: auto; }
+.portraitVideo .frame { aspect-ratio: 9 / 16; }
+.portraitVideo .links { flex-direction: column; align-items: flex-start; gap: 0; }
 .links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; }
 .links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--blue); font-size: 14px; font-weight: 600; }
 .links > span { color: var(--muted); font-size: 13px; line-height: 1.7; }
 .links a:focus-visible, .frame iframe:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-@media (max-width: 760px) { .links > span { width: 100%; } }
+@media (max-width: 760px) {
+  .links > span { width: 100%; }
+  .portraitVideo { width: min(100%, calc(clamp(360px, 68svh, 480px) * 9 / 16)); }
+}

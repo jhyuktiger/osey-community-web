@@ -1,10 +1,10 @@
 import { youtubeVideoId } from '@/lib/safety';
 import { ArrowUpRight } from 'lucide-react';
 import styles from './video-player.module.css';
-export function VideoPlayer({ url, title }: { url: string | null; title: string }) {
+export function VideoPlayer({ url, title, aspect = 'landscape' }: { url: string | null; title: string; aspect?: 'portrait' | 'landscape' }) {
   const id = url && youtubeVideoId(url);
   if (!id) return <div className={styles.pending}><span className="quiet-label">영상 공개 준비 중</span><p>지금은 아래 학습 요약을 먼저 읽어보세요</p></div>;
-  return <section className={styles.video} aria-label="설명 영상">
+  return <section className={`${styles.video}${aspect === 'portrait' ? ` ${styles.portraitVideo}` : ''}`} aria-label="설명 영상">
     <p className={styles.title}>{title}</p>
     <div className={`youtube-player ${styles.frame}`}><iframe src={`https://www.youtube-nocookie.com/embed/${id}`} title={title} allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
     <div className={styles.links}><a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">YouTube에서 보기<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a><span>재생이 안 되면 YouTube에서 확인해 주세요.</span></div>

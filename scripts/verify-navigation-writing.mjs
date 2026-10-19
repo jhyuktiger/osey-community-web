@@ -125,8 +125,12 @@ try {
   await check('recipient beside actions uses validated current UTF-8 draft and isolated copy', async () => {
     await goto('/support#inquiry');
     const card = page.locator('.inquiry-template');
-    const recipient = card.getByRole('link', { name: '0sey7ya@gmail.com', exact: true });
+    const recipient = card.locator('[data-inquiry-recipient]');
     assert.equal(await recipient.count(), 1, 'recipient is inside writing card near email actions');
+    assert.equal(await recipient.innerText(), '0sey7ya@gmail.com');
+    assert.equal(await recipient.evaluate(el => el.closest('a') === null && getComputedStyle(el).userSelect === 'text'), true, 'address is selectable text rather than a second send action');
+    const email = card.getByRole('link', { name: '작성한 내용으로 이메일 열기', exact: true });
+    assert.equal(await card.locator('a[href^="mailto:"]').count(), 1);
     const subject = '안전 fixture 📨 & ? = # % +', body = '본문 fixture 📨 & ? = # % +\n%0D%0ABcc:other@example.com\n마지막 줄';
     await page.locator('#inquiry-subject').fill(subject); await page.locator('#inquiry-template').fill(body);
     for (const anchor of await page.locator('#inquiry a[href^="mailto:"]').all()) {
@@ -136,7 +140,7 @@ try {
     await page.waitForFunction(() => document.querySelector('.inquiry-template .copy-feedback-button').dataset.copyStatus === 'success');
     assert.equal((await page.evaluate(() => writingFixture.writes)).at(-1), `제목: ${subject}\n\n${body}`);
     const before = (await page.evaluate(() => writingFixture.clicks)).length;
-    await page.locator('#inquiry-subject').fill(' '); await recipient.click();
+    await page.locator('#inquiry-subject').fill(' '); await email.click();
     assert.equal(await page.locator('#inquiry-subject').getAttribute('aria-invalid'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'inquiry-subject');
     assert.equal((await page.evaluate(() => writingFixture.clicks)).length, before);

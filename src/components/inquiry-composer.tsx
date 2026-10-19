@@ -47,7 +47,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   return <section className={`inquiry-section section ${styles.composer}`} id="inquiry" tabIndex={-1} aria-labelledby="inquiry-title">
     <div className={styles.intro}>
       <p className="eyebrow">BEFORE CONTACT</p>
-      <h2 id="inquiry-title">문의 전에 함께 정리해요</h2>
+      <h2 id="inquiry-title" className={styles.title} tabIndex={-1}>문의 전에 함께 정리해요</h2>
       <p className="lead">안내·콘텐츠에 관한 궁금한 점을 적어주세요.</p>
       <ol className={styles.steps} aria-label="이메일 문의 절차">
         <li><span aria-hidden="true">01</span>문의 내용 정리</li>
@@ -73,7 +73,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           <textarea id="inquiry-situation" maxLength={2000} value={situation} rows={4} aria-describedby="inquiry-situation-hint" onChange={event => { setSituation(event.target.value); resetCopy(); }} />
         </details>
         <p className={styles.privacy}>개인키·복구 문구·비밀번호·인증번호는 적지 마세요.</p>
-        <p className={styles.recipient}>받는 사람 <a href={mailto} onClick={openEmail}>{email}</a><br />이 사이트의 안내·콘텐츠 문의 창구입니다.<br />이 페이지에서는 자동으로 발송하지 않습니다.</p>
+        <p className={styles.recipient}>받는 사람 <span data-inquiry-recipient>{email}</span><br />이 사이트의 안내·콘텐츠 문의 창구입니다.<br />이 페이지에서는 자동으로 발송하지 않습니다.</p>
         <div className={styles.actions}>
           <a className="button" href={mailto} aria-disabled={!ready || undefined} tabIndex={ready ? undefined : -1} onClick={openEmail}>작성한 내용으로 이메일 열기</a>
           <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => copy(`제목: ${subject}\n\n${messageBody}`)}><span className="copy-feedback-icon">{copyStatus === 'success' ? <Check size={18} aria-hidden="true" /> : <Clipboard size={18} aria-hidden="true" />}</span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>
