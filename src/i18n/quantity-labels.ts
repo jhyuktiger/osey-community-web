@@ -1,0 +1,39 @@
+import type { SiteLocale } from './locales';
+
+export type QuantityKind = 'months' | 'minutes';
+
+export function quantityText(locale: SiteLocale, kind: QuantityKind, count: number): string {
+  if (kind === 'months') {
+    switch (locale) {
+      case 'ko': return `${count}개월`;
+      case 'en': return `${count} month${count === 1 ? '' : 's'}`;
+      case 'zh-CN': return `${count}个月`;
+      case 'ja': return `${count}か月`;
+      case 'es': return `${count} ${count === 1 ? 'mes' : 'meses'}`;
+      case 'id': return `${count} bulan`;
+    }
+  }
+  switch (locale) {
+    case 'ko': return `${count}분`;
+    case 'en': return `${count} minute${count === 1 ? '' : 's'}`;
+    case 'zh-CN': return `${count}分钟`;
+    case 'ja': return `${count}分`;
+    case 'es': return `${count} minuto${count === 1 ? '' : 's'}`;
+    case 'id': return `${count} menit`;
+  }
+}
+
+export function readingTimeText(locale: SiteLocale, count: number): string {
+  const prefixes = { ko: '약 ', en: 'About ', 'zh-CN': '约', ja: '約', es: 'Aprox. ', id: 'Sekitar ' };
+  return prefixes[locale] + quantityText(locale, 'minutes', count);
+}
+
+export function secondaryDisplayName(localized: string, canonical: string): string | null {
+  const normalize = (name: string) => name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  return normalize(localized) === normalize(canonical) ? null : canonical;
+}
+
+export function formatDisplayName(localized: string, canonical: string): string {
+  const secondary = secondaryDisplayName(localized, canonical);
+  return secondary ? `${localized} ${secondary}` : localized;
+}

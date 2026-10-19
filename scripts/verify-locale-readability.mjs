@@ -256,14 +256,13 @@ try {
             }
           });
         }
-        if (width === 320 && !smoke && !scopedRoutes) await check(`${locale} 320 mobile menu labels and language links`, async () => {
+        if (width === 320 && !smoke && !scopedRoutes) await check(`${locale} 320 mobile menu labels, theme and persistent language entry`, async () => {
           await visit(page, locale, '');
           await page.locator('#menu-toggle').click();
           const menu = page.locator('#mobile-navigation');
           await menu.waitFor({ state: 'visible' });
-          const languages = menu.locator('nav a[hreflang]');
-          assert.equal(await languages.count(), 6, 'All six language links remain present');
-          assert.ok(await languages.last().isVisible(), 'Last language link is visible');
+          assert.ok(await menu.locator('[data-theme-toggle=menu]').isVisible(), 'Theme switch is available inside the compact menu');
+          assert.ok(await page.locator('header [data-language-switcher] > summary').isVisible(), 'Language entry stays in the header');
           await capture(page, locale, '/menu', width);
           await layoutMetrics(page, locale, '/menu', width, 'light');
           await page.keyboard.press('Escape');

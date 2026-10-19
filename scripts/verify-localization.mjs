@@ -58,7 +58,7 @@ try{
     await go(page,prefix+'/support#inquiry');await page.waitForFunction(()=>document.activeElement?.id==='inquiry-title');await fit(page);
     const mail=page.locator('.inquiry-template a[href^="mailto:"]').first();assert.equal(await mail.count(),1);
     const url=new URL(await mail.getAttribute('href'));assert.equal(url.pathname,'0sey7ya@gmail.com');assert.ok(url.searchParams.get('subject'));assert.ok(url.searchParams.get('body'));assert.doesNotMatch(url.searchParams.get('subject')+url.searchParams.get('body'),/[가-힣]/);
-    await page.locator('#menu-toggle').click();const languages=page.locator('#mobile-navigation nav a[hreflang]');assert.equal(await languages.count(),6);assert.ok(await languages.last().isVisible());await fit(page);
+    await page.locator('header [data-language-switcher] > summary').click();const sheet=page.locator('dialog[data-language-dialog]');await sheet.waitFor({state:'visible'});const languages=sheet.locator('a[hreflang]');assert.equal(await languages.count(),6);assert.ok(await languages.last().isVisible());await fit(page);
     await page.screenshot({path:path.join(output,`${locale}-menu-320.png`)});
    }finally{await waitForDocumentRequests(page);await context.close();}
   });

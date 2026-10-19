@@ -1,17 +1,19 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Check, ArrowDown, ArrowUp, ArrowLeftRight } from 'lucide-react';
 import { nodes } from '@/data/content';
 import { nodeBenefitPolicy } from '@/data/node-policy';
+import { formatDisplayName, secondaryDisplayName } from '@/i18n/quantity-labels';
+import { QuantityLabel } from '@/i18n/quantity-label-components';
 import styles from './node-value-notes.module.css';
 import nodeStyles from '@/app/nodes/nodes.module.css';
 
 type NodeTier = (typeof nodes)[number];
 const defaults = ['explorer', 'warrior'];
 const format = (value: number) => value.toLocaleString('ko-KR');
-const rows: { label: string; note?: string; value: (node: NodeTier) => string }[] = [
+const rows: { label: string; note?: string; value: (node: NodeTier) => string | number; render?: (node: NodeTier) => ReactNode }[] = [
   { label: '자료상 가격', note: '원문 U 단위 · 환산 별도 확인', value: node => `${format(node.price)} U` },
   { label: '한정 발행 수량', note: '현재 잔량 아님', value: node => `${format(node.quantity)}개` },
   { label: 'Odyssey 기본 컴퓨팅 파워', value: () => '제공 표기' },
@@ -19,7 +21,7 @@ const rows: { label: string; note?: string; value: (node: NodeTier) => string }[
   { label: 'BOT 클라우드 컴퓨팅 파워 권익', note: '컴퓨팅 권익 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', value: () => `${nodeBenefitPolicy.oldRate} → ${nodeBenefitPolicy.newRate}` },
   { label: '거래 수수료 배당 가중치', note: '상대 가중치 · 현금 수익률 아님', value: node => `${node.feeWeight}%` },
   { label: 'Odyssey DAO 생태계 분배', note: '실제 분배 조건 확인 필요', value: node => node.dao ? '제공 표기' : '항목 미기재' },
-  { label: 'OneAI 구독 제공 기간', value: node => `${node.months}개월` },
+  { label: 'OneAI 구독 제공 기간', value: node => node.months, render: node => <QuantityLabel locale="ko" kind="months" count={node.months} /> },
   { label: '자료상 주식 인센티브', note: '실제 부여 조건 확인 필요', value: node => `${node.stockIncentive}% 상당` },
 ];
 
@@ -120,12 +122,12 @@ export function NodesPanel() {
       </div>
       <div className="node-options">
         {nodes.map((node, index) => <label className={`node-choice${selected.includes(node.id) ? ' selected' : ''}`} key={node.id}>
-          <input type="checkbox" className="participation-option-input" checked={selected.includes(node.id)} aria-label={`${node.ko} ${node.name} 비교 선택`} onChange={event => updateSelection(event.target.checked ? [...selected, node.id] : selected.filter(id => id !== node.id))} />
+          <input type="checkbox" className="participation-option-input" checked={selected.includes(node.id)} aria-label={`${formatDisplayName(node.ko, node.name)} 비교 선택`} onChange={event => updateSelection(event.target.checked ? [...selected, node.id] : selected.filter(id => id !== node.id))} />
           <span className="node-choice-top"><span className="node-number">0{index + 1}</span><span className="node-choice-check"><Check size={16} aria-hidden="true" /></span></span>
-          <span className="node-choice-name">{node.ko}<small>{node.name}</small></span>
+          <span className="node-choice-name">{node.ko}{secondaryDisplayName(node.ko, node.name) && <small>{node.name}</small>}</span>
           <span className="node-amount">{format(node.price)} <small>U</small></span>
           <span className={`node-amount-label ${styles.cardNote}`} data-node-note="price">원문 U 단위 · 환산 별도 확인</span>
-          <span className="node-choice-detail"><span>OneAI 구독</span><strong>{node.months}개월</strong></span>
+          <span className="node-choice-detail"><span>OneAI 구독</span><strong><QuantityLabel locale="ko" kind="months" count={node.months} /></strong></span>
           <span className="node-issued">한정 발행 {format(node.quantity)}개</span>
           <span className={styles.cardNote} data-node-note="quantity">현재 잔량 아님</span>
         </label>)}
@@ -152,8 +154,8 @@ export function NodesPanel() {
         <div className="node-comparison-scroll" role="region" tabIndex={0} aria-label="선택한 노드 권익 비교표" aria-describedby="node-comparison-scroll-help">
           <table id="node-comparison-data" className="node-comparison-table" style={{ '--node-count': compared.length } as CSSProperties}>
             <caption>V5 발표자료 39쪽과 2026.10.16 공고의 노드별 조건 · 두 컴퓨팅 혜택은 2026.11.01 신규 가입부터 조정<span className="node-comparison-row-count">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 9항목 보기로 공통 조건도 확인할 수 있습니다.` : '전체 9항목 표시.'}</span></caption>
-            <thead><tr><th scope="col">비교 항목</th>{compared.map(node => <th scope="col" key={node.id}>{node.ko}<small>{node.name}</small></th>)}</tr></thead>
-            <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}{row.note && <span className={styles.rowNote} data-node-note="condition">{row.note}</span>}</th>{compared.map(node => <td key={node.id}>{row.value(node)}</td>)}</tr>)}</tbody>
+            <thead><tr><th scope="col">비교 항목</th>{compared.map(node => <th scope="col" key={node.id}>{node.ko}{secondaryDisplayName(node.ko, node.name) && <small>{node.name}</small>}</th>)}</tr></thead>
+            <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}{row.note && <span className={styles.rowNote} data-node-note="condition">{row.note}</span>}</th>{compared.map(node => <td key={node.id}>{row.render ? row.render(node) : row.value(node)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </> : <div className="node-comparison-empty"><h3>비교할 노드를 선택해 주세요.</h3><p>위의 유형을 선택하거나 전체 비교를 누르면 가격과 권익을 함께 볼 수 있습니다.</p><button type="button" className="button secondary" onClick={() => updateSelection(defaults)}>탐험가·전사 비교하기</button></div>}

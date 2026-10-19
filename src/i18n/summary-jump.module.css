@@ -1,0 +1,17 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.link:hover { color: var(--ink); }
+.link:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.target { scroll-margin-block-start: 16px; }
+.target:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
