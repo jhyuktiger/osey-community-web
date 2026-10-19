@@ -20,6 +20,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   const [situation, setSituation] = useState('');
   const [checked, setChecked] = useState<number[]>([]);
   const [errors, setErrors] = useState({ subject: false, body: false });
+  const subjectDetails = useRef<HTMLDetailsElement>(null);
   const subjectInput = useRef<HTMLInputElement>(null);
   const bodyInput = useRef<HTMLTextAreaElement>(null);
   const { status: copyStatus, pending: copyPending, copy, reset: resetCopy } = useCopyFeedback();
@@ -34,7 +35,10 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
     if (!ready) return false;
     const invalid = { subject: !subject.trim(), body: !body.trim() };
     setErrors(invalid);
-    if (invalid.subject) subjectInput.current?.focus();
+    if (invalid.subject) {
+      if (subjectDetails.current) subjectDetails.current.open = true;
+      subjectInput.current?.focus();
+    }
     else if (invalid.body) bodyInput.current?.focus();
     return !invalid.subject && !invalid.body;
   }
@@ -44,10 +48,10 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   const messageBody = situation.trim() ? `${body}\n\n상세 상황:\n${situation}` : body;
   const mailto = ready ? createInquiryMailto(email, subject, messageBody) : undefined;
   const dirty = ready && (subject !== defaultSubject(topic) || body.length > 0 || situation.length > 0);
-  const copyMessage = copyPending ? '문의 준비 문구를 복사하고 있어요.' : copyStatus === 'success' ? '문의 준비 문구를 복사했어요. 이메일 앱에 붙여넣어 직접 전송하세요.' : copyStatus === 'error' ? '자동 복사를 사용할 수 없어요. 제목과 작성 내용을 선택해 직접 복사하세요.' : '작성한 내용은 이 페이지에서 서버로 전송하거나 저장하지 않습니다.';
+  const copyMessage = copyPending ? '문의 준비 문구를 복사하고 있어요.' : copyStatus === 'success' ? '문의 준비 문구를 복사했어요.' : copyStatus === 'error' ? '자동 복사를 사용할 수 없어요. 제목과 작성 내용을 선택해 직접 복사하세요.' : '작성한 내용은 이 페이지에서 서버로 전송하거나 저장하지 않습니다.';
 
   return <section className={`inquiry-section section ${styles.composer}`} id="inquiry" tabIndex={-1} aria-labelledby="inquiry-title">
-    <InquiryNavigationGuard dirty={dirty} locale="ko" onDiscard={() => { setSubject(defaultSubject(topic)); setBody(''); setSituation(''); setErrors({ subject: false, body: false }); resetCopy(); }} />
+    <InquiryNavigationGuard dirty={dirty} locale="ko" onDiscard={() => { setSubject(defaultSubject(topic)); if (subjectDetails.current) subjectDetails.current.open = false; setBody(''); setSituation(''); setErrors({ subject: false, body: false }); resetCopy(); }} />
     <div className={styles.intro}>
       <p className="eyebrow">BEFORE CONTACT</p>
       <h2 id="inquiry-title" className={styles.title} tabIndex={-1}>문의 전에 함께 정리해요</h2>
@@ -63,9 +67,16 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
         <legend className={styles.legend}>이메일 문의 작성</legend>
         <label htmlFor="inquiry-topic">문의 주제</label>
         <select id="inquiry-topic" value={topic} onChange={event => changeTopic(event.target.value)}>{topics.map(value => <option key={value}>{value}</option>)}</select>
-        <label htmlFor="inquiry-subject">이메일 제목</label>
-        <input ref={subjectInput} id="inquiry-subject" type="text" maxLength={120} value={subject} autoComplete="off" aria-invalid={errors.subject || undefined} aria-describedby={errors.subject ? 'inquiry-subject-error' : undefined} onChange={event => { setSubject(event.target.value); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
-        {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
+        <details ref={subjectDetails} className={styles.subject} id="inquiry-subject-details">
+          <summary>
+            <span className={styles.legend}>이메일 제목</span>
+            <span className={styles.subjectPreview} data-inquiry-subject-preview>{subject}</span>
+            <span className={styles.subjectEdit}>제목 수정</span>
+          </summary>
+          <label htmlFor="inquiry-subject">이메일 제목</label>
+          <input ref={subjectInput} id="inquiry-subject" type="text" maxLength={120} value={subject} autoComplete="off" aria-invalid={errors.subject || undefined} aria-describedby={errors.subject ? 'inquiry-subject-error' : undefined} onChange={event => { setSubject(event.target.value); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
+          {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
+        </details>
         <label htmlFor="inquiry-template">문의 본문</label>
         <textarea ref={bodyInput} id="inquiry-template" maxLength={4000} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || undefined} aria-describedby={errors.body ? 'inquiry-body-error' : undefined} onChange={event => { setBody(event.target.value); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
         {errors.body && <p className={styles.error} id="inquiry-body-error">문의 본문을 입력하세요.</p>}
@@ -76,14 +87,15 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           <textarea id="inquiry-situation" maxLength={2000} value={situation} rows={4} aria-describedby="inquiry-situation-hint" onChange={event => { setSituation(event.target.value); resetCopy(); }} />
         </details>
         <p className={styles.privacy}>개인키·복구 문구·비밀번호·인증번호는 적지 마세요.</p>
-        <p className={styles.recipient}>받는 사람 <span data-inquiry-recipient>{email}</span><br />이 사이트의 안내·콘텐츠 문의 창구입니다.<br />이 페이지에서는 자동으로 발송하지 않습니다.</p>
+        <p className={styles.recipient}>받는 사람 <span data-inquiry-recipient>{email}</span><br />이 사이트의 안내·콘텐츠 문의 창구입니다.</p>
         <div className={styles.actions}>
-          <a className="button" href={mailto} aria-disabled={!ready || undefined} tabIndex={ready ? undefined : -1} onClick={openEmail}>작성한 내용으로 이메일 열기</a>
+          <a className="button" href={mailto} aria-describedby="inquiry-send-guidance" aria-disabled={!ready || undefined} tabIndex={ready ? undefined : -1} onClick={openEmail}>작성한 내용으로 이메일 열기</a>
+          <p className={styles.sendGuidance} id="inquiry-send-guidance">이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.</p>
           <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => { if (validateDraft()) void copy(`제목: ${subject}\n\n${messageBody}`); }}><span className="copy-feedback-icon">{copyStatus === 'success' ? <Check size={18} aria-hidden="true" /> : <Clipboard size={18} aria-hidden="true" />}</span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>
         </div>
       </fieldset>
       <p className="inquiry-copy-status" role="status" aria-live="polite" aria-atomic="true">{copyMessage}</p>
-      <p className={styles.guidance}>이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요. 제목과 본문을 확인한 뒤 직접 전송합니다.</p>
+      <p className={styles.guidance}>이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요.</p>
       <noscript><p className={styles.guidance}>JavaScript가 꺼져 있어 문의 내용을 이 페이지에서 작성할 수 없고, 이메일 앱에도 자동으로 채워지지 않아요. <a href={`mailto:${email}`}>운영 이메일 열기</a>로 이동해 제목과 본문을 직접 작성하고 전송하세요.</p></noscript>
     </div>
     <details className={styles.preparation}>

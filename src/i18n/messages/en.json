@@ -1194,5 +1194,9 @@
   "OSEY 브랜드 이미지": "OSEY brand image",
   "궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?": "Write your question in your own words. For example: What should I check before participating in a node?",
   "필터 초기화": "Reset filters",
-  "선택한 필터": "Selected filters"
+  "선택한 필터": "Selected filters",
+  "제목 수정": "Edit subject",
+  "이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요.": "If your email app does not open or a long message is missing, select ‘Copy inquiry’ and paste it into your email app.",
+  "문의 준비 문구를 복사했어요.": "Inquiry text copied.",
+  "이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.": "Review and send in your email app. Nothing is sent automatically."
 }

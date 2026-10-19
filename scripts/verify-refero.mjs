@@ -207,7 +207,7 @@ try {
       await page.screenshot({ path: `${output}/faq-${device}.png` });
       await page.locator('#inquiry-template').fill('노드 참여 전에 확인할 조건이 궁금해요.');
       await page.evaluate(() => { clipboardFixture.mode = 'success'; }); await page.locator('.inquiry-template .copy-feedback-button').click();
-      await page.getByText('문의 준비 문구를 복사했어요. 이메일 앱에 붙여넣어 직접 전송하세요.', { exact: true }).waitFor();
+      await page.getByText('문의 준비 문구를 복사했어요.', { exact: true }).waitFor();
       await page.locator('.inquiry-template').screenshot({ path: `${output}/copy-${device}.png` });
       await page.locator('.support-resources').scrollIntoViewIfNeeded();
       for (const image of await page.locator('.source-preview img').all()) await image.evaluate(image => image.decode());

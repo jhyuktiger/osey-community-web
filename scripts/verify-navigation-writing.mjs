@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey } from './browser-engine.mjs';
+import { revealInquirySubject } from './inquiry-fixture.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/writing-navigation-terms/navigation-writing');
@@ -81,14 +82,16 @@ try {
       assert.ok(await page.locator('main').getByText('DEMO / 샘플', { exact: true }).isVisible());
     }
   });
-  await check('inquiry arrival shows subject on mobile with semantic writing-before-preparation order', async () => {
+  await check('inquiry arrival keeps compact subject accessible on mobile with semantic writing-before-preparation order', async () => {
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       // Each width tests a genuine hash arrival, independent of reload scroll restoration.
       await goto('/about');
       await goto('/support#inquiry');
-      await page.locator('#inquiry-subject').waitFor({ state: 'visible' });
+      await page.locator('#inquiry-topic:not(:disabled)').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#inquiry-subject').isVisible(), false, 'auto subject begins compact');
       await page.screenshot({ path: path.join(output, `inquiry-arrival-${width}.png`) });
+      await revealInquirySubject(page);
       const subject = await page.locator('#inquiry-subject').boundingBox();
       assert.ok(subject.y >= 74 && subject.y + subject.height <= 844, `${width}px subject ends at ${subject.y + subject.height}`);
       assert.ok(await page.locator('#inquiry').evaluate(section => {
@@ -106,6 +109,7 @@ try {
     const details = page.locator('#inquiry details').filter({ has: page.locator('.inquiry-checklist') });
     assert.equal(await details.count(), 1, 'preparation uses native disclosure');
     assert.equal(await details.getAttribute('open'), null, 'preparation begins optional and closed');
+    await revealInquirySubject(page);
     await page.locator('#inquiry-subject').fill('뷰포트 보존 fixture'); await page.locator('#inquiry-template').fill('작성 본문 fixture');
     await details.locator('summary').click();
     const checks = page.locator('.inquiry-checklist input[type="checkbox"]'); assert.equal(await checks.count(), 4);
@@ -132,6 +136,7 @@ try {
     const email = card.getByRole('link', { name: '작성한 내용으로 이메일 열기', exact: true });
     assert.equal(await card.locator('a[href^="mailto:"]').count(), 1);
     const subject = '안전 fixture 📨 & ? = # % +', body = '본문 fixture 📨 & ? = # % +\n%0D%0ABcc:other@example.com\n마지막 줄';
+    await revealInquirySubject(page);
     await page.locator('#inquiry-subject').fill(subject); await page.locator('#inquiry-template').fill(body);
     for (const anchor of await page.locator('#inquiry a[href^="mailto:"]').all()) {
       await anchor.click(); assertMailto((await page.evaluate(() => writingFixture.clicks)).at(-1), subject, body);
@@ -150,14 +155,17 @@ try {
   });
   await check('inquiry controls and desktop editorial columns fit both themes', async () => {
     await goto('/support#inquiry');
+    await revealInquirySubject(page);
     for (const theme of ['light', 'dark']) {
       await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
       for (const width of [1440, 390, 320]) {
         await page.setViewportSize({ width, height: 844 }); await fits();
         for (const selector of ['#inquiry-topic', '#inquiry-subject', '#inquiry-template', '.inquiry-template .copy-feedback-button', '.inquiry-template a.button', '#inquiry summary']) {
-          const control = page.locator(selector), bounds = await control.boundingBox();
-          assert.ok(bounds.height >= 44, `${selector} touch size at ${width}/${theme}`);
-          if (selector.startsWith('#inquiry-')) assert.ok(parseFloat(await control.evaluate(el => getComputedStyle(el).fontSize)) >= 16);
+          for (const control of await page.locator(selector).all()) {
+            const bounds = await control.boundingBox();
+            assert.ok(bounds.height >= 44, `${selector} touch size at ${width}/${theme}`);
+            if (selector.startsWith('#inquiry-')) assert.ok(parseFloat(await control.evaluate(el => getComputedStyle(el).fontSize)) >= 16);
+          }
         }
         assert.ok((await page.locator('#inquiry-topic').boundingBox()).height >= 56, 'native select keeps WebKit height');
         if (width === 1440) {
@@ -185,7 +193,7 @@ try {
     try {
       const plain = await plainContext.newPage();
       await assertDocumentResponse(await navigateDocument(plain, `${base}/support#inquiry`, { waitUntil: 'networkidle' }), '/support no JS');
-      const details = plain.locator('#inquiry details'); assert.equal(await details.count(), 1);
+      const details = plain.locator('#inquiry details').filter({ has: plain.locator('.inquiry-checklist') }); assert.equal(await details.count(), 1);
       assert.equal(await details.getAttribute('open'), null); await details.locator('summary').click();
       assert.equal(await plain.locator('.inquiry-checklist').isVisible(), true);
       assert.equal(await plain.locator('#inquiry-subject').isDisabled(), true);

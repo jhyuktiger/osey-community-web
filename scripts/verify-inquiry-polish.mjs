@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
+import { revealInquirySubject } from './inquiry-fixture.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
 const output = process.env.TEST_REPORT_DIR || 'test-results/reading-surface-polish/inquiry';
@@ -13,7 +14,7 @@ async function check(name, run) {
 }
 async function visit(page, route) {
   await assertDocumentResponse(await navigateDocument(page, base + route, { waitUntil: 'networkidle' }), route);
-  await page.locator('#inquiry-subject:not(:disabled)').waitFor({ state: 'visible' });
+  await page.locator('#inquiry-topic:not(:disabled)').waitFor({ state: 'visible' });
 }
 async function focusedHeading(page, keyboard = true) {
   await page.waitForFunction(() => document.activeElement?.id === 'inquiry-title', null, { timeout: 5000 });
@@ -64,6 +65,7 @@ try {
       const openFaq = await page.locator('.faq-item[open]').first().getAttribute('id');
       const nav = page.getByRole('navigation', { name: '도움말 바로가기', exact: true });
       await nav.getByRole('link', { name: '이메일 문의', exact: true }).click(); await focusedHeading(page, false);
+      await revealInquirySubject(page);
       await page.locator('#inquiry-subject').fill('작성 중인 제목 fixture');
       await page.locator('#inquiry-template').fill('작성 중인 본문 fixture');
       await nav.getByRole('link', { name: '원문·공개 링크', exact: true }).click();
@@ -87,6 +89,7 @@ try {
     const page = await context.newPage(); page.setDefaultTimeout(5000); page.on('pageerror', e => errors.push(e.message));
     try {
       await visit(page, '/support#faq');
+      await revealInquirySubject(page);
       await page.evaluate(() => {
         document.querySelector('nav[aria-label="도움말 바로가기"] a[href="#inquiry"]').click();
         document.getElementById('inquiry-subject').focus();

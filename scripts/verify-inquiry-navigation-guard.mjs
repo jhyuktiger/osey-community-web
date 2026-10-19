@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {launchBrowser,navigateDocument,assertDocumentResponse,pressKey} from './browser-engine.mjs';
+import {revealInquirySubject} from './inquiry-fixture.mjs';
 
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3003';
 const output=path.resolve(process.env.TEST_REPORT_DIR||'test-results/inquiry-navigation-guard');
@@ -24,7 +25,7 @@ try{
    const route=`${prefix}/support#inquiry`;
    const response=await navigateDocument(page,base+route,{waitUntil:'networkidle'});
    await assertDocumentResponse(response,route);
-   await page.locator('#inquiry-subject:not(:disabled)').waitFor();
+   await page.locator('#inquiry-topic:not(:disabled)').waitFor();
    const initialSubject=await page.locator('#inquiry-subject').inputValue();
    const openLanguage=async()=>{
     await page.locator('[data-language-switcher] summary').click();
@@ -32,6 +33,7 @@ try{
    };
    const modal=page.locator('#inquiry-leave-dialog');
    await check(`dirty language cancel preserves draft and preference ${locale}@${width}`,async()=>{
+    await revealInquirySubject(page);
     await page.locator('#inquiry-subject').fill('Draft subject fixture');
     await page.locator('#inquiry-template').fill('Unsent private inquiry fixture');
     const before=await page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage},historyLength:history.length}));
@@ -46,6 +48,7 @@ try{
     assert.equal(await modal.isVisible(),false);
     assert.equal(await anchor.evaluate(el=>el===document.activeElement),true,'cancel returns to the still-open language picker');
     assert.equal(await page.locator('#inquiry-subject').inputValue(),'Draft subject fixture');
+    assert.notEqual(await page.locator('#inquiry-subject-details').getAttribute('open'),null,'cancel preserves the open subject editor');
     assert.equal(await page.locator('#inquiry-template').inputValue(),'Unsent private inquiry fixture');
     assert.deepEqual(await page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage},historyLength:history.length})),before,'cancel neither persists the draft nor changes language/history');
     await anchor.click();await modal.waitFor({state:'visible'});
@@ -101,14 +104,16 @@ try{
     let extraPrompts=0;const dismiss=async dialog=>{extraPrompts++;await dialog.dismiss();};page.on('dialog',dismiss);
     await page.locator('#inquiry-leave-page').click();
     await page.waitForURL(url=>url.pathname===(next==='ko'?'':`/${next}`)+'/support');
-    await page.locator('#inquiry-subject:not(:disabled)').waitFor();
+    await page.locator('#inquiry-topic:not(:disabled)').waitFor();
     page.off('dialog',dismiss);assert.equal(extraPrompts,0,'leave confirms once, without a second unload prompt');
     assert.equal(await page.locator('#inquiry-template').inputValue(),'');
+    assert.equal(await page.locator('#inquiry-subject-details').getAttribute('open'),null,'discarded draft returns to the compact auto subject');
     assert.equal(await page.evaluate(()=>localStorage.getItem('odyssey-osey-language-v1')),next);
     const stored=await page.evaluate(()=>JSON.stringify([{...localStorage},{...sessionStorage}]));
     assert.doesNotMatch(stored,/Unsent private inquiry fixture|Draft subject fixture/);
    });
    await check(`untouched composer does not block ${locale}@${width}`,async()=>{
+    await revealInquirySubject(page);
     await page.locator('#inquiry-subject').fill(await page.locator('#inquiry-subject').inputValue());
     const before=page.url();const language=await openLanguage();
     const current=await page.locator('html').getAttribute('lang');

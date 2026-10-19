@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
+import { revealInquirySubject } from './inquiry-fixture.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3003';
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/filter-inquiry-flow/inquiry');
@@ -72,7 +73,7 @@ page.on('dialog', async dialog => { assert.equal(dialog.type(), 'beforeunload', 
           response = await page.reload({ waitUntil: 'networkidle' });
         } else response = await navigateDocument(page, base + route, { waitUntil: 'networkidle' });
         await assertDocumentResponse(response, route);
-        await page.locator('#inquiry-subject:not(:disabled)').waitFor({ state: 'visible' });
+        await page.locator('#inquiry-topic:not(:disabled)').waitFor({ state: 'visible' });
         const subject = page.locator('#inquiry-subject'), body = page.locator('#inquiry-template');
         const topic = page.locator('#inquiry-topic'), details = page.locator('#inquiry-situation-details');
         const mail = page.locator('.inquiry-template a[href^="mailto:"]');
@@ -91,14 +92,17 @@ page.on('dialog', async dialog => { assert.equal(dialog.type(), 'beforeunload', 
           assert.equal(await body.evaluate(el => getComputedStyle(el, '::placeholder').opacity), '1', 'writing example remains readable at the browser opacity boundary');
           if (width === widths[0] || width === 1440) await page.locator('.inquiry-template').screenshot({ path: `${output}/empty-${locale}-${width}.png`, style: '.site-header { visibility: hidden !important; }' });
           await topic.focus(); await pressKey(page, 'Tab');
-          assert.equal(await page.evaluate(() => document.activeElement?.id), 'inquiry-subject');
+          assert.equal(await page.locator('#inquiry-subject-details > summary').evaluate(el => document.activeElement === el), true, 'subject editing follows topic through its native disclosure');
           await pressKey(page, 'Tab');
-          assert.equal(await page.evaluate(() => document.activeElement?.id), 'inquiry-template', 'question follows the editable subject');
+          assert.equal(await page.evaluate(() => document.activeElement?.id), 'inquiry-template', 'question follows the compact subject');
           await pressKey(page, 'Tab');
           assert.equal(await details.locator('summary').evaluate(el => el === document.activeElement), true, 'closed optional fields do not add a hidden tab stop');
+          await page.locator('#inquiry-subject-details > summary').focus(); await pressKey(page, 'Enter');
+          await pressKey(page, 'Tab'); assert.equal(await page.evaluate(() => document.activeElement?.id), 'inquiry-subject', 'opened native disclosure exposes the subject input');
         });
 
         await check(`blank copy and email share validation ${locale}@${width}`, async () => {
+          await revealInquirySubject(page);
           const before = await page.evaluate(() => ({ writes: inquiryWritingFixture.writes.length, clicks: inquiryWritingFixture.clicks.length }));
           for (const action of [copy, mail]) {
             await subject.fill('  '); await body.fill(' \n '); await action.click();
@@ -113,6 +117,7 @@ page.on('dialog', async dialog => { assert.equal(dialog.type(), 'beforeunload', 
         });
 
         await check(`custom drafts optional detail and encoded handoffs ${locale}@${width}`, async () => {
+          await revealInquirySubject(page);
           await subject.fill(initialSubject); await body.fill('');
           await topic.selectOption(choices[1]);
           assert.equal(await subject.inputValue(), `${t('[OSEY 문의]')} ${choices[1]}`);

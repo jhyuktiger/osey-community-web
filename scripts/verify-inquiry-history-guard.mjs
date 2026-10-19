@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { launchBrowser } from './browser-engine.mjs';
+import { revealInquirySubject } from './inquiry-fixture.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3003';
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/inquiry-history-guard');
@@ -36,7 +37,7 @@ async function fixture() {
 }
 
 async function dirty(page) {
-  await page.locator('#inquiry-subject:not(:disabled)').waitFor();
+  await page.locator('#inquiry-topic:not(:disabled)').waitFor();
   await page.locator('#inquiry-template').fill('Unsent history guard fixture');
 }
 
@@ -75,11 +76,15 @@ try {
     try {
       await page.goto(`${base}/support?history-fixture=1`, { waitUntil: 'networkidle' });
       await dirty(page);
+      await revealInquirySubject(page);
+      await page.locator('#inquiry-subject').fill('Custom discarded subject fixture');
       await page.locator('.desktop-nav a[href="/support"]').click();
       await page.locator('#inquiry-leave-dialog').waitFor({ state: 'visible' });
       await page.locator('#inquiry-leave-page').click();
       await page.waitForURL(url => url.pathname === '/support' && !url.search);
       await page.waitForFunction(() => document.querySelector('#inquiry-template')?.value === '');
+      assert.equal(await page.locator('#inquiry-subject-details').getAttribute('open'), null, 'same-route discard closes the subject editor');
+      assert.equal(await page.locator('#inquiry-subject').inputValue(), `[OSEY 문의] ${await page.locator('#inquiry-topic').inputValue()}`, 'same-route discard restores an automatic subject');
       await page.locator('#inquiry-template').fill('A new inquiry after confirmed query navigation');
       await page.locator('header a.brand').click();
       await page.locator('#inquiry-leave-dialog').waitFor({ state: 'visible' });

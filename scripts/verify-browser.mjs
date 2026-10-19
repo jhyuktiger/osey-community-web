@@ -1,4 +1,5 @@
 import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
+import { revealInquirySubject } from './inquiry-fixture.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -84,6 +85,7 @@ try {
     await page.locator('#faq-search').fill('출금'); assert.ok(await page.locator('.faq-item').count() > 0); assert.ok(await page.locator('.faq-item').count() < 20);
     await page.locator('.faq-item summary').first().click(); assert.equal(await page.locator('.faq-item[open]').count(), 1);
     assert.equal(await page.locator('#inquiry-template').isEditable(), true);
+    await revealInquirySubject(page);
     assert.equal(await page.locator('#inquiry-subject').isEditable(), true);
     await page.locator('#inquiry-subject').fill('문의 & 📨');
     await page.locator('#inquiry-template').fill('첫 줄\n다음 줄 + %');
@@ -129,12 +131,18 @@ try {
   await check('Mobile screenshots and dark theme persist without overflow', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const [route, name] of [['/', 'home'], ['/academy', 'academy'], ['/nodes', 'nodes'], ['/staking', 'staking']]) { await goto(route); await page.screenshot({ path: `${output}/${name}-mobile.png`, fullPage: true }); }
-    await goto('/'); await page.getByRole('button', { name: '다크 모드로 전환', exact: true }).click();
+    await goto('/'); await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: '다크 모드로 전환', exact: true }).click();
+    await pressKey(page, 'Escape');
     await waitForDocumentRequests(page); await page.reload({ waitUntil: 'networkidle' });
-    assert.ok(await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).isVisible()); assert.equal(await overflow(), false);
+    await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+    assert.ok(await page.locator('#mobile-navigation').getByRole('button', { name: '라이트 모드로 전환', exact: true }).isVisible());
+    await pressKey(page, 'Escape'); assert.equal(await overflow(), false);
     const darkAudit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
     assert.deepEqual(darkAudit.violations.map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.map(node=>node.target)})), [], 'dark home');
-    await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).click();
+    await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: '라이트 모드로 전환', exact: true }).click();
+    await pressKey(page, 'Escape');
   });
   assert.deepEqual(errors, []);
 } catch (error) {

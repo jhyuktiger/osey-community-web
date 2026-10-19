@@ -2,6 +2,7 @@ import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey } fro
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { revealInquirySubject } from './inquiry-fixture.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || process.env.TEST_REPORT_DIR || 'test-results/inquiry-email/focused');
@@ -56,7 +57,7 @@ function assertDraftPrivacy() {
 try {
   await check('Optional situation remains in email/copy after collapsing and topic/FAQ changes; blank detail stays omitted', async () => {
     await goto(page);
-    await page.locator('#inquiry-subject').waitFor({ state: 'visible' });
+    await revealInquirySubject(page);
     const details = page.locator('#inquiry-situation-details');
     assert.equal(await details.count(), 1, 'optional detailed situation is available without a long default form');
     assert.equal(await details.getAttribute('open'), null, 'optional situation starts closed');
@@ -91,7 +92,7 @@ try {
   });
   await check('Editable subject/body preserve custom drafts across topic and FAQ changes', async () => {
     assert.equal(await page.locator('#inquiry-subject').count(), 1, 'editable subject exists');
-    await page.locator('#inquiry-subject').waitFor({ state: 'visible' });
+    await revealInquirySubject(page);
     storageBefore = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, url: location.href }));
     initialBody = await page.locator('#inquiry-template').inputValue();
     assert.equal(initialBody, '', 'writing cues are a placeholder, never a populated draft');
