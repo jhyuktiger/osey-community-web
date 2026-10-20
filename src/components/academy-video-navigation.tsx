@@ -1,0 +1,21 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { lessons } from '@/data/academy';
+import { getVideoNeighbors } from '@/lib/academy-videos';
+import { AcademyLessonLink } from './academy-lesson-link';
+import styles from './academy-video-navigation.module.css';
+
+/** Video publication order never changes the reader's eight-guide sequence. */
+export function AcademyVideoNavigation({ id }: { id: string }) {
+  const { previous, next } = getVideoNeighbors(lessons, id);
+  if (!previous && !next) return null;
+  return <nav className={`academy-video-navigation ${styles.navigation}`} aria-label="공개 영상 이어보기">
+    {previous && <AcademyLessonLink id={previous.id} className={styles.link}>
+      <ArrowLeft size={19} aria-hidden="true" />
+      <span><span className={styles.label}>이전 영상</span><strong>{previous.videoTitle || previous.title}</strong></span>
+    </AcademyLessonLink>}
+    {next && <AcademyLessonLink id={next.id} className={styles.link}>
+      <span><span className={styles.label}>다음 영상</span><strong>{next.videoTitle || next.title}</strong></span>
+      <ArrowRight size={19} aria-hidden="true" />
+    </AcademyLessonLink>}
+  </nav>;
+}

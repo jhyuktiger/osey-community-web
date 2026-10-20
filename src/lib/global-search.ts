@@ -1,9 +1,10 @@
-import { matchesQuery, normalizeQuery, searchableSections } from './search.ts';
+import { findQueryToken, matchesQuery, normalizeQuery, queryEpisodes, searchableSections } from './search.ts';
+import { getPublishedLessons } from './academy-videos.ts';
 import type { Guide, GuideSection } from '../data/content';
 import type { Lesson } from '../data/academy';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
-export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[] };
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; videoEpisode?: number };
 type Faq = { q: string; a: string; group: string };
 
 const pages: SearchResult[] = [
@@ -25,10 +26,20 @@ function sectionSources(section: GuideSection): string[] {
 }
 
 export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[] }): SearchResult[] {
+  const published = new Set(getPublishedLessons(content.lessons));
   return [
     ...pages,
     ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: [guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
-    ...content.lessons.map(lesson => ({ id: `lesson-${lesson.id}`, kind: 'Academy' as const, title: lesson.title, description: `${lesson.id}편 · ${lesson.subtitle}`, href: `/academy/${lesson.id}`, text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', lesson.category, ...lesson.points, lesson.summary].join(' '), sources: [...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary] })),
+    ...content.lessons.map(lesson => {
+      const videoEpisode = published.has(lesson) ? lesson.videoEpisode : undefined;
+      return { id: `lesson-${lesson.id}`, kind: 'Academy' as const,
+        title: videoEpisode ? lesson.videoTitle || lesson.title : lesson.title,
+        description: videoEpisode ? `공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}` : `학습 가이드 ${lesson.id} · ${lesson.subtitle}`,
+        href: `/academy/${lesson.id}`, videoEpisode,
+        text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', videoEpisode ? `EP.${videoEpisode}` : '', lesson.category, ...lesson.points, lesson.summary].join(' '),
+        sources: [...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary],
+      };
+    }),
     ...content.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#faq-${index + 1}`, text: `${faq.q} ${faq.a} ${faq.group}`, sources: [faq.a] })),
   ];
 }
@@ -36,10 +47,11 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
 export function searchContent(index: SearchResult[], query: string): SearchResult[] {
   const normalized = normalizeQuery(query.slice(0, 160));
   if (!normalized) return index.filter(item => item.kind === '페이지');
+  const episodes = queryEpisodes(query);
   const rank = (item: SearchResult) => {
     const title = normalizeQuery(item.title);
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
-      + normalized.split(' ').filter(token => title.includes(token)).length;
+      + normalized.split(' ').filter(token => findQueryToken(title, token) !== -1).length;
   };
-  return index.filter(item => matchesQuery(`${item.title} ${item.description} ${item.text}`, query)).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
+  return index.filter(item => episodes.every(episode => item.videoEpisode === episode) && matchesQuery(`${item.title} ${item.description} ${item.text}`, query)).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
 }

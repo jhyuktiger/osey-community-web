@@ -12,7 +12,7 @@ function withWindow(run: (location: { pathname: string }) => void) {
   const location = { pathname: '/academy/07' };
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {
     location,
-    sessionStorage: { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => values.set(key, value) },
+    sessionStorage: { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => values.set(key, value), removeItem: (key: string) => values.delete(key) },
   } });
   try { run(location); }
   finally { if (previous) Object.defineProperty(globalThis, 'window', previous); else Reflect.deleteProperty(globalThis, 'window'); }
@@ -56,6 +56,19 @@ test('a new list result clears earlier same-tab continuation permission', () => 
     academy.rememberAcademyListPosition({ id: '01', target, scrollY: 100, offset: 20 });
     location.pathname = '/academy/08';
     academy.requestAcademyListRestore(target);
+    assert.equal(academy.takeAcademyListRestore(target), null);
+  });
+});
+
+test('starting a new published-video entry clears an unrelated saved reading-row restore', () => {
+  withWindow(location => {
+    academy.rememberAcademyListPosition(position);
+    academy.continueAcademyListRestore('08', target);
+    location.pathname = '/academy/08';
+    assert.equal(academy.requestAcademyListRestore(target), true);
+    assert.equal(typeof academy.clearAcademyListPosition, 'function');
+    academy.clearAcademyListPosition();
+    assert.equal(academy.requestAcademyListRestore(target), false);
     assert.equal(academy.takeAcademyListRestore(target), null);
   });
 });

@@ -52,6 +52,17 @@ let requestedPosition: AcademyListPosition | null = null;
 // Continuation permission exists only after a real in-tab lesson-link navigation.
 const continuedLessonIds = new Set<string>();
 
+/** A video-list entry is a new origin, not a continuation of an older guide row. */
+export function clearAcademyListPosition() {
+  memoryPosition = null;
+  requestedPosition = null;
+  continuedLessonIds.clear();
+  try {
+    window.sessionStorage.removeItem(ACADEMY_LIST_POSITION_KEY);
+    memoryOnly = false;
+  } catch { memoryOnly = true; }
+}
+
 export function rememberAcademyListPosition(value: AcademyListPosition) {
   requestedPosition = null;
   continuedLessonIds.clear();

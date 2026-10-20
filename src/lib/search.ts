@@ -9,14 +9,40 @@ const aliases: [RegExp, string][] = [
   [/컴퓨팅\s*파워|해시(?:값)?|hash/gi, ' computing '],
   [/스왑|swap/gi, ' swap '],
 ];
+// CJK topics may touch an episode label; other letters and digits still delimit it.
+const episodeStart = /(?:(?<![\p{L}\p{N}])|(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]))/u.source;
+const episodeEnd = /(?:(?![\p{L}\p{N}])|(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]))/u.source;
+const episodeLabels = [
+  new RegExp(`${episodeStart}${/(?:episode|episodio|ep|에피소드|エピソード)\s*[.·:_-]?\s*\d+/u.source}${episodeEnd}`, 'gu'),
+  new RegExp(`${episodeStart}${/第\s*\d+\s*[集期話]/u.source}${episodeEnd}`, 'gu'),
+];
+const episodeToken = /^episode\d+$/;
+function canonicalEpisode(label: string): string {
+  return ` episode${label.match(/\d+/)![0].replace(/^0+(?=\d)/, '')} `;
+}
 export function normalizeQuery(raw: string): string {
   let text = raw.normalize('NFKC').toLowerCase().replace(/(\d),(?=\d{3}\b)/g, '$1');
+  for (const pattern of episodeLabels) text = text.replace(pattern, canonicalEpisode);
   for (const [pattern, replacement] of aliases) text = text.replace(pattern, replacement);
   return text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
 }
+/** Find a normalized query token, keeping explicit episode numbers exact. */
+export function findQueryToken(text: string, token: string, from = 0): number {
+  let position = text.indexOf(token, from);
+  if (!episodeToken.test(token)) return position;
+  while (position !== -1) {
+    const end = position + token.length;
+    if ((position === 0 || text[position - 1] === ' ') && (end === text.length || text[end] === ' ')) return position;
+    position = text.indexOf(token, position + token.length);
+  }
+  return -1;
+}
+export function queryEpisodes(raw: string): number[] {
+  return [...new Set(normalizeQuery(raw.slice(0, 160)).split(' ').filter(token => episodeToken.test(token)).map(token => Number(token.slice('episode'.length))))];
+}
 export function matchesQuery(text: string, query: string): boolean {
   const haystack = normalizeQuery(text);
-  return normalizeQuery(query.slice(0, 160)).split(' ').filter(Boolean).every(token => haystack.includes(token));
+  return normalizeQuery(query.slice(0, 160)).split(' ').filter(Boolean).every(token => findQueryToken(haystack, token) !== -1);
 }
 
 type SearchSection = { title: string; text?: string; bullets?: string[]; table?: { headers: string[]; rows: string[][]; caption?: string } };
@@ -34,14 +60,14 @@ export function normalizeQueryWithOffsets(raw: string): { text: string; offsets:
     text += normalized;
     for (let i = 0; i < normalized.length; i++) offsets.push({ start: part.index, end: part.index + part.segment.length });
   }
-  function replace(pattern: RegExp, replacement: string, keepFirst = false) {
+  function replace(pattern: RegExp, replacement: string | ((match: string) => string), keepFirst = false) {
     let nextText = '', cursor = 0;
     const nextOffsets: SearchOffset[] = [];
     for (const match of text.matchAll(pattern)) {
       const start = match.index, end = start + match[0].length;
       nextText += text.slice(cursor, start);
       nextOffsets.push(...offsets.slice(cursor, start));
-      const value = keepFirst ? match[1] : replacement;
+      const value = keepFirst ? match[1] : typeof replacement === 'function' ? replacement(match[0]) : replacement;
       const range = { start: offsets[start].start, end: offsets[keepFirst ? start : end - 1].end };
       nextText += value;
       for (let i = 0; i < value.length; i++) nextOffsets.push(range);
@@ -52,6 +78,7 @@ export function normalizeQueryWithOffsets(raw: string): { text: string; offsets:
     text = nextText; offsets = nextOffsets;
   }
   replace(/(\d),(?=\d{3}\b)/g, '', true);
+  for (const pattern of episodeLabels) replace(pattern, canonicalEpisode);
   for (const [pattern, replacement] of aliases) replace(pattern, replacement);
   replace(/[^\p{L}\p{N}]+/gu, ' ');
   replace(/\s+/g, ' ');

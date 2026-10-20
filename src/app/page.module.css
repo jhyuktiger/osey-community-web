@@ -4,6 +4,21 @@
   grid-template-areas: "topline" "portrait" "caption" "status";
 }
 
+.publishedVideos a {
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+}
+
+.publishedVideos a > span > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .learningFeature :global(.feature-topline) {
   grid-area: topline;
   font-size: 12px;

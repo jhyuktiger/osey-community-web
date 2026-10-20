@@ -1,0 +1,325 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
+
+const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3003').replace(/\/$/, '');
+const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/episode-discovery');
+const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
+const widths = (process.env.TEST_WIDTHS || '390,1440').split(',').map(Number);
+const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
+const videoTitles = { '01': '오디세이, 어떤 프로젝트인가요? | EP.01', '05': '노드, 도대체 뭘 사는 걸까요? | EP.02' };
+const languageLabels = { ko: '영상: 한국어', en: 'Video: Korean', 'zh-CN': '视频：韩语', ja: '動画：韓国語', es: 'Vídeo: coreano', id: 'Video: Korea' };
+const episodeLabels = { ko: '에피소드 2', en: 'Episode 2', 'zh-CN': '第2集', ja: 'エピソード2', es: 'Episodio 2', id: 'Episode 2' };
+const readingKey = 'odyssey-osey-reading-progress-v1';
+const savedKey = 'odyssey-osey-saved-guides-v1';
+const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
+const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
+const translated = (locale, source) => locale === 'ko' ? source : dictionaries[locale]?.[source] || source;
+const results = [], errors = [], portraits = [];
+await fs.mkdir(output, { recursive: true });
+const browser = await launchBrowser();
+
+async function check(name, run) {
+  if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
+  try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
+  catch (error) { results.push({ name, status: 'FAIL', message: error.stack }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
+}
+async function fixture(width, javaScriptEnabled = true) {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', javaScriptEnabled,
+    storageState: { cookies: [], origins: [{ origin: new URL(base).origin, localStorage: [
+      { name: readingKey, value: '["01"]' }, { name: savedKey, value: '["node-basics"]' },
+    ] }] },
+  });
+  context.setDefaultTimeout(5000);
+  // Only YouTube transport is replaced. This fixture makes layout deterministic;
+  // these checks verify the real embed URL and immediate iframe, not playback.
+  await context.route('https://www.youtube-nocookie.com/embed/*', route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><html lang="ko"><title>YouTube transport fixture</title><body>Player transport fixture</body></html>',
+  }));
+  const page = await context.newPage();
+  page.on('pageerror', error => errors.push({ url: page.url(), message: error.message }));
+  page.on('response', response => {
+    if (new URL(response.url()).origin === new URL(base).origin && response.status() >= 400) errors.push({ url: response.url(), status: response.status() });
+  });
+  return { context, page };
+}
+async function close(context, page) { await waitForDocumentRequests(page); await context.close(); }
+async function noOverflow(page, description = 'Document') {
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${description} fits without horizontal document overflow`);
+}
+async function go(page, locale, route) {
+  await assertDocumentResponse(await navigateDocument(page, base + routeFor(locale, route), { waitUntil: 'networkidle' }));
+  assert.equal(await page.locator('html').getAttribute('lang'), locale);
+  await noOverflow(page);
+}
+async function searchPage(page, locale, query) {
+  await go(page, locale, `/search?q=${encodeURIComponent(query)}`);
+  await page.waitForFunction(query => document.querySelector('#search-page-query')?.value === query, query);
+}
+async function expectedLinks(locator, expected, label) {
+  assert.deepEqual(await locator.evaluateAll(items => items.map(item => item.getAttribute('href'))), expected, label);
+}
+async function assertPublishedResult(page, locale, surface) {
+  const result = page.locator(surface === 'modal' ? '#global-search-results a' : 'main .search-page-result');
+  await expectedLinks(result, [routeFor(locale, '/academy/05')], 'Episode 2 resolves only to its published video at stable guide 05');
+  assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, videoTitles['05']), 'The complete actual video title survives its question mark');
+  const metadata = await result.locator('small').innerText();
+  assert.match(metadata, /05/, 'Secondary metadata retains stable learning guide 05');
+  assert.ok(metadata.includes(`${translated(locale, '공개 영상 · 학습 가이드')} 05`), 'Stable learning guide identity stays in secondary metadata');
+  await noOverflow(page, `${surface} search`);
+}
+async function assertPublishedList(page, locale) {
+  const section = page.locator('[data-published-videos]');
+  assert.equal(await section.count(), 1, 'Each page has one distinct published video list');
+  assert.deepEqual(await section.locator('[data-video-episode]').evaluateAll(items => items.map(item => ({ episode: item.dataset.videoEpisode, guide: item.dataset.videoGuideId }))), [
+    { episode: '1', guide: '01' }, { episode: '2', guide: '05' },
+  ], 'Published videos are ordered by publication episode rather than guide number');
+  for (const id of ['01', '05']) {
+    const link = section.locator(`[data-video-guide-id="${id}"] a`);
+    assert.equal(await link.getAttribute('href'), routeFor(locale, `/academy/${id}`));
+    assert.ok((await link.innerText()).includes(translated(locale, videoTitles[id])));
+    const bounds = await link.boundingBox();
+    assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44, 'Published rows have comfortable touch targets');
+  }
+  await noOverflow(page, 'Published video rows');
+}
+async function assertPortrait(context, page, locale, route) {
+  const selector = route === '/' ? '.hero-feature .feature-image img' : '.academy-brand-visual img';
+  const image = page.locator(selector);
+  assert.equal(await image.count(), 1);
+  await image.evaluate(element => element.decode());
+  const currentSrc = await image.evaluate(element => element.currentSrc);
+  const selected = provenance.outputs.find(entry => new URL(currentSrc).pathname === entry.file.replace(/^public/, ''));
+  assert.ok(selected, `Browser selects an exact approved portrait variant: ${currentSrc}`);
+  const response = await context.request.get(currentSrc);
+  assert.equal(response.status(), 200);
+  const sha256 = createHash('sha256').update(await response.body()).digest('hex');
+  assert.equal(sha256, selected.sha256, 'Browser-selected portrait bytes match approved provenance');
+  assert.equal(await image.evaluate(element => getComputedStyle(element).objectFit), 'contain');
+  portraits.push({ locale, route, width: page.viewportSize().width, source: new URL(currentSrc).pathname, sha256 });
+}
+async function assertVideo(page, locale, id) {
+  const iframe = page.locator('.youtube-player iframe');
+  assert.equal(await iframe.count(), 1, 'Published video renders immediately without a click gate');
+  assert.equal(await iframe.getAttribute('src'), `https://www.youtube-nocookie.com/embed/${id === '01' ? 'lgdE_U85d4I' : 'ZnJChR1Oc10'}`);
+  assert.equal(await iframe.getAttribute('title'), translated(locale, videoTitles[id]));
+  assert.equal(new URL(await iframe.getAttribute('src')).searchParams.has('autoplay'), false);
+  assert.equal((await iframe.getAttribute('allow')).split(';').some(value => value.trim() === 'autoplay'), false);
+  const source = page.locator('#video-original-language');
+  assert.equal((await source.innerText()).trim(), languageLabels[locale]);
+  assert.equal(await source.getAttribute('data-media-language'), 'ko');
+  assert.equal(await iframe.getAttribute('aria-describedby'), 'video-original-language');
+  const bounds = await iframe.boundingBox();
+  assert.ok(Math.abs(bounds.width / bounds.height - 9 / 16) < 0.02, 'Original portrait video ratio remains');
+  await noOverflow(page, 'Video detail');
+}
+async function stored(page) {
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), readingKey), '["01"]', 'Visiting or continuing a video does not mark a guide read');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), savedKey), '["node-basics"]', 'Existing bookmarks retain their stable IDs');
+}
+
+try {
+  for (const locale of locales) for (const width of widths) {
+    await check(`${locale} ${width}: compact EP02 search resolves only the published node video`, async () => {
+      const { context, page } = await fixture(width);
+      try {
+        for (const query of ['EP02', 'EP2', 'EP.02', episodeLabels[locale], ...(locale === 'ko' ? ['EP2노드'] : locale === 'zh-CN' ? ['第2集节点'] : [])]) {
+          await searchPage(page, locale, query);
+          await assertPublishedResult(page, locale, 'page');
+        }
+        await page.locator('.global-search-toggle').click();
+        for (const query of ['EP02', 'EP2', 'EP.02', episodeLabels[locale], ...(locale === 'ko' ? ['EP2노드'] : locale === 'zh-CN' ? ['第2集节点'] : [])]) {
+          await page.locator('#global-search-input').fill(query);
+          await assertPublishedResult(page, locale, 'modal');
+        }
+        await page.keyboard.press('Escape');
+        await go(page, locale, '/academy');
+        await page.waitForFunction(() => document.querySelector('#academy-search')?.value === '');
+        for (const query of ['EP02', 'EP2', 'EP.02', episodeLabels[locale], ...(locale === 'ko' ? ['EP2노드'] : locale === 'zh-CN' ? ['第2集节点'] : [])]) {
+          await page.locator('#academy-search').fill(query);
+          assert.deepEqual(await page.locator('.lesson-list article').evaluateAll(items => items.map(item => item.dataset.lessonId)), ['05']);
+          await noOverflow(page, 'Academy episode filtering');
+        }
+      } finally { await close(context, page); }
+    });
+    await check(`${locale} ${width}: two published videos are distinct from eight stable learning guides`, async () => {
+      const { context, page } = await fixture(width);
+      try {
+        for (const route of ['/', '/academy']) {
+          await go(page, locale, route);
+          await assertPublishedList(page, locale);
+          await assertPortrait(context, page, locale, route);
+          if (route === '/academy') {
+            assert.deepEqual(await page.locator('.lesson-list article').evaluateAll(items => items.map(item => item.dataset.lessonId)), ['01', '02', '03', '04', '05', '06', '07', '08']);
+            assert.equal((await page.locator('#curriculum-title').innerText()).trim(), translated(locale, '학습 가이드'));
+            assert.equal(await page.locator('[data-published-videos] .lesson-list').count(), 0);
+          }
+          if (locale === 'ko' || locale === 'en') {
+            await page.locator('[data-published-videos]').scrollIntoViewIfNeeded();
+            await page.screenshot({ path: path.join(output, `${locale}-${width}-${route === '/' ? 'home' : 'academy'}-published.png`) });
+          }
+        }
+      } finally { await close(context, page); }
+    });
+    await check(`${locale} ${width}: published 01 to 05 continuation and reading 01 to 02 remain separate`, async () => {
+      const { context, page } = await fixture(width);
+      try {
+        await go(page, locale, '/academy/01');
+        await assertVideo(page, locale, '01');
+        await stored(page);
+        const videoNext = page.locator('.academy-video-navigation a');
+        await expectedLinks(videoNext, [routeFor(locale, '/academy/05')], 'EP.01 continues to actual EP.02 at guide05');
+        assert.equal(await page.locator('.academy-video-navigation').getAttribute('aria-label'), translated(locale, '공개 영상 이어보기'));
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/02'));
+        assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(`${translated(locale, '다음 학습 가이드 ·')} 02`));
+        await videoNext.click();
+        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05'));
+        await assertVideo(page, locale, '05');
+        await stored(page);
+        await expectedLinks(page.locator('.academy-video-navigation a'), [routeFor(locale, '/academy/01')], 'EP.02 links back to actual EP.01');
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06'));
+        assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(`${translated(locale, '다음 학습 가이드 ·')} 06`));
+        if (locale === 'ko' || locale === 'en') {
+          await page.locator('.academy-video-navigation').scrollIntoViewIfNeeded();
+          await page.screenshot({ path: path.join(output, `${locale}-${width}-episode-continuation.png`) });
+        }
+        await go(page, locale, '/academy/02');
+        assert.equal(await page.locator('.academy-video-navigation').count(), 0, 'Unpublished OneAI guide invents no video continuation');
+        assert.equal(await page.locator('.youtube-player iframe').count(), 0);
+        await stored(page);
+      } finally { await close(context, page); }
+    });
+  }
+  for (const locale of locales.filter(locale => locale === 'ko' || locale === 'en')) {
+    await check(`${locale}: normalized episode variants, boundaries and ordinary topic queries`, async () => {
+      const { context, page } = await fixture(390);
+      try {
+        for (const query of ['EP 02', 'ＥＰ．０２', 'Episode 2', 'EP2 OneAI']) {
+          await searchPage(page, locale, query);
+          await assertPublishedResult(page, locale, 'page');
+        }
+        for (const query of ['EP20', 'EP2 wallet']) {
+          await searchPage(page, locale, query);
+          await expectedLinks(page.locator('main .search-page-result'), [], 'Different episode or unmatched conjunctive term yields no result');
+        }
+        await searchPage(page, locale, 'node');
+        const result = page.locator(`main .search-page-result[href="${routeFor(locale, '/academy/05')}"]`);
+        assert.equal(await result.count(), 1, 'Ordinary topic search still reaches stable node guide05');
+        assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, videoTitles['05']));
+      } finally { await close(context, page); }
+    });
+  }
+  for (const width of widths) {
+    if (!locales.includes('ko')) continue;
+    await check(`ko ${width}: published row entry preserves Academy search and category through video continuation`, async () => {
+      const { context, page } = await fixture(width);
+      try {
+        await go(page, 'ko', '/academy');
+        await page.getByRole('button', { name: '프로젝트', exact: true }).click();
+        await page.locator('#academy-search').fill('EP.01');
+        await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'EP.01' && new URLSearchParams(location.search).get('category') === '프로젝트');
+        const original = new URL(page.url()).pathname + new URL(page.url()).search;
+        await page.locator('[data-published-videos] [data-video-guide-id="01"] a').click();
+        await page.waitForURL(url => url.pathname === '/academy/01');
+        assert.equal(new URL(page.url()).searchParams.get('from'), original, 'Published row carries its actual filtered Academy origin');
+        await page.locator('.academy-video-navigation a').click();
+        await page.waitForURL(url => url.pathname === '/academy/05');
+        assert.equal(new URL(page.url()).searchParams.get('from'), original);
+        await stored(page);
+        await page.waitForFunction(original => document.querySelector('.back-link')?.getAttribute('href') === original, original);
+        await page.locator('.back-link').click();
+        await page.waitForFunction(() => document.querySelector('#academy-search')?.value === 'EP.01');
+        assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, original);
+        assert.equal(await page.getByRole('button', { name: '프로젝트', exact: true }).getAttribute('aria-pressed'), 'true');
+      } finally { await close(context, page); }
+    });
+    await check(`ko ${width}: filter origin, search Back and manual learning state survive video continuation`, async () => {
+      const { context, page } = await fixture(width);
+      try {
+        await go(page, 'ko', '/academy');
+        await page.locator('#academy-search').fill('EP.01');
+        await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'EP.01');
+        const original = new URL(page.url()).pathname + new URL(page.url()).search;
+        const row = page.locator('.lesson-list [data-lesson-id="01"]');
+        await row.locator('a.lesson-link').click();
+        await page.waitForURL(url => url.pathname === '/academy/01');
+        assert.equal(new URL(page.url()).searchParams.get('from'), original);
+        const next = page.locator('.academy-video-navigation a');
+        await page.waitForFunction(original => new URL(document.querySelector('.academy-video-navigation a')?.href || location.href).searchParams.get('from') === original, original);
+        await next.focus();
+        await pressKey(page, 'Shift+Tab'); await pressKey(page, 'Tab');
+        assert.equal(await next.evaluate(element => document.activeElement === element), true, 'Published continuation is reachable in keyboard tab order');
+        assert.ok(await next.evaluate(element => parseFloat(getComputedStyle(element).outlineWidth) >= 2), 'Published continuation has a visible keyboard focus');
+        const bounds = await next.boundingBox();
+        assert.ok(bounds.height >= 44 && bounds.width >= 44);
+        await pressKey(page, 'Enter');
+        await page.waitForURL(url => url.pathname === '/academy/05');
+        assert.equal(new URL(page.url()).searchParams.get('from'), original);
+        await page.waitForFunction(original => document.querySelector('.back-link')?.getAttribute('href') === original, original);
+        await stored(page);
+        const mark = page.locator('.reading-progress button[aria-pressed]');
+        assert.equal(await mark.getAttribute('aria-pressed'), 'false');
+        await mark.click();
+        await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').includes('05'), readingKey);
+        assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), readingKey), ['01', '05']);
+        await page.locator('.back-link').click();
+        await page.waitForFunction(() => document.querySelector('#academy-search')?.value === 'EP.01');
+        assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, original);
+        assert.deepEqual(await page.locator('.lesson-list article').evaluateAll(items => items.map(item => item.dataset.lessonId)), ['01']);
+        await go(page, 'ko', '/');
+        await page.locator('.global-search-toggle').click();
+        await page.locator('#global-search-input').fill('EP2');
+        const searchResult = page.locator('#global-search-results a[href="/academy/05"]');
+        const selectedId = await searchResult.getAttribute('id');
+        await searchResult.click();
+        await page.waitForURL(url => url.pathname === '/academy/05' && !url.search);
+        await page.goBack();
+        await page.waitForFunction(() => document.querySelector('#global-search-dialog')?.open && document.querySelector('#global-search-input')?.value === 'EP2');
+        assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), selectedId);
+        assert.equal(await page.locator('#global-search-input').evaluate(element => document.activeElement === element), true);
+        await assertPublishedResult(page, 'ko', 'modal');
+        await page.screenshot({ path: path.join(output, `ko-${width}-episode-search-back.png`) });
+      } finally { await close(context, page); }
+    });
+  }
+  for (const locale of locales) {
+    await check(`${locale} 320: published rows and reading links fit narrow screens`, async () => {
+      const { context, page } = await fixture(320);
+      try {
+        for (const route of ['/', '/academy']) { await go(page, locale, route); await assertPublishedList(page, locale); }
+        await go(page, locale, '/academy/05');
+        await assertVideo(page, locale, '05');
+        await page.locator('.academy-video-navigation').scrollIntoViewIfNeeded();
+        await noOverflow(page, 'Narrow video continuation');
+        if (locale === 'en' || locale === 'es') await page.screenshot({ path: path.join(output, `${locale}-320-episode-continuation.png`) });
+      } finally { await close(context, page); }
+    });
+  }
+  for (const locale of locales.filter(locale => locale === 'ko' || locale === 'en')) {
+    await check(`${locale} 320: no-JavaScript published rows and video continuation retain useful native links`, async () => {
+      const { context, page } = await fixture(320, false);
+      try {
+        for (const route of ['/', '/academy']) {
+          await go(page, locale, route); await assertPublishedList(page, locale);
+          if (route === '/academy') assert.equal(await page.locator('.lesson-list article').count(), 8);
+        }
+        await page.locator('[data-video-guide-id="01"] a').click();
+        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/01'));
+        await assertVideo(page, locale, '01');
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/02'));
+        await page.locator('.academy-video-navigation a').click();
+        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05'));
+        await assertVideo(page, locale, '05');
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06'));
+        await go(page, locale, '/academy/02');
+        assert.equal(await page.locator('.academy-video-navigation').count(), 0);
+      } finally { await close(context, page); }
+    });
+  }
+  await check('episode discovery has no runtime or first-party transport errors', async () => assert.deepEqual(errors, []));
+} finally {
+  await browser.close();
+  await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({ base, engine: process.env.TEST_BROWSER_ENGINE || 'chromium', locales, widths, playerTransport: 'YouTube-only HTML fixture; real embed URLs asserted, playback not tested', results, errors, portraits }, null, 2) + '\n');
+}

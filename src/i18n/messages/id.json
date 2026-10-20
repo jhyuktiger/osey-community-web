@@ -1209,5 +1209,16 @@
   "노드, 도대체 뭘 사는 걸까요? | EP.02": "Node: sebenarnya apa yang dibeli? | EP.02",
   "EP.02 노드 영상 보기": "Tonton EP.02 · Node",
   "EP.01 프로젝트 소개와 EP.02 노드 영상을 볼 수 있어요. 나머지 영상도 공개되면 연결합니다.": "Tonton EP.01 tentang proyek dan EP.02 tentang node. Video lainnya akan ditautkan setelah dipublikasikan.",
-  "학습 가이드": "PANDUAN BELAJAR"
+  "학습 가이드": "PANDUAN BELAJAR",
+  "공개 영상": "Video yang tersedia",
+  "학습 가이드 읽기": "Baca panduan belajar",
+  "공개 영상 이어보기": "Lanjutkan dengan video yang tersedia",
+  "다음 영상": "Video berikutnya",
+  "이전 영상": "Video sebelumnya",
+  "학습 가이드 순서": "Urutan panduan belajar",
+  "다음 학습 가이드 ·": "Panduan belajar berikutnya ·",
+  "이전 학습 가이드": "Panduan belajar sebelumnya",
+  "공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Video yang tersedia · Panduan belajar ${lesson.id} · ${lesson.subtitle}",
+  "학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Panduan belajar ${lesson.id} · ${lesson.subtitle}",
+  "공개 영상 · 학습 가이드": "Video yang tersedia · Panduan belajar"
 }

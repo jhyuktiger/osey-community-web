@@ -1,5 +1,5 @@
 import type { SearchResult } from './global-search.ts';
-import { normalizeQuery, normalizeQueryWithOffsets } from './search.ts';
+import { findQueryToken, normalizeQuery, normalizeQueryWithOffsets } from './search.ts';
 
 export type SearchPreview = { text: string; ranges: { start: number; end: number }[]; leading: boolean; trailing: boolean };
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -33,7 +33,7 @@ export function createSearchPreview(result: SearchResult, query: string): Search
   const tokens = [...new Set(normalizeQuery(query.slice(0, 160)).split(' ').filter(Boolean))];
   if (!tokens.length) return null;
   const summary = normalizeQuery(`${result.title} ${result.description}`);
-  const unexplained = tokens.filter(token => !summary.includes(token));
+  const unexplained = tokens.filter(token => findQueryToken(summary, token) === -1);
   if (!unexplained.length) return null;
 
   let best: { source: string; ranges: SearchPreview['ranges']; score: number } | undefined;
@@ -44,10 +44,10 @@ export function createSearchPreview(result: SearchResult, query: string): Search
     const found = new Set<string>();
     for (const token of tokens) {
       let from = 0, position: number;
-      while ((position = mapped.text.indexOf(token, from)) !== -1) {
+      while ((position = findQueryToken(mapped.text, token, from)) !== -1) {
         const start = mapped.offsets[position].start;
         const end = mapped.offsets[position + token.length - 1].end;
-        if (normalizeQuery(source.slice(start, end)).includes(token)) {
+        if (findQueryToken(normalizeQuery(source.slice(start, end)), token) !== -1) {
           ranges.push({ start, end }); found.add(token);
         }
         from = position + token.length;
@@ -62,7 +62,7 @@ export function createSearchPreview(result: SearchResult, query: string): Search
   const { source } = best;
   const ranges = best.ranges.sort((a, b) => a.start - b.start || a.end - b.end);
   // Center on a hit that actually explains something missing from title/description.
-  const anchor = ranges.find(range => unexplained.some(token => normalizeQuery(source.slice(range.start, range.end)).includes(token)))!;
+  const anchor = ranges.find(range => unexplained.some(token => findQueryToken(normalizeQuery(source.slice(range.start, range.end)), token) !== -1))!;
   const graphemes = [...segmenter.segment(source)];
   const anchorIndex = graphemes.findIndex(part => part.index + part.segment.length > anchor.start);
   // Reserve two Unicode characters for possible cropped-edge ellipses.

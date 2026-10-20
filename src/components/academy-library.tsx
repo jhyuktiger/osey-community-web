@@ -3,7 +3,7 @@ import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyReadingLabel } from '@/i18n/learning-count-labels';
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUpRight, Search, BookOpen, Check, Play } from 'lucide-react';
+import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
 import { useReadingProgress } from './use-reading-progress';
@@ -80,7 +80,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, lesson.videoTitle || '', ...lesson.points, lesson.summary].join(' '), query));
   return <section className="academy-curriculum" aria-labelledby="curriculum-title">
     <Suspense fallback={null}><AcademyUrlRestore restore={restoreNavigation} /></Suspense>
-    <div className="section-heading"><div><h2 id="curriculum-title" tabIndex={-1}>하나씩 차근차근</h2></div><p>순서대로 읽거나 주제를 골라보세요.</p></div>
+    <div className="section-heading"><div><h2 id="curriculum-title" tabIndex={-1}>학습 가이드</h2></div><p>순서대로 읽거나 주제를 골라보세요.</p></div>
     <div className="academy-reading-progress">
       <div className="academy-reading-summary">
         <p className="academy-reading-count" aria-live="polite" aria-atomic="true"><AcademyReadingLabel locale="ko" read={readCount} total={lessons.length} /></p>
@@ -97,14 +97,14 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
           <AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity>
           <div className={styles.lessonCopy}>
             <div className="lesson-meta">
-              <p className="lesson-category">{lesson.category}</p>
+              <p className="lesson-category"><span>학습 가이드</span> · {lesson.category}</p>
               {readIds.some(id => id === lesson.id) && <span className="lesson-read-badge"><Check size={12} aria-hidden="true" />읽음</span>}
               {isResume && <span id={`lesson-resume-${lesson.id}`} className={styles.resumeBadge}><BookOpen size={13} aria-hidden="true" />읽던 편</span>}
             </div>
             <AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity>
             <p>{lesson.subtitle}</p>{lesson.videoTitle && <p className={styles.videoTitle}>{lesson.videoTitle}</p>}
           </div>
-          <div className="lesson-availability">{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}>{lesson.youtubeUrl ? <Play size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}{lesson.youtubeUrl ? '영상·요약 보기' : '내용 읽기'}<ArrowUpRight size={17} aria-hidden="true" /></span></div>
+          <div className="lesson-availability">{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />학습 가이드 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div>
         </AcademyResultLink>
       </article>;
     })}</div>

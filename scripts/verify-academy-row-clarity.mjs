@@ -53,7 +53,7 @@ try {
     await page.locator('.back-link').click();
     await page.waitForFunction(() => document.querySelectorAll('.lesson-list article').length === 2);
     const last = page.locator('[data-lesson-id="08"]');
-    await last.getByText('내용 읽기', { exact: true }).click();
+    await last.getByText('학습 가이드 읽기', { exact: true }).click();
     await page.waitForURL(url => url.pathname === '/academy/08');
     await page.locator('.back-link').click();
     await page.waitForFunction(() => document.querySelectorAll('.lesson-list article').length === 2);

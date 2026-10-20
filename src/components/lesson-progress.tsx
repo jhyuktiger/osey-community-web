@@ -18,7 +18,7 @@ export function LessonProgress({ id }: { id: string }) {
       toggleRead(id);
     }}>{read ? <CheckCircle2 size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}{read ? '읽음 표시 취소' : '읽음으로 표시'}</button>
     {read && <div className={`lesson-next-step${markedId === id ? ' lesson-next-step-enter' : ''}`} role="status">
-      {next ? <><p>다음 이야기 · {next.id}</p><AcademyLessonLink id={next.id}><strong>{next.title}</strong><ArrowRight size={18} aria-hidden="true" /></AcademyLessonLink></> : <>
+      {next ? <><p>다음 학습 가이드 · {next.id}</p><AcademyLessonLink id={next.id}><strong>{next.title}</strong><ArrowRight size={18} aria-hidden="true" /></AcademyLessonLink></> : <>
         <p>{readIds.length === lessons.length ? '8편의 학습 요약을 모두 읽음으로 표시했어요.' : `마지막 이야기를 읽음으로 표시했어요. 현재 ${readIds.length}/8편 읽음.`}</p>
         <AcademyReturnLink><strong>학습 목록에서 체크 확인하기</strong><ArrowRight size={18} aria-hidden="true" /></AcademyReturnLink>
       </>}

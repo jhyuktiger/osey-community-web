@@ -1209,5 +1209,16 @@
   "노드, 도대체 뭘 사는 걸까요? | EP.02": "Nodos: ¿qué se compra realmente? | EP.02",
   "EP.02 노드 영상 보기": "Ver EP.02 · Nodos",
   "EP.01 프로젝트 소개와 EP.02 노드 영상을 볼 수 있어요. 나머지 영상도 공개되면 연결합니다.": "Ya puede ver EP.01 sobre el proyecto y EP.02 sobre los nodos. Los demás vídeos se enlazarán al publicarse.",
-  "학습 가이드": "GUÍA DE APRENDIZAJE"
+  "학습 가이드": "GUÍA DE APRENDIZAJE",
+  "공개 영상": "Videos publicados",
+  "학습 가이드 읽기": "Leer guía de aprendizaje",
+  "공개 영상 이어보기": "Continuar con los videos publicados",
+  "다음 영상": "Siguiente video",
+  "이전 영상": "Video anterior",
+  "학습 가이드 순서": "Orden de las guías de aprendizaje",
+  "다음 학습 가이드 ·": "Siguiente guía de aprendizaje ·",
+  "이전 학습 가이드": "Guía de aprendizaje anterior",
+  "공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Video publicado · Guía de aprendizaje ${lesson.id} · ${lesson.subtitle}",
+  "학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Guía de aprendizaje ${lesson.id} · ${lesson.subtitle}",
+  "공개 영상 · 학습 가이드": "Video publicado · Guía de aprendizaje"
 }

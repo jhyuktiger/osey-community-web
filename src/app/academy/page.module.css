@@ -13,6 +13,10 @@
   outline-offset: 6px;
 }
 
+.publishedVideos {
+  margin: 0 0 44px;
+}
+
 @media (max-width: 760px) {
   .page :global(.academy-hero) {
     gap: 16px;
@@ -44,6 +48,10 @@
 
   .page :global(.academy-curriculum) {
     margin-top: 16px;
+  }
+
+  .publishedVideos {
+    margin-bottom: 32px;
   }
 
   .page :global(.academy-curriculum .section-heading) {

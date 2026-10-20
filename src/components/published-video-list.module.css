@@ -1,0 +1,102 @@
+.section {
+  min-width: 0;
+}
+
+.section .heading {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.list > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 20px 0;
+  color: var(--ink);
+}
+
+.play,
+.cue {
+  color: var(--blue);
+}
+
+.play {
+  align-self: start;
+  margin-top: 5px;
+}
+
+.copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list .title {
+  margin: 0 0 6px;
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: 600;
+  word-break: normal;
+}
+
+.cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 160px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cue svg {
+  flex-shrink: 0;
+}
+
+.link:hover .title,
+.link:focus-visible .title {
+  color: var(--blue);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .link {
+    grid-template-columns: 18px minmax(0, 1fr) 18px;
+    column-gap: 12px;
+    padding-block: 18px;
+  }
+
+  .list .title {
+    font-size: 18px;
+  }
+
+  .cue > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
