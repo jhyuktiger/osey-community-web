@@ -82,3 +82,9 @@
     gap: 28px;
   }
 }
+
+.latestVideo {
+  margin-top: 4px;
+  max-width: 100%;
+  line-height: 1.5;
+}

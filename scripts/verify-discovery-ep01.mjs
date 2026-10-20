@@ -48,7 +48,7 @@ try {
     try {
       assert.ok(await page.locator('.feature-status').getByText('EP.01 영상 공개',{exact:true}).isVisible());
       await assertDocumentResponse(await navigateDocument(page,base+'/academy',{waitUntil:'networkidle'}));
-      assert.equal((await page.locator('.academy-note').innerText()).trim(),'학습 요약 8편 · 영상 1편 공개');
+      assert.equal((await page.locator('.academy-note').innerText()).trim(),'학습 요약 8편 · 영상 2편 공개');
       const row=page.locator('[data-lesson-id="01"]');assert.ok(await row.getByText('영상·요약 보기',{exact:true}).isVisible());
       assert.ok(await row.getByText('오디세이, 어떤 프로젝트인가요? | EP.01',{exact:true}).isVisible());
       await page.locator('#academy-search').fill('어떤 프로젝트인가요');assert.equal(await page.locator('.lesson-list article').count(),1);

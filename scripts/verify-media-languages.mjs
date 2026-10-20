@@ -12,7 +12,7 @@ assert.ok(locales.length && locales.every(locale => allLocales.includes(locale))
 assert.ok(widths.length && widths.every(width => Number.isInteger(width) && width >= 320), 'TEST_WIDTHS contains viewport widths of at least 320px');
 
 // Expectations describe the supplied media, independently of the UI's page edition.
-// The V5 deck contains some English; the account guide and published EP01 are Korean.
+// The V5 deck contains some English; the account guide and published EP01/EP02 are Korean.
 const sources = [
   { id: 'odyssey-v5', href: '/sources/odyssey-v5.pdf', language: 'ko-en', pages: 55 },
   { id: 'account-guide', href: '/sources/account-guide.pdf', language: 'ko', pages: 13 },
@@ -225,7 +225,7 @@ try {
         const lessonLink = row.locator('.lesson-link');
         assert.ok((await accessibleText(lessonLink)).includes(wording[locale].video), 'Academy exposes language before selecting EP01');
         assert.equal(await lessonLink.getAttribute('href').then(value => new URL(value, base).pathname), routeFor(locale, '/academy/01'));
-        assert.equal(await page.locator('[data-lesson-id]:not([data-lesson-id="01"]) [data-media-kind="video"]').count(), 0, 'Unpublished videos are not assigned a language badge');
+        assert.equal(await page.locator('[data-lesson-id]:not([data-lesson-id="01"]):not([data-lesson-id="05"]) [data-media-kind="video"]').count(), 0, 'Unpublished videos are not assigned a language badge');
 
         await go(page, locale, '/academy/01');
         await verifyVideo(page, locale, width);

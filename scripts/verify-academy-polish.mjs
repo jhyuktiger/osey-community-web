@@ -97,7 +97,7 @@ try {
       const description=await row.locator('a').getAttribute('aria-describedby');
       assert.ok(description && await page.locator(`#${description}`).getByText('읽던 편',{exact:true}).count()===1);
       assert.equal(await page.locator('.lesson-list').getByText('영상 준비 중',{exact:true}).count(),0);
-      assert.ok(await page.locator('.academy-note').getByText('학습 요약 8편 · 영상 1편 공개',{exact:true}).isVisible());
+      assert.ok(await page.locator('.academy-note').getByText('학습 요약 8편 · 영상 2편 공개',{exact:true}).isVisible());
       assert.equal(await page.locator('.academy-reading-track').getAttribute('aria-valuenow'),'2','Visits never become read marks');
       await row.screenshot({path:`${output}/reading-row-390.png`});
     } finally {await context.close();}

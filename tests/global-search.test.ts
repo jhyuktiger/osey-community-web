@@ -13,6 +13,18 @@ test('published EP01 is discoverable by its visible video title without changing
   assert.ok(searchContent(index, 'EP.01').some(item => item.href === '/academy/01'));
 });
 
+test('published EP02 is discoverable under the existing node guide without moving learning IDs', () => {
+  const nodeLesson = lessons.find(lesson => lesson.id === '05');
+  assert.equal(nodeLesson?.videoTitle, '노드, 도대체 뭘 사는 걸까요? | EP.02');
+  assert.equal(nodeLesson?.youtubeUrl, 'https://www.youtube.com/shorts/ZnJChR1Oc10');
+  assert.equal(nodeLesson?.videoOriginalLanguage, 'ko');
+  assert.equal(nodeLesson?.videoAspect, 'portrait');
+  assert.deepEqual(searchContent(index, 'EP.02').map(item => item.href), ['/academy/05']);
+  assert.ok(searchContent(index, '도대체 뭘 사는 걸까요').some(item => item.href === '/academy/05'));
+  assert.equal(lessons.find(lesson => lesson.id === '02')?.title, 'OneAI는 무엇을 만들까요?');
+  assert.equal(lessons.find(lesson => lesson.id === '02')?.youtubeUrl, null);
+});
+
 test('global search keeps bilingual aliases and conjunctions across guides, lessons and FAQ', () => {
   assert.deepEqual(searchContent(index, 'node').map(item => item.id), searchContent(index, '노드').map(item => item.id));
   const results = searchContent(index, '노드');

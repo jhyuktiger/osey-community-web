@@ -147,7 +147,7 @@ try {
       await primary(page, '첫 이야기 다시 읽기', '/academy/01');
       await count(page, 8);
       assert.ok(await page.getByText('학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.', { exact: true }).isVisible());
-      assert.ok(await page.locator('.academy-note').getByText('학습 요약 8편 · 영상 1편 공개', { exact: true }).isVisible());
+      assert.ok(await page.locator('.academy-note').getByText('학습 요약 8편 · 영상 2편 공개', { exact: true }).isVisible());
     } finally { await context.close(); }
   });
 
