@@ -1,5 +1,16 @@
 import type { SiteLocale } from './locales';
 
+export function sourceResourceCountLabel(locale: SiteLocale, count: number): string {
+  switch (locale) {
+    case 'ko': return `원문 자료 ${count}개`;
+    case 'en': return `${count} source document${count === 1 ? '' : 's'}`;
+    case 'zh-CN': return `原文资料 ${count} 份`;
+    case 'ja': return `原文資料 ${count} 件`;
+    case 'es': return `${count} documento${count === 1 ? '' : 's'} original${count === 1 ? '' : 'es'}`;
+    case 'id': return `${count} dokumen sumber`;
+  }
+}
+
 export type QuantityKind = 'months' | 'minutes';
 
 export function quantityText(locale: SiteLocale, kind: QuantityKind, count: number): string {

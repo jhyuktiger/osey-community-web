@@ -35,7 +35,7 @@
 .library-count span { color: var(--muted); font-size: .8rem; }
 .library-result-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .library-recent, .library-result-tools select, .library-view button { min-height: 44px; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--muted); font: inherit; font-size: .75rem; }
-.library-recent { padding: 8px 12px; cursor: pointer; }
+.library-recent { display: flex; align-items: center; width: 100%; margin-top: 20px; padding: 8px 12px; text-align: start; cursor: pointer; }
 .library-recent[aria-pressed='true'] { color: var(--blue); background: var(--soft); border-color: var(--blue); }
 .library-result-tools select { height: 44px; padding: 8px 30px 8px 12px; background: var(--paper); cursor: pointer; }
 .library-view { display: flex; gap: 2px; }
@@ -216,8 +216,8 @@
   .library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
   .library-result-tools { display: flex; flex-wrap: wrap; width: 100%; gap: 8px; }
   .library-recent, .library-result-tools select { font-size: .8125rem; }
-  .library-recent { flex: 0 0 auto; max-width: 100%; padding-inline: 8px; white-space: normal; }
-  .library-result-tools select { flex: 1 1 8em; min-width: min(100%, 8em); width: auto; padding-inline: 8px 24px; }
+  .library-recent { max-width: 100%; white-space: normal; }
+  .library-result-tools select { flex: 1 1 12em; min-width: min(100%, 12em); width: auto; padding-inline: 8px 24px; }
   .library-view { flex: 0 0 auto; margin-left: auto; }
   .library-guide, .library-grid .library-guide { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 0; }
   .library-guide-label, .library-grid .library-guide-label { flex-direction: row; flex-wrap: wrap; justify-content: start; gap: 4px 8px; align-items: baseline; }
@@ -255,11 +255,6 @@
   .demo-flow ol { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .library-options button, .library-saved, .library-recovery button, .faq-item summary > svg { transition: none; } .library-recovery,.library-results,.library-guide { animation:none; } }
-
-@media (max-width: 360px) {
-  .library-result-tools { gap: 2px; }
-  .library-recent { padding-inline: 3px; }
-}
 
 .library-mobile-saved { display: none; }
 @media (max-width: 900px) {

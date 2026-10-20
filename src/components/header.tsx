@@ -2,19 +2,37 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, X, Moon, Sun, ArrowUpRight } from 'lucide-react';
 import { GlobalSearch } from './global-search';
 import styles from './header.module.css';
 import { LanguageSwitcher } from '@/i18n/language-switcher';
+import { createThemePreference, THEME_PREFERENCE_KEY, type Theme } from '@/lib/theme-preference';
 
 const navigation = [['/', '홈'], ['/about', '프로젝트'], ['/nodes', '노드'], ['/staking', '스테이킹'], ['/academy', 'OSEY Academy'], ['/guides', '자료·가이드'], ['/support', '도움말·문의']] as const;
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  const themePreference = useRef<ReturnType<typeof createThemePreference> | null>(null);
   const previousPath = useRef(pathname);
-  useEffect(() => { setDark(document.documentElement.dataset.theme === 'dark'); }, []);
+  useLayoutEffect(() => {
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const preference = createThemePreference({
+      read: () => localStorage.getItem(THEME_PREFERENCE_KEY),
+      write: theme => localStorage.setItem(THEME_PREFERENCE_KEY, theme),
+      systemDark: system.matches,
+    });
+    themePreference.current = preference;
+    const apply = (theme: Theme) => {
+      document.documentElement.dataset.theme = theme;
+      setDark(theme === 'dark');
+    };
+    apply(preference.theme);
+    const followSystem = () => apply(preference.setSystemDark(system.matches));
+    system.addEventListener('change', followSystem);
+    return () => system.removeEventListener('change', followSystem);
+  }, []);
   useEffect(() => {
     setOpen(false);
     if (previousPath.current !== pathname) document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -64,10 +82,10 @@ export function Header() {
     return () => window.removeEventListener('keydown', close);
   }, [open]);
   function toggleTheme() {
-    const value = !dark;
-    setDark(value);
-    document.documentElement.dataset.theme = value ? 'dark' : 'light';
-    try { localStorage.setItem('odyssey-concept-theme', value ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
+    const theme = themePreference.current?.toggle();
+    if (!theme) return;
+    setDark(theme === 'dark');
+    document.documentElement.dataset.theme = theme;
   }
   function isCurrentSection(href: string) {
     if (href === '/' && pathname === '/share/osey') return true;

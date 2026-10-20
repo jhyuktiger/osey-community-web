@@ -58,8 +58,10 @@ try {
         await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         await waitForDocumentRequests(page);
         assert.equal((await page.locator('html').getAttribute('data-theme')) || 'light', theme);
-        const recent = await page.locator('.library-recent').boundingBox();
+        await page.locator('#guide-filter-toggle').click();
+        const recent = await page.locator('#guide-filter-panel .library-recent').boundingBox();
         assert.ok(recent.width >= 44 && recent.height >= 44, 'enlarged recent-update control retains its 44px target');
+        await page.locator('#guide-filter-toggle').click();
         for (const view of ['list', 'grid']) {
           if (view === 'grid') {
             await page.locator('.library-view button').nth(1).click();
