@@ -1,3 +1,5 @@
+import { MediaLanguageLabel } from '@/i18n/media-language';
+import { lessons } from '@/data/academy';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import Link from 'next/link';
@@ -14,9 +16,10 @@ import styles from './page.module.css';
 import ecosystemStyles from './home-ecosystem.module.css';
 export const metadata: Metadata = indexingMetadata('/');
 export default function Home() {
+  const firstLesson = lessons[0];
   return <div className={`home-page ${styles.home}`}>
     <div className="container"><section className="home-hero" aria-labelledby="home-title"><div className="hero-copy"><p className="eyebrow"><span className="eyebrow-dot" /> A COMMUNITY FOR YOUR NEXT CHAPTER</p><h1 id="home-title">이해에서 시작되는<br />새로운 <HomeJourneyWord /></h1><p className="hero-lead">ODYSSEY 이해부터 참여 방법까지<br className="desktop-break" />오세이와 한 단계씩 시작하세요.</p><div className="hero-actions"><ButtonLink href="/start">처음 시작하기</ButtonLink><Link className="text-link" href="/about">프로젝트 소개<ArrowUpRight size={18} aria-hidden="true" /></Link></div><HomeSearch /><HomeJourney /><HomeRecentLearning /></div>
-    <Link className={`hero-feature ${styles.learningFeature}`} href="/academy/01" aria-label="OSEY Academy 첫 번째 이야기 학습 내용 읽기"><div className="feature-topline"><span>OSEY ACADEMY</span><span>01 / 08</span></div><div className="feature-caption"><div><h2>오디세이의 출발점</h2><p>BOT Chain에서 ODYSSEY까지</p></div><span className="round-arrow"><ArrowUpRight size={25} aria-hidden="true" /></span></div><div className="feature-status"><BookOpen size={14} aria-hidden="true" /> 학습 요약 읽기 <span>EP.01 영상 공개</span></div><OseyFeatureImage /></Link></section>
+    <Link className={`hero-feature ${styles.learningFeature}`} href="/academy/01" aria-label="OSEY Academy 첫 번째 이야기 학습 내용 읽기" aria-describedby={firstLesson.videoOriginalLanguage ? "home-video-language" : undefined}><div className="feature-topline"><span>OSEY ACADEMY</span><span>01 / 08</span></div><div className="feature-caption"><div><h2>오디세이의 출발점</h2><p>BOT Chain에서 ODYSSEY까지</p></div><span className="round-arrow"><ArrowUpRight size={25} aria-hidden="true" /></span></div><div className="feature-status"><BookOpen size={14} aria-hidden="true" /> 학습 요약 읽기 <span><span>EP.01 영상 공개</span>{firstLesson.videoOriginalLanguage && <> · <MediaLanguageLabel locale="ko" sourceLanguage={firstLesson.videoOriginalLanguage} kind="video" id="home-video-language" /></>}</span></div><OseyFeatureImage /></Link></section>
     <div className="quick-paths"><Link href="/nodes"><Layers size={23} aria-hidden="true" /><div><strong>노드 알아보기</strong><span>2026.11.01 신규 가입부터<br />두 컴퓨팅 혜택 25% → 20%</span></div><ArrowUpRight size={20} aria-hidden="true" /></Link><Link href="/staking"><Compass size={23} aria-hidden="true" /><div><strong>스테이킹 이해하기</strong><span>ODS 활용과 기간별 조건</span></div><ArrowUpRight size={20} aria-hidden="true" /></Link><Link href="/support"><BookOpen size={23} aria-hidden="true" /><div><strong>궁금한 내용 찾기</strong><span>가이드와 자주 묻는 질문</span></div><ArrowUpRight size={20} aria-hidden="true" /></Link></div>
     <section className={`section ecosystem-section ${ecosystemStyles.mobileLayout}`}><div className="section-heading"><div><p className="eyebrow">THE BIG PICTURE</p><h2>하나의 생태계<br />서로 다른 역할</h2></div><p>기반 기술과 프로젝트, AI 서비스 구상을<br />구분하면 오디세이가 더 쉬워집니다.</p></div><div className="ecosystem-flow">{[
       {logo:'botchain',width:150,height:54,step:'01',name:'BOT Chain',role:'블록체인 인프라',copy:'생태계를 연결하는 네트워크와 개발 기반.',tag:'공개 문서 확인'},

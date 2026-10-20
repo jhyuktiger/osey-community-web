@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, FileText, X } from 'lucide-react';
+import { MediaLanguageLabel } from '@/i18n/media-language';
 import type { sourceResources } from '@/data/resources';
 import './resource-lightbox.css';
 
@@ -57,7 +58,7 @@ export function ResourceLightbox({ resource, opener, onClose }: {
     };
   }, [resource, opener]);
 
-  return <dialog ref={dialog} id="resource-lightbox" className="resource-lightbox" aria-labelledby="resource-lightbox-title resource-lightbox-kind" aria-describedby="resource-lightbox-source" onClose={onClose} onCancel={event => { event.preventDefault(); closePreview(); }} onKeyDown={event => {
+  return <dialog ref={dialog} id="resource-lightbox" className="resource-lightbox" aria-labelledby="resource-lightbox-title resource-lightbox-kind" aria-describedby="resource-lightbox-source resource-lightbox-language" onClose={onClose} onCancel={event => { event.preventDefault(); closePreview(); }} onKeyDown={event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); event.stopPropagation(); }
     if (event.key !== 'Tab') return;
     const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
@@ -76,8 +77,8 @@ export function ResourceLightbox({ resource, opener, onClose }: {
       </header>
       <div className="resource-lightbox-stage"><FirstPage resource={resource} /></div>
       <footer className="resource-lightbox-footer">
-        <p id="resource-lightbox-source">출처: {resource.sourceLabel}</p>
-        <a href={resource.source.href} target="_blank" rel="noopener noreferrer">원문 PDF 열기 <ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
+        <div><p id="resource-lightbox-source">출처: {resource.sourceLabel}</p><MediaLanguageLabel locale="ko" sourceLanguage={resource.originalLanguage} id="resource-lightbox-language" /></div>
+        <a aria-describedby="resource-lightbox-language" href={resource.source.href} target="_blank" rel="noopener noreferrer">원문 PDF 열기 <ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
       </footer>
     </>}
   </dialog>;

@@ -69,7 +69,7 @@ async function verifyJump(page, locale, width, { keyboard = true, screenshot = t
   assert.equal(await iframe.count(), 1, 'The published video is embedded without another consent or launch action');
   assert.equal(await iframe.getAttribute('src'), 'https://www.youtube-nocookie.com/embed/lgdE_U85d4I');
   assert.equal(await page.locator('a[href="https://www.youtube.com/watch?v=lgdE_U85d4I"]').count(), 1, 'The external player action remains available');
-  assert.equal(await page.locator('.original-language-note').count(), locale === 'ko' ? 0 : 1);
+  assert.equal(await page.locator('[data-media-kind="video"][data-media-language="ko"]').count(), 1, 'Verified video language is visible in every edition');
   const before = await page.evaluate(label => {
     const link = [...document.querySelectorAll('a')].find(element => element.textContent.trim() === label);
     const frame = document.querySelector('.youtube-player iframe');

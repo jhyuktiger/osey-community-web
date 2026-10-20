@@ -14,3 +14,5 @@
   .links > span { width: 100%; }
   .portraitVideo { width: min(100%, calc(clamp(360px, 68svh, 480px) * 9 / 16)); }
 }
+
+.language { margin: -4px 0 10px; }

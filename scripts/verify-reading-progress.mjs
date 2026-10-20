@@ -19,6 +19,11 @@ async function goto(page, route) {
 async function fixture() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   context.setDefaultTimeout(10_000);
+  // This suite checks our local reading state, independently of YouTube's
+  // continuing third-party requests. The immediate embed is covered separately.
+  await context.route('https://www.youtube-nocookie.com/embed/*', route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><html lang="en"><title>Player transport fixture</title><body>Player</body></html>',
+  }));
   await context.addInitScript(({ key }) => {
     const state = { hold: false, pending: [], observed: [] };
     window.__readingStorageRegression = state;

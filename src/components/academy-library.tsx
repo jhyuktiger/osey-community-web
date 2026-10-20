@@ -1,4 +1,5 @@
 'use client';
+import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyReadingLabel } from '@/i18n/learning-count-labels';
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -92,7 +93,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     <div className="lesson-list">{results.map(lesson => {
       const isResume = lesson.id === resumeId;
       return <article key={lesson.id} data-lesson-id={lesson.id} data-resume-lesson={isResume ? lesson.id : undefined} className={`${styles.lessonRow}${isResume ? ` ${styles.resumeRow}` : ''}`}>
-        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={isResume ? `lesson-resume-${lesson.id}` : undefined}>
+        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[isResume ? `lesson-resume-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
           <AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity>
           <div className={styles.lessonCopy}>
             <div className="lesson-meta">
@@ -103,7 +104,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
             <AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity>
             <p>{lesson.subtitle}</p>{lesson.videoTitle && <p className={styles.videoTitle}>{lesson.videoTitle}</p>}
           </div>
-          <div className="lesson-availability"><span className={`text-link ${styles.readingCue}`}>{lesson.youtubeUrl ? <Play size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}{lesson.youtubeUrl ? '영상·요약 보기' : '내용 읽기'}<ArrowUpRight size={17} aria-hidden="true" /></span></div>
+          <div className="lesson-availability">{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}>{lesson.youtubeUrl ? <Play size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}{lesson.youtubeUrl ? '영상·요약 보기' : '내용 읽기'}<ArrowUpRight size={17} aria-hidden="true" /></span></div>
         </AcademyResultLink>
       </article>;
     })}</div>
