@@ -141,7 +141,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
         </details>
         {context && <div className={styles.reference} data-inquiry-context>
-          <div><p className={styles.referenceLabel}>함께 전달할 참고 자료</p><a href={context.sourceHref}>{context.title}</a><p className={styles.referenceHint}>이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.</p></div>
+          <div><p className={styles.referenceLabel}>{context.videoUrl ? '함께 전달할 영상' : '함께 전달할 참고 자료'}</p><a href={context.sourceHref}>{context.title}</a><p className={styles.referenceHint}>{context.videoUrl ? '영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.' : '이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.'}</p></div>
           <button type="button" data-inquiry-context-remove onClick={removeContext}>참고 자료 제외</button>
         </div>}
         <label htmlFor="inquiry-template">문의 본문</label>

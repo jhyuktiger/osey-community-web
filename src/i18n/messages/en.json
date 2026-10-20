@@ -1220,5 +1220,18 @@
   "이전 학습 가이드": "Previous learning guide",
   "공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Published video · Learning guide ${lesson.id} · ${lesson.subtitle}",
   "학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Learning guide ${lesson.id} · ${lesson.subtitle}",
-  "공개 영상 · 학습 가이드": "Published video · Learning guide"
+  "공개 영상 · 학습 가이드": "Published video · Learning guide",
+  "V5 자료에는 Explorer·Warrior·Sage·Captain 네 종류의 노드와 참여금액이 제시됩니다.": "The V5 materials present four node types—Explorer, Warrior, Sage, and Captain—and their participation amounts.",
+  "발행 수량은 현재 남은 판매 수량이 아닙니다.": "Issuance quantities do not indicate current remaining inventory.",
+  "이 날짜부터 신규로 가입하는 노드에 적용됩니다.": "Applies to nodes newly registered from this date.",
+  "공고는 두 항목을 제외한 기타 노드 혜택과 관련 규칙은 기존대로 유지한다고 안내합니다.": "The notice states that all other node benefits and related rules remain unchanged.",
+  "따로 확인할 조건": "Conditions to check separately",
+  "컴퓨팅 파워 비율은 현금 수익률이 아닙니다.": "Computing power percentages are not cash returns.",
+  "OneAI 구독 기간·DAO·주식 인센티브와 계약상 권리는 각각 별도 조건으로 확인하세요.": "Check the separate conditions for OneAI subscription terms, DAO and equity incentives, and contractual rights.",
+  "실제 적용 대상과 가입 인정 시점은 공식 정책·플랫폼 규정과 최신 운영 안내로 확인하세요.": "Check official policies, platform rules, and the latest operating guidance to confirm eligibility and when registration is recognized.",
+  "이 영상에 대해 문의하기": "Ask about this video",
+  "함께 전달할 영상": "Video to include",
+  "영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.": "The video title and episode, learning page URL, and YouTube URL are included in the email and copied text.",
+  "참고 영상:": "Reference video:",
+  "학습 페이지:": "Learning page:"
 }

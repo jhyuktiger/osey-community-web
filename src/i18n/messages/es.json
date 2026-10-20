@@ -1220,5 +1220,18 @@
   "이전 학습 가이드": "Guía de aprendizaje anterior",
   "공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Video publicado · Guía de aprendizaje ${lesson.id} · ${lesson.subtitle}",
   "학습 가이드 ${lesson.id} · ${lesson.subtitle}": "Guía de aprendizaje ${lesson.id} · ${lesson.subtitle}",
-  "공개 영상 · 학습 가이드": "Video publicado · Guía de aprendizaje"
+  "공개 영상 · 학습 가이드": "Video publicado · Guía de aprendizaje",
+  "V5 자료에는 Explorer·Warrior·Sage·Captain 네 종류의 노드와 참여금액이 제시됩니다.": "Los materiales V5 presentan cuatro tipos de nodo —Explorer, Warrior, Sage y Captain— y sus importes de participación.",
+  "발행 수량은 현재 남은 판매 수량이 아닙니다.": "Las cantidades emitidas no indican las existencias que quedan a la venta.",
+  "이 날짜부터 신규로 가입하는 노드에 적용됩니다.": "Se aplica a los nodos que se registren a partir de esta fecha.",
+  "공고는 두 항목을 제외한 기타 노드 혜택과 관련 규칙은 기존대로 유지한다고 안내합니다.": "El aviso indica que los demás beneficios de los nodos y las reglas relacionadas se mantienen sin cambios.",
+  "따로 확인할 조건": "Condiciones que debes consultar por separado",
+  "컴퓨팅 파워 비율은 현금 수익률이 아닙니다.": "Los porcentajes de capacidad de cómputo no son rendimientos en efectivo.",
+  "OneAI 구독 기간·DAO·주식 인센티브와 계약상 권리는 각각 별도 조건으로 확인하세요.": "Consulta por separado las condiciones de los periodos de suscripción a OneAI, los incentivos de DAO y en acciones, y los derechos contractuales.",
+  "실제 적용 대상과 가입 인정 시점은 공식 정책·플랫폼 규정과 최신 운영 안내로 확인하세요.": "Consulta las políticas oficiales, las reglas de la plataforma y las últimas instrucciones operativas para confirmar a quién se aplica y cuándo se reconoce el registro.",
+  "이 영상에 대해 문의하기": "Consultar sobre este video",
+  "함께 전달할 영상": "Video que se incluirá",
+  "영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.": "El título y el episodio del video, la dirección de la página de aprendizaje y la de YouTube se incluyen en el correo y en el texto copiado.",
+  "참고 영상:": "Video de referencia:",
+  "학습 페이지:": "Página de aprendizaje:"
 }

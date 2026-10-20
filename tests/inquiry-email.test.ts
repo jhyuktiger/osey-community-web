@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createInquiryMailto } from '../src/lib/inquiry-email.ts';
+import { composeInquiryBody, inquiryContextFromSearch } from '../src/lib/inquiry-context.ts';
 
 const recipient = '0sey7ya@gmail.com';
+test('video message keeps a custom subject and draft while adding only validated public reference data', () => {
+  const subject = '내 영상 질문 & 확인';
+  const body = '작성한 내용\n다음 줄 & ?';
+  const situation = '직접 작성한 상황';
+  const context = inquiryContextFromSearch('?inquiry=video-05&title=PRIVATE_TITLE&email=private@example.com&from=https://evil.example');
+  const message = composeInquiryBody(body, situation, context);
+  const uri = new URL(createInquiryMailto(recipient, subject, message));
+  assert.equal(uri.pathname, recipient);
+  assert.deepEqual([...uri.searchParams.keys()], ['subject', 'body']);
+  assert.equal(uri.searchParams.get('subject'), subject);
+  assert.equal(uri.searchParams.get('body'), '작성한 내용\r\n다음 줄 & ?\r\n\r\n상세 상황:\r\n직접 작성한 상황\r\n\r\n참고 영상: 노드, 도대체 뭘 사는 걸까요? | EP.02\r\n학습 페이지: https://osey.app/academy/05\r\nYouTube: https://www.youtube.com/shorts/ZnJChR1Oc10');
+  const removed = new URL(createInquiryMailto(recipient, subject, composeInquiryBody(body, situation, null)));
+  assert.equal(removed.searchParams.get('subject'), subject);
+  assert.equal(removed.searchParams.get('body'), '작성한 내용\r\n다음 줄 & ?\r\n\r\n상세 상황:\r\n직접 작성한 상황');
+});
 test('Korean, emoji and reserved characters round trip once with a fixed recipient', () => {
   const subject = '한글 📨 & ? = # % + ! (문의)';
   const body = '첫 줄 & ? = # % + 📨\n\n%0D%0ABcc:other@example.com';

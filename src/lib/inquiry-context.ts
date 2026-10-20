@@ -1,11 +1,19 @@
 import guides from '../data/guides.json' with { type: 'json' };
 import faqs from '../data/faqs.json' with { type: 'json' };
+import { lessons } from '../data/academy.ts';
+import { getPublishedLessons } from './academy-videos.ts';
 
-export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string };
+export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string };
 
 /** Only published identifiers are accepted. Titles, topics and paths are never URL input. */
 export function resolveInquiryContext(value: unknown): InquiryContext | null {
-  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|guide-[a-z]+(?:-[a-z]+)*)$/.test(value)) return null;
+  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|guide-[a-z]+(?:-[a-z]+)*|video-\d{2})$/.test(value)) return null;
+  if (value.startsWith('video-')) {
+    const lesson = getPublishedLessons(lessons).find(item => item.id === value.slice(6));
+    if (!lesson) return null;
+    const title = lesson.videoTitle ?? `${lesson.title} | EP.${String(lesson.videoEpisode).padStart(2, '0')}`;
+    return { id: value, title, topic: lesson.id === '05' ? '노드' : '프로젝트', sourceHref: `/academy/${lesson.id}`, videoUrl: lesson.youtubeUrl! };
+  }
   if (value.startsWith('faq-')) {
     const index = Number(value.slice(4)) - 1;
     const faq = faqs[index];
@@ -35,5 +43,10 @@ export function inquiryContextHref(id: string): string {
 /** Reference metadata is separate from, and never written into, the user's editable text. */
 export function composeInquiryBody(body: string, situation: string, context: InquiryContext | null): string {
   const message = situation.trim() ? `${body}\n\n상세 상황:\n${situation}` : body;
+  if (context?.videoUrl) {
+    const referenceLabel = '참고 영상:';
+    const pageLabel = '학습 페이지:';
+    return `${message}\n\n${referenceLabel} ${context.title}\n${pageLabel} https://osey.app${context.sourceHref}\nYouTube: ${context.videoUrl}`;
+  }
   return context ? `${message}\n\n참고 자료: ${context.title}\nhttps://osey.app${context.sourceHref}` : message;
 }

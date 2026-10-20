@@ -3,6 +3,46 @@ import { test } from 'node:test';
 import { composeInquiryBody, inquiryContextFromSearch, inquiryContextHref, resolveInquiryContext } from '../src/lib/inquiry-context.ts';
 import faqs from '../src/data/faqs.json' with { type: 'json' };
 import guides from '../src/data/guides.json' with { type: 'json' };
+import { lessons } from '../src/data/academy.ts';
+
+test('published video context uses the actual episode title and its stable learning page', () => {
+  assert.deepEqual(resolveInquiryContext('video-01'), {
+    id: 'video-01', title: '오디세이, 어떤 프로젝트인가요? | EP.01', topic: '프로젝트',
+    sourceHref: '/academy/01', videoUrl: 'https://www.youtube.com/shorts/lgdE_U85d4I',
+  });
+  assert.deepEqual(resolveInquiryContext('video-05'), {
+    id: 'video-05', title: '노드, 도대체 뭘 사는 걸까요? | EP.02', topic: '노드',
+    sourceHref: '/academy/05', videoUrl: 'https://www.youtube.com/shorts/ZnJChR1Oc10',
+  });
+  assert.equal(inquiryContextHref('video-05'), '/support?inquiry=video-05#inquiry');
+});
+
+test('pending videos and nonliteral video identifiers fail closed', () => {
+  for (const value of ['video-02', 'video-03', 'video-04', 'video-06', 'video-07', 'video-08', 'video-00', 'video-09', 'video-5', 'video-005', 'video-05\n', ' video-05', 'VIDEO-05', 'video-%30%35', '%76ideo-05', 'video-05?title=private', 'video-05#inquiry', 'https://evil.example/video-05']) {
+    assert.equal(resolveInquiryContext(value), null, value);
+    assert.equal(inquiryContextHref(value), '/support#inquiry', value);
+  }
+});
+
+test('video context reuses publication validation for both the URL and actual episode metadata', () => {
+  const pending = lessons[1];
+  try {
+    for (const overrides of [
+      { youtubeUrl: 'https://evil.example/watch?v=lgdE_U85d4I', videoEpisode: 2 },
+      { youtubeUrl: 'https://www.youtube.com/watch?v=lgdE_U85d4I', videoEpisode: undefined },
+      { youtubeUrl: 'https://www.youtube.com/watch?v=lgdE_U85d4I', videoEpisode: 0 },
+      { youtubeUrl: null, videoEpisode: 2 },
+    ]) {
+      lessons[1] = { ...pending, ...overrides };
+      assert.equal(resolveInquiryContext('video-02'), null);
+    }
+    lessons[1] = { ...pending, youtubeUrl: 'https://www.youtube.com/watch?v=lgdE_U85d4I', videoEpisode: 3 };
+    assert.deepEqual(resolveInquiryContext('video-02'), {
+      id: 'video-02', title: 'OneAI는 무엇을 만들까요? | EP.03', topic: '프로젝트',
+      sourceHref: '/academy/02', videoUrl: 'https://www.youtube.com/watch?v=lgdE_U85d4I',
+    });
+  } finally { lessons[1] = pending; }
+});
 
 test('FAQ context resolves its published title, actual inquiry category and canonical FAQ anchor', () => {
   assert.deepEqual(resolveInquiryContext('faq-20'), { id: 'faq-20', title: faqs[19].q, topic: '계정·도움', sourceHref: '/support#faq-20' });
@@ -54,6 +94,17 @@ test('email references use the fixed public origin and omit all incoming search 
   assert.ok(!message.includes('private') && !message.includes('evil.example') && !message.includes('?'));
 });
 
+test('video query handoff transfers only trusted metadata alongside the authored message', () => {
+  const context = inquiryContextFromSearch('?inquiry=video-05&title=PRIVATE_TITLE&email=private@example.com&from=https://evil.example');
+  const body = '제가 쓴 질문 & 다음 줄\n원문 그대로';
+  const situation = '확인한 화면';
+  assert.equal(composeInquiryBody(body, situation, context), `${body}\n\n상세 상황:\n${situation}\n\n참고 영상: 노드, 도대체 뭘 사는 걸까요? | EP.02\n학습 페이지: https://osey.app/academy/05\nYouTube: https://www.youtube.com/shorts/ZnJChR1Oc10`);
+  assert.equal(composeInquiryBody(body, situation, null), `${body}\n\n상세 상황:\n${situation}`);
+  for (const search of ['?inquiry=video-%30%35', '?inquiry=%76ideo-05', '?inquiry=video-05&inquiry=video-01', '?inquiry=video-05&inquir%79=video-01', '?inquir%79=video-05', '?inquiry=video-05%26email%3Dprivate', '?inquiry=video-02']) {
+    assert.equal(inquiryContextFromSearch(search), null, search);
+  }
+});
+
 test('the real locale compiler resolves translated context and prefixes only trusted internal paths in every locale', async () => {
   const fs = await import('node:fs/promises');
   const path = await import('node:path');
@@ -61,7 +112,8 @@ test('the real locale compiler resolves translated context and prefixes only tru
   const { tmpdir } = await import('node:os');
   const { translateSource, translateData } = await import('../scripts/localize-source.mjs');
   const directory = await fs.mkdtemp(path.join(tmpdir(), 'inquiry-locales-'));
-  const source = await fs.readFile('src/lib/inquiry-context.ts', 'utf8');
+  const dependencyFiles = ['src/lib/inquiry-context.ts', 'src/data/academy.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts'];
+  const sources = await Promise.all(dependencyFiles.map(async file => ({ file, source: await fs.readFile(file, 'utf8') })));
   try {
     for (const locale of ['en', 'zh-CN', 'ja', 'es', 'id']) {
       const dictionary = JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'));
@@ -70,8 +122,10 @@ test('the real locale compiler resolves translated context and prefixes only tru
       await fs.mkdir(path.join(root, 'lib'));
       await fs.writeFile(path.join(root, 'data', 'guides.json'), JSON.stringify(translateData(guides, locale, dictionary)));
       await fs.writeFile(path.join(root, 'data', 'faqs.json'), JSON.stringify(translateData(faqs, locale, dictionary)));
+      for (const { file, source } of sources) {
+        await fs.writeFile(path.join(root, file.slice(4)), translateSource(source, { locale, file, dictionary }));
+      }
       const file = path.join(root, 'lib', 'inquiry-context.ts');
-      await fs.writeFile(file, translateSource(source, { locale, file: 'src/lib/inquiry-context.ts', dictionary }));
       const compiled = await import(pathToFileURL(file).href);
       const faq = compiled.resolveInquiryContext('faq-20');
       const node = compiled.resolveInquiryContext('guide-node-basics');
@@ -83,6 +137,17 @@ test('the real locale compiler resolves translated context and prefixes only tru
       assert.equal(node.sourceHref, `/${locale}/guides/node-basics`);
       assert.equal(compiled.inquiryContextHref('guide-node-basics'), `/${locale}/support?inquiry=guide-node-basics#inquiry`);
       assert.ok(compiled.composeInquiryBody('Question', '', node).includes(`https://osey.app/${locale}/guides/node-basics`));
+      for (const [id, title, topic, url] of [
+        ['01', '오디세이, 어떤 프로젝트인가요? | EP.01', '프로젝트', 'https://www.youtube.com/shorts/lgdE_U85d4I'],
+        ['05', '노드, 도대체 뭘 사는 걸까요? | EP.02', '노드', 'https://www.youtube.com/shorts/ZnJChR1Oc10'],
+      ]) {
+        const video = compiled.resolveInquiryContext(`video-${id}`);
+        assert.deepEqual(video, { id: `video-${id}`, title: dictionary[title], topic: dictionary[topic], sourceHref: `/${locale}/academy/${id}`, videoUrl: url });
+        assert.equal(compiled.inquiryContextHref(`video-${id}`), `/${locale}/support?inquiry=video-${id}#inquiry`);
+        const message = compiled.composeInquiryBody('Question', '', video);
+        assert.equal(message, `Question\n\n${dictionary['참고 영상:']} ${dictionary[title]}\n${dictionary['학습 페이지:']} https://osey.app/${locale}/academy/${id}\nYouTube: ${url}`);
+      }
+      assert.equal(compiled.resolveInquiryContext('video-02'), null);
     }
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });

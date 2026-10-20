@@ -1,0 +1,129 @@
+.summary {
+  min-width: 0;
+}
+
+.summary .overview p,
+.summary .scope,
+.summary .retained,
+.summary .conditions li {
+  font-size: 16px;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.summary .overview p {
+  margin: 0 0 12px;
+}
+
+.summary .overview p:last-child {
+  margin-bottom: 0;
+}
+
+.summary .section {
+  margin: 28px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.summary .heading {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.summary .scope {
+  margin: 0 0 16px;
+}
+
+.scope strong {
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.policyItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.policyItems li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.policyItems li > span {
+  flex: 1 1 240px;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.policyItems strong {
+  flex-shrink: 0;
+  color: var(--blue);
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summary .retained {
+  margin: 16px 0 12px;
+}
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--blue);
+  font-weight: 550;
+}
+
+.source a:hover {
+  color: var(--ink);
+}
+
+.conditions {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+.conditions li::marker {
+  color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .summary .heading {
+    font-size: 19px;
+  }
+
+  .source {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
