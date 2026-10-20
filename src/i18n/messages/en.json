@@ -1198,5 +1198,11 @@
   "제목 수정": "Edit subject",
   "이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요.": "If your email app does not open or a long message is missing, select ‘Copy inquiry’ and paste it into your email app.",
   "문의 준비 문구를 복사했어요.": "Inquiry text copied.",
-  "이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.": "Review and send in your email app. Nothing is sent automatically."
+  "이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.": "Review and send in your email app. Nothing is sent automatically.",
+  "학습 순서대로 시작하거나 궁금한 주제로 찾아보세요.": "Start in order or explore by topic.",
+  "이 안내에 관해 문의하기": "Ask about this guide",
+  "함께 전달할 참고 자료": "Reference to include",
+  "이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.": "The title and page path are included in the email and copied message.",
+  "참고 자료 제외": "Remove reference",
+  "참고 자료:": "Reference:"
 }

@@ -1198,5 +1198,11 @@
   "제목 수정": "Ubah subjek",
   "이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요.": "Jika aplikasi email tidak terbuka atau isi panjang terpotong, pilih “Salin teks pertanyaan”, lalu tempelkan di aplikasi email.",
   "문의 준비 문구를 복사했어요.": "Teks pertanyaan disalin.",
-  "이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.": "Periksa dan kirim di aplikasi email. Tidak dikirim otomatis."
+  "이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.": "Periksa dan kirim di aplikasi email. Tidak dikirim otomatis.",
+  "학습 순서대로 시작하거나 궁금한 주제로 찾아보세요.": "Mulai berurutan atau pilih topik.",
+  "이 안내에 관해 문의하기": "Tanyakan tentang panduan ini",
+  "함께 전달할 참고 자료": "Referensi yang disertakan",
+  "이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.": "Judul dan alamat halaman disertakan dalam email dan teks yang disalin.",
+  "참고 자료 제외": "Hapus referensi",
+  "참고 자료:": "Referensi:"
 }

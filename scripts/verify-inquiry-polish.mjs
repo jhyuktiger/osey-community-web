@@ -55,7 +55,7 @@ try {
       } finally { await context.close(); }
     });
   }
-  await check('same-document links, Back and FAQ browsing preserve drafts and local focus', async () => {
+  await check('same-document links preserve drafts; FAQ context cancel preserves and explicit discard clears them', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage(); page.setDefaultTimeout(5000); page.on('pageerror', e => errors.push(e.message));
     try {
@@ -76,11 +76,56 @@ try {
       assert.equal(await page.locator('#inquiry-subject').inputValue(), '작성 중인 제목 fixture');
       assert.equal(await page.locator('#inquiry-template').inputValue(), '작성 중인 본문 fixture');
       await page.locator('#faq-search').fill('');
-      const inquiryFaq = page.locator('.faq-item').filter({ has: page.locator('a[href="/support#inquiry"]') });
+      const inquiryFaq = page.locator('#faq-20');
       await inquiryFaq.locator('summary').click();
-      await inquiryFaq.getByRole('link', { name: '이메일 문의 안내 보기', exact: true }).focus();
-      await pressKey(page, 'Enter'); await focusedHeading(page);
-      assert.equal(await page.locator('#inquiry-template').inputValue(), '작성 중인 본문 fixture', 'FAQ Next Link preserves the same draft');
+      const inquiryLink = inquiryFaq.getByRole('link', { name: '이메일 문의 안내 보기', exact: true });
+      assert.equal(await inquiryLink.getAttribute('href'), '/support?inquiry=faq-20#inquiry', 'FAQ handoff carries only the known source identity');
+      await inquiryLink.focus();
+      const historyPosition = () => page.evaluate(() => ({
+        url: location.href,
+        length: history.length,
+        entry: window.navigation?.currentEntry ? { index: window.navigation.currentEntry.index, key: window.navigation.currentEntry.key } : null,
+      }));
+      const before = await historyPosition();
+      const modal = page.locator('#inquiry-leave-dialog');
+      await pressKey(page, 'Enter');
+      await modal.waitFor({ state: 'visible' });
+      assert.deepEqual(await historyPosition(), before, 'pending context does not alter navigation');
+      await page.locator('#inquiry-keep-writing').click();
+      assert.equal(await modal.isVisible(), false);
+      assert.equal(await inquiryLink.evaluate(element => document.activeElement === element), true, 'cancel returns focus to the originating FAQ link');
+      assert.equal(await page.locator('#inquiry-subject').inputValue(), '작성 중인 제목 fixture');
+      assert.equal(await page.locator('#inquiry-template').inputValue(), '작성 중인 본문 fixture', 'cancel preserves the authored draft');
+      assert.deepEqual(await historyPosition(), before);
+      await pressKey(page, 'Enter');
+      await modal.waitFor({ state: 'visible' });
+      await page.locator('#inquiry-leave-page').click();
+      await page.waitForURL(url => url.pathname === '/support' && url.search === '?inquiry=faq-20' && url.hash === '#inquiry');
+      await focusedHeading(page, false);
+      await page.waitForFunction(() => document.querySelector('#inquiry-template')?.value === '');
+      assert.equal(await page.locator('#inquiry-subject-details').getAttribute('open'), null, 'explicit discard closes the subject editor');
+      assert.equal(await page.locator('#inquiry-subject').inputValue(), `[OSEY 문의] ${await page.locator('#inquiry-topic').inputValue()}`, 'discard restores the source-mapped automatic subject');
+      const confirmed = await historyPosition();
+      if (before.entry) {
+        assert.ok(confirmed.entry, 'Navigation API remains available after confirmation');
+        assert.equal(confirmed.entry.index, before.entry.index + 1, 'confirmed context advances exactly one entry, truncating the existing forward branch');
+        assert.notEqual(confirmed.entry.key, before.entry.key, 'confirmation creates its destination entry');
+      }
+      // The prior Back left a forward entry; pushing the context replaces that
+      // branch rather than increasing history.length. Prove adjacency with real
+      // traversal as well, including WebKit where Navigation API is unavailable.
+      await waitForDocumentRequests(page);
+      await page.goBack({ waitUntil: 'networkidle' });
+      await page.waitForURL(before.url);
+      const returned = await historyPosition();
+      assert.equal(returned.length, confirmed.length, 'one Back adds no history entries');
+      if (before.entry) assert.deepEqual(returned.entry, before.entry, 'one Back returns to the exact source entry');
+      await waitForDocumentRequests(page);
+      await page.goForward({ waitUntil: 'networkidle' });
+      await page.waitForURL(confirmed.url);
+      const forwarded = await historyPosition();
+      assert.equal(forwarded.length, confirmed.length, 'one Forward adds no history entries');
+      if (confirmed.entry) assert.deepEqual(forwarded.entry, confirmed.entry, 'one Forward returns to the exact confirmed destination');
       await waitForDocumentRequests(page);
     } finally { await context.close(); }
   });

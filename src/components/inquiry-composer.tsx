@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Check, Clipboard } from 'lucide-react';
 import { createInquiryMailto } from '@/lib/inquiry-email';
+import { externalHistoryData } from '@/lib/history-state';
+import { composeInquiryBody, inquiryContextFromSearch, type InquiryContext } from '@/lib/inquiry-context';
 import { InquiryNavigationGuard } from '@/i18n/inquiry-navigation-guard';
 import { useCopyFeedback } from './use-copy-feedback';
 import styles from './inquiry-composer.module.css';
@@ -11,6 +14,26 @@ import './action-feedback.css';
 const preparation = ['문의한 페이지나 서비스를 확인했어요.', '안내 자료의 날짜와 내 이용 시점을 대조했어요.', '발생 단계와 현재 표시된 상태를 정리했어요.', '개인키·복구 문구·인증번호를 제외했어요.'];
 const defaultSubject = (topic: string) => `[OSEY 문의] ${topic}`;
 
+// Keep query-dependent work inside this tiny boundary so static form HTML remains available.
+function InquiryContextObserver({ onLocation }: { onLocation: () => void }) {
+  const params = useSearchParams();
+  const apply = useRef(onLocation);
+  apply.current = onLocation;
+  useEffect(() => { apply.current(); }, [params]);
+  useEffect(() => {
+    const update = () => apply.current();
+    window.addEventListener('popstate', update);
+    window.addEventListener('hashchange', update);
+    window.addEventListener('pageshow', update);
+    return () => {
+      window.removeEventListener('popstate', update);
+      window.removeEventListener('hashchange', update);
+      window.removeEventListener('pageshow', update);
+    };
+  }, []);
+  return null;
+}
+
 export function InquiryComposer({ email, topics }: { email: string; topics: string[] }) {
   const initialTopic = topics[0] ?? '프로젝트';
   const [ready, setReady] = useState(false);
@@ -18,6 +41,11 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   const [subject, setSubject] = useState(defaultSubject(initialTopic));
   const [body, setBody] = useState('');
   const [situation, setSituation] = useState('');
+  const [context, setContext] = useState<InquiryContext | null>(null);
+  const lastContextSearch = useRef<string | null>(null);
+  const dirtyRef = useRef(false);
+  const contextFocusPending = useRef(false);
+  const topicInput = useRef<HTMLSelectElement>(null);
   const [checked, setChecked] = useState<number[]>([]);
   const [errors, setErrors] = useState({ subject: false, body: false });
   const subjectDetails = useRef<HTMLDetailsElement>(null);
@@ -45,13 +73,48 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   function openEmail(event: MouseEvent<HTMLAnchorElement>) {
     if (!validateDraft()) event.preventDefault();
   }
-  const messageBody = situation.trim() ? `${body}\n\n상세 상황:\n${situation}` : body;
+  const messageBody = composeInquiryBody(body, situation, context);
   const mailto = ready ? createInquiryMailto(email, subject, messageBody) : undefined;
   const dirty = ready && (subject !== defaultSubject(topic) || body.length > 0 || situation.length > 0);
+  dirtyRef.current = dirty;
+  function updateContext() {
+    const search = window.location.search;
+    if (lastContextSearch.current === search || dirtyRef.current) return;
+    lastContextSearch.current = search;
+    const next = inquiryContextFromSearch(search);
+    contextFocusPending.current = Boolean(next && next.id !== context?.id && window.location.hash === '#inquiry');
+    setContext(next);
+    if (next && topics.includes(next.topic)) {
+      setSubject(current => current === defaultSubject(topic) ? defaultSubject(next.topic) : current);
+      setTopic(next.topic);
+    }
+    resetCopy();
+  }
+  useEffect(() => {
+    if (!context || !contextFocusPending.current) return;
+    contextFocusPending.current = false;
+    const frame = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      // A reader who has already started interacting with the form keeps focus.
+      if (dirtyRef.current || window.location.hash !== '#inquiry' || active instanceof HTMLElement && active.closest('#inquiry') && active.matches('input, textarea, select, [contenteditable="true"]')) return;
+      document.getElementById('inquiry-title')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [context]);
+  function removeContext() {
+    setContext(null);
+    resetCopy();
+    const url = new URL(window.location.href);
+    url.searchParams.delete('inquiry');
+    lastContextSearch.current = url.search;
+    window.history.replaceState(externalHistoryData(window.history.state), '', `${url.pathname}${url.search}${url.hash}`);
+    topicInput.current?.focus({ preventScroll: true });
+  }
   const copyMessage = copyPending ? '문의 준비 문구를 복사하고 있어요.' : copyStatus === 'success' ? '문의 준비 문구를 복사했어요.' : copyStatus === 'error' ? '자동 복사를 사용할 수 없어요. 제목과 작성 내용을 선택해 직접 복사하세요.' : '작성한 내용은 이 페이지에서 서버로 전송하거나 저장하지 않습니다.';
 
   return <section className={`inquiry-section section ${styles.composer}`} id="inquiry" tabIndex={-1} aria-labelledby="inquiry-title">
-    <InquiryNavigationGuard dirty={dirty} locale="ko" onDiscard={() => { setSubject(defaultSubject(topic)); if (subjectDetails.current) subjectDetails.current.open = false; setBody(''); setSituation(''); setErrors({ subject: false, body: false }); resetCopy(); }} />
+    <Suspense fallback={null}><InquiryContextObserver onLocation={updateContext} /></Suspense>
+    <InquiryNavigationGuard dirty={dirty} locale="ko" onDiscard={() => { dirtyRef.current = false; lastContextSearch.current = null; setSubject(defaultSubject(topic)); if (subjectDetails.current) subjectDetails.current.open = false; setBody(''); setSituation(''); setErrors({ subject: false, body: false }); resetCopy(); }} />
     <div className={styles.intro}>
       <p className="eyebrow">BEFORE CONTACT</p>
       <h2 id="inquiry-title" className={styles.title} tabIndex={-1}>문의 전에 함께 정리해요</h2>
@@ -66,7 +129,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
       <fieldset className={styles.fields} disabled={!ready}>
         <legend className={styles.legend}>이메일 문의 작성</legend>
         <label htmlFor="inquiry-topic">문의 주제</label>
-        <select id="inquiry-topic" value={topic} onChange={event => changeTopic(event.target.value)}>{topics.map(value => <option key={value}>{value}</option>)}</select>
+        <select ref={topicInput} id="inquiry-topic" value={topic} onChange={event => changeTopic(event.target.value)}>{topics.map(value => <option key={value}>{value}</option>)}</select>
         <details ref={subjectDetails} className={styles.subject} id="inquiry-subject-details">
           <summary>
             <span className={styles.legend}>이메일 제목</span>
@@ -77,6 +140,10 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           <input ref={subjectInput} id="inquiry-subject" type="text" maxLength={120} value={subject} autoComplete="off" aria-invalid={errors.subject || undefined} aria-describedby={errors.subject ? 'inquiry-subject-error' : undefined} onChange={event => { setSubject(event.target.value); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
           {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
         </details>
+        {context && <div className={styles.reference} data-inquiry-context>
+          <div><p className={styles.referenceLabel}>함께 전달할 참고 자료</p><a href={context.sourceHref}>{context.title}</a><p className={styles.referenceHint}>이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.</p></div>
+          <button type="button" data-inquiry-context-remove onClick={removeContext}>참고 자료 제외</button>
+        </div>}
         <label htmlFor="inquiry-template">문의 본문</label>
         <textarea ref={bodyInput} id="inquiry-template" maxLength={4000} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || undefined} aria-describedby={errors.body ? 'inquiry-body-error' : undefined} onChange={event => { setBody(event.target.value); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
         {errors.body && <p className={styles.error} id="inquiry-body-error">문의 본문을 입력하세요.</p>}

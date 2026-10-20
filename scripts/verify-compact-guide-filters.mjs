@@ -138,14 +138,29 @@ try {
     await noOverflow(page, `${locale}: reset and Back preserve layout`);
   });
 
-  await check('no JavaScript compact controls are visibly unavailable while guides remain readable', async page => {
+  await check('no JavaScript native disclosure reveals unavailable compact controls while guides remain readable', async page => {
     await goto(page, '/guides');
-    assert.equal(await page.locator('#guide-filter-toggle').isVisible(), false);
+    const summary = page.locator('summary#guide-filter-toggle');
+    assert.ok(await summary.isVisible());
+    assert.equal(await summary.evaluate(element => element.closest('details')?.open), false);
+    assert.equal(await page.locator('#guide-filter-panel').isVisible(), false);
+    assert.equal(await page.locator('.library-guide').count(), 19);
+    await summary.focus();
+    await pressKey(page, 'Enter');
+    assert.equal(await summary.evaluate(element => element.closest('details')?.open), true, 'native summary works without hydration');
     assert.ok(await page.locator('#guide-stage').isVisible());
+    assert.ok(await page.locator('#guide-topic').isVisible());
     assert.ok(await page.locator('#guide-stage').isDisabled());
     assert.ok(await page.locator('#guide-topic').isDisabled());
     assert.equal(await page.locator('.library-guide').count(), 19);
     await noOverflow(page, 'No JavaScript guide library');
+    await pressKey(page, 'Enter');
+    assert.equal(await summary.evaluate(element => element.closest('details')?.open), false);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.equal(await summary.isVisible(), false);
+    assert.ok(await page.locator('#guide-filter-panel').isVisible(), 'desktop sidebar remains visible without JavaScript');
+    assert.equal(await page.locator('.library-options button:visible').count(), 17);
+    await noOverflow(page, 'No JavaScript desktop guide library');
   }, { javaScriptEnabled: false });
 } finally {
   await browser.close();

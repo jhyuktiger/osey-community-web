@@ -8,7 +8,7 @@
 }
 
 @media (max-width: 900px) {
-  .filters[data-enhanced='true'] .toggle {
+  .toggle {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -22,7 +22,13 @@
     font-size: .9rem;
     font-weight: 650;
     text-align: left;
+    cursor: pointer;
+    list-style: none;
   }
+
+  .toggle::-webkit-details-marker { display: none; }
+  .toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .disclosure[open] .toggle > svg:last-child { transform: rotate(180deg); }
 
   .toggle > svg:first-child {
     color: var(--blue);
@@ -41,11 +47,7 @@
     text-align: center;
   }
 
-  .filters[data-enhanced='true'][data-open='false'] .body {
-    display: none;
-  }
-
-  .filters[data-enhanced='true'] .body {
+  .body {
     padding-top: 16px;
   }
 
@@ -79,4 +81,10 @@
   .resultsAction {
     transition: none;
   }
+}
+
+/* A full desktop sidebar is visible even before scripts open the native details. */
+@media (min-width: 901px) {
+  .disclosure::details-content { content-visibility: visible; display: block; }
+  .disclosure:not([open]) > .body { display: block; }
 }

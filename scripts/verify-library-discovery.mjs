@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { launchBrowser, navigateDocument, assertDocumentResponse } from './browser-engine.mjs';
+import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey } from './browser-engine.mjs';
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/search-saved-portrait/library-browser');
 const browser = await launchBrowser();
@@ -66,8 +66,17 @@ try {
  const nojs = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
  const fallback = await nojs.newPage(); await go(fallback);
  assert.equal(await shortcut(fallback).count(),0);
+ const summary = fallback.locator('summary#guide-filter-toggle');
+ assert.equal(await summary.isVisible(),true,'no-JS filters have a visible native entry');
+ assert.equal(await summary.evaluate(element=>element.closest('details')?.open),false);
+ assert.equal(await fallback.locator('#guide-filter-panel').isVisible(),false);
+ assert.equal(await fallback.locator('.library-guide').count(),19);
+ await summary.focus(); await pressKey(fallback,'Enter');
+ assert.equal(await summary.evaluate(element=>element.closest('details')?.open),true,'keyboard reveals no-JS filters');
  assert.equal(await fallback.getByRole('button',{name:'저장한 가이드만',exact:true}).isVisible(),true);
+ assert.equal(await fallback.locator('#guide-stage').isDisabled(),true);
+ assert.equal(await fallback.locator('#guide-topic').isDisabled(),true);
  await nojs.close();
- results.push('no-JS existing sidebar presentation');
+ results.push('no-JS native closed disclosure, keyboard access, unavailable compact controls and readable guides');
  console.log('PASS library discovery',results);
 } finally { await fs.writeFile(path.join(output,'results.json'),JSON.stringify(results,null,2)); await browser.close(); }

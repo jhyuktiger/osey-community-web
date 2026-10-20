@@ -9,7 +9,7 @@ const copy:Record<SiteLocale,{title:string;description:string;stay:string;leave:
  en:{title:'Your inquiry is still being written',description:'Leaving this page will discard your draft. Would you like to keep writing?',stay:'Keep writing',leave:'Discard draft and leave'},
  'zh-CN':{title:'您还有未完成的咨询',description:'离开此页面将丢失已填写的内容。要继续填写吗？',stay:'继续填写',leave:'放弃内容并离开'},
  ja:{title:'書きかけのお問い合わせがあります',description:'このページを離れると、入力した内容は失われます。続けて書きますか？',stay:'入力を続ける',leave:'入力内容を破棄して移動'},
- es:{title:'Tu consulta aún está en preparación',description:'Si sales de esta página, se perderá lo que has escrito. ¿Quieres seguir escribiendo?',stay:'Seguir escribiendo',leave:'Descartar y salir'},
+ es:{title:'Su consulta aún está en preparación',description:'Si sale de esta página, se perderá lo que ha escrito. ¿Desea seguir escribiendo?',stay:'Seguir escribiendo',leave:'Descartar y salir'},
  id:{title:'Pertanyaan Anda belum selesai',description:'Jika meninggalkan halaman ini, tulisan Anda akan hilang. Ingin melanjutkan menulis?',stay:'Lanjut menulis',leave:'Hapus tulisan dan keluar'},
 };
 

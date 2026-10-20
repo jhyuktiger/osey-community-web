@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import type { SiteLocale } from '@/i18n/locales';
 import { selectedFilterCountLabel } from '@/i18n/search-count-labels';
 import { ViewResultsLabel } from '@/i18n/search-count-components';
@@ -16,10 +16,10 @@ type GuideFiltersPanelProps = {
 
 export function GuideFiltersPanel({ children, activeCount, resultCount, locale = 'ko' }: GuideFiltersPanelProps) {
   const [enhanced, setEnhanced] = useState(false);
-  const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState(false);
   const asideRef = useRef<HTMLElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const toggleRef = useRef<HTMLElement>(null);
+  const disclosureRef = useRef<HTMLDetailsElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLButtonElement>(null);
 
@@ -30,20 +30,24 @@ export function GuideFiltersPanel({ children, activeCount, resultCount, locale =
       const focused = document.activeElement;
       lastFocused = asideRef.current?.contains(focused) ? focused : null;
     };
+    let initialized = false;
     const update = (isMobile: boolean) => {
       // A media query can hide and blur a control before its change event arrives.
       const activeElement = document.activeElement === document.body ? lastFocused : document.activeElement;
       if (isMobile) {
         // The sidebar becomes a closed disclosure, so move focus before hiding its controls.
-        if (panelRef.current?.contains(activeElement)) toggleRef.current?.focus({ preventScroll: true });
-        setOpen(false);
+        if (initialized && panelRef.current?.contains(activeElement)) toggleRef.current?.focus({ preventScroll: true });
+        // Preserve a native disclosure opened before hydration on the first mobile pass.
+        if (initialized && disclosureRef.current) disclosureRef.current.open = false;
       } else if (activeElement instanceof HTMLElement && activeElement.matches('[data-guide-filter-select]')) {
         // The native select is replaced by its equivalent desktop choice.
         activeElement.closest('[data-guide-filter-choice]')?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({ preventScroll: true });
       } else if (activeElement === toggleRef.current || activeElement === resultsRef.current) {
         panelRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
       }
-      setMobile(isMobile);
+      if (!isMobile && disclosureRef.current) disclosureRef.current.open = true;
+      setOpen(disclosureRef.current?.open ?? false);
+      initialized = true;
     };
     setEnhanced(true);
     update(query.matches);
@@ -57,19 +61,21 @@ export function GuideFiltersPanel({ children, activeCount, resultCount, locale =
   }, []);
 
   const showResults = () => {
-    setOpen(false);
+    if (disclosureRef.current) disclosureRef.current.open = false;
     const results = document.getElementById('guide-results-count');
     results?.focus({ preventScroll: true });
     results?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
 
   return <aside ref={asideRef} className={`library-filters ${styles.filters}`} aria-label="자료 좁혀보기" data-enhanced={enhanced} data-open={open}>
-    <button ref={toggleRef} id="guide-filter-toggle" type="button" className={styles.toggle} aria-label={selectedFilterCountLabel(locale, activeCount)} aria-expanded={mobile ? open : true} aria-controls="guide-filter-panel" onClick={() => setOpen(current => !current)}>
-      <SlidersHorizontal size={18} aria-hidden="true" /><span>필터</span><span className={styles.count} aria-hidden="true">{activeCount}</span>{open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
-    </button>
+    <details ref={disclosureRef} className={styles.disclosure} onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary ref={toggleRef} id="guide-filter-toggle" className={styles.toggle} aria-label={selectedFilterCountLabel(locale, activeCount)} aria-expanded={enhanced ? open : undefined} aria-controls="guide-filter-panel">
+      <SlidersHorizontal size={18} aria-hidden="true" /><span>필터</span><span className={styles.count} aria-hidden="true">{activeCount}</span><ChevronDown size={18} aria-hidden="true" />
+    </summary>
     <div ref={panelRef} id="guide-filter-panel" className={styles.body}>
       {children}
       <button ref={resultsRef} type="button" className={styles.resultsAction} onClick={showResults}><ViewResultsLabel locale={locale} count={resultCount} /><ArrowDown size={17} aria-hidden="true" /></button>
     </div>
+    </details>
   </aside>;
 }

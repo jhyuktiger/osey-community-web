@@ -1192,11 +1192,17 @@
   "도움말 자료 커뮤니티 지원 FAQ 자주 묻는 질문 문의 도움": "Ayuda materiales comunidad soporte FAQ preguntas frecuentes consultas asistencia",
   "편 ·": " lecciones ·",
   "OSEY 브랜드 이미지": "Imagen de marca OSEY",
-  "궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?": "Escribe tu pregunta con tus propias palabras. Por ejemplo: ¿Qué condiciones debo revisar antes de participar en un nodo?",
+  "궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?": "Escriba su pregunta con sus propias palabras. Por ejemplo: ¿Qué condiciones debo revisar antes de participar en un nodo?",
   "필터 초기화": "Restablecer filtros",
   "선택한 필터": "Filtros seleccionados",
   "제목 수정": "Editar asunto",
-  "이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요.": "Si no se abre la aplicación o falta parte de un mensaje largo, copia la consulta y pégala en tu correo.",
+  "이메일 앱이 열리지 않거나 긴 본문이 빠지면 ‘문의 문구 복사’ 후 이메일 앱에 붙여넣으세요.": "Si no se abre la aplicación o falta parte de un mensaje largo, copie la consulta y péguela en su correo.",
   "문의 준비 문구를 복사했어요.": "Texto de la consulta copiado.",
-  "이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.": "Revisa y envía desde tu correo. No se envía automáticamente."
+  "이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.": "Revise y envíe desde su correo. No se envía automáticamente.",
+  "학습 순서대로 시작하거나 궁금한 주제로 찾아보세요.": "Empiece en orden o explore por tema.",
+  "이 안내에 관해 문의하기": "Consultar sobre esta guía",
+  "함께 전달할 참고 자료": "Referencia que se incluirá",
+  "이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.": "El título y la ruta de la página se incluirán en el correo y el texto copiado.",
+  "참고 자료 제외": "Quitar referencia",
+  "참고 자료:": "Referencia:"
 }

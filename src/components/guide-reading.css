@@ -39,3 +39,5 @@
 @media(prefers-reduced-motion:reduce){
   .guide-contents a{transition:none;transition-duration:0s!important}
 }
+.guide-inquiry{margin:24px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.guide-inquiry .text-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.9rem;line-height:1.8;overflow-wrap:anywhere}

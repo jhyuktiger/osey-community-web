@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { faqs, participation } from '@/data/content';
 import { matchesQuery } from '@/lib/search';
+import { inquiryContextHref } from '@/lib/inquiry-context';
 import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '@/lib/faq-browse-state';
 import { GuideLink } from '@/components/ui';
 import { InquiryComposer } from './inquiry-composer';
@@ -116,14 +117,15 @@ export function FaqPanel() {
     <section className="faq-section section faq-feedback" id="faq" tabIndex={-1} aria-labelledby="faq-title" onClickCapture={event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
       const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
-      const link = anchor?.getAttribute('href')?.startsWith('/guides/') ? anchor : null;
+      const href = anchor?.getAttribute('href');
+      const link = href?.startsWith('/guides/') || href?.startsWith('/support?inquiry=') ? anchor : null;
       const item = link?.closest<HTMLDetailsElement>('.faq-item');
       if (item) change({ originId: item.id });
     }}><div className="faq-heading"><div><p className="eyebrow">QUICK ANSWERS</p><h2 id="faq-title">자주 묻는 질문</h2></div><p>설명은 짧게, 확인할 자료는 가까이.</p></div><div className="faq-search"><label htmlFor="faq-search">질문 검색</label><div className="library-search-field"><Search size={20} aria-hidden="true" /><input ref={search} id="faq-search" type="search" maxLength={160} value={query} onChange={event => change({ query: event.target.value.slice(0, 160), originId: null })} placeholder="구독, 노드, 출금…" autoComplete="off" />{query && <button type="button" aria-label="질문 검색어 지우기" onClick={clearSearch}><X size={18} aria-hidden="true" /></button>}</div></div><div className="faq-categories" role="group" aria-label="FAQ 카테고리">{categories.map(group => <button type="button" key={group} aria-pressed={category === group} onClick={() => change({ category: group, originId: null })}>{group}</button>)}</div><p className="faq-count" role="status" aria-live="polite"><FaqCount locale="ko" count={results.length} /></p><div className="faq-results">{results.map(faq => <details className="faq-item" id={`faq-${faqs.indexOf(faq) + 1}`} key={faq.q} open={openIds.includes(`faq-${faqs.indexOf(faq) + 1}`)} onToggle={event => {
       const { id, open } = event.currentTarget;
       const current = browseRef.current.openIds;
       if (open !== current.includes(id)) change({ openIds: open ? [...current, id] : current.filter(value => value !== id) });
-    }}><summary><span><small>{faq.group}</small>{faq.q}</span><ChevronDown size={19} aria-hidden="true" /></summary><div className="faq-answer"><p>{faq.a}</p>{faq.inquiry ? <Link className="text-link" href="/support#inquiry">이메일 문의 안내 보기</Link> : <GuideLink id={faq.related} label="관련 가이드에서 자세히 읽기" />}</div></details>)}</div>{results.length === 0 && <div className="library-empty"><h3>일치하는 질문이 없어요.</h3><p>짧은 단어로 다시 검색하거나 전체 카테고리로 넓혀보세요.</p><button type="button" className="button secondary" onClick={() => { clearSearch(); change({ category: '전체' }); }}>전체 질문 보기</button></div>}</section>
+    }}><summary><span><small>{faq.group}</small>{faq.q}</span><ChevronDown size={19} aria-hidden="true" /></summary><div className="faq-answer"><p>{faq.a}</p>{faq.inquiry ? <Link className="text-link" href={inquiryContextHref(`faq-${faqs.indexOf(faq) + 1}`)}>이메일 문의 안내 보기</Link> : <GuideLink id={faq.related} label="관련 가이드에서 자세히 읽기" />}</div></details>)}</div>{results.length === 0 && <div className="library-empty"><h3>일치하는 질문이 없어요.</h3><p>짧은 단어로 다시 검색하거나 전체 카테고리로 넓혀보세요.</p><button type="button" className="button secondary" onClick={() => { clearSearch(); change({ category: '전체' }); }}>전체 질문 보기</button></div>}</section>
     <InquiryComposer email={participation.supportEmail} topics={categories.filter(group => group !== '전체')} />
   </>;
 }

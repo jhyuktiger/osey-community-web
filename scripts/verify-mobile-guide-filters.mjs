@@ -24,7 +24,7 @@ async function check(name, run) {
 async function goto(route = '/guides') {
   await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' }));
 }
-const toggle = () => page.getByRole('button', { name: /^필터,/ });
+const toggle = () => page.locator('summary#guide-filter-toggle');
 const panel = () => page.locator('#guide-filter-panel');
 
 try {
@@ -32,7 +32,8 @@ try {
     for (const width of [320, 390, 768, 900]) {
       await page.setViewportSize({ width, height: 844 });
       await goto();
-      assert.equal(await toggle().count(), 1, `${width}px needs one filter disclosure button`);
+      assert.equal(await toggle().count(), 1, `${width}px needs one native filter disclosure summary`);
+      assert.match(await toggle().getAttribute('aria-label'), /^필터,/);
       assert.equal(await toggle().getAttribute('aria-expanded'), 'false');
       assert.equal(await toggle().getAttribute('aria-controls'), 'guide-filter-panel');
       assert.equal(await panel().isVisible(), false);
@@ -51,6 +52,7 @@ try {
     await goto('/guides?view=grid');
     await toggle().focus();
     await pressKey(page, 'Enter');
+    await page.waitForFunction(() => document.querySelector('#guide-filter-toggle')?.getAttribute('aria-expanded') === 'true');
     assert.equal(await toggle().getAttribute('aria-expanded'), 'true');
     assert.ok(await panel().isVisible());
     assert.ok(await page.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible());
@@ -62,6 +64,7 @@ try {
     assert.ok((await seeResults.boundingBox()).height >= 44);
     await seeResults.focus();
     await pressKey(page, 'Enter');
+    await page.waitForFunction(() => document.querySelector('#guide-filter-toggle')?.getAttribute('aria-expanded') === 'false');
     assert.equal(await toggle().getAttribute('aria-expanded'), 'false');
     assert.equal(await panel().isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-results-count');
@@ -132,9 +135,25 @@ try {
     try {
       const fallback = await fallbackContext.newPage();
       await assertDocumentResponse(await navigateDocument(fallback, `${base}/guides`, { waitUntil: 'networkidle' }));
+      const summary = fallback.locator('summary#guide-filter-toggle');
+      const body = fallback.locator('#guide-filter-panel');
+      assert.equal(await summary.isVisible(), true, 'native disclosure is discoverable without JavaScript');
+      assert.equal(await summary.evaluate(element => element.closest('details')?.open), false, 'server-rendered mobile disclosure starts closed');
+      assert.equal(await body.isVisible(), false);
+      assert.equal(await fallback.locator('.library-guide').count(), 19, 'closed filters do not hide readable guides');
+      await summary.focus();
+      await pressKey(fallback, 'Enter');
+      assert.equal(await summary.evaluate(element => element.closest('details')?.open), true, 'keyboard opens the native disclosure without JavaScript');
+      assert.ok(await body.isVisible());
       assert.ok(await fallback.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible());
       assert.ok(await fallback.getByRole('group', { name: '학습 단계', exact: true }).isVisible());
-      assert.equal(await fallback.locator('#guide-filter-toggle').isVisible(), false, 'inert enhancement controls are not offered without JavaScript');
+      assert.ok(await fallback.locator('#guide-stage').isDisabled(), 'unwired filtering remains unavailable');
+      await pressKey(fallback, 'Enter');
+      assert.equal(await summary.evaluate(element => element.closest('details')?.open), false);
+      await fallback.setViewportSize({ width: 1440, height: 1080 });
+      assert.equal(await summary.isVisible(), false, 'desktop presents the full sidebar');
+      assert.ok(await body.isVisible(), 'closed mobile disclosure does not hide the no-JS desktop sidebar');
+      assert.ok(await fallback.getByRole('group', { name: '학습 단계', exact: true }).isVisible());
     } finally { await fallbackContext.close(); }
   });
 
