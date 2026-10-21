@@ -17,6 +17,5 @@
   },
   "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceCounter" }] },
   "migrations": [{ "tag": "presence-sqlite-v1", "new_sqlite_classes": ["PresenceCounter"] }],
-  "limits": { "cpu_ms": 10 },
   "observability": { "enabled": false }
 }

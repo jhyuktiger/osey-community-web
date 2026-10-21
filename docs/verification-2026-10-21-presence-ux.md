@@ -31,7 +31,7 @@ SQLite-backed Durable Object 하나를 사용한다. Legacy KV-backed DO·Worker
 
 장시간 활동하는 브라우저100개의3분 갱신은 하루 약48,000회다. 최초 방문·새로고침·새 세션·정리 쓰기·계정의 다른 서비스는 별도여서 무제한 운영을 보장하지 않는다. 한도 도달 시 집계 중단을 허용하며 정적 기능은 유지한다.
 
-배포 검사는 기존 서비스/도메인·API 경로·SQLite 클래스·CPU10ms·로그 비활성화만 허용한다. 무관한 바인딩·런타임을 자동 허용하지 않는다. 기존 Git 연결로 배포한다.
+배포 검사는 기존 서비스/도메인·API 경로·SQLite 클래스·로그 비활성화만 허용한다. CPU는 Free의 기본10ms를 사용한다. `limits.cpu_ms`를 명시하면 같은10ms라도 Free API가 거부하므로 사용자 정의 제한은 넣지 않는다. 무관한 바인딩·런타임을 자동 허용하지 않는다. 기존 Git 연결로 배포한다.
 
 ## 검증
 
@@ -44,6 +44,7 @@ SQLite-backed Durable Object 하나를 사용한다. Legacy KV-backed DO·Worker
 ## 최종 로컬 검증 결과
 
 - `npm run build:release`: 단위208/208, 타입 검사,6개 언어1564개 공개 파일 검사 통과.
+- 무료 CPU 설정 회귀 검사 추가 후 `npm test`209/209·타입 검사·dry-run 재통과. 화면 자산은 동일하다.
 - Cloudflare 배포 dry-run: Worker5.14KiB(압축1.96KiB), SQLite/ASSETS 바인딩만 확인.
 - Chrome6개 언어390/1440px:73/73. 마지막 탭 복귀 회귀1/1.
 - WebKit6개 언어390/1440px:74/74. 런타임·리소스 오류0.
@@ -55,4 +56,4 @@ SQLite-backed Durable Object 하나를 사용한다. Legacy KV-backed DO·Worker
 
 검사 보고서·화면: `test-results/presence-ux-refinements-chromium/`, `presence-ux-final-webkit-a/`, `presence-ux-final-webkit-b/`, `presence-api/`, `presence-language-regression/`, `presence-episode-regression/`, `presence-final-visual/`. 보고서에는 임시 식별값·문의 원문을 기록하지 않는다. 사진/이메일 전송과 실제 금융 기능은 추가하지 않았다.
 
-배포 후 공개 API·실제 PC/모바일 화면 결과는 `test-results/presence-live/`에 저장하며, 최종 회신에서 Git 배포 결과와 함께 확인한다. 브라우저 엔진의 모바일 화면 검증이며 물리적 휴대전화 실기 검사는 아니다.
+첫 자동 배포는 CPU 제한 명시 때문에 API100328로 거부됐다. 유료 플랜으로 전환하지 않고 해당 설정만 제거했다. 공개 API·실제 PC/모바일 결과는 `test-results/presence-live/`에 저장하며 최종 회신에서 Git 배포 결과와 함께 확인한다. 브라우저 엔진의 모바일 화면 검증이며 물리적 휴대전화 실기 검사는 아니다.
