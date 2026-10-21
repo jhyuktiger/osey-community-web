@@ -1,4 +1,8 @@
-.home :global(.hero-actions) { margin-bottom: 0; }
+.featureColumn { position: relative; min-width: 0; }
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  :global(html:not([lang="ko"])) .featureColumn { max-width: 620px; }
+}
 
 .learningFeature {
   display: grid;

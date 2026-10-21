@@ -1,14 +1,16 @@
 import type { SiteLocale } from './locales';
-export const presenceLabels: Record<SiteLocale, { together: string; count: (value: string) => string; basis: string; method: string }> = {
-  ko: { together: '함께 둘러보고 있어요', count: n => `현재 ${n}명이 함께 둘러보고 있어요`, basis: '최근 5분 활동 기준', method: '최근 5분간 활동한 브라우저를 익명으로 집계합니다. 실제 인원과 차이가 있을 수 있습니다.' },
-  en: { together: 'Exploring together', count: n => `${n} exploring together now`, basis: 'Active in the last 5 min', method: 'Anonymous browser activity over the last 5 minutes. This may differ from the number of people.' },
-  'zh-CN': { together: '一起探索', count: n => `当前有 ${n} 位访客在浏览`, basis: '最近5分钟内活跃', method: '匿名统计最近5分钟内活跃的浏览器，可能与实际人数不同。' },
-  ja: { together: '一緒に見てみましょう', count: n => `現在 ${n} 人が閲覧中`, basis: '過去5分間のアクティビティ', method: '過去5分間に利用されたブラウザーを匿名で集計しています。実際の人数と異なる場合があります。' },
-  es: { together: 'Exploramos juntos', count: n => `${n} explorando ahora`, basis: 'Actividad de los últimos 5 min', method: 'Actividad anónima de navegadores en los últimos 5 minutos. Puede diferir del número de personas.' },
-  id: { together: 'Menjelajah bersama', count: n => `${n} sedang menjelajah`, basis: 'Aktif dalam 5 menit terakhir', method: 'Aktivitas browser anonim dalam 5 menit terakhir. Jumlahnya bisa berbeda dari jumlah orang.' },
+export const presenceLabels: Record<SiteLocale, { online: string; group: (value: string) => string; count: (value: string) => string }> = {
+  ko: { online: '온라인', group: n => `${n}명 이상 둘러보는 중`, count: n => `${n}명 둘러보는 중` },
+  en: { online: 'Online', group: n => `${n}+ browsing now`, count: n => `${n} browsing now` },
+  'zh-CN': { online: '在线', group: n => `${n}人以上正在浏览`, count: n => `${n}人正在浏览` },
+  ja: { online: 'オンライン', group: n => `${n}人以上が閲覧中`, count: n => `${n}人が閲覧中` },
+  es: { online: 'En línea', group: n => `${n}+ personas explorando`, count: n => `${n} personas explorando` },
+  id: { online: 'Online', group: n => `${n}+ sedang menjelajah`, count: n => `${n} sedang menjelajah` },
 };
 export function presenceMessage(locale: SiteLocale, active: number) {
-  return active >= 100 ? presenceLabels[locale].count(new Intl.NumberFormat(locale).format(active)) : presenceLabels[locale].together;
+  const labels = presenceLabels[locale];
+  if (active < 10) return labels.online;
+  return active < 100 ? labels.group(new Intl.NumberFormat(locale).format(10)) : labels.count(new Intl.NumberFormat(locale).format(active));
 }
 export function parsePresenceResponse(value: unknown): number | null {
   if (!value || typeof value !== 'object') return null;

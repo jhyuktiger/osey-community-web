@@ -13,7 +13,8 @@ const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale 
 const translated = (locale, source) => locale === 'ko' ? source : dictionaries[locale]?.[source] || source;
 const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
 const guideCatalog = JSON.parse(await fs.readFile('src/data/guides.json', 'utf8'));
-const neutralPresence = { ko: '함께 둘러보고 있어요', en: 'Exploring together', 'zh-CN': '一起探索', ja: '一緒に見てみましょう', es: 'Exploramos juntos', id: 'Menjelajah bersama' };
+const neutralPresence = { ko: '온라인', en: 'Online', 'zh-CN': '在线', ja: 'オンライン', es: 'En línea', id: 'Online' };
+const groupedPresence = { ko: '10명 이상 둘러보는 중', en: '10+ browsing now', 'zh-CN': '10人以上正在浏览', ja: '10人以上が閲覧中', es: '10+ personas explorando', id: '10+ sedang menjelajah' };
 const results = [], errors = [], measurements = [];
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser();
@@ -225,7 +226,7 @@ try {
       } finally { await close(context, page); }
     });
     await check(`${locale} ${width}: real presence transport gates neutral and numerical states`, async () => {
-      for (const active of [0, 99, 100]) {
+      for (const active of [0, 9, 10, 99, 100]) {
         const { context, page, presenceRequests } = await fixture(width, { presence: active });
         try {
           await go(page, locale, '/');
@@ -233,7 +234,8 @@ try {
           await status.waitFor();
           assert.equal(await status.getAttribute('data-state'), 'online');
           const text = await status.evaluate(element => element.children[1].firstChild.textContent.trim());
-          if (active < 100) assert.equal(text, neutralPresence[locale], 'Low traffic uses neutral truthful copy without an invented count');
+          if (active < 10) assert.equal(text, neutralPresence[locale], 'Low traffic uses neutral online copy without an invented count');
+          else if (active < 100) assert.equal(text, groupedPresence[locale], 'The10+ lower bound requires at least10 active browsers');
           else assert.ok(text.includes('100'), 'Threshold state shows the actual API count');
           assert.deepEqual(presenceRequests, [{ method: 'POST', body: null, path: '/api/presence' }], 'Anonymous presence sends no page, search, contact or authored content');
           assert.equal(await page.locator('[data-presence-dot]').evaluate(element => getComputedStyle(element, '::after').animationName), 'none', 'Reduced-motion suppresses pulse');
