@@ -50,5 +50,5 @@ Files: `src/components/inquiry-composer.tsx`, its CSS module, minimal helper/tes
 - [x] Run unit tests, type/localization validation and the release static build.
 - [x] Inspect PC/mobile screenshots and all six language narrow layouts; test Chrome and WebKit with meaningful boundary and clipboard failure cases.
 - [x] Independent source review plus polish pass; record actual results and limitations.
-- [ ] Commit only this change's files and push the existing deployment branch.
+- [x] Commit only this change's files and push the existing deployment branch.
 - [ ] Confirm Cloudflare deployment and public real-browser checks, preserving the free plan. Inspect clone/build stages promptly if the pipeline stalls.
