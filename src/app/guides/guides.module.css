@@ -29,7 +29,12 @@
 
 @media (max-width: 760px) {
   .intro {
-    margin-bottom: 30px;
-    padding-bottom: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
   }
+
+  .intro > :global(.page-intro) { padding-top:32px; padding-bottom:6px; }
+  .intro :global(.eyebrow) { margin-bottom:12px; }
+  .intro h1 { margin-bottom:12px; }
+  .intro :global(.lead) { line-height:1.75; }
 }

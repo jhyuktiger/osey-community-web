@@ -125,13 +125,12 @@ try {
       try {
         for (const [route, linkSelector, imageSelector] of [
           ['', '[data-published-videos] li[data-video-episode="2"] a', '.hero-feature .feature-image img'],
-          ['/academy', '.academy-hero a.text-link[href="/academy/05"]', '.academy-brand-visual img'],
+          ['/academy', '[data-published-videos] li[data-video-episode="2"] a', '.academy-brand-visual img'],
         ]) {
           await go(page, 'ko', route || '/');
           const link = page.locator(linkSelector);
           assert.equal(await link.getAttribute('href'), guide);
-          if (route) assert.equal((await link.innerText()).trim(), 'EP.02 노드 영상 보기');
-          else assert.equal((await link.locator('h3').innerText()).trim(), '노드, 도대체 뭘 사는 걸까요? | EP.02');
+          assert.equal((await link.locator('h3').innerText()).trim(), '노드, 도대체 뭘 사는 걸까요? | EP.02');
           assert.ok((await link.boundingBox()).height >= 44, 'New episode shortcut keeps a comfortable touch target');
           const image = page.locator(imageSelector);
           assert.match(new URL(await image.getAttribute('src'), base).pathname, /^\/brand\/(?:static\/)?osey-academy-guide-gesture-v1(?:-(?:640|1086))?\.webp$/, 'Approved portrait or its existing responsive variant is retained');

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { checkPresenceConfig } from './check-presence-config.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);
@@ -10,12 +11,11 @@ assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--dry-run'), '
 if (process.env.WRANGLER_CI_OVERRIDE_NAME) assert.equal(process.env.WRANGLER_CI_OVERRIDE_NAME, 'osey-community-web', 'Cloudflare Builds must target the existing service');
 const config = JSON.parse(await fs.readFile(path.join(root, 'wrangler.jsonc'), 'utf8'));
 assert.equal(config.name, 'osey-community-web', 'Keep the existing Cloudflare service');
-assert.deepEqual(Object.keys(config).sort(), ['$schema', 'assets', 'compatibility_date', 'name', 'routes', 'workers_dev'].sort(), 'Static assets only; review any runtime or binding change before release');
+checkPresenceConfig(config);
 assert.deepEqual(config.routes, [
   { pattern: 'osey.app', custom_domain: true },
   { pattern: 'www.osey.app', custom_domain: true },
 ]);
-assert.deepEqual(config.assets, { directory: './out', html_handling: 'drop-trailing-slash', not_found_handling: '404-page' });
 const env = { ...process.env, SITE_URL: 'https://osey.app', SITE_INDEXING: 'public-guides', WRANGLER_SEND_METRICS: 'false' };
 async function run(file, arguments_) {
   await new Promise((resolve, reject) => {

@@ -60,32 +60,29 @@
   .composer { grid-template-areas: "intro" "card" "preparation"; grid-template-rows: auto; }
 }
 
-/* Full-width steps keep long Latin words intact on narrow phones. */
 @media (max-width: 600px) {
-  :global(html:is(:lang(en), :lang(es), :lang(id))) .steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  :global(html:is(:lang(en), :lang(es), :lang(id))) .steps li {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    align-items: baseline;
-    gap: 12px;
-    overflow-wrap: break-word;
-  }
-
-  :global(html:is(:lang(en), :lang(es), :lang(id))) .steps li > span {
-    margin: 0;
-  }
+  .composer { row-gap: 20px; }
+  .intro :global(.lead) { margin-bottom: 0; }
+  .steps { gap: 12px; margin-top: 16px; padding-top: 12px; }
+  .steps li { line-height: 1.5; overflow-wrap: normal; word-break: normal; text-wrap: balance; }
+  .steps li > span { margin-bottom: 4px; }
+  .composer .fields select { margin-bottom: 16px; }
+  .subject { margin-bottom: 16px; }
 }
 
-.reference { display: flex; align-items: start; gap: 12px; min-width: 0; margin: 0 0 24px; padding: 16px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); }
-.reference > div { flex: 1; min-width: 0; }
-.referenceLabel { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.7; }
+.reference { display: flex; align-items: start; gap: 8px; min-width: 0; margin: 0 0 20px; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); }
+.referenceDetails { flex: 1; min-width: 0; }
+.referenceDetails summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding-block: 4px; cursor: pointer; list-style: none; }
+.referenceDetails summary::-webkit-details-marker { display: none; }
+.referenceDetails summary > span { min-width: 0; }
+.referenceDetails summary > svg { flex: 0 0 auto; color: var(--muted); }
+.referenceDetails[open] summary > svg { transform: rotate(180deg); }
+.referenceDetails summary:hover .referenceTitle { color: var(--blue); }
+.referenceLabel { display: block; margin: 0 0 2px; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.referenceTitle { display: block; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.referenceContent { padding: 8px 0 4px; }
 .reference a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); font-size: .875rem; line-height: 1.8; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .referenceHint { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.8; overflow-wrap: anywhere; }
-.reference button { flex: 0 0 auto; max-width: 42%; min-height: 44px; padding: 8px; border: 0; border-radius: 3px; background: transparent; color: var(--blue); font: inherit; font-size: .8125rem; line-height: 1.7; cursor: pointer; overflow-wrap: anywhere; }
-.reference button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.reference :is(a, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-@media (max-width: 600px) { .reference { flex-direction: column; gap: 4px; } .reference button { max-width: 100%; margin-left: -8px; text-align: left; } }
+.reference button { display: inline-flex; justify-content: center; align-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 3px; background: transparent; color: var(--muted); cursor: pointer; }
+.reference button:hover { color: var(--blue); background: var(--paper); }
+.reference :is(a, button, summary):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

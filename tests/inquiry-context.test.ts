@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { composeInquiryBody, inquiryContextFromSearch, inquiryContextHref, resolveInquiryContext } from '../src/lib/inquiry-context.ts';
 import faqs from '../src/data/faqs.json' with { type: 'json' };
 import guides from '../src/data/guides.json' with { type: 'json' };
+import nodes from '../src/data/nodes.json' with { type: 'json' };
 import { lessons } from '../src/data/academy.ts';
 
 test('published video context uses the actual episode title and its stable learning page', () => {
@@ -52,6 +53,44 @@ test('FAQ context resolves its published title, actual inquiry category and cano
 test('node and update guide contexts use trusted content and supported inquiry topics', () => {
   for (const [id, topic] of [['node-basics', '노드'], ['computing-power', '노드'], ['update-check', '계정·도움'], ['staking-terms', '스테이킹']] as const) {
     assert.deepEqual(resolveInquiryContext(`guide-${id}`), { id: `guide-${id}`, title: guides.find(guide => guide.id === id)!.title, topic, sourceHref: `/guides/${id}` });
+  }
+});
+
+test('selected node handoff carries only catalog names in canonical comparison order', () => {
+  for (let mask = 1; mask < 1 << nodes.length; mask++) {
+    const selected = nodes.filter((_, index) => mask & 1 << index);
+    const id = `nodes-${selected.map(node => node.id).join('-')}`;
+    const context = {
+      id, title: `노드 비교 · ${selected.map(node => node.ko).join(' · ')}`, topic: '노드',
+      sourceHref: `/nodes?nodes=${selected.map(node => node.id).join(',')}#node-comparison-title`, selection: true,
+    };
+    assert.deepEqual(resolveInquiryContext(id), context);
+    assert.equal(inquiryContextHref(id), `/support?inquiry=${id}#inquiry`);
+    assert.equal(composeInquiryBody('직접 쓴 질문', '', context), `직접 쓴 질문\n\n선택한 조건: ${context.title}\nhttps://osey.app${context.sourceHref}`);
+  }
+});
+
+test('staking handoff accepts only the five published periods without private query data', () => {
+  for (const [days, label] of [[0, '자유형'], [30, '30일'], [90, '90일'], [180, '180일'], [360, '360일']] as const) {
+    const context = {
+      id: `staking-${days}`, title: `스테이킹 기간 · ${label}`, topic: '스테이킹',
+      sourceHref: `/staking?period=${days}#staking-selection-title`, selection: true,
+    };
+    assert.deepEqual(inquiryContextFromSearch(`?inquiry=staking-${days}&account=PRIVATE&title=PRIVATE&body=PRIVATE&from=https://evil.example`), context);
+    assert.equal(inquiryContextHref(context.id), `/support?inquiry=staking-${days}#inquiry`);
+    const message = composeInquiryBody('직접 쓴 질문', '상세 상황', context);
+    assert.equal(message, `직접 쓴 질문\n\n상세 상황:\n상세 상황\n\n선택한 조건: ${context.title}\nhttps://osey.app${context.sourceHref}`);
+    assert.ok(!message.includes('PRIVATE') && !message.includes('evil.example'));
+  }
+});
+
+test('selection contexts reject unknown, repeated, reordered, encoded and noncanonical identifiers', () => {
+  for (const value of ['nodes-', 'nodes-explorer-unknown', 'nodes-explorer-explorer', 'nodes-warrior-explorer', 'nodes-captain-sage', 'nodes-Explorer', 'nodes-explorer,warrior', 'nodes-%65xplorer', 'nodes-explorer?nodes=captain', 'staking-00', 'staking-030', 'staking-1', 'staking-365', 'staking--30', 'staking-30.0', 'staking-90?period=360', 'staking-%39%30', 'staking-90\n']) {
+    assert.equal(resolveInquiryContext(value), null, value);
+    assert.equal(inquiryContextHref(value), '/support#inquiry', value);
+  }
+  for (const search of ['?inquiry=staking-90&inquiry=staking-30', '?inquiry=nodes-explorer&inquir%79=nodes-sage', '?inquir%79=staking-90', '?inquiry=nodes-explorer%2Dwarrior']) {
+    assert.equal(inquiryContextFromSearch(search), null, search);
   }
 });
 
@@ -122,6 +161,7 @@ test('the real locale compiler resolves translated context and prefixes only tru
       await fs.mkdir(path.join(root, 'lib'));
       await fs.writeFile(path.join(root, 'data', 'guides.json'), JSON.stringify(translateData(guides, locale, dictionary)));
       await fs.writeFile(path.join(root, 'data', 'faqs.json'), JSON.stringify(translateData(faqs, locale, dictionary)));
+      await fs.writeFile(path.join(root, 'data', 'nodes.json'), JSON.stringify(translateData(nodes, locale, dictionary)));
       for (const { file, source } of sources) {
         await fs.writeFile(path.join(root, file.slice(4)), translateSource(source, { locale, file, dictionary }));
       }
@@ -148,6 +188,16 @@ test('the real locale compiler resolves translated context and prefixes only tru
         assert.equal(message, `Question\n\n${dictionary['참고 영상:']} ${dictionary[title]}\n${dictionary['학습 페이지:']} https://osey.app/${locale}/academy/${id}\nYouTube: ${url}`);
       }
       assert.equal(compiled.resolveInquiryContext('video-02'), null);
+      const selectedNodes = compiled.resolveInquiryContext('nodes-explorer-warrior');
+      assert.equal(selectedNodes.title, `${dictionary['노드 비교 ·']} ${dictionary['탐험가']} · ${dictionary['전사']}`);
+      assert.equal(selectedNodes.topic, dictionary['노드']);
+      assert.equal(selectedNodes.sourceHref, `/${locale}/nodes?nodes=explorer,warrior#node-comparison-title`);
+      assert.equal(compiled.inquiryContextHref('nodes-explorer-warrior'), `/${locale}/support?inquiry=nodes-explorer-warrior#inquiry`);
+      const staking = compiled.resolveInquiryContext('staking-90');
+      assert.equal(staking.title, `${dictionary['스테이킹 기간 ·']} ${dictionary['90일']}`);
+      assert.equal(staking.topic, dictionary['스테이킹']);
+      assert.equal(staking.sourceHref, `/${locale}/staking?period=90#staking-selection-title`);
+      assert.equal(compiled.composeInquiryBody('Question', '', staking), `Question\n\n${dictionary['선택한 조건:']} ${staking.title}\nhttps://osey.app/${locale}/staking?period=90#staking-selection-title`);
     }
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });

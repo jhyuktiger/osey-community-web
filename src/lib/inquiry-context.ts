@@ -1,13 +1,30 @@
 import guides from '../data/guides.json' with { type: 'json' };
 import faqs from '../data/faqs.json' with { type: 'json' };
+import nodes from '../data/nodes.json' with { type: 'json' };
 import { lessons } from '../data/academy.ts';
 import { getPublishedLessons } from './academy-videos.ts';
 
-export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string };
+export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string; selection?: boolean };
+
+const stakingPeriods = [
+  { days: 0, label: '자유형' }, { days: 30, label: '30일' }, { days: 90, label: '90일' },
+  { days: 180, label: '180일' }, { days: 360, label: '360일' },
+];
 
 /** Only published identifiers are accepted. Titles, topics and paths are never URL input. */
 export function resolveInquiryContext(value: unknown): InquiryContext | null {
-  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|guide-[a-z]+(?:-[a-z]+)*|video-\d{2})$/.test(value)) return null;
+  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|guide-[a-z]+(?:-[a-z]+)*|video-\d{2}|nodes-[a-z]+(?:-[a-z]+)*|staking-\d{1,3})$/.test(value)) return null;
+  if (value.startsWith('nodes-')) {
+    const ids = value.slice(6).split('-');
+    const selected = nodes.filter(node => ids.includes(node.id));
+    // Exactly one catalog-ordered occurrence of every requested ID is required.
+    if (!selected.length || selected.map(node => node.id).join('-') !== ids.join('-')) return null;
+    return { id: value, title: `노드 비교 · ${selected.map(node => node.ko).join(' · ')}`, topic: '노드', sourceHref: `/nodes?nodes=${selected.map(node => node.id).join(',')}#node-comparison-title`, selection: true };
+  }
+  if (value.startsWith('staking-')) {
+    const period = stakingPeriods.find(item => String(item.days) === value.slice(8));
+    return period ? { id: value, title: `스테이킹 기간 · ${period.label}`, topic: '스테이킹', sourceHref: `/staking?period=${period.days}#staking-selection-title`, selection: true } : null;
+  }
   if (value.startsWith('video-')) {
     const lesson = getPublishedLessons(lessons).find(item => item.id === value.slice(6));
     if (!lesson) return null;
@@ -48,5 +65,6 @@ export function composeInquiryBody(body: string, situation: string, context: Inq
     const pageLabel = '학습 페이지:';
     return `${message}\n\n${referenceLabel} ${context.title}\n${pageLabel} https://osey.app${context.sourceHref}\nYouTube: ${context.videoUrl}`;
   }
+  if (context?.selection) return `${message}\n\n선택한 조건: ${context.title}\nhttps://osey.app${context.sourceHref}`;
   return context ? `${message}\n\n참고 자료: ${context.title}\nhttps://osey.app${context.sourceHref}` : message;
 }

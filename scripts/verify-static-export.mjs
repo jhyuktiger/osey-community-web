@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { stripLocale } from '../src/i18n/locales.ts';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
+import { checkPresenceConfig } from './check-presence-config.mjs';
 
 const output = path.resolve('out');
 const files = [];
@@ -27,9 +28,7 @@ await inspect(output);
 assert.ok(files.length > 40 && files.length <= 20000);
 for (const file of ['index.html', '404.html', 'search.html', 'academy.html', 'academy/01.html', 'academy/08.html', 'guides/node-basics.html', 'robots.txt', 'sitemap.xml', '_headers', 'academy/01.txt', 'academy/01/__next._tree.txt']) assert.ok(files.some(entry => entry.file === file), `Missing static route/payload: ${file}`);
 const config = JSON.parse(await fs.readFile('wrangler.jsonc', 'utf8'));
-assert.equal(config.main, undefined);
-assert.equal(config.bindings, undefined);
-assert.equal(config.assets.run_worker_first, undefined);
+checkPresenceConfig(config);
 assert.equal(config.assets.html_handling, 'drop-trailing-slash');
 assert.equal(config.assets.not_found_handling, '404-page');
 for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt-open.webp', 'brand/osey-academy-ivory-v2.jpg', 'brand/osey-academy-guide-gesture-v1.webp', 'brand/static/osey-academy-guide-gesture-v1-640.webp', 'brand/static/osey-academy-guide-gesture-v1-1086.webp']) {
@@ -60,5 +59,5 @@ for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   }
 }
 await fs.mkdir('test-results/free-static', { recursive: true });
-await fs.writeFile('test-results/free-static/export-manifest.json', JSON.stringify({ checkedAt: new Date().toISOString(), files: files.length, bytes: files.reduce((total, entry) => total + entry.bytes, 0), largest: files.toSorted((a, b) => b.bytes - a.bytes).slice(0, 5), staticOnly: true, entries: files }, null, 2) + '\n');
-console.log(`PASS static export: ${files.length} public files, no server script, limits/route payloads/original images verified.`);
+await fs.writeFile('test-results/free-static/export-manifest.json', JSON.stringify({ checkedAt: new Date().toISOString(), files: files.length, bytes: files.reduce((total, entry) => total + entry.bytes, 0), largest: files.toSorted((a, b) => b.bytes - a.bytes).slice(0, 5), staticAssetsOnly: true, optionalPresenceRuntime: true, entries: files }, null, 2) + '\n');
+console.log(`PASS static export: ${files.length} public files, no server script in public assets, presence runtime isolated, limits/route payloads/original images verified.`);

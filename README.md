@@ -1,5 +1,7 @@
 # ODYSSEY × OSEY 커뮤니티 MVP
 
+현재 익명 접속 집계와 무료 Cloudflare 런타임 구성은 [2026-10-21 검증 기록](docs/verification-2026-10-21-presence-ux.md)을 참조합니다. 페이지·검색·학습은 정적 자산으로 유지하며, 선택적 접속 표시만 별도 SQLite-backed Durable Object를 사용합니다.
+
 기존 2026.10.08 HTML 시안을 기반으로 만든 로컬 안내 플랫폼입니다. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. 원본 HTML·기획서·V5 PDF는 수정하지 않고 보존했습니다.
 
 현재 공개 주소(2026-10-17 확인): [홈](https://osey.app), [공유 진입](https://osey.app/share/osey), [OSEY Academy](https://osey.app/academy). Cloudflare 무료 정적 호스팅에서 제공하며 Mac 웹·터널 서비스 3개를 중지한 상태에서도 검증했습니다. 이전 임시 터널 주소는 종료했습니다. [jhyuktiger/osey-community-web 비공개 저장소](https://github.com/jhyuktiger/osey-community-web)의 기존 개발 브랜치를 Cloudflare Builds에 연결했으며 `git push`로 자동 검사·빌드·배포합니다. [최신 공개 검증·배포 기록](docs/30-public-release-preparation.md)과 [이전 수동 호스팅 기록](docs/26-free-static-hosting.md)을 참고하세요.

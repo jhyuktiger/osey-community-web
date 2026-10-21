@@ -1,3 +1,5 @@
+.home :global(.hero-actions) { margin-bottom: 0; }
+
 .learningFeature {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

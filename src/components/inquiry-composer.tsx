@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, Clipboard } from 'lucide-react';
+import { Check, Clipboard, ChevronDown, X } from 'lucide-react';
 import { createInquiryMailto } from '@/lib/inquiry-email';
 import { externalHistoryData } from '@/lib/history-state';
 import { composeInquiryBody, inquiryContextFromSearch, type InquiryContext } from '@/lib/inquiry-context';
@@ -120,9 +120,9 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
       <h2 id="inquiry-title" className={styles.title} tabIndex={-1}>문의 전에 함께 정리해요</h2>
       <p className="lead">안내·콘텐츠에 관한 궁금한 점을 적어주세요.</p>
       <ol className={styles.steps} aria-label="이메일 문의 절차">
-        <li><span aria-hidden="true">01</span>문의 내용 정리</li>
-        <li><span aria-hidden="true">02</span>이메일 앱에서 확인</li>
-        <li><span aria-hidden="true">03</span>직접 전송</li>
+        <li><span aria-hidden="true">01</span>작성하기</li>
+        <li><span aria-hidden="true">02</span>이메일 확인</li>
+        <li><span aria-hidden="true">03</span>전송하기</li>
       </ol>
     </div>
     <div className={`inquiry-template ${styles.card}`}>
@@ -141,8 +141,11 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
         </details>
         {context && <div className={styles.reference} data-inquiry-context>
-          <div><p className={styles.referenceLabel}>{context.videoUrl ? '함께 전달할 영상' : '함께 전달할 참고 자료'}</p><a href={context.sourceHref}>{context.title}</a><p className={styles.referenceHint}>{context.videoUrl ? '영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.' : '이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.'}</p></div>
-          <button type="button" data-inquiry-context-remove onClick={removeContext}>참고 자료 제외</button>
+          <details key={context.id} className={styles.referenceDetails} data-inquiry-context-details>
+            <summary><span><span className={styles.referenceLabel}>{context.videoUrl ? '함께 전달할 영상' : context.selection ? '함께 전달할 선택 조건' : '함께 전달할 참고 자료'}</span><span className={styles.referenceTitle}>{context.title}</span></span><ChevronDown size={16} aria-hidden="true" /></summary>
+            <div className={styles.referenceContent}><a href={context.sourceHref}>{context.title}</a><p className={styles.referenceHint}>{context.videoUrl ? '영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.' : context.selection ? '선택한 조건과 안내 페이지 주소가 이메일·복사 문구에 포함됩니다.' : '이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.'}</p></div>
+          </details>
+          <button type="button" aria-label="참고 자료 제외" title="참고 자료 제외" data-inquiry-context-remove onClick={removeContext}><X size={18} aria-hidden="true" /></button>
         </div>}
         <label htmlFor="inquiry-template">문의 본문</label>
         <textarea ref={bodyInput} id="inquiry-template" maxLength={4000} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || undefined} aria-describedby={errors.body ? 'inquiry-body-error' : undefined} onChange={event => { setBody(event.target.value); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />

@@ -1233,5 +1233,19 @@
   "함께 전달할 영상": "Video to include",
   "영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.": "The video title and episode, learning page URL, and YouTube URL are included in the email and copied text.",
   "참고 영상:": "Reference video:",
-  "학습 페이지:": "Learning page:"
+  "학습 페이지:": "Learning page:",
+  "작성하기": "Write",
+  "이메일 확인": "Review email",
+  "전송하기": "Send",
+  "함께 전달할 선택 조건": "Selected conditions to include",
+  "선택한 조건과 안내 페이지 주소가 이메일·복사 문구에 포함됩니다.": "The selected conditions and guide page URL are included in the email and copied text.",
+  "선택한 조건으로 문의하기": "Ask about these conditions",
+  "노드 비교 ·": "Node comparison ·",
+  "스테이킹 기간 ·": "Staking period ·",
+  "선택한 조건:": "Selected conditions:",
+  "최근 공개": "Latest release",
+  "제목·본문·표를 함께 검색해요.": "Search titles, text, and tables.",
+  "읽던 가이드 이어 읽기": "Continue your guide",
+  "읽던 가이드": "Reading in progress",
+  "접속 표시는 최근 5분간 활동한 브라우저를 익명으로 집계합니다. 임시 식별값만 사용하며 IP·방문 경로·문의 내용은 저장하지 않습니다. 실제 인원과 차이가 있을 수 있습니다.": "This status anonymously counts browsers active in the past 5 minutes. Only a temporary identifier is used; IP addresses, browsing paths, and inquiry text are not stored. The count may differ from the number of people."
 }

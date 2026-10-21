@@ -1233,5 +1233,19 @@
   "함께 전달할 영상": "Video que se incluirá",
   "영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.": "El título y el episodio del video, la dirección de la página de aprendizaje y la de YouTube se incluyen en el correo y en el texto copiado.",
   "참고 영상:": "Video de referencia:",
-  "학습 페이지:": "Página de aprendizaje:"
+  "학습 페이지:": "Página de aprendizaje:",
+  "작성하기": "Escribir",
+  "이메일 확인": "Revisar email",
+  "전송하기": "Enviar",
+  "함께 전달할 선택 조건": "Condiciones seleccionadas que se incluirán",
+  "선택한 조건과 안내 페이지 주소가 이메일·복사 문구에 포함됩니다.": "El email y el texto copiado incluyen las condiciones seleccionadas y el enlace a la página de información.",
+  "선택한 조건으로 문의하기": "Consultar estas condiciones",
+  "노드 비교 ·": "Comparación de nodos ·",
+  "스테이킹 기간 ·": "Plazo de staking ·",
+  "선택한 조건:": "Condiciones seleccionadas:",
+  "최근 공개": "Último video",
+  "제목·본문·표를 함께 검색해요.": "Busque en títulos, texto y tablas.",
+  "읽던 가이드 이어 읽기": "Continuar la guía",
+  "읽던 가이드": "Lectura en curso",
+  "접속 표시는 최근 5분간 활동한 브라우저를 익명으로 집계합니다. 임시 식별값만 사용하며 IP·방문 경로·문의 내용은 저장하지 않습니다. 실제 인원과 차이가 있을 수 있습니다.": "Este indicador cuenta de forma anónima los navegadores activos en los últimos 5 minutos. Solo utiliza un identificador temporal; no guarda direcciones IP, rutas de navegación ni el texto de las consultas. La cifra puede diferir del número de personas."
 }

@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, ArrowDown, ArrowUp, ArrowLeftRight } from 'lucide-react';
+import { Check, ArrowDown, ArrowUp, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
 import { nodes } from '@/data/content';
 import { nodeBenefitPolicy } from '@/data/node-policy';
 import { formatDisplayName, secondaryDisplayName } from '@/i18n/quantity-labels';
@@ -158,6 +158,7 @@ export function NodesPanel() {
             <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}{row.note && <span className={styles.rowNote} data-node-note="condition">{row.note}</span>}</th>{compared.map(node => <td key={node.id}>{row.render ? row.render(node) : row.value(node)}</td>)}</tr>)}</tbody>
           </table>
         </div>
+        {enhanced && <a className={styles.contextInquiry} href={`/support?inquiry=nodes-${compared.map(node => node.id).join('-')}#inquiry`} data-selection-inquiry="nodes">선택한 조건으로 문의하기<ArrowUpRight size={16} aria-hidden="true" /></a>}
       </> : <div className="node-comparison-empty"><h3>비교할 노드를 선택해 주세요.</h3><p>위의 유형을 선택하거나 전체 비교를 누르면 가격과 권익을 함께 볼 수 있습니다.</p><button type="button" className="button secondary" onClick={() => updateSelection(defaults)}>탐험가·전사 비교하기</button></div>}
     </section>
   </>;

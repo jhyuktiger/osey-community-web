@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
+import { PresenceTracker } from '@/components/presence-status';
 import { brandShareImage, sharedOpenGraph } from '@/lib/site-metadata';
 import { languagePreferenceBootstrap } from '@/i18n/language-preference';
 import { themePreferenceBootstrap } from '@/lib/theme-preference';
@@ -26,5 +27,5 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: languagePreferenceBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: themePreferenceBootstrap() }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /></body></html>;
+  return <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: languagePreferenceBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: themePreferenceBootstrap() }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /><PresenceTracker /></body></html>;
 }
