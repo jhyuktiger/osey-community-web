@@ -130,9 +130,9 @@ async function runLiveSmoke() {
           assert.equal(measured.overflow, false);
           assert.equal(await page.locator('.hero-copy [data-presence-slot]').count(), 0);
           assert.equal(measured.actionMargin, `${width <= 760 ? 26 : 35}px`);
-          const status = await page.locator('[data-presence-status]').boundingBox();
+          const status = expected === null ? null : await page.locator('[data-presence-status]').boundingBox();
           if (expected === null) {
-            assert.equal(status, null, 'A single visitor must not imply other visitors');
+            assert.equal(await page.locator('[data-presence-status]').count(), 0, 'A single visitor must not imply other visitors');
             assert.equal(await page.locator('[data-presence-dot]').count(), 0);
           } else {
             assert.ok(status.y + status.height <= measured.boxes.card.y + .5);
