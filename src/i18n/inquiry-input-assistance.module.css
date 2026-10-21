@@ -1,0 +1,18 @@
+.fieldFeedback { min-width: 0; margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.counter { display: block; text-align: right; font-variant-numeric: tabular-nums; }
+.limitNotice { display: block; color: var(--ink); overflow-wrap: anywhere; }
+.limitNotice:not(:empty) { margin-top: 4px; }
+.recipient { margin: 0 0 20px; min-width: 0; font-size: 14px; line-height: 1.8; }
+.addressRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.addressText { flex: 1; min-width: 0; margin: 0; font-size: inherit; line-height: inherit; }
+.recipientLabel { margin-inline-end: 8px; }
+.address { display: inline-block; max-width: 100%; color: var(--ink); user-select: text; overflow-wrap: anywhere; }
+.copyAddress { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--blue); }
+.copyAddress:hover { background: var(--soft); }
+.copyAddress:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.copyAddress:disabled { color: var(--muted); opacity: .6; cursor: default; }
+.channel { font-size: inherit; line-height: inherit; margin: 0; overflow-wrap: anywhere; }
+.copyFeedback { min-height: 1.8em; font-size: 13px; line-height: 1.8; color: var(--muted); margin: 4px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .fieldFeedback, .copyFeedback { font-size: 14px; }
+}

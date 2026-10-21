@@ -97,7 +97,7 @@ export function Header() {
   }
   return <>
     <header className="site-header"><div className="container header-inner">
-      <Link href="/" className="brand" aria-label="ODYSSEY 홈">
+      <Link href="/" className="brand" aria-label="ODYSSEY 홈" onNavigate={() => selectMenuPage('/')}>
         <Image className="brand-light" src="/brand/odyssey.png" alt="ODYSSEY" width={148} height={37} priority />
         <Image className="brand-dark" src="/brand/odyssey-white.png" alt="ODYSSEY" width={148} height={37} loading="eager" />
       </Link>

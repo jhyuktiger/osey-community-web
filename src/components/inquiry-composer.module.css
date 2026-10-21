@@ -53,8 +53,7 @@
 .sendGuidance { font-size: .8125rem; color: var(--muted); line-height: 1.85; margin: -4px 0 4px; overflow-wrap: anywhere; }
 .guidance { font-size: .8125rem; color: var(--muted); line-height: 1.85; margin: 16px 0 0; overflow-wrap: anywhere; }
 .composer :global(.inquiry-copy-status) { font-size: .8125rem; }
-.recipient { font-size: .875rem; line-height: 1.8; margin: 0 0 20px; overflow-wrap: anywhere; }
-.recipient [data-inquiry-recipient] { user-select: text; color: var(--ink); overflow-wrap: anywhere; }
+.composer .fields :is(input, textarea)[data-inquiry-input] { margin-bottom: 6px; }
 .guidance a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) {
   .composer { grid-template-areas: "intro" "card" "preparation"; grid-template-rows: auto; }
