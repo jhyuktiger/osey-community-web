@@ -14,6 +14,20 @@ if (!liveSmoke) assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).host
 else assert.ok(['127.0.0.1', 'localhost', 'osey.app'].includes(new URL(base).hostname), 'Live smoke is restricted to the approved site or a local preview');
 const routeFor = locale => locale === 'ko' ? '/' : `/${locale}`;
 const oldBasis = { ko: '최근 5분 활동 기준', en: 'Active in the last 5 min', 'zh-CN': '最近5分钟内活跃', ja: '過去5分間のアクティビティ', es: 'Actividad de los últimos 5 min', id: 'Aktif dalam 5 menit terakhir' };
+const togetherPresence = { ko: '지금 다른 방문자도 둘러보고 있어요', en: 'Others are browsing this site too', 'zh-CN': '其他访客也在浏览这个网站', ja: 'ほかの方もこのサイトを閲覧中', es: 'Más personas están viendo el sitio', id: 'Pengunjung lain juga menjelajah' };
+function expectedPresence(locale, active) {
+  if (active < 2) return null;
+  if (active < 10) return togetherPresence[locale];
+  const shown = new Intl.NumberFormat(locale).format(active < 100 ? 10 : active);
+  return {
+    ko: `${shown}명${active < 100 ? ' 이상' : ''} 둘러보는 중`,
+    en: `${shown}${active < 100 ? '+' : ''} browsing now`,
+    es: `${shown}${active < 100 ? '+' : ''} personas explorando`,
+    ja: `${shown}人${active < 100 ? '以上' : ''}が閲覧中`,
+    'zh-CN': `${shown}人${active < 100 ? '以上' : ''}正在浏览`,
+    id: `${shown}${active < 100 ? '+' : ''} sedang menjelajah`,
+  }[locale];
+}
 const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
 const baseline = process.env.TEST_BASELINE_REPORT ? JSON.parse(await fs.readFile(process.env.TEST_BASELINE_REPORT, 'utf8')).measurements : [];
 const results = [], errors = [], measurements = [];
@@ -25,7 +39,7 @@ async function check(name, run) {
   try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
   catch (error) { results.push({ name, status: 'FAIL', message: error.stack }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
 }
-async function fixture(width, { active = 10, theme = 'light', motion = 'reduce', delayed = false } = {}) {
+async function fixture(width, { active = 2, theme = 'light', motion = 'reduce', delayed = false } = {}) {
   let release;
   const gate = delayed ? new Promise(resolve => { release = resolve; }) : Promise.resolve();
   const state = { active, status: 200 };
@@ -93,7 +107,7 @@ async function runLiveSmoke() {
     if (new URL(response.url()).origin === new URL(base).origin && response.status() >= 400) errors.push({ url: response.url(), status: response.status() });
   });
   try {
-    for (const locale of ['ko', 'en', 'es', 'ja', 'zh-CN']) {
+    for (const locale of ['ko', 'en', 'es', 'ja', 'zh-CN', 'id']) {
       const responsePromise = page.waitForResponse(response => new URL(response.url()).pathname === '/api/presence');
       await go(page, locale);
       const response = await responsePromise;
@@ -104,7 +118,8 @@ async function runLiveSmoke() {
       assert.ok(Number.isSafeInteger(actual.active) && actual.active >= 0, 'Live counts come from the real endpoint');
       assert.equal(response.request().method(), 'POST');
       assert.equal(response.request().postData(), null, 'No visitor identifiers or synthetic counts are submitted');
-      await page.locator('[data-presence-status]').waitFor();
+      const expected = expectedPresence(locale, actual.active);
+      await page.locator('[data-presence-status]').waitFor({ state: expected === null ? 'hidden' : 'visible' });
       for (const width of locale === 'ko' ? [1440, 390] : ['en', 'es'].includes(locale) ? [900] : [390]) {
         await check(`live ${locale} ${width}: real presence and approved layout`, async () => {
           await page.setViewportSize({ width, height: width > 760 ? 1000 : 1120 });
@@ -116,21 +131,18 @@ async function runLiveSmoke() {
           assert.equal(await page.locator('.hero-copy [data-presence-slot]').count(), 0);
           assert.equal(measured.actionMargin, `${width <= 760 ? 26 : 35}px`);
           const status = await page.locator('[data-presence-status]').boundingBox();
-          assert.ok(status.y + status.height <= measured.boxes.card.y + .5);
-          assert.ok(Math.abs(status.x + status.width - measured.boxes.card.right) <= 1);
-          const copy = measured.boxes.copy;
-          assert.ok(Math.min(status.x + status.width, copy.right) - Math.max(status.x, copy.x) <= .5 || Math.min(status.y + status.height, copy.bottom) - Math.max(status.y, copy.y) <= .5);
-          const shown = actual.active < 100 ? 10 : actual.active;
-          const online = { ko: '온라인', en: 'Online', es: 'En línea', ja: 'オンライン', 'zh-CN': '在线' };
-          const expected = actual.active < 10 ? online[locale] : {
-            ko: `${shown}명${actual.active < 100 ? ' 이상' : ''} 둘러보는 중`,
-            en: `${shown}${actual.active < 100 ? '+' : ''} browsing now`,
-            es: `${shown}${actual.active < 100 ? '+' : ''} personas explorando`,
-            ja: `${shown}人${actual.active < 100 ? '以上' : ''}が閲覧中`,
-            'zh-CN': `${shown}人${actual.active < 100 ? '以上' : ''}正在浏览`,
-          }[locale];
-          assert.equal((await page.locator('[data-presence-status]').innerText()).trim(), expected);
-          assert.ok(!(await page.locator('[data-presence-status]').innerText()).includes(oldBasis[locale]));
+          if (expected === null) {
+            assert.equal(status, null, 'A single visitor must not imply other visitors');
+            assert.equal(await page.locator('[data-presence-dot]').count(), 0);
+          } else {
+            assert.ok(status.y + status.height <= measured.boxes.card.y + .5);
+            assert.ok(Math.abs(status.x + status.width - measured.boxes.card.right) <= 1);
+            const copy = measured.boxes.copy;
+            assert.ok(Math.min(status.x + status.width, copy.right) - Math.max(status.x, copy.x) <= .5 || Math.min(status.y + status.height, copy.bottom) - Math.max(status.y, copy.y) <= .5);
+            assert.ok(status.height <= 24);
+            assert.equal((await page.locator('[data-presence-status]').innerText()).trim(), expected);
+            assert.ok(!(await page.locator('[data-presence-status]').innerText()).includes(oldBasis[locale]));
+          }
           await preservePortrait(context, page);
           await page.screenshot({ path: path.join(output, `${locale}-${width}-live-home.png`) });
           if (locale === 'ko' && width === 390) {
@@ -152,7 +164,7 @@ async function runLiveSmoke() {
 try {
   if (liveSmoke) await runLiveSmoke();
   else {
-  for (const locale of locales) for (const width of (process.env.TEST_WIDTHS ? widths : [...new Set([...widths, ...(locale === 'ko' ? [320, 760, 761] : ['en', 'es'].includes(locale) ? [320, 761, 900] : [])])])) {
+  for (const locale of locales) for (const width of (process.env.TEST_WIDTHS ? widths : [...new Set([...widths, 320, ...(locale === 'ko' ? [760, 761] : ['en', 'es'].includes(locale) ? [761, 900] : [])])])) {
     await check(`${locale} ${width}: presence belongs to Academy and restores CTA spacing`, async () => {
       const { context, page, requests } = await fixture(width);
       try {
@@ -190,6 +202,7 @@ try {
         if (width > 760) assert.ok(status.x >= card.x, 'PC presence remains in the Academy column');
         else assert.ok(status.y >= measured.boxes.search.bottom, 'Mobile presence is below search near Academy');
         assert.ok(!(await page.locator('[data-presence-status]').innerText()).includes(oldBasis[locale]), 'The basis sentence is not visible in the status');
+        assert.equal((await page.locator('[data-presence-status]').innerText()).trim(), togetherPresence[locale], 'The low-count message explains that other visitors are browsing this site');
         assert.ok(status.height <= 24, 'The concise online label stays on a single quiet line');
         await preservePortrait(context, page);
         await preserveState(page);
@@ -206,7 +219,7 @@ try {
     });
   }
   for (const locale of locales.filter(value => ['ko', 'ja', 'zh-CN'].includes(value))) for (const width of [390, 1440]) {
-    await check(`${locale} ${width}: loading and failure do not move CTA or Academy`, async () => {
+    await check(`${locale} ${width}: loading, low counts and failure do not move CTA or Academy`, async () => {
       const { context, page, state, release } = await fixture(width, { delayed: true });
       try {
         await page.clock.install();
@@ -216,6 +229,16 @@ try {
         assert.equal(await page.locator('[data-presence-status]').count(), 0);
         release(); await page.locator('[data-presence-status]').waitFor();
         stable(before, await geometry(page), ['actions', 'start', 'about', 'search', 'card', 'image'], 'Loading response');
+        state.active = 1;
+        await page.clock.fastForward(180001); await page.mouse.click(5, 5);
+        await page.waitForFunction(() => !document.querySelector('[data-presence-status]'));
+        assert.equal(await page.locator('[data-presence-dot]').count(), 0);
+        stable(before, await geometry(page), ['actions', 'search', 'card', 'image'], 'One confirmed browser');
+        state.active = 2;
+        await page.clock.fastForward(180001); await page.mouse.click(5, 5);
+        await page.locator('[data-presence-status]').waitFor();
+        assert.equal((await page.locator('[data-presence-status]').innerText()).trim(), togetherPresence[locale]);
+        stable(before, await geometry(page), ['actions', 'search', 'card', 'image'], 'Other visitor returns');
         state.status = 503;
         await page.clock.fastForward(180001);
         await page.mouse.click(5, 5);
@@ -225,16 +248,24 @@ try {
     });
   }
   if (locales.includes('ko')) {
-    for (const width of [390, 1440]) for (const active of [0, 9, 10, 99, 100]) {
+    const bandGeometry = new Map();
+    for (const width of [390, 1440]) for (const active of [0, 1, 2, 9, 10, 99, 100]) {
       await check(`ko ${width}: actual count band ${active}`, async () => {
         const { context, page } = await fixture(width, { active });
         try {
           await go(page, 'ko');
-          const status = page.locator('[data-presence-status]'); await status.waitFor();
-          const text = (await status.innerText()).trim();
-          if (active < 10) assert.equal(text, '온라인');
-          else if (active < 100) assert.equal(text, '10명 이상 둘러보는 중');
-          else { assert.ok(text.includes(String(active))); assert.match(text, /둘러보는 중/); }
+          const status = page.locator('[data-presence-status]');
+          const expected = expectedPresence('ko', active);
+          if (expected === null) {
+            assert.equal(await status.count(), 0, 'Zero or one confirmed browser cannot imply other visitors');
+            assert.equal(await page.locator('[data-presence-dot]').count(), 0, 'A hidden message also hides its dot');
+          } else {
+            await status.waitFor();
+            assert.equal((await status.innerText()).trim(), expected);
+          }
+          const measured = await geometry(page);
+          if (bandGeometry.has(width)) stable(bandGeometry.get(width), measured, ['actions', 'search', 'card', 'image'], 'All actual-count bands retain the same layout');
+          else bandGeometry.set(width, measured);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
         } finally { await close(context, page); }
       });

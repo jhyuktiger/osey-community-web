@@ -8,12 +8,13 @@ const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3003').replace(/\/$
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/presence-ux-refinements');
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
 const widths = (process.env.TEST_WIDTHS || '390,1440').split(',').map(Number);
+assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Run synthetic presence transport only on a local preview');
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, source) => locale === 'ko' ? source : dictionaries[locale]?.[source] || source;
 const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
 const guideCatalog = JSON.parse(await fs.readFile('src/data/guides.json', 'utf8'));
-const neutralPresence = { ko: '온라인', en: 'Online', 'zh-CN': '在线', ja: 'オンライン', es: 'En línea', id: 'Online' };
+const togetherPresence = { ko: '지금 다른 방문자도 둘러보고 있어요', en: 'Others are browsing this site too', 'zh-CN': '其他访客也在浏览这个网站', ja: 'ほかの方もこのサイトを閲覧中', es: 'Más personas están viendo el sitio', id: 'Pengunjung lain juga menjelajah' };
 const groupedPresence = { ko: '10명 이상 둘러보는 중', en: '10+ browsing now', 'zh-CN': '10人以上正在浏览', ja: '10人以上が閲覧中', es: '10+ personas explorando', id: '10+ sedang menjelajah' };
 const results = [], errors = [], measurements = [];
 await fs.mkdir(output, { recursive: true });
@@ -225,20 +226,25 @@ try {
         await noOverflow(page);
       } finally { await close(context, page); }
     });
-    await check(`${locale} ${width}: real presence transport gates neutral and numerical states`, async () => {
-      for (const active of [0, 9, 10, 99, 100]) {
+    await check(`${locale} ${width}: real presence transport gates hidden, other-visitor and numerical states`, async () => {
+      for (const active of [0, 1, 2, 9, 10, 99, 100]) {
         const { context, page, presenceRequests } = await fixture(width, { presence: active });
         try {
           await go(page, locale, '/');
           const status = page.locator('[data-presence-status]');
-          await status.waitFor();
-          assert.equal(await status.getAttribute('data-state'), 'online');
-          const text = await status.evaluate(element => element.children[1].firstChild.textContent.trim());
-          if (active < 10) assert.equal(text, neutralPresence[locale], 'Low traffic uses neutral online copy without an invented count');
-          else if (active < 100) assert.equal(text, groupedPresence[locale], 'The10+ lower bound requires at least10 active browsers');
-          else assert.ok(text.includes('100'), 'Threshold state shows the actual API count');
+          if (active < 2) {
+            assert.equal(await status.count(), 0, 'Zero or one confirmed browser cannot imply another visitor');
+            assert.equal(await page.locator('[data-presence-dot]').count(), 0, 'No disconnected online dot is shown without other visitors');
+          } else {
+            await status.waitFor();
+            assert.equal(await status.getAttribute('data-state'), 'online');
+            const text = await status.evaluate(element => element.children[1].firstChild.textContent.trim());
+            if (active < 10) assert.equal(text, togetherPresence[locale], 'Low traffic explains that other visitors are also browsing this site');
+            else if (active < 100) assert.equal(text, groupedPresence[locale], 'The10+ lower bound requires at least10 active browsers');
+            else assert.ok(text.includes('100'), 'Threshold state shows the actual API count');
+            assert.equal(await page.locator('[data-presence-dot]').evaluate(element => getComputedStyle(element, '::after').animationName), 'none', 'Reduced-motion suppresses pulse');
+          }
           assert.deepEqual(presenceRequests, [{ method: 'POST', body: null, path: '/api/presence' }], 'Anonymous presence sends no page, search, contact or authored content');
-          assert.equal(await page.locator('[data-presence-dot]').evaluate(element => getComputedStyle(element, '::after').animationName), 'none', 'Reduced-motion suppresses pulse');
           await noOverflow(page);
         } finally { await close(context, page); }
       }

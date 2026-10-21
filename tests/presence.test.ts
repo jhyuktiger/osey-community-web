@@ -52,18 +52,21 @@ test('API accepts only bodyless same-origin POST and rejects tracking parameters
   assert.equal(readPresenceCookie('osey_presence=12345678-1234-4234-8234-123456789abc; osey_presence=12345678-1234-4234-8234-123456789abc'), undefined);
 });
 
-test('only validated live responses display presence, with truthful10+ and actual100+ labels in all editions', () => {
+test('presence explains other visitors only from2, with truthful10+ and actual100+ labels in all editions', () => {
   for (const invalid of [null, {}, { available: false, active: 100, windowSeconds: 300 }, { available: true, active: -1, windowSeconds: 300 }, { available: true, active: 1.5, windowSeconds: 300 }, { available: true, active: '100', windowSeconds: 300 }, { available: true, active: 100, windowSeconds: 1 }]) assert.equal(parsePresenceResponse(invalid), null);
   assert.equal(parsePresenceResponse({ available: true, active: 100, windowSeconds: 300 }), 100);
   for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'] as const) {
-    assert.equal(presenceMessage(locale, 0), presenceMessage(locale, 9));
-    assert.doesNotMatch(presenceMessage(locale, 9), /10|많은|many|muchas/i);
-    assert.match(presenceMessage(locale, 10), /10/);
+    assert.equal(presenceMessage(locale, 0), null);
+    assert.equal(presenceMessage(locale, 1), null);
+    assert.equal(presenceMessage(locale, 2), presenceMessage(locale, 9));
+    assert.ok(presenceMessage(locale, 2));
+    assert.doesNotMatch(presenceMessage(locale, 9)!, /10|많은|many|muchas|온라인|^Online$|^En línea$/i);
+    assert.match(presenceMessage(locale, 10)!, /10/);
     assert.equal(presenceMessage(locale, 10), presenceMessage(locale, 99));
-    assert.doesNotMatch(presenceMessage(locale, 99), /99/);
-    assert.match(presenceMessage(locale, 100), /100/);
+    assert.doesNotMatch(presenceMessage(locale, 99)!, /99/);
+    assert.match(presenceMessage(locale, 100)!, /100/);
   }
-  assert.equal(presenceMessage('ko', 9), '온라인');
+  assert.equal(presenceMessage('ko', 9), '지금 다른 방문자도 둘러보고 있어요');
   assert.equal(presenceMessage('ko', 10), '10명 이상 둘러보는 중');
   assert.equal(presenceMessage('ko', 100), '100명 둘러보는 중');
 });

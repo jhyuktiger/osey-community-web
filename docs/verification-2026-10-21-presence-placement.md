@@ -43,3 +43,13 @@ TEST_LIVE_SMOKE=1 TEST_BROWSER_ENGINE=webkit TEST_BASE_URL=https://osey.app TEST
 최종 로컬 기록은 `test-results/presence-placement-final-chromium/report.json`과 `test-results/presence-placement-final-webkit/report.json`이다. 해당 화면의 10명 표시는 분기 검사용 로컬 응답이다. 공개 검증 명령은 실제 응답만 사용하며 결과·사용자용 화면을 `test-results/presence-placement-live-{chromium,webkit}/`에 저장한다.
 
 브라우저 검사는 Chrome·WebKit 엔진의 PC/모바일 크기 검사이며 실제 iPhone Safari·VoiceOver 수동 검사와 구분한다. 스크린샷과 원시 JSON은 무시된 `test-results/` 아래에 보관한다.
+
+## 후속 문구 정정
+
+사용자 피드백: “온라인”만으로는 무엇의 상태인지, 왜 표시되는지 알 수 없다. 사이트를 함께 둘러보는 방문자가 있다는 목적이 바로 드러나도록 2–9명 문구를 “지금 다른 방문자도 둘러보고 있어요”로 교체했다. 6개 언어에 같은 의미로 적용한다.
+
+자신의 접속도 집계에 포함되므로, 검증된 응답이 0–1이면 문구와 초록 점을 모두 숨긴다. 기존 22px 예약 공간과 PC·모바일 위치, 사진, CTA·검색 간격, 10명·100명 기준, API·무료 호스팅 설정은 유지한다. 단위 검사에서 이전 “온라인” 응답으로 실패함을 확인한 뒤 새 문구와 숨김 처리를 구현했다.
+
+후속 로컬 화면과 검사 결과는 `test-results/presence-copy-{chromium,webkit}/`, 실제 공개 응답과 화면은 `test-results/presence-copy-live-{chromium,webkit}/`에 구분해 저장한다. 공개 검사에 테스트 인원이나 가짜 응답을 보내지 않는다.
+
+후속 릴리스 검사 209/209·타입·번역·정적 공개 파일 1565개 통과. Chrome 49/49, WebKit 49/49 통과, 두 엔진 모두 오류 0건. 6개 언어의 320px 화면에서 새 문구가 한 줄에 들어가며, 응답 대기→2명→1명 숨김→2명 표시→503 숨김에도 기존 배치가 움직이지 않는 것을 확인했다. 독립 소스 리뷰와 diff 검사도 통과했다.

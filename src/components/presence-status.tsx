@@ -11,6 +11,7 @@ export function PresenceTracker() {
 }
 export function PresenceStatus({ locale = 'ko' }: { locale?: SiteLocale }) {
   const active = useSyncExternalStore(subscribePresence, presenceSnapshot, presenceServerSnapshot);
+  const message = active === null ? null : presenceMessage(locale, active);
   const slot = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -20,9 +21,9 @@ export function PresenceStatus({ locale = 'ko' }: { locale?: SiteLocale }) {
     return () => observer.disconnect();
   }, []);
   return <div ref={slot} className={styles.slot} data-presence-slot>
-    {active !== null && <div className={styles.status} role="status" data-presence-status data-state="online" data-animate={visible}>
+    {message !== null && <div className={styles.status} role="status" data-presence-status data-state="online" data-animate={visible}>
       <span className={styles.dot} data-presence-dot aria-hidden="true" />
-      <span>{presenceMessage(locale, active)}</span>
+      <span>{message}</span>
     </div>}
   </div>;
 }
