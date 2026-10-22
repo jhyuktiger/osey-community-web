@@ -1,8 +1,8 @@
 // Bookmark interaction inspired by Lucian UX/UI 012 (MIT): https://lucianlabs.dev/uxui-prompt/#012
 'use client';
 
-import { Bookmark } from 'lucide-react';
 import { guides } from '@/data/content';
+import { LucianIcon } from '@/i18n/lucian-icon';
 import { useGuideBookmarks } from './use-guide-bookmarks';
 import styles from './guide-bookmark.module.css';
 
@@ -27,7 +27,7 @@ export function GuideBookmark({ id, compact = false, onToggle }: Props) {
         toggleSaved(id);
       }}
     >
-      <Bookmark size={17} className={styles.icon} aria-hidden="true" />
+      <LucianIcon name="bookmark" size={17} state={saved ? 'on' : 'off'} />
       <span>{saved ? '저장됨' : '나중에 읽기'}</span>
     </button>
     {!compact && !storageAvailable && <span className={styles.note} role="status">저장소를 사용할 수 없어 이 탭에서만 유지됩니다.</span>}

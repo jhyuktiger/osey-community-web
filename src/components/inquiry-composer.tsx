@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useRef, useState, type ClipboardEvent, type MouseEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, Clipboard, ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
+import { LucianIcon } from '@/i18n/lucian-icon';
 import { createInquiryMailto } from '@/lib/inquiry-email';
 import { externalHistoryData } from '@/lib/history-state';
 import { composeInquiryBody, inquiryContextFromSearch, type InquiryContext } from '@/lib/inquiry-context';
@@ -187,7 +188,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
         <div className={styles.actions}>
           <a className="button" href={mailto} aria-describedby="inquiry-send-guidance" aria-disabled={!ready || exceedsLimit || undefined} tabIndex={ready ? undefined : -1} onClick={openEmail}>작성한 내용으로 이메일 열기</a>
           <p className={styles.sendGuidance} id="inquiry-send-guidance">이메일 앱에서 확인 후 직접 전송하세요. 자동 발송되지 않습니다.</p>
-          <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => { if (validateDraft()) void copy(`제목: ${subject}\n\n${messageBody}`); }}><span className="copy-feedback-icon">{copyStatus === 'success' ? <Check size={18} aria-hidden="true" /> : <Clipboard size={18} aria-hidden="true" />}</span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>
+          <button className="button secondary copy-feedback-button" type="button" data-copy-status={copyStatus} disabled={!ready || copyPending} aria-busy={copyPending} onClick={() => { if (validateDraft()) void copy(`제목: ${subject}\n\n${messageBody}`); }}><span className="copy-feedback-icon"><LucianIcon name="copy" state={copyStatus === 'success' ? 'copied' : 'idle'} size={18} /></span>{copyPending ? '복사 중…' : copyStatus === 'success' ? '문의 문구 복사 완료' : '문의 문구 복사'}</button>
         </div>
       </fieldset>
       <p className="inquiry-copy-status" role="status" aria-live="polite" aria-atomic="true">{copyMessage}</p>

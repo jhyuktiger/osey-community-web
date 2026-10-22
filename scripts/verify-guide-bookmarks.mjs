@@ -216,8 +216,16 @@ try {
       assert.ok(box.width >= 44 && box.height >= 44);
       await bookmark(page).click();
       await pressed(page, true);
-      const motion = await bookmark(page).evaluate(button => [button, button.querySelector('svg')].map(node => ({ duration: getComputedStyle(node).transitionDuration, animation: getComputedStyle(node).animationName })));
-      assert.ok(motion.every(value => value.duration.split(',').every(duration => parseFloat(duration) === 0) && value.animation === 'none'), 'reduced motion must change state immediately');
+      const motion = await bookmark(page).evaluate(button => {
+        const icon = button.querySelector('[data-lucian-icon="bookmark"]');
+        const glyph = icon?.querySelector('lucian-bookmark');
+        const svg = glyph?.shadowRoot?.querySelector('svg') ?? icon?.querySelector('svg') ?? button.querySelector('svg');
+        const nodes = [button, icon, svg, ...Array.from(glyph?.shadowRoot?.querySelectorAll('[data-part]') ?? [])].filter(Boolean);
+        return { hasGlyph: !!svg, styles: nodes.map(node => ({ duration: getComputedStyle(node).transitionDuration, animation: getComputedStyle(node).animationName })), running: nodes.flatMap(node => node.getAnimations()).filter(animation => animation.playState === 'running').length };
+      });
+      assert.ok(motion.hasGlyph, 'The saved state retains a visible icon or fallback');
+      assert.ok(motion.styles.every(value => value.duration.split(',').every(duration => parseFloat(duration) === 0) && value.animation === 'none'), 'reduced motion must change state immediately');
+      assert.equal(motion.running, 0, 'Reduced motion also disables SVG state animations inside Shadow DOM');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
       await page.screenshot({ path: path.join(output, 'detail-saved-mobile.png'), fullPage: true, animations: 'disabled' });
       const light = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();

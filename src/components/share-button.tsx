@@ -1,6 +1,7 @@
 'use client';
 
-import { Check, Copy, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
+import { LucianIcon } from '@/i18n/lucian-icon';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createCopyFeedback } from '@/lib/copy-feedback';
@@ -91,10 +92,10 @@ export function ShareButton() {
 
   return <div className="share-control">
     <button type="button" className="button secondary small copy-feedback-button" data-copy-status={canShare ? 'idle' : clipboard.status} disabled={pending} aria-busy={pending} onClick={canShare ? share : copy}>
-      <span className="copy-feedback-icon">{!canShare && copied ? <Check size={16} aria-hidden="true" /> : canShare ? <Share2 size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}</span>
+      <span className="copy-feedback-icon">{canShare ? <Share2 size={16} aria-hidden="true" /> : <LucianIcon name="copy" state={copied ? 'copied' : 'idle'} size={16} />}</span>
       {canShare ? native.pending ? '공유 중…' : '공유하기' : copyLabel}
     </button>
-    {canShare && failedShare && <button type="button" className="button secondary small copy-feedback-button" data-copy-status={clipboard.status} disabled={pending} aria-busy={clipboard.pending} onClick={copy}><span className="copy-feedback-icon">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}</span>{copyLabel}</button>}
+    {canShare && failedShare && <button type="button" className="button secondary small copy-feedback-button" data-copy-status={clipboard.status} disabled={pending} aria-busy={clipboard.pending} onClick={copy}><span className="copy-feedback-icon"><LucianIcon name="copy" state={copied ? 'copied' : 'idle'} size={16} /></span>{copyLabel}</button>}
     <span role="status" aria-live="polite" aria-atomic="true">{message}</span>
     {clipboard.status === 'error' && <input aria-label="복사할 페이지 주소" readOnly value={clipboard.value} onFocus={event => event.currentTarget.select()} />}
   </div>;

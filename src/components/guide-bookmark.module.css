@@ -44,17 +44,6 @@
   border-color: var(--blue);
 }
 
-.icon {
-  fill: transparent;
-  transform: translateY(0);
-  transition: fill 180ms var(--ease), transform 180ms var(--ease);
-}
-
-.button[aria-pressed='true'] .icon {
-  fill: currentColor;
-  transform: translateY(-1px);
-}
-
 .compact {
   border-color: transparent;
   justify-content: flex-start;
@@ -68,8 +57,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button,
-  .icon {
+  .button {
     transition: none !important;
     transition-duration: 0s !important;
   }

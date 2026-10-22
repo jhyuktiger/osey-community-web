@@ -6,6 +6,27 @@
 }
 
 .themeMenu { display: none; }
+
+.themeIcon {
+  transition: transform 150ms var(--ease);
+}
+
+.themeHeader:active .themeIcon,
+.themeMenu:active .themeIcon {
+  transform: scale(.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .themeIcon {
+    transition: none;
+  }
+
+  .themeHeader:active .themeIcon,
+  .themeMenu:active .themeIcon {
+    transform: none;
+  }
+}
+
 @media (max-width: 760px) {
   .themeHeader.themeHeader { display: none; }
   .themeMenu {

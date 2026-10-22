@@ -1,0 +1,26 @@
+.lucian-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lucian-icon-size, 24px);
+  height: var(--lucian-icon-size, 24px);
+  flex: none;
+  line-height: 0;
+  vertical-align: middle;
+  color: inherit;
+}
+
+.lucian-icon .lucian-icon__glyph,
+.lucian-icon__native {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: none;
+  color: inherit;
+  --li-accent: var(--blue);
+}
+
+.lucian-icon[data-icon-ready='true'] > .lucian-icon__fallback,
+.lucian-icon[data-icon-ready='false'] > .lucian-icon__native {
+  display: none;
+}

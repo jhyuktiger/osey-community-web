@@ -1,0 +1,49 @@
+{
+  "repository": "https://github.com/Seokwoooo/lucian-icons",
+  "commit": "db039f677ea56905f3cbc320aec7fca5774e79a9",
+  "version": "2.0.13",
+  "license": "MIT",
+  "modifications": "None; upstream files copied verbatim. Only the six approved icons and their shared runtime are vendored.",
+  "files": [
+    {
+      "path": "sun.js",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/skills/lucian-icons/code/sun.js",
+      "sha256": "5ee8d2679c59104572601ac41f7425cac4b641214428495c7dd8106f82996558"
+    },
+    {
+      "path": "moon.js",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/skills/lucian-icons/code/moon.js",
+      "sha256": "c6188203d4a1d497b5d816635a71441419c4ec3cd7b4644d54bdce8dd9cb96bd"
+    },
+    {
+      "path": "bookmark.js",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/skills/lucian-icons/code/bookmark.js",
+      "sha256": "2662e53424baf6c4f64d26ea927c6aa948b506fda95a1fd852326a27c44285ff"
+    },
+    {
+      "path": "copy.js",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/skills/lucian-icons/code/copy.js",
+      "sha256": "2100c2c0dcc3605d23170deb715b34d94a52ccc21ab09facc2e48038e099f86a"
+    },
+    {
+      "path": "menu.js",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/skills/lucian-icons/code/menu.js",
+      "sha256": "b5393cd96ac198644b9c2f717f4f933d6ae399de77ca0148daecd6109a5f8700"
+    },
+    {
+      "path": "book.js",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/skills/lucian-icons/code/book.js",
+      "sha256": "9cc29b3288dabea6ce832434924841c839a5e6631aa718b7f934ee5d23a24dda"
+    },
+    {
+      "path": "runtime.js",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/skills/lucian-icons/code/runtime.js",
+      "sha256": "282c709092ed2028539c9a66e976312fae967feffa6ffdc81dc87d28edc58783"
+    },
+    {
+      "path": "LICENSE",
+      "source": "https://raw.githubusercontent.com/Seokwoooo/lucian-icons/db039f677ea56905f3cbc320aec7fca5774e79a9/LICENSE",
+      "sha256": "94aaa3b17e47fd4b8d97477dde31a1d9278c90e9fca59bc1ee98ffe1e884ebef"
+    }
+  ]
+}

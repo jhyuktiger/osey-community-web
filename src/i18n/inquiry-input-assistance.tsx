@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Clipboard } from 'lucide-react';
+import { LucianIcon } from './lucian-icon';
 import type { SiteLocale } from './locales';
 import { INQUIRY_INPUT_LIMITS, type InquiryInputField } from '../lib/inquiry-input-limits';
 import { useCopyFeedback } from '../components/use-copy-feedback';
@@ -34,7 +34,7 @@ export function InquiryRecipient({ locale, email, ready }: { locale: SiteLocale;
     <div className={styles.addressRow}>
       <p className={styles.addressText}><span className={styles.recipientLabel}>{text.recipient}</span><span className={styles.address} data-inquiry-recipient>{email}</span></p>
       <button type="button" className={styles.copyAddress} data-recipient-copy data-copy-status={status} disabled={!ready || pending} aria-busy={pending} aria-label={text.copy} title={text.copy} aria-describedby="inquiry-recipient-copy-feedback" onClick={() => { void copy(email); }}>
-        {status === 'success' ? <Check size={17} aria-hidden="true" /> : <Clipboard size={17} aria-hidden="true" />}
+        <LucianIcon name="copy" state={status === 'success' ? 'copied' : 'idle'} size={17} />
       </button>
     </div>
     <p className={styles.channel}>{text.channel}</p>
