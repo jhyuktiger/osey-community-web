@@ -220,7 +220,9 @@ async function lists(page, locale) {
   for (const video of catalog) {
     const row = page.locator(`[data-published-videos] [data-video-key="${video.key}"]`), link = row.locator('a');
     assert.equal(await row.locator('h3').innerText(), translated(locale, video.title));
-    assert.equal(await link.getAttribute('href'), routeFor(locale, playerHref(video)), 'Published video entries open an actual player anchor');
+    const href = new URL(await link.getAttribute('href'), base);
+    assert.equal(href.pathname + href.hash, routeFor(locale, playerHref(video)), 'Published video entries open an actual player anchor');
+    assert.equal(href.searchParams.get('from'), routeFor(locale, '/academy'), 'Academy video entries retain their list origin');
   }
   assert.deepEqual(await page.locator('.lesson-list article').evaluateAll(elements => elements.map(e => e.dataset.lessonId)), ['01', '02', '03', '04', '05', '06', '07', '08']);
   assert.equal(await page.locator('.academy-reading-track').getAttribute('aria-valuemax'), '8');
@@ -230,13 +232,13 @@ async function lists(page, locale) {
   const supplement = page.locator('[data-published-videos] [data-video-key="06-1"] a');
   const href = new URL(await supplement.getAttribute('href'), base); assert.ok(href.searchParams.get('from')?.includes('5-1')); assert.equal(href.hash, '#video-05-1');
   await supplement.focus(); await pressKey(page, 'Enter'); await anchored(page, '#video-05-1');
-  for (const link of await page.locator('.academy-video-navigation a').all()) assert.equal(new URL(await link.getAttribute('href'), base).searchParams.get('from'), href.searchParams.get('from'), 'Episode controls preserve Academy return context');
+  for (const link of await page.locator('.academy-video-navigation a').all()) assert.equal(new URL(await link.getAttribute('href'), page.url()).searchParams.get('from'), href.searchParams.get('from'), 'Episode and native summary controls preserve Academy return context');
   await stored(page);
   await go(page, locale, '/academy/05?learning=nodes#video-02'); await anchored(page, '#video-02');
   for (const link of await page.locator('.academy-video-navigation a').all()) {
     // Neighboring episodes outside the current path are allowed to end that
     // topic context; the current guide still retains its safe original context.
-    const url = new URL(await link.getAttribute('href'), base); assert.ok(!url.searchParams.has('learning') || url.searchParams.get('learning') === 'nodes');
+    const url = new URL(await link.getAttribute('href'), page.url()); assert.ok(!url.searchParams.has('learning') || url.searchParams.get('learning') === 'nodes');
   }
   assert.equal(new URL(page.url()).searchParams.get('learning'), 'nodes');
   await stored(page);

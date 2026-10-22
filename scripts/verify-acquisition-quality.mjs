@@ -132,7 +132,11 @@ async function identityAndPhoto(page, locale, route) {
   await go(page, locale, route);
   const section = page.locator('[data-published-videos]'), rows = section.locator('li[data-video-key]');
   assert.deepEqual(await rows.evaluateAll(es => es.map(e => [e.dataset.videoKey, e.dataset.videoGuideId])), videoFacts.map(v => [v[0], v[1]]));
-  for (const [key, guide, episode] of videoFacts) assert.equal(await section.locator(`[data-video-key="${key}"] a`).getAttribute('href'), routeFor(locale, `/academy/${guide}#video-${episode}`));
+  for (const [key, guide, episode] of videoFacts) {
+    const href = new URL(await section.locator(`[data-video-key="${key}"] a`).getAttribute('href'), base);
+    assert.equal(href.pathname + href.hash, routeFor(locale, `/academy/${guide}#video-${episode}`));
+    assert.equal(href.searchParams.get('from'), route === '/academy' ? routeFor(locale, '/academy') : null);
+  }
   if (route === '/') {
     assert.equal(await section.locator(`a[href="${channelUrl}"]`).count(), 0, 'Home retains its existing published-list hierarchy');
     assert.equal(await section.locator('[data-latest-published]').count(), 0, 'Academy latest metadata is not added to home');

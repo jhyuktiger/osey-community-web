@@ -3,6 +3,7 @@ import { getPublishedVideos } from './academy-videos.ts';
 import { getLearningTopicForContent } from '../i18n/topic-learning.ts';
 
 const lessonIds = new Set(lessons.map(lesson => lesson.id));
+const publishedVideoLessons = new Map(getPublishedVideos(lessons).map(video => [video.key, video.lessonId]));
 const categories = new Set(lessons.map(lesson => lesson.category));
 export const ACADEMY_LIST_POSITION_KEY = 'odyssey-osey-academy-list-position-v1';
 
@@ -42,18 +43,19 @@ export function academyResultHref(id: string, returnTo: string | null, intent: A
   return `/academy/${id}${query ? `?${query}` : ''}${fragment}`;
 }
 
-export type AcademyListPosition = { id: string; target: string; scrollY: number; offset: number };
+export type AcademyListPosition = { id: string; videoKey?: string; target: string; scrollY: number; offset: number };
 
 export function parseAcademyListPosition(raw: string | null): AcademyListPosition | null {
   if (!raw || raw.length > 4096) return null;
   try {
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== 'object') return null;
-    const { id, target, scrollY, offset } = value as Record<string, unknown>;
+    const { id, videoKey, target, scrollY, offset } = value as Record<string, unknown>;
     if (typeof id !== 'string' || !lessonIds.has(id) || !isAcademyRoute(target) ||
+      (videoKey !== undefined && (typeof videoKey !== 'string' || publishedVideoLessons.get(videoKey) !== id)) ||
       typeof scrollY !== 'number' || !Number.isFinite(scrollY) || scrollY < 0 || scrollY > 100000 ||
       typeof offset !== 'number' || !Number.isFinite(offset) || Math.abs(offset) > 10000) return null;
-    return { id, target: getAcademyReturnTarget(target), scrollY, offset };
+    return { id, ...(typeof videoKey === 'string' ? { videoKey } : {}), target: getAcademyReturnTarget(target), scrollY, offset };
   } catch { return null; }
 }
 
@@ -63,7 +65,7 @@ let requestedPosition: AcademyListPosition | null = null;
 // Continuation permission exists only after a real in-tab lesson-link navigation.
 const continuedLessonIds = new Set<string>();
 
-/** A video-list entry is a new origin, not a continuation of an older guide row. */
+/** A new list entry must not inherit an older guide or video origin. */
 export function clearAcademyListPosition() {
   memoryPosition = null;
   requestedPosition = null;
@@ -78,7 +80,7 @@ export function rememberAcademyListPosition(value: AcademyListPosition) {
   requestedPosition = null;
   continuedLessonIds.clear();
   const position = parseAcademyListPosition(JSON.stringify({
-    id: value.id, target: value.target,
+    id: value.id, ...(value.videoKey !== undefined ? { videoKey: value.videoKey } : {}), target: value.target,
     scrollY: Math.max(0, Math.min(100000, value.scrollY)),
     offset: Math.max(-10000, Math.min(10000, value.offset)),
   }));

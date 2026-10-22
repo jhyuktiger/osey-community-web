@@ -72,3 +72,19 @@ test('starting a new published-video entry clears an unrelated saved reading-row
     assert.equal(academy.takeAcademyListRestore(target), null);
   });
 });
+
+test('a published supplement origin survives a genuine continuation and restores only its own list', () => {
+  withWindow(location => {
+    const videoPosition = { id: '06', videoKey: '06-1', target: '/academy', scrollY: 640, offset: 180 };
+    academy.rememberAcademyListPosition(videoPosition);
+    location.pathname = '/academy/06';
+    assert.equal(academy.requestAcademyListRestore('/academy'), true);
+    assert.deepEqual(academy.takeAcademyListRestore('/academy'), videoPosition);
+    academy.continueAcademyListRestore('04', '/academy');
+    location.pathname = '/academy/04';
+    assert.equal(academy.requestAcademyListRestore('/academy?q=other'), false);
+    assert.equal(academy.requestAcademyListRestore('/academy'), true);
+    assert.deepEqual(academy.takeAcademyListRestore('/academy'), videoPosition);
+    assert.equal(academy.takeAcademyListRestore('/academy'), null, 'Explicit restoration is consumed once');
+  });
+});

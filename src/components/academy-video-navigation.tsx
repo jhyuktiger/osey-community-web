@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { getPublishedVideoNeighbors } from '@/lib/academy-videos';
 import { AcademyLessonLink } from './academy-lesson-link';
@@ -17,5 +17,9 @@ export function AcademyVideoNavigation({ id }: { id: string }) {
       <span><span className={styles.label}>다음 영상</span><strong><span className={styles.fullTitle}>{next.title}</span><span className={styles.compactEpisode} aria-hidden="true">EP.{next.episodeLabel}</span></strong></span>
       <ArrowRight size={19} aria-hidden="true" />
     </AcademyLessonLink>}
+    {!next && <a href="#lesson-summary" className={`${styles.link} ${styles.next}`}>
+      <span><strong><span className={styles.fullTitle}>학습 요약 읽기</span><span className={styles.compactEpisode} aria-hidden="true">요약 읽기</span></strong></span>
+      <ArrowDown size={19} aria-hidden="true" />
+    </a>}
   </nav>;
 }

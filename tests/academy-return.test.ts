@@ -53,3 +53,16 @@ test('published video intent opens its own player without changing reading ident
   assert.equal(academyResultHref('06', '/academy?q=VIP', 'page', 'rewards', '06'), '/academy/06?from=%2Facademy%3Fq%3DVIP&learning=rewards#video-05');
   assert.equal(academyResultHref('06', null), '/academy/06', 'Old guide URLs remain valid');
 });
+
+test('published-video positions distinguish primary and supplement rows on the same reading guide', () => {
+  for (const videoKey of ['06', '06-1']) {
+    const position = { id: '06', videoKey, target: '/academy', scrollY: 600, offset: 120 };
+    assert.deepEqual(parseAcademyListPosition(JSON.stringify(position)), position);
+  }
+});
+
+test('published-video positions reject keys outside the saved reading guide and malformed keys', () => {
+  for (const videoKey of ['05', '06-2', '06-1"]', '../nodes', '', null, 6]) {
+    assert.equal(parseAcademyListPosition(JSON.stringify({ id: '06', videoKey, target: '/academy', scrollY: 600, offset: 120 })), null, String(videoKey));
+  }
+});
