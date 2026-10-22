@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
+import { launchBrowser } from './browser-engine.mjs';
 
 type Collector = { route: (pathname: string) => void; stop: () => void };
 declare global { interface Window { usageTest: Collector; usageTestMarkBlocked: (event: Event) => void } }
 let browser: Browser;
-test.before(async () => { browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome', headless: true }); });
+test.before(async () => { browser = await launchBrowser(); });
 test.after(async () => { await browser?.close(); });
 
 // Run the production collector in an actual DOM. All URLs are intercepted on

@@ -8,18 +8,19 @@ const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/ful
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const engine = process.env.TEST_BROWSER_ENGINE || 'chromium';
 if (engine !== 'chromium' && engine !== 'webkit') throw new Error(`Unsupported TEST_BROWSER_ENGINE: ${engine}`);
-const checks = (await fs.readdir(scripts)).filter(name => /^verify-.+\.mjs$/.test(name)).sort();
+const checks = (await fs.readdir(scripts)).filter(name => /^verify-.+\.mjs$/.test(name) || name === 'verify-usage-client.ts').sort();
 const results = [];
 await fs.mkdir(output, { recursive: true });
 
 for (const file of checks) {
-  const directory = path.join(output, file.replace(/^verify-|\.mjs$/g, ''));
+  const directory = path.join(output, file.replace(/^verify-|\.(?:mjs|ts)$/g, ''));
   await fs.mkdir(directory, { recursive: true });
   console.log(`\nRunning ${file}`);
   const started = Date.now();
   let log = '';
   const code = await new Promise(resolve => {
-    const child = spawn(process.execPath, [path.join(scripts, file)], {
+    const args = file === 'verify-usage-client.ts' ? ['--experimental-strip-types', '--test', path.join(scripts, file)] : [path.join(scripts, file)];
+    const child = spawn(process.execPath, args, {
       env: { ...process.env, TEST_BASE_URL: base, TEST_CASE: '', TEST_SCREENSHOT_DIR: directory, TEST_REPORT_DIR: directory },
       stdio: ['ignore', 'pipe', 'pipe'],
     });

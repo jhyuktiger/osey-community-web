@@ -18,6 +18,7 @@
     "package:deploy": "node --experimental-strip-types scripts/package-deployment.ts",
     "test:deployment": "node scripts/verify-deployment.mjs",
     "test:browser-all": "node scripts/run-browser-checks.mjs",
+    "test:usage-client": "node --experimental-strip-types --test scripts/verify-usage-client.ts",
     "test:webkit": "node scripts/run-webkit-checks.mjs",
     "test:mobile-touch": "node scripts/verify-mobile-touch.mjs",
     "test:share-preview": "node scripts/verify-share-preview.mjs",

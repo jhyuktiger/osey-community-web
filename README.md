@@ -1,152 +1,98 @@
-# ODYSSEY × OSEY 커뮤니티 MVP
+# ODYSSEY × OSEY 교육·안내 플랫폼
 
-현재 익명 접속 집계와 무료 Cloudflare 런타임 구성은 [2026-10-21 검증 기록](docs/verification-2026-10-21-presence-ux.md)을 참조합니다. 페이지·검색·학습은 정적 자산으로 유지하며, 선택적 접속 표시만 별도 SQLite-backed Durable Object를 사용합니다.
+2026-10-22 소스 기준. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. [홈](https://osey.app), [OSEY Academy](https://osey.app/academy), [공유 진입](https://osey.app/share/osey)을 Cloudflare에서 제공합니다. 페이지·검색·학습 자료는 정적 자산이며 익명 활동 표시와 이용 행동 집계만 별도 Worker·SQLite-backed Durable Object를 사용합니다.
 
-기존 2026.10.08 HTML 시안을 기반으로 만든 로컬 안내 플랫폼입니다. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. 원본 HTML·기획서·V5 PDF는 수정하지 않고 보존했습니다.
+서비스·배포·도메인·복구·토큰 관리는 [현재 운영 가이드](docs/current-operations.md), 익명 집계 조회와 수치의 의미는 [이용 집계 운영 문서](docs/usage-analytics-operator.md)를 참조하세요. 이전 Mac 서버·터널 문서는 도입 당시의 역사 기록입니다.
 
-현재 공개 주소(2026-10-17 확인): [홈](https://osey.app), [공유 진입](https://osey.app/share/osey), [OSEY Academy](https://osey.app/academy). Cloudflare 무료 정적 호스팅에서 제공하며 Mac 웹·터널 서비스 3개를 중지한 상태에서도 검증했습니다. 이전 임시 터널 주소는 종료했습니다. [jhyuktiger/osey-community-web 비공개 저장소](https://github.com/jhyuktiger/osey-community-web)의 기존 개발 브랜치를 Cloudflare Builds에 연결했으며 `git push`로 자동 검사·빌드·배포합니다. [최신 공개 검증·배포 기록](docs/30-public-release-preparation.md)과 [이전 수동 호스팅 기록](docs/26-free-static-hosting.md)을 참고하세요.
+## 현재 제공 범위
 
-## 실행
+| 영역 | 제공 기능 | 경계 |
+| --- | --- | --- |
+| 홈·소개·시작 | 프로젝트 관계·로드맵 설명, 최근 학습, 6개 관심 주제별 학습 요약·가이드와 순서별 이동 | 공개 자료 기반 안내 |
+| OSEY Academy | 공개 영상 6개(EP.01–05·EP.05-1), 학습 가이드 8개, 영상/요약 바로가기, 공개 회차 이동, 검색·주제·목록 복귀 | 영상 6개와 읽음 기록 8개는 별도 구성 |
+| 자료실 | 가이드 19개, 본문·표·출처·개정일, 검색·단계·주제·정렬, 북마크·읽던 위치·목록 복귀 | 읽기 기록은 이 브라우저에 저장 |
+| 노드·스테이킹 | 노드 4종 비교, 기간·M 배수 안내, 2026-10-16 공고의 2026-11-01 신규 노드 혜택 변경과 원문 비교 | 구매·예치·출금 실행 없음 |
+| 도움말·문의·자료 | FAQ 20개, 관련 가이드, 내용·영상·선택 조건을 담은 문의 문구, 복사·이메일 앱 연결, PDF 첫 페이지 확대·원문 | 사이트가 문의를 접수하거나 이메일을 전송하지 않음 |
+| 6개 언어 | 한국어·영어·중국어 간체·일본어·스페인어·인도네시아어, 언어별 검색·안내·메타데이터 | 영상·PDF·이미지 속 문구는 원문 언어 유지 |
+| 공통 | 통합 검색(⌘/Ctrl+K), 모바일 메뉴, 공유, 라이트/다크, 키보드 포커스·움직임 줄이기 대응 | 자동 브라우저 검증과 실기기 검증은 구분 |
+| 익명 집계 | 최근 5분 활동 브라우저 표시, 날짜·행동·고정 콘텐츠 ID·언어별 이용 횟수 | 고유 인원·개인 여정·영상 시청 완료·문의 전송 성공을 측정하지 않음 |
+| 대시보드 | 계정·노드·ODS·추천·팀·활동 화면 구조 | DEMO, 실제 계정·자산 미연결 |
 
-Node.js 22.18 이상, npm이 필요합니다. 로컬·Cloudflare 빌드의 기준 버전은 `.node-version`의 Node24.14.0입니다.
+읽음 기록의 ID는 `01`–`08`을 유지합니다. EP.02는 학습 가이드 `05`, EP.05와 보충편 EP.05-1은 같은 학습 가이드 `06`에 연결됩니다. 두 영상은 최초 HTML에 iframe으로 제공하며 자동 재생하지 않습니다. 읽음 체크는 수동 표시이며 영상 시청·수료 인증이 아닙니다. 북마크·읽음·테마는 계정과 동기화하지 않으며 저장소가 제한되면 가능한 현재 탭 상태와 안내를 제공합니다.
+
+승인된 [OSEY YouTube 채널](https://www.youtube.com/@Osey-j7t), [ODYSSEY 공식 홈페이지](https://www.odyssey.site/), 문의 이메일 `0sey7ya@gmail.com`(맨 앞은 숫자 0)을 연결합니다. 공식 홈페이지를 직접 가입·구매 주소로 표시하지 않습니다. 구매·가입·지갑 연결·결제·서명·예치·출금·회원 인증·관리자 권한은 구현하지 않았습니다. DEMO의 `--`는 미조회 상태입니다.
+
+홈과 Academy의 현재 대표 사진은 손 위 Academy 로고를 합성한 승인 자산 `public/brand/osey-academy-guide-seal-v2.webp`와 반응형 640/1086px WebP입니다. 승인된 로고 합성 이미지의 [사진 출처·편집·검증 기록](docs/verification-2026-10-22-learning-path-continuity.md)을 보존하며, 공유 미리보기는 기존 `osey-academy-ivory-v2.jpg`를 유지합니다.
+
+## 실행과 정적 릴리스
+
+Node.js의 프로젝트 기준은 [`.node-version`](.node-version)의 **24.14.0**이며 `package.json`의 지원 하한은 22.18.0입니다. 의존성은 lockfile로 고정합니다.
 
 ```sh
-cd "/Users/jktiger/Desktop/오디세이/웹사이트 프로젝트"
 npm ci
 npm run dev
 ```
 
-[로컬 미리보기](http://127.0.0.1:3000)에서 확인합니다. 개발 서버는 이 컴퓨터에서만 접근 가능합니다. 포트 3000을 사용 중이면 실행 중인 이 프로젝트 서버를 종료한 뒤 시작하세요.
-
-프로덕션 빌드 미리보기:
-
-```sh
-npm run build
-npm start
-```
-
-외부에 공유할 빌드는 `SITE_URL=https://실제-공개-호스트 npm run build`로 공개 주소를 지정하세요. 공유용 OSEY 이미지의 절대 주소가 정적 HTML에 반영되므로 미리보기 호스트나 도메인을 바꾸면 다시 빌드해야 합니다. 미지정 시 로컬 주소를 사용합니다. 설정 예시는 `.env.example`에 있습니다.
-
-현재 무료 호스팅용 빌드와 로컬 확인:
+[로컬 개발 화면](http://127.0.0.1:3000)은 한국어 소스용입니다. 6개 언어의 실제 배포 결과를 확인하려면 정적 릴리스를 사용합니다.
 
 ```sh
 npm run build:release
 npm run preview:static
-# 별도 터미널에서 정적 서버(3001) 검사
-TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=public-guides npm run test:deployment
-TEST_BASE_URL=http://127.0.0.1:3001 npm run test:static-search
 ```
 
-Cloudflare에는 검증된 `out/`의 내용만 업로드합니다. 기존 디자인·학습 저장 키를 유지하며 통합 검색은 브라우저에서 처리합니다. JavaScript를 끄면 검색 대신 주요 페이지 6개와 사용 조건 안내를 제공합니다. 아래 일반 Node 서버 검사 중 서버 검색 전용 검사는 정적 배포의 검증과 구분합니다. 정적 배포 절차와 남은 자동화 진단은 [무료 호스팅 문서](docs/26-free-static-hosting.md)에 기록했습니다.
+`build:release`는 단위 검사→타입 검사→번역 누락·수치·승인 이미지 검사→격리된 6개 언어 정적 빌드·출력 검증을 수행합니다. 실패하면 중단하고 배포는 실행하지 않습니다. [정적 미리보기](http://127.0.0.1:3001)와 `/en`, `/zh-CN`, `/ja`, `/es`, `/id`에서 결과를 확인합니다. JavaScript가 없을 때도 기본 자료·원문·언어 링크를 제공하고 검색에는 사용 조건을 안내합니다.
 
-`build:release`는 단위 검사→타입 검사→정적 빌드를 순서대로 실행하고 실패 시 중단합니다. 공개 주소와 승인된 부분 검색 노출 설정을 함께 고정하며 배포는 실행하지 않습니다. 검증된 `out/`은 `npm run deploy:static -- --dry-run`으로 업로드 없이 검사하고, 인증된 환경에서 `npm run deploy:static`으로 기존 `osey-community-web` 서비스에 배포할 수 있습니다. 서비스명·도메인·정적 자산 설정 변경이나 미리보기용 noindex 빌드는 배포 검증에서 거부합니다. Git 자동 배포는 연결·첫 공개 검증을 마쳤으며, 설정·토큰 범위와 갱신 시점은 [공개 콘텐츠·배포 기록](docs/30-public-release-preparation.md)에 구분했습니다.
-
-검증:
+현재 Git 배포는 비공개 저장소 [jhyuktiger/osey-community-web](https://github.com/jhyuktiger/osey-community-web)의 `feat/odyssey-osey-community-mvp` 브랜치에 연결되어 있습니다. 검토한 변경을 push하면 Cloudflare Builds가 릴리스 검사와 기존 서비스 배포를 실행합니다. 수동 업로드 없는 검사는 다음과 같습니다.
 
 ```sh
-npm test
-npm run typecheck
-npm run build
-# npm start가 실행 중인 상태, 설치된 Google Chrome 필요
-npm run test:e2e
-npm run test:enhancements
-npm run test:refero
-npm run test:lucian
-npm run test:mobile-ux
-npm run test:academy-flow
-npm run test:clarity
-npm run test:deployment
-npm run test:browser-all
-# 최초 npx playwright install webkit 후
-npm run test:webkit
-npm run test:mobile-touch
-npm run test:share-preview
+npm run deploy:static -- --dry-run
 ```
 
-공유 검사에서 빌드의 `SITE_URL`이 로컬 주소와 다르면 `TEST_SITE_URL`로 같은 공개 주소를 지정하세요. 예: `TEST_SITE_URL=https://실제-공개-호스트 npm run test:share-preview`. 이 검사를 포함하는 `test:browser-all`·`test:webkit`에도 같은 설정을 사용합니다. `TEST_BASE_URL`은 검사할 페이지 주소이며, 대표 이미지의 공개 접근과 원본 일치 여부도 별도로 확인합니다.
+인증된 환경의 `npm run deploy:static`은 실제 배포입니다. 명령은 서비스명·두 도메인·Worker/자산·SQLite 구성을 확인하고 공개용 `out/`을 검증합니다. 미리보기용 noindex 빌드나 임의 서비스 인자는 거부합니다. 소스 패키지를 정적 자산으로 업로드하지 않습니다. 전체 절차와 롤백은 [현재 운영 가이드](docs/current-operations.md)를 따릅니다.
 
-브라우저 검사에는 Chrome을 사용합니다. 기본 검사는 `screenshots/`, 통합 검색·학습 진행 검사는 `screenshots/community-enhancements/`, 읽기·피드백·자료 미리보기 검사는 `screenshots/refero-refinements/`에 화면과 결과를 저장합니다. `TEST_BASE_URL`과 `TEST_SCREENSHOT_DIR`로 검증 주소와 저장 폴더를 바꿀 수 있습니다. 실제 휴대폰·Safari 검증은 다음 단계입니다.
+일반 Next 서버 확인은 `npm run build` 후 `npm start`이며 한국어 개발 경로입니다. 공유 이미지용 공개 주소는 빌드 전에 `SITE_URL`로 지정합니다. `.env.example`은 로컬 설정 예시입니다. 공개 배포에는 위의 정적 릴리스를 사용합니다.
 
-`test:browser-all`은 전체 검증 스크립트를 순서대로 실행하고 기본적으로 `test-results/full-review/` 아래 검사별 로그·화면과 `summary.json`을 저장합니다. 실패한 검사가 있어도 나머지를 실행하며 최종 종료 코드는 실패로 반환합니다.
+## 검증
 
-`test:webkit`은 같은 전체 검사를 WebKit으로 실행해 `test-results/webkit-review/`에 저장합니다. 개별 검사도 `TEST_BROWSER_ENGINE=webkit`을 지정할 수 있습니다. `test:mobile-touch`는 실제 tap을 쓰는 모바일 에뮬레이션 검사입니다. 실제 iPhone Safari·키보드·VoiceOver 검증과 구분합니다.
+정적 미리보기 서버가 실행 중인 별도 터미널에서 필요한 검사를 선택합니다. Chrome은 설치된 Google Chrome, WebKit은 설치된 Playwright 브라우저를 사용합니다.
 
-최신 WebKit 검증은32개 스크립트 중 최초29개 통과 후, 실패한3개를 수정·재검사해 각각 통과한 결과입니다. 전체 실행 한 번의 성공과 구분하며 [모션·WebKit 안정화 기록](docs/27-motion-webkit-stability.md)에 최초 실패·후속 결과를 보존했습니다. 실제 iPhone·출시 Safari·VoiceOver 검사와도 구분합니다.
+```sh
+# 단위·타입 검사
+npm test
+npm run typecheck
+# 격리된 loopback에서 이용 집계 DOM 검사
+npm run test:usage-client
+# 정적 출력·HTTP·검색
+TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=public-guides npm run test:deployment
+TEST_BASE_URL=http://127.0.0.1:3001 npm run test:static-search
+# 전체 검사와 결과 로그
+TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=public-guides npm run test:browser-all
+TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=public-guides npm run test:webkit
+```
 
-## 구현 상태
+`test:browser-all`과 `test:webkit`은 이용 집계 DOM 검사를 포함하고, 실패한 검사가 있어도 나머지 결과를 모은 뒤 실패 종료 코드를 반환합니다. 결과는 기본 `test-results/full-review/`, `test-results/webkit-review/`에 저장합니다. `TEST_BASE_URL`, `TEST_REPORT_DIR` 또는 `TEST_SCREENSHOT_DIR`, `TEST_BROWSER_ENGINE` 설정은 개별 검사 지원 범위를 확인하세요. 공유 검사는 `TEST_SITE_URL`을 빌드의 `SITE_URL`과 맞춥니다.
 
-| 영역 | 제공 기능 | 구분 |
-|---|---|---|
-| 홈·소개·시작 | 생태계 역할, 순서별 이동, 프로젝트·OneAI·로드맵 설명, 기록이 있을 때 최근 학습 열기 | 실행 가능 |
-| 노드 | 4종 가격·권익, 선택 비교, 전체/해제, URL 복원, 모바일 차이/전체·항목 고정 비교 | 발표자료 기반 안내 |
-| 스테이킹 | 선택 전 M 설명, 5개 기간·M 배수 선택, 출금·수수료 조건 가이드 | 발표자료 기반 안내 |
-| OSEY Academy | 8편 학습 요약, 목록 바로가기, 검색·주제와 목록 복귀, 관련 글, 다음 편, 행 전체 링크, 기기 내 읽음 체크·취소·진행 바·배지 | 영상 공개 준비 중 |
-| 자료실 | 기존 19개 가이드, 한국어·영어 검색, 단계·주제, 정렬, 최근 30일, 목록/카드, 전문·표·출처·본문 목차, 기기 내 북마크·저장 필터·실제 건수 기반 빈 결과 복구·모바일 필터 접기·읽던 목록 복귀 | 실행 가능 |
-| 도움말·자료 | 기존 20개 FAQ, 검색·분류, 문의 문구 복사·승인 이메일 연결, PDF 표지 미리보기·첫 페이지 확대·원문 링크 | 이메일 앱에서 사용자가 직접 전송 |
-| 대시보드 미리보기 | 계정·노드·ODS·추천·팀·활동·지원 화면 구조 | DEMO / 미조회 |
-| 공통 | 53개 콘텐츠 통합 검색(⌘/Ctrl+K), 모바일 메뉴, 공유, 다크 테마, 키보드 포커스, 페이지 메타데이터 | 실행 가능 |
+최신 기능별 근거는 다음 기록에 있습니다. 각 문서는 해당 변경 시점의 결과이며, 과거 전체 검사 통과를 이번 변경의 전체 통과로 대체하지 않습니다.
 
-Academy 주제와 스테이킹 기간을 바꾸면 선택 배경만 180ms로 이동합니다. 모션 감소 설정에서는 즉시 전환합니다. 기존 읽음 저장 키를 유지하며, 진행 수는 전체 8편 기준입니다. 이 체크는 영상 시청·수료 인증이나 계정 기록이 아닙니다.
+- [사이트·채널 연결과 디자인·검증·현재 운영 문서 정리](docs/verification-2026-10-22-acquisition-quality.md)
+- [Academy 모바일 영상·앵커·검색 복귀, 248개 단위 검사와 집중 Chrome/WebKit 결과](docs/verification-2026-10-22-academy-mobile-video.md)
+- [학습 주제 복귀·이어 읽기·현재 Academy 사진](docs/verification-2026-10-22-learning-path-continuity.md)
+- [보충편 EP.05-1의 출처·연결 검증](docs/verification-2026-10-22-ep05-1.md)
+- [학습 길잡이·공고 비교·익명 이용 집계](docs/verification-learning-content-usage-2026-10-22.md)
+- [6개 언어 구조와 번역 검증 범위](docs/55-six-language-localization.md)
 
-가이드 목차는 스크립트 없이 본문·출처·관련 글로 이동하는 기본 앵커입니다. 공유·문의 복사는 Clipboard가 성공한 뒤에만 완료를 표시하고 실패하면 수동 복사를 안내합니다. 자료 미리보기는 제공된 원문 PDF의 첫 페이지를 축소한 WebP이며 사진과 PDF 원본을 바꾸지 않았습니다.
+영상 전송을 fixture로 대체한 배치·이동 검사는 실제 YouTube 재생 완료·시청 시간 검증을 의미하지 않습니다. Chrome/WebKit 모바일 viewport·tap 검사는 물리적 iPhone/Android·출시 Safari·VoiceOver 검사와 구분합니다. 공개 QA는 DNT/GPC를 먼저 적용하고 이용/접속 집계와 RUM 전송을 차단하며 테스트 문의·읽음 기록을 운영에 넣지 않습니다.
 
-‘나중에 읽기’는 공개된 가이드 ID만 `odyssey-osey-saved-guides-v1`에 저장합니다. 서버 계정과 동기화하지 않으며 저장이 제한되면 현재 탭에서 유지하고 안내합니다. `/guides?saved=1`로 저장한 가이드를 볼 수 있습니다. 빈 검색 결과에서는 다른 조건과 검색어를 유지한 채 조건 하나를 풀었을 때의 실제 건수를 제안합니다. 승인 자료 ‘크게 보기’는 첫 페이지를 온전히 표시하며 Escape·닫기 후 원래 버튼으로 돌아갑니다. 전체 PDF는 기존 원문 링크로 확인합니다.
+## 저장·집계·검색 노출
 
-구매·가입·지갑 연결·결제·서명·예치·출금·회원 인증·관리자 권한은 구현하지 않았습니다. 실제 데이터로 오인되는 금융 잔액이나 거래를 생성하지 않습니다. 데모 금융 항목의 `--`는 미조회 상태입니다.
+문의 초안과 준비 체크는 화면에서 처리하고 서버로 제출하지 않습니다. 읽음·북마크·테마 등 독자 상태는 브라우저에 보관합니다. 선택적 `/api/presence`는 5분 만료 임시 쿠키와 최근 활동 시각으로 활동 브라우저를 표시하며 사람 수를 인증하지 않습니다. `/api/usage`는 쿠키·방문자 ID 없이 허용된 행동/콘텐츠/언어의 날짜별 횟수만 최대 90일 집계합니다. IP·이메일·검색어·문의 본문·URL 쿼리·리퍼러를 앱 집계에 저장하지 않습니다.
 
-사용자가 승인한 [OSEY YouTube 채널](https://www.youtube.com/@Osey-j7t), [ODYSSEY 공식 홈페이지](https://www.odyssey.site/), 문의 이메일 `0sey7ya@gmail.com`을 연결했습니다. 홈페이지 주소를 가입·구매 주소로 사용하지 않습니다. 개별8편 영상 주소는 아직 제공되지 않아 실제 영상 임베드는 없습니다. 최종8편 구성안에서 학습 요약을 작성했으며 공개된8편 영상이 있다는 뜻이 아닙니다. 영상 URL이 승인되면 `src/data/academy.ts`의 `youtubeUrl`을 갱신하고 검증한 뒤 배포합니다.
+두 앱 집계는 DNT/GPC를 존중하고 실패 시 탐색을 유지합니다. Cloudflare의 일반 네트워크 처리와 기존 Web Analytics/RUM은 별도이며, 해당 서비스 전체가 앱의 제외 규칙을 따름을 보장하지 않습니다. 집계 한도와 누락·보관·운영자 조회는 [이용 집계 문서](docs/usage-analytics-operator.md)를 확인하세요.
 
-문의 체크는 현재 화면, 학습 읽음 체크와 테마는 이 기기에만 저장합니다. 서버 제출·분석 추적·개인정보 수집·팀 정보 수집은 없습니다. 개발·미리보기 빌드는 기본 `noindex`입니다. 공개 릴리스는 `SITE_URL=https://osey.app`과 `SITE_INDEXING=public-guides`가 모두 일치할 때만 승인된8개 일반 안내 경로의 검색 노출을 허용합니다. 금융 조건·DEMO·검색·Academy 영상 준비 페이지는 계속 `noindex`이며 실제 검색엔진 등록·순위를 보장하지 않습니다.
+검색 노출은 `SITE_INDEXING=public-guides`와 `SITE_URL=https://osey.app`(끝 슬래시도 허용)이 함께 맞을 때만 활성화합니다. 허용된 원본 경로는 `/`, `/about`, `/start`, `/guides`, `/guides/project-overview`, `/guides/botchain-carypact`, `/guides/wallet-check`, `/guides/reading-sources`입니다. 6개 언어 대응 경로 **48개**를 사이트맵·canonical·hreflang으로 연결합니다. 노드·스테이킹·Academy·도움말·DEMO·검색 등 나머지는 `noindex, nofollow`입니다. 개발·설정 누락 빌드는 전부 noindex이며 검색엔진의 실제 등록·색인·순위를 보장하지 않습니다.
 
-## 원본과 개발 이력
+## 소스와 이력
 
-- 기준 커밋: `533bf5f` (원본과 백업)
-- 개발 브랜치: `feat/odyssey-osey-community-mvp`
-- 백업: `backups/2026-10-11/`와 `SHA256SUMS`
-- 원본 유지 여부: `shasum -a 256 -c backups/2026-10-11/SHA256SUMS`
-- 기존 앱 기술은 HTML/CSS/Vanilla JS, 외부 의존성 없는 시안입니다. 실제 가이드·FAQ·노드 데이터를 추출하고 검색 별칭·비교·테마·공유 등의 동작을 유지하면서 Next.js와 TypeScript로 구조화했습니다.
+`src/app/`은 한국어 페이지, `src/components/`는 공통 UI, `src/data/`는 가이드·FAQ·노드·영상 자료, `src/i18n/`은 5개 번역 사전과 언어 기능, `worker/`는 두 집계 API입니다. 언어별 페이지는 `scripts/localize-source.mjs`가 격리된 빌드 복사본에서 생성합니다. 원문 수정 시 번역 사전도 함께 갱신하며 별도의 현지인 인증·검수 완료를 주장하지 않습니다.
 
-접근 가능한 GitHub 목록에서 ODYSSEY 전용 저장소는 찾지 못했습니다. `jhyuktiger/carypact-landing`은 별도 CaryPact 랜딩으로 조사했으며 이 앱의 원본이라고 주장하지 않습니다. 빈 과거 작업 저장소와 영상 제작 이력도 감사 보고서에 구분했습니다.
-
-## 산출물
-
-1. [기존 코드·자료 감사](docs/01-source-audit.md)
-2. [브랜드·미디어 자산](docs/02-brand-assets.md)
-3. [외부 자료 확인 상태](docs/03-external-sources.md)
-4. [유지·변경·신규 기능 및 통합 사이트맵](docs/04-design-and-sitemap.md)
-5. [개발 실행 기록](docs/05-implementation-plan.md)
-6. [실제 연동 설계·우선순위](docs/06-integration-readiness.md)
-7. [검증 결과·스크린샷](docs/07-validation.md)
-8. [Refero 추가 디자인·모션 후보](docs/08-refero-recommendations.md)
-9. [통합 검색·Academy 진행·선택 모션 구현 및 검증](docs/09-community-enhancements.md)
-10. [가이드·FAQ·복사·자료 미리보기 구현 및 검증](docs/10-refero-refinements.md)
-11. [PDF 표지 출처·원본 보존 및 재생성](docs/resource-preview-provenance.md)
-12. [통합 검색·Academy 이어 읽기·출처 보완](docs/12-search-resume-and-source-corrections.md)
-13. [Lucian 북마크·자료 확대·검색 복구 구현 및 화면](docs/13-lucian-reader-conveniences.md)
-14. [모바일 필터·자료실 복귀·노드 비교 개선](docs/14-mobile-navigation-and-comparison.md)
-15. [Academy 목록 접근·복귀·홈 최근 학습 개선](docs/15-academy-navigation-and-home-recent.md)
-16. [메뉴·용어·모바일 가독성·Academy 조작 개선](docs/16-navigation-terms-and-mobile-clarity.md)
-17. [상시 호스팅 준비·Cloudflare 호환성·배포 패키지](docs/17-hosting-readiness.md)
-18. [전체 코드 리뷰·발견 오류·회귀 검증](docs/18-full-code-review.md)
-19. [WebKit·모바일 터치 호환성 검증](docs/19-webkit-mobile-validation.md)
-20. [OSEY 공유 이미지·Academy 이미지 로딩 보강](docs/20-osey-sharing-image.md)
-21. [첨부 OSEY 이미지 정정·새 공유 주소](docs/21-approved-osey-image-correction.md)
-22. [미리보기 접속 복구·백그라운드 실행·카카오 확인 범위](docs/22-preview-recovery.md)
-23. [모바일 읽기·공유 편의](docs/23-mobile-reading-sharing.md)
-24. [Academy 모션·목록 복귀](docs/24-academy-motion.md)
-25. [도메인 연결·이전 Mac 운영 기록](docs/25-osey-domain.md)
-26. [무료 Cloudflare 정적 호스팅·Mac 독립 검증](docs/26-free-static-hosting.md)
-27. [모션·WebKit 검사 안정화](docs/27-motion-webkit-stability.md)
-28. [라이트·다크 로고 안정화](docs/28-brand-theme-logo.md)
-29. [상단 안내 띠 제거·사이트 아이콘](docs/29-header-and-site-icons.md)
-30. [공개 콘텐츠·부분 검색 노출·Git 배포 준비](docs/30-public-release-preparation.md)
-
-일반 Node 호스팅용 소스 패키지는 기존 `npm run package:deploy`로 만들 수 있습니다. 현재 운영 중인 Cloudflare 정적 호스팅 갱신은 기존 개발 브랜치를 push하면 `build:release`→`deploy:static`으로 자동 실행합니다. 수동 복구에는 검증된 `out/`만 사용하며 소스 패키지 전체를 정적 자산으로 업로드하지 않습니다.
-
-## 파일 구조
-
-`src/app/`: 페이지와 메타데이터. `src/components/`: 검색·노드·스테이킹·FAQ 등 UI. `src/data/`: 원본 JSON과 신규 Academy 콘텐츠. `src/lib/`: 검색·링크 검증. `public/brand/`: 제공 로고·브랜드 이미지. `public/sources/`: V5·계정 가이드 PDF.
-
-로고 원본을 수정하거나 새 인물을 생성하지 않았습니다. 홈 Academy 대표 이미지는 사용자가 승인한 흰 셔츠 정면 사진이며, 외관을 보존한 WebP 자산을 사용합니다.
-
-Next.js의 서버/클라이언트 페이지 구성과 응답 헤더는 [공식 설치 문서](https://nextjs.org/docs/app/getting-started/installation), [headers 설정 문서](https://nextjs.org/docs/app/api-reference/config/next-config-js/headers)를 참고했습니다. 패키지 버전은 `package-lock.json`으로 고정했습니다.
+원본 HTML·기획서·V5 PDF와 `backups/2026-10-11/SHA256SUMS`를 보존했습니다. 이는 원본 자료 백업이며 운영 SQLite 백업과 다릅니다. [원본 감사](docs/01-source-audit.md), [최초 공개 배포](docs/30-public-release-preparation.md), [이전 Mac·터널과 정적 호스팅 전환](docs/26-free-static-hosting.md)은 당시 상태의 역사 기록으로 유지합니다. 현재 운영 판단은 소스와 [현재 운영 가이드](docs/current-operations.md)를 우선합니다.

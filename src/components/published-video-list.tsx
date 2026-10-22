@@ -3,25 +3,30 @@ import { lessons } from '@/data/academy';
 import { getPublishedVideos } from '@/lib/academy-videos';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyLessonLink } from './academy-lesson-link';
+import { ExternalResource } from './ui';
 import styles from './published-video-list.module.css';
 
-export function PublishedVideoList({ id, className = '', showLatest = false }: { id: string; className?: string; showLatest?: boolean }) {
+export function PublishedVideoList({ id, className = '', showLatest = false, channelUrl }: { id: string; className?: string; showLatest?: boolean; channelUrl?: string }) {
   const published = getPublishedVideos(lessons);
   if (!published.length) return null;
   const latestKey = showLatest ? published.at(-1)?.key : undefined;
 
   return <section className={`${styles.section} ${className}`} aria-labelledby={`${id}-title`} data-published-videos>
-    <h2 id={`${id}-title`} className={styles.heading}>공개 영상</h2>
+    <div className={styles.headingRow}>
+      <h2 id={`${id}-title`} className={styles.heading}>공개 영상</h2>
+      {channelUrl && <span data-published-channel><ExternalResource href={channelUrl} className={styles.channelLink}>OSEY YouTube</ExternalResource></span>}
+    </div>
     <ul className={styles.list}>
       {published.map(video => <li key={video.key} data-video-key={video.key} data-video-episode={video.episodeLabel.includes('-') ? video.episodeLabel : video.videoEpisode} data-video-guide-id={video.lessonId}>
         <AcademyLessonLink id={video.lessonId} videoKey={video.key} className={styles.link}>
           <Play className={styles.play} size={18} aria-hidden="true" />
           <div className={styles.copy}>
             <h3 className={styles.title}>{video.title}</h3>
-            {video.key === latestKey ? <div className={styles.metadata}>
-              <span className={styles.latest} data-latest-published>최근 공개</span>
+            <div className={styles.metadata}>
+              {video.key === latestKey && <span className={styles.latest} data-latest-published>최근 공개</span>}
               {video.originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={video.originalLanguage} kind="video" />}
-            </div> : video.originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={video.originalLanguage} kind="video" />}
+              <span className={styles.mobilePurpose} aria-hidden="true" data-published-purpose>영상·요약</span>
+            </div>
           </div>
           <span className={styles.cue}><span>영상·요약 보기</span><ArrowUpRight size={18} aria-hidden="true" /></span>
         </AcademyLessonLink>
