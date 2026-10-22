@@ -145,7 +145,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
       <p className="lead">안내·콘텐츠에 관한 궁금한 점을 적어주세요.</p>
       <ol className={styles.steps} aria-label="이메일 문의 절차">
         <li><span aria-hidden="true">01</span>작성하기</li>
-        <li><span aria-hidden="true">02</span>이메일 확인</li>
+        <li><span aria-hidden="true">02</span>이메일 앱에서 확인</li>
         <li><span aria-hidden="true">03</span>전송하기</li>
       </ol>
     </div>

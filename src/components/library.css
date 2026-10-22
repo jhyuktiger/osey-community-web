@@ -231,7 +231,8 @@
   .library-filters { padding-bottom:4px; }
   .library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap:4px; margin-bottom:6px; }
   .library-result-tools { display: flex; flex-wrap: wrap; width: 100%; gap: 8px; }
-  .library-recent, .library-result-tools select { font-size: .8125rem; }
+  .library-recent { font-size: .8125rem; }
+  .library .library-result-tools select { font-size: 1rem; }
   .library-recent { max-width: 100%; white-space: normal; }
   .library-result-tools select { flex: 1 1 12em; min-width: min(100%, 12em); width: auto; padding-inline: 8px 24px; }
   .library-view { flex: 0 0 auto; margin-left: auto; }

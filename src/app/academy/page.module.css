@@ -79,6 +79,10 @@
     padding-top: 12px;
   }
 
+  .page :global(.academy-tools .search-field input) {
+    font-size: 1rem;
+  }
+
   .page :global(.result-count) {
     margin: 12px 0;
   }

@@ -5,6 +5,7 @@ import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey, wait
 import { revealInquirySubject } from './inquiry-fixture.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3003';
+assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname), 'Clipboard and email handoff fixtures must run on a local origin');
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/filter-inquiry-flow/inquiry');
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
 const example = '궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?';
@@ -12,7 +13,7 @@ const recipient = '0sey7ya@gmail.com';
 const subjectText = '질문 fixture 📨 & ? = # % +';
 const bodyText = '노드 조건 fixture 📨 & ? = # % +\n%0D%0ABcc:other@example.com\n마지막 줄';
 const situationText = '상황 fixture 📨 & ? = # % +\n추가 내용';
-const results = [], errors = [];
+const results = [], errors = [], privacyRequests = [];
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser();
 
@@ -38,7 +39,11 @@ async function assertValidation(page, field) {
   assert.equal(await input.getAttribute('aria-invalid'), 'true');
   const description = await input.getAttribute('aria-describedby');
   assert.ok(description, 'invalid field associates its visible error');
-  assert.equal(await page.locator(`#${description}`).isVisible(), true);
+  const descriptionIds = description.trim().split(/\s+/u);
+  const errorId = field === 'inquiry-subject' ? 'inquiry-subject-error' : 'inquiry-body-error';
+  assert.ok(descriptionIds.includes(errorId), 'error is associated alongside count and limit descriptions');
+  for (const id of descriptionIds) assert.equal(await page.locator(`#${id}`).count(), 1, `Description ${id} exists exactly once`);
+  assert.equal(await page.locator(`#${errorId}`).isVisible(), true);
 }
 
 try {
@@ -46,8 +51,11 @@ try {
     const widths = (process.env.TEST_WIDTHS || (locale === 'ko' || locale === 'en' ? '320,390,1440' : '390')).split(',').map(Number);
     const messages = locale === 'ko' ? {} : JSON.parse(await fs.readFile(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
     const t = value => messages[value] || value;
-    const context = await browser.newContext({ viewport: { width: widths[0], height: 900 }, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width: widths[0], height: 900 }, reducedMotion: 'reduce', extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' } });
     await context.addInitScript(() => {
+      Object.defineProperty(navigator, 'doNotTrack', { configurable: true, get: () => '1' });
+      Object.defineProperty(window, 'doNotTrack', { configurable: true, get: () => '1' });
+      Object.defineProperty(navigator, 'globalPrivacyControl', { configurable: true, get: () => true });
       window.inquiryWritingFixture = { writes: [], clicks: [] };
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText(value) { inquiryWritingFixture.writes.push(value); return Promise.resolve(); } } });
       // Let React validate before blocking the OS email handoff.
@@ -55,6 +63,15 @@ try {
         const anchor = event.target.closest?.('a[href^="mailto:"]');
         if (anchor) { if (!event.defaultPrevented) inquiryWritingFixture.clicks.push(anchor.href); event.preventDefault(); }
       });
+    });
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (/\/api\/(?:usage|presence)(?:\/|$)|\/cdn-cgi\/rum(?:\/|$)/u.test(url.pathname)) {
+        privacyRequests.push(url.href);
+        return route.abort();
+      }
+      if (url.hostname === 'static.cloudflareinsights.com') return route.abort();
+      return route.continue();
     });
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
@@ -157,7 +174,8 @@ page.on('dialog', async dialog => { assert.equal(dialog.type(), 'beforeunload', 
     } finally { await context.close(); }
   }
   assert.deepEqual(errors, []);
+  assert.deepEqual(privacyRequests, [], 'Opted-out fixtures never attempt counting or telemetry');
 } finally {
-  await fs.writeFile(`${output}/results.json`, JSON.stringify({ base, results, errors, safety: 'Clipboard is isolated; OS mailto prevented after validation; no draft submission or persistence.' }, null, 2));
+  await fs.writeFile(`${output}/results.json`, JSON.stringify({ base, results, errors, privacyRequests, safety: 'Local only; DNT/GPC before app code and counter requests blocked; clipboard isolated; OS mailto prevented after validation; no draft submission or persistence.' }, null, 2));
   await browser.close();
 }
