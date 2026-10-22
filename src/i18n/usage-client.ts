@@ -1,5 +1,6 @@
 import { isUsageEvent, usageRoute, usageVideoIds, type UsageEventName } from './usage-events.ts';
 import { isNavigationBlocked } from './navigation-outcome.ts';
+import { getLearningTopicFromUrl } from './learning-path-context.ts';
 
 // Memory belongs to this document only, including React Strict Mode remounts.
 // A full reload starts a new bounded set; no visitor identifier is issued.
@@ -57,7 +58,11 @@ export function createUsageCollector() {
     const topic = element.closest<HTMLElement>('[data-learning-topic]');
     if (topic?.getAttribute('aria-pressed') === 'false') {
       const id = topic.getAttribute('data-learning-topic') ?? '';
-      deferClick(event, () => { if (topic.getAttribute('aria-pressed') === 'true') emit('learning_topic', id); });
+      deferClick(event, () => {
+        // Next may commit the URL before its deferred aria-pressed update.
+        const committedTopic = getLearningTopicFromUrl(window.location.pathname + window.location.search);
+        if (topic.getAttribute('aria-pressed') === 'true' || committedTopic === id) emit('learning_topic', id);
+      });
       return;
     }
     const reading = element.closest<HTMLButtonElement>('.reading-progress button[aria-pressed="false"]');

@@ -16,7 +16,7 @@ const baseline = process.env.TEST_BASELINE === '1';
 const readingKey = 'odyssey-osey-reading-progress-v1';
 const savedKey = 'odyssey-osey-saved-guides-v1';
 const guides = JSON.parse(await fs.readFile('src/data/guides.json', 'utf8'));
-const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
+const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, text) => locale === 'ko' ? text : dictionaries[locale]?.[text] || text;
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;

@@ -1,0 +1,67 @@
+{
+  "source": "User-authorized Academy seal composite above OSEY open palm,2026-10-22",
+  "tool": "Built-in image_gen imagegen (compositing / identity-preserve reference edit)",
+  "toolOutput": "/Users/jktiger/.codex/generated_images/01a129bf-b0d0-7660-99da-cd1cab92b5e0/exec-b73550c1-f508-482a-8291-8f8ab0fb6637.png",
+  "referenceInput": "Approved existing gesture photo + attached ODYSSEY ACADEMY FA-2.png; FA.png retained as alternate source",
+  "reference": {
+    "file": "assets/brand/osey-academy-guide-gesture-v1-generated.png",
+    "width": 1586,
+    "height": 992,
+    "bytes": 1820742,
+    "sha256": "496cece0e766a041fc79040b86cfcc5899e7210124df732c1212088213f12078"
+  },
+  "insert": {
+    "file": "assets/brand/odyssey-academy-seal-transparent-source.png",
+    "width": 4514,
+    "height": 4268,
+    "bytes": 436483,
+    "sha256": "454fd3686768379116c18601e59e6a1872c144363a8a2b055e4b1e1337990708"
+  },
+  "alternateInsert": {
+    "file": "assets/brand/odyssey-academy-seal-solid-source.png",
+    "width": 4514,
+    "height": 4268,
+    "bytes": 555892,
+    "sha256": "f78287c92d541d1417df65737a4cc7c539b505390a238812e4b4da215b6900c8"
+  },
+  "prompt": {
+    "file": "assets/brand/osey-academy-guide-seal-v2-prompt.txt",
+    "bytes": 1799,
+    "sha256": "d069b3d9b4cbfe1457fe8279b579ab204d9189dcf7f9cd4a0d89a801edc5cb2d"
+  },
+  "privateOriginal": "assets/brand/osey-academy-guide-seal-v2-generated.png",
+  "width": 1586,
+  "height": 992,
+  "bytes": 1781752,
+  "sha256": "524119be4f141cf3e7e7b6e3458d3fd823862c26df0dc7ca43d61733790db780",
+  "processing": "Built-in generative composite visually reviewed for the same identity, glasses, expression, clothing, hand pose and framing; exact base source retained. Whole resulting canvas only proportionally resized/WebP82 after generation; no further crop, retouch or recolor. This does not assert pixel-identical preservation by the image model.",
+  "sealBounds": {
+    "x": 176,
+    "y": 253,
+    "width": 242,
+    "height": 242
+  },
+  "outputs": [
+    {
+      "file": "public/brand/osey-academy-guide-seal-v2.webp",
+      "width": 1586,
+      "height": 992,
+      "bytes": 65190,
+      "sha256": "23377a11fbc6fa9542014732c24ab3e2ce87f4fa0867defd8addbce733d92988"
+    },
+    {
+      "file": "public/brand/static/osey-academy-guide-seal-v2-640.webp",
+      "width": 640,
+      "height": 400,
+      "bytes": 16938,
+      "sha256": "b51f53cb82cec892c9f31003264ab4685be98c69ff2f7725c1b641952637504b"
+    },
+    {
+      "file": "public/brand/static/osey-academy-guide-seal-v2-1086.webp",
+      "width": 1086,
+      "height": 679,
+      "bytes": 37894,
+      "sha256": "94b94c375864ef1b47d86140acebb2334472ad8a600f2d3707eaca1c1e64b822"
+    }
+  ]
+}

@@ -31,14 +31,14 @@ try{
     await goto(page,'/academy');
     const primary=page.locator('.academy-resume .button');await primary.waitFor();await page.waitForFunction(()=>document.querySelector('.academy-resume .button')?.getAttribute('href')==='/start#participation-checklist');
     assert.equal(await primary.innerText(),'참여 전 확인 목록 읽기');assert.equal(await page.locator('.academy-resume').getByText('8편 읽음',{exact:true}).count(),1);
-    assert.equal(await page.getByRole('link',{name:'첫 이야기 다시 읽기',exact:true}).getAttribute('href'),'/academy/01');
+    assert.equal(await page.getByRole('link',{name:'첫 이야기 다시 읽기',exact:true}).getAttribute('href'),'/academy/01#lesson-summary');
     assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),readKey),ids);
     await page.screenshot({path:`${output}/academy-complete-${width}.png`});
     await primary.focus();await pressKey(page,'Enter');await page.waitForURL(base+'/start#participation-checklist');await page.waitForFunction(()=>document.activeElement?.id==='participation-checklist');
     const heading=await page.locator('#participation-checklist').boundingBox(),header=await page.locator('.site-header').boundingBox();assert.ok(heading.y>=header.height-1&&heading.y<850);
     assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),readKey),ids);
     await page.goBack();await page.waitForURL(base+'/academy');assert.equal(await page.locator('.academy-resume .button').getAttribute('href'),'/start#participation-checklist');
-    await goto(page,'/academy/08');await page.getByRole('button',{name:'읽음 표시 취소',exact:true}).click();await page.locator('.back-link').click();await page.waitForURL(base+'/academy');await page.waitForFunction(()=>document.querySelector('.academy-resume .button')?.getAttribute('href')==='/academy/08');
+    await goto(page,'/academy/08');await page.getByRole('button',{name:'읽음 표시 취소',exact:true}).click();await page.locator('.back-link').click();await page.waitForURL(base+'/academy');await page.waitForFunction(()=>document.querySelector('.academy-resume .button')?.getAttribute('href')==='/academy/08#lesson-summary');
     assert.ok(!(await page.locator('.academy-resume').innerText()).includes('8편 읽음'));assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).length,readKey),7);await overflow(page);
    });
    await check(`${width}: library controls, metadata and bookmark stay readable and usable`,async()=>{

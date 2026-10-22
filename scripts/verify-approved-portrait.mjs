@@ -3,10 +3,11 @@ import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
-const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json'));
+const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json'));
+const gestureProvenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json'));
 const previousProvenance = JSON.parse(await fs.readFile('assets/brand/osey-white-shirt-open-provenance.json'));
 const hash = data => createHash('sha256').update(data).digest('hex');
-for (const approved of [previousProvenance, provenance]) {
+for (const approved of [previousProvenance, gestureProvenance, provenance]) {
   const original = await fs.readFile(approved.privateOriginal);
   assert.equal(hash(original), approved.sha256);
   const originalMetadata = await sharp(original).metadata();
@@ -21,7 +22,7 @@ for (const approved of [previousProvenance, provenance]) {
     assert.equal(meta.height, Math.round(approved.height * meta.width / approved.width), 'Proportional full canvas with integer pixel rounding');
   }
 }
-for (const privateInput of [provenance.reference, provenance.prompt]) {
+for (const privateInput of [provenance.reference, provenance.prompt, provenance.insert, provenance.alternateInsert]) {
   const bytes = await fs.readFile(privateInput.file);
   assert.equal(hash(bytes), privateInput.sha256);
   assert.equal(bytes.length, privateInput.bytes);
@@ -86,7 +87,7 @@ try {
       try {
         await failureContext.addInitScript(theme => localStorage.setItem('odyssey-concept-theme', theme), colorScheme);
         const intercepted = [];
-        await failureContext.route(/osey-academy-guide-gesture-v1/, request => {
+        await failureContext.route(/osey-academy-guide-seal-v2/, request => {
           intercepted.push(request.request().url());
           return request.abort();
         });

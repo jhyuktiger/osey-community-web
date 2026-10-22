@@ -38,8 +38,8 @@ async function seed(page, last, read = []) {
 }
 function recent(page) { return page.getByRole('link', { name: /^최근 학습 열기/ }); }
 async function expectRecent(page, id) {
-  await page.waitForFunction(id => document.querySelector('.home-recent-learning')?.getAttribute('href') === `/academy/${id}`, id);
-  assert.equal(await recent(page).getAttribute('href'), `/academy/${id}`);
+  await page.waitForFunction(id => document.querySelector('.home-recent-learning')?.getAttribute('href') === `/academy/${id}#lesson-summary`, id);
+  assert.equal(await recent(page).getAttribute('href'), `/academy/${id}#lesson-summary`);
   assert.match(await recent(page).innerText(), new RegExp(`최근 학습 열기 · ${id}`));
   assert.equal(await page.locator('.hero-feature').getAttribute('href'), '/academy/01');
 }
@@ -77,9 +77,9 @@ try {
       await expectRecent(page, '04');
       assert.match(await recent(page).innerText(), /ODS 스테이킹, 어떻게 작동할까요?/);
       assert.equal(await page.evaluate(readKey => localStorage.getItem(readKey), readKey), JSON.stringify(allIds));
-      assert.equal(await recent(page).getAttribute('href'), '/academy/04', 'recent must not substitute the first unread story');
+      assert.equal(await recent(page).getAttribute('href'), '/academy/04#lesson-summary', 'recent must not substitute the first unread story');
       await recent(page).click();
-      await page.waitForURL(url => url.pathname === '/academy/04');
+      await page.waitForURL(url => url.pathname === '/academy/04' && url.hash === '#lesson-summary');
       assert.equal(await page.locator('h1').innerText(), 'ODS 스테이킹, 어떻게 작동할까요?');
       await goHome(page); await expectRecent(page, '04');
     } finally { await context.close(); }
@@ -123,7 +123,7 @@ try {
       await page.locator('.hero-feature').click();
       await page.waitForURL(url => url.pathname === '/academy/01');
       await page.locator('.lesson-pagination a').last().click();
-      await page.waitForURL(url => url.pathname === '/academy/02');
+      await page.waitForURL(url => url.pathname === '/academy/02' && url.hash === '#lesson-summary');
       await goHome(page); await expectRecent(page, '02');
     } finally { await context.close(); }
     const blockedWrite = await fixture();
@@ -173,7 +173,7 @@ try {
       await recent(page).focus();
       assert.equal(await recent(page).evaluate(link => link === document.activeElement), true);
       await pressKey(page, 'Enter');
-      await page.waitForURL(url => url.pathname === '/academy/04');
+      await page.waitForURL(url => url.pathname === '/academy/04' && url.hash === '#lesson-summary');
     } finally { await context.close(); }
   });
 

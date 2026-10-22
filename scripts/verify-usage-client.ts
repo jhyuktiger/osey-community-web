@@ -31,7 +31,7 @@ async function fixture(options: { dnt?: string; gpc?: boolean; failure?: boolean
     Object.defineProperty(document, 'cookie', { get() { throw new Error('collector must not access cookies'); }, set() { throw new Error('collector must not write cookies'); } });
     for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get() { throw new Error('collector must not access storage'); } });
   }, options);
-  const source = ['../src/i18n/locales.ts', '../src/i18n/usage-events.ts', '../src/i18n/navigation-outcome.ts', '../src/i18n/usage-client.ts'].map(relative => stripTypeScriptTypes(readFileSync(new URL(relative, import.meta.url), 'utf8')).replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '')).join('\n');
+  const source = ['../src/i18n/learning-path-context.ts', '../src/i18n/locales.ts', '../src/i18n/usage-events.ts', '../src/i18n/navigation-outcome.ts', '../src/i18n/usage-client.ts'].map(relative => stripTypeScriptTypes(readFileSync(new URL(relative, import.meta.url), 'utf8')).replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '')).join('\n');
   await page.addScriptTag({ content: source + '\nwindow.usageTest = createUsageCollector(); window.usageTestMarkBlocked = markNavigationBlocked;' });
   return { context, page, requests, events: () => requests.map(item => JSON.parse(item.body)) };
 }
@@ -62,6 +62,55 @@ test('collector sends canonical route and whitelisted actions, without URL queri
     ]);
     assert.ok(f.requests.every(item => !item.headers.referer && !item.headers.cookie));
     assert.ok(f.requests.every(item => !/private|secret|draft|example\.test|\?/.test(item.body)));
+  } finally { await f.context.close(); }
+});
+
+test('a committed topic URL counts once before its deferred pressed state renders', async () => {
+  const f = await fixture();
+  try {
+    await f.page.evaluate(() => {
+      history.replaceState(null, '', '/en/start');
+      window.usageTest.route(location.pathname);
+      document.body.innerHTML = '<button data-learning-topic="nodes" aria-pressed="false">Nodes</button>';
+      document.querySelector('button')!.addEventListener('click', event => {
+        history.pushState(null, '', '/en/start?topic=nodes#learning-interests');
+        const button = event.currentTarget as Element;
+        // Native Next history restoration commits the URL before React's transition.
+        setTimeout(() => button.setAttribute('aria-pressed', 'true'), 100);
+      });
+    });
+    await f.page.locator('button').click();
+    await settle(f.page);
+    assert.deepEqual(f.events().filter(item => item.event === 'learning_topic'), [{ event: 'learning_topic', target: 'nodes', locale: 'en' }]);
+    await f.page.waitForFunction(() => document.querySelector('button')?.getAttribute('aria-pressed') === 'true');
+    await f.page.locator('button').click(); await settle(f.page);
+    assert.equal(f.events().filter(item => item.event === 'learning_topic').length, 1);
+  } finally { await f.context.close(); }
+});
+
+test('uncommitted invalid and guarded topic choices stay excluded while DOM state is pending', async () => {
+  const f = await fixture();
+  try {
+    for (const choice of [
+      { href: '/en/start' },
+      { href: '/en/start?topic=nodes&topic=nodes' },
+      { href: '/en/start?topic=%ZZ' },
+      { href: '/en/start?topic=ods' },
+      { href: '/en/academy/05?topic=nodes' },
+      { href: '/en/start?topic=nodes', blocked: true },
+    ]) {
+      await f.page.evaluate(({ href, blocked }) => {
+        history.replaceState(null, '', '/en/start');
+        window.usageTest.route(location.pathname);
+        document.body.innerHTML = '<button data-learning-topic="nodes" aria-pressed="false">Nodes</button>';
+        document.querySelector('button')!.addEventListener('click', event => {
+          history.pushState(null, '', href);
+          if (blocked) window.usageTestMarkBlocked(event);
+        });
+      }, choice);
+      await f.page.locator('button').click(); await settle(f.page);
+    }
+    assert.deepEqual(f.events().filter(item => item.event === 'learning_topic'), []);
   } finally { await f.context.close(); }
 });
 

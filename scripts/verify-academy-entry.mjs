@@ -83,10 +83,10 @@ try {
 
   await check('resume next complete and storage-denied states keep readable actions without overlap', async () => {
     for (const [name, state, primaryLabel, href] of [
-      ['resume', { last: '04', read: ['01', '02'] }, '이어서 읽기 · 04', '/academy/04'],
-      ['next', { last: '02', read: ['01', '02'] }, '다음 이야기 읽기 · 03', '/academy/03'],
+      ['resume', { last: '04', read: ['01', '02'] }, '이어서 읽기 · 04', '/academy/04#lesson-summary'],
+      ['next', { last: '02', read: ['01', '02'] }, '다음 이야기 읽기 · 03', '/academy/03#lesson-summary'],
       ['complete', { last: '08', read: ['01', '02', '03', '04', '05', '06', '07', '08'] }, '참여 전 확인 목록 읽기', '/start#participation-checklist'],
-      ['storage-denied', { blocked: true }, '첫 번째 이야기 읽기', '/academy/01'],
+      ['storage-denied', { blocked: true }, '첫 번째 이야기 읽기', '/academy/01#lesson-summary'],
     ]) {
       const { context, page } = await fixture({}, state);
       try {
@@ -118,7 +118,7 @@ try {
           }
           assert.ok(noteY >= bounds.y + bounds.height, `${name} ${width}px source note follows every action`);
           assert.equal(overflow, false, `${name} ${width}px document must not overflow`);
-          assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-academy-guide-gesture-v1')), true);
+          assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-academy-guide-seal-v2')), true);
           if (width === 390) await page.locator('.academy-hero').screenshot({ path: `${output}/academy-${name}-390.png` });
         }
         await jump(page).click();

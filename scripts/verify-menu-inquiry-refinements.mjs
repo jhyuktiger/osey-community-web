@@ -12,7 +12,7 @@ const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
 const widths = (process.env.TEST_WIDTHS || '320,390,1440').split(',').map(Number);
 const routeFor = (locale, route = '/') => `${locale === 'ko' ? '' : '/' + locale}${route === '/' && locale !== 'ko' ? '' : route}`;
 const fields = { subject: ['#inquiry-subject', 120], body: ['#inquiry-template', 4000], situation: ['#inquiry-situation', 2000] };
-const approved = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
+const approved = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
 const storage = [{ name: 'odyssey-osey-reading-progress-v1', value: '["01"]' }, { name: 'odyssey-osey-saved-guides-v1', value: '["node-basics"]' }];
 const results = [], errors = [], httpFailures = [], measurements = [];
 await fs.mkdir(output, { recursive: true });

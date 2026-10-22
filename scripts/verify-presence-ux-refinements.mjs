@@ -12,7 +12,7 @@ assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Run synt
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, source) => locale === 'ko' ? source : dictionaries[locale]?.[source] || source;
-const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
+const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
 const guideCatalog = JSON.parse(await fs.readFile('src/data/guides.json', 'utf8'));
 const togetherPresence = { ko: '지금 다른 방문자도 둘러보고 있어요', en: 'Others are browsing this site too', 'zh-CN': '其他访客也在浏览这个网站', ja: 'ほかの方もこのサイトを閲覧中', es: 'Más personas están viendo el sitio', id: 'Pengunjung lain juga menjelajah' };
 const groupedPresence = { ko: '10명 이상 둘러보는 중', en: '10+ browsing now', 'zh-CN': '10人以上正在浏览', ja: '10人以上が閲覧中', es: '10+ personas explorando', id: '10+ sedang menjelajah' };

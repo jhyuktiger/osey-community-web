@@ -126,11 +126,11 @@ try {
     const {context,page}=await fixture({last:'04',read:['01']});
     try {
       await marker(page,'04');
-      await page.locator('[data-lesson-id="04"] > a').click();await page.waitForURL(url=>url.pathname==='/academy/04');
+      await page.locator('[data-lesson-id="04"] > a').click();await page.waitForURL(url=>url.pathname==='/academy/04'&&url.hash==='#lesson-summary');
       await page.getByRole('button',{name:'읽음으로 표시',exact:true}).click();
       await page.locator('.back-link').click();await page.waitForURL(url=>url.pathname==='/academy');
       await marker(page,null);assert.equal(await page.locator('.academy-reading-track').getAttribute('aria-valuenow'),'2');
-      await page.locator('[data-lesson-id="04"] > a').click();await page.waitForURL(url=>url.pathname==='/academy/04');
+      await page.locator('[data-lesson-id="04"] > a').click();await page.waitForURL(url=>url.pathname==='/academy/04'&&url.hash==='#lesson-summary');
       await page.getByRole('button',{name:'읽음 표시 취소',exact:true}).click();
       await page.locator('.back-link').click();await page.waitForURL(url=>url.pathname==='/academy');await marker(page,'04');
     } finally {await context.close();}
@@ -149,14 +149,14 @@ try {
   await check('blocked storage retains genuine current-tab unread visit',async()=>{
     const {context,page}=await fixture({blocked:true});
     try {
-      await marker(page,null);await page.locator('[data-lesson-id="04"] > a').click();await page.waitForURL(url=>url.pathname==='/academy/04');
+      await marker(page,null);await page.locator('[data-lesson-id="04"] > a').click();await page.waitForURL(url=>url.pathname==='/academy/04'&&url.hash==='#lesson-summary');
       await page.locator('.back-link').click();await page.waitForURL(url=>url.pathname==='/academy');await marker(page,'04');
       assert.ok(await page.getByText('이어 읽기 위치는 현재 탭에서만 유지됩니다.',{exact:true}).isVisible());
     } finally {await context.close();}
   });
   await check('no-JavaScript curriculum and direct entry stay usable',async()=>{
     const {context,page}=await fixture({width:320,js:false});
-    try {await assertRows(page);assert.equal(await page.locator('[data-resume-lesson]').count(),0);assert.equal(await page.locator('.academy-resume .button').getAttribute('href'),'/academy/01');} finally {await context.close();}
+    try {await assertRows(page);assert.equal(await page.locator('[data-resume-lesson]').count(),0);assert.equal(await page.locator('.academy-resume .button').getAttribute('href'),'/academy/01#lesson-summary');} finally {await context.close();}
   });
   await check('no browser runtime errors',async()=>assert.deepEqual(errors,[]));
 } finally {await fs.writeFile(`${output}/results.json`,JSON.stringify({base,engine:browser.browserType().name(),results,measurements,errors},null,2));await browser.close();}

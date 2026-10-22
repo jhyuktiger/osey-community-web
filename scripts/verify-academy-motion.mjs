@@ -71,7 +71,7 @@ async function ready(query = '', tab = page) {
 async function lessonReady(id, target = '/academy', tab = page) {
   // A history URL may update before the destination DOM, so a generic back link is insufficient.
   await step(`lesson ${id} title and validated return link ready`, () => tab.waitForFunction(({ id, title, target }) =>
-    location.pathname === `/academy/${id}` && document.querySelector('.lesson-page h1')?.textContent === title &&
+    location.pathname === `/academy/${id}` && location.hash === '#lesson-summary' && document.querySelector('.lesson-page h1')?.textContent === title &&
     document.querySelector('.back-link')?.getAttribute('href') === target, { id, title: titles[id], target }));
 }
 async function resetTransitions(tab = page) {
@@ -151,6 +151,7 @@ try {
     assert.match(await next.innerText(), /OneAI는 무엇을 만들까요\?/);
     assert.equal(new URL(await next.getAttribute('href'), base).pathname, '/academy/02');
     assert.equal(new URL(await next.getAttribute('href'), base).searchParams.get('from'), filtered);
+    assert.equal(new URL(await next.getAttribute('href'), base).hash, '#lesson-summary');
     assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-osey-reading-progress-v1')), '["01"]');
     assert.equal(await page.getByRole('button', { name: '읽음 표시 취소', exact: true }).evaluate(element => document.activeElement === element), true);
     const distance = await page.locator('.reading-progress').evaluate(element => {
@@ -308,7 +309,7 @@ try {
     await page.locator('[data-lesson-id="08"] a').scrollIntoViewIfNeeded();
     await page.locator('[data-lesson-id="08"] a').hover(); await page.waitForLoadState('networkidle');
     await resetTransitions();
-    await page.locator('[data-lesson-id="08"] a').click(); await page.waitForURL(url => url.pathname === '/academy/08');
+    await page.locator('[data-lesson-id="08"] a').click(); await page.waitForURL(url => url.pathname === '/academy/08' && url.hash === '#lesson-summary');
     await settled();
     assert.ok((await page.evaluate(() => window.__academyTransitions.flat())).every(frame => frame.duration === 0));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -323,7 +324,7 @@ try {
       await tab.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
       await tab.locator('.lesson-next-step a').waitFor();
       assert.match(await tab.locator('.reading-progress').innerText(), /저장 공간.*현재 화면/);
-      await tab.locator('.lesson-next-step a').click(); await tab.waitForURL(url => url.pathname === '/academy/02');
+      await tab.locator('.lesson-next-step a').click(); await tab.waitForURL(url => url.pathname === '/academy/02' && url.hash === '#lesson-summary');
     } finally { await blocked.close(); }
   });
   await check('unsupported browser and JavaScript-free routes keep native navigation', async () => {
@@ -331,9 +332,9 @@ try {
     await unsupported.addInitScript(() => { Object.defineProperty(document, 'startViewTransition', { value: undefined }); });
     try {
       const tab = await unsupported.newPage(); await goto('/academy', tab); await ready('', tab);
-      await tab.locator('[data-lesson-id="01"] a').click(); await tab.waitForURL(url => url.pathname === '/academy/01');
+      await tab.locator('[data-lesson-id="01"] a').click(); await tab.waitForURL(url => url.pathname === '/academy/01' && url.hash === '#lesson-summary');
       await tab.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
-      await tab.locator('.lesson-next-step a').click(); await tab.waitForURL(url => url.pathname === '/academy/02');
+      await tab.locator('.lesson-next-step a').click(); await tab.waitForURL(url => url.pathname === '/academy/02' && url.hash === '#lesson-summary');
     } finally { await unsupported.close(); }
     const noJs = await newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     try {
@@ -343,6 +344,7 @@ try {
       assert.equal(await tab.locator('.lesson-page h1').innerText(), '오디세이, 어떤 프로젝트인가요?');
       await tab.locator('.lesson-pagination a').last().click();
       assert.equal(new URL(tab.url()).pathname, '/academy/02');
+      assert.equal(new URL(tab.url()).hash, '#lesson-summary');
     } finally { await noJs.close(); }
   });
   await check('next-step layout stays readable at 320/390/760/1440 in both themes', async () => {

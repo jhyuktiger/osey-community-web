@@ -12,6 +12,13 @@ test('language switch preserves safe detail/query/hash and changes nested return
   assert.equal(languageHref('//evil.example/x', 'en'), '/en');
   assert.equal(languageHref('/en/academy?category=project', 'es'), '/es/academy');
 });
+test('language switch preserves guide topic filters directly and in detail return URLs', () => {
+  assert.equal(languageHref('/guides?q=node&topic=nodes&sort=title&view=grid', 'en'), '/en/guides?q=node&topic=nodes&sort=title&view=grid');
+  assert.equal(languageHref('/en/guides?topic=wallet', 'ko'), '/guides?topic=wallet');
+  const detail = new URL(languageHref('/guides/node-basics?from=%2Fguides%3Fq%3Dnode%26topic%3Dnodes%26sort%3Dtitle%26view%3Dgrid', 'ja'), 'https://osey.app');
+  assert.equal(detail.pathname, '/ja/guides/node-basics');
+  assert.equal(detail.searchParams.get('from'), '/ja/guides?q=node&topic=nodes&sort=title&view=grid');
+});
 test('alternate URLs have Korean default and five explicit locales', () => {
   const links = languageAlternates('/zh-CN/guides/node-basics');
   assert.equal(links.ko, 'https://osey.app/guides/node-basics');assert.equal(links.en, 'https://osey.app/en/guides/node-basics');

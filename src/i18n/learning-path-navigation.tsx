@@ -1,0 +1,77 @@
+'use client';
+
+import { Suspense, type ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { getLearningPathContext, type LearningPathStep, type LearningReference } from '../lib/learning-path-context';
+import type { LearningContentTitle } from './topic-learning';
+import type { SiteLocale } from './locales';
+import { learningPathLabels } from './learning-path-labels';
+import { topicLearningLabels } from './topic-learning-labels';
+import styles from './learning-path-navigation.module.css';
+
+type ContextProps = { kind: LearningReference['kind']; id: string };
+type LocalizedContextProps = ContextProps & { locale: SiteLocale };
+
+function useLearningPath({ kind, id, locale }: ContextProps & { locale?: SiteLocale }) {
+  const pathname = usePathname();
+  const search = useSearchParams();
+  return getLearningPathContext(`${pathname}?${search.toString()}`, kind, id, locale);
+}
+
+export function LearningPathReturn(props: LocalizedContextProps & { fallback: ReactNode }) {
+  return <Suspense fallback={props.fallback}><ContextReturn {...props} /></Suspense>;
+}
+
+function ContextReturn(props: LocalizedContextProps & { fallback: ReactNode }) {
+  const context = useLearningPath(props);
+  if (!context) return props.fallback;
+  const labels = learningPathLabels[props.locale];
+  return <Link href={context.returnHref} className={`text-link back-link ${styles.returnLink}`} data-learning-path-return={context.topic}>
+    <ArrowLeft size={17} aria-hidden="true" />
+    <span>{topicLearningLabels[props.locale].topics[context.topic].label} · {labels.returnToPath}</span>
+  </Link>;
+}
+
+export function DefaultLearningSequence(props: ContextProps & { children: ReactNode }) {
+  return <Suspense fallback={props.children}><DefaultSequence {...props} /></Suspense>;
+}
+
+function DefaultSequence(props: ContextProps & { children: ReactNode }) {
+  return useLearningPath(props) ? null : props.children;
+}
+
+type NavigationProps = LocalizedContextProps & {
+  lessons: readonly LearningContentTitle[];
+  guides: readonly LearningContentTitle[];
+};
+
+export function LearningPathNavigation(props: NavigationProps) {
+  return <Suspense fallback={null}><ContextNavigation {...props} /></Suspense>;
+}
+
+function ContextNavigation(props: NavigationProps) {
+  const context = useLearningPath(props);
+  if (!context) return null;
+  const labels = learningPathLabels[props.locale];
+  const topicLabels = topicLearningLabels[props.locale];
+  const title = (step: LearningPathStep) => (step.kind === 'lesson' ? props.lessons : props.guides).find(item => item.id === step.id)?.title ?? (step.kind === 'lesson' ? topicLabels.lesson : topicLabels.guide);
+  return <nav className={styles.navigation} aria-label={labels.navigation} data-learning-path={context.topic}>
+    <div className={styles.heading}>
+      <p>{topicLabels.topics[context.topic].label}<span aria-hidden="true"> · </span>{labels.path}</p>
+      <span className={styles.progress}>{labels.step(context.index + 1, context.total)}</span>
+    </div>
+    <div className={styles.steps}>
+      {context.previous && <Link href={context.previous.href} className={styles.step} data-learning-path-previous>
+        <ArrowLeft size={18} aria-hidden="true" /><span><span className={styles.direction}>{labels.previous}</span><strong>{title(context.previous)}</strong></span>
+      </Link>}
+      {context.next ? <Link href={context.next.href} className={`${styles.step} ${styles.next}`} data-learning-path-next>
+        <span><span className={styles.direction}>{labels.next}</span><strong>{title(context.next)}</strong></span><ArrowRight size={18} aria-hidden="true" />
+      </Link> : <div className={styles.terminal} data-learning-path-terminal>
+        <p>{labels.terminal}</p>
+        <Link href={context.returnHref} className="text-link" data-learning-path-finish>{labels.finish}<ArrowRight size={17} aria-hidden="true" /></Link>
+      </div>}
+    </div>
+  </nav>;
+}

@@ -346,7 +346,7 @@ try {
   await check('approved portrait bytes and original notice remain available', async () => {
     const { context, page } = await fixture(compactWidth);
     try {
-      const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
+      const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
       const hash = bytes => createHash('sha256').update(bytes).digest('hex');
       assert.equal(hash(await fs.readFile(provenance.privateOriginal)), provenance.sha256);
       for (const item of provenance.outputs) assert.equal(hash(await fs.readFile(item.file)), item.sha256);

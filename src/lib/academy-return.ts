@@ -1,4 +1,5 @@
 import { lessons } from '../data/academy.ts';
+import { getLearningTopicForContent } from '../i18n/topic-learning.ts';
 
 const lessonIds = new Set(lessons.map(lesson => lesson.id));
 const categories = new Set(lessons.map(lesson => lesson.category));
@@ -26,9 +27,16 @@ export function academyListReturnTarget(state: { q: string; category: string }):
   return getAcademyReturnTarget(`/academy?${new URLSearchParams(state)}`);
 }
 
-export function academyResultHref(id: string, returnTo: string): string {
+export type AcademyLessonIntent = 'page' | 'reading';
+
+export function academyResultHref(id: string, returnTo: string | null, intent: AcademyLessonIntent = 'page', learning?: string | null): string {
   if (!lessonIds.has(id)) return '/academy';
-  return `/academy/${id}?${new URLSearchParams({ from: getAcademyReturnTarget(returnTo) })}`;
+  const params = new URLSearchParams();
+  if (returnTo !== null) params.set('from', getAcademyReturnTarget(returnTo));
+  const topic = getLearningTopicForContent(learning, 'lesson', id);
+  if (topic) params.set('learning', topic);
+  const query = params.toString();
+  return `/academy/${id}${query ? `?${query}` : ''}${intent === 'reading' ? '#lesson-summary' : ''}`;
 }
 
 export type AcademyListPosition = { id: string; target: string; scrollY: number; offset: number };

@@ -18,7 +18,7 @@ const scopedRoutes = process.env.TEST_ROUTES?.split(',');
 const scopedWidths = process.env.TEST_WIDTHS?.split(',').map(Number);
 if (scopedRoutes) assert.ok(scopedRoutes.every(route => routes.includes(route)), 'Scoped routes must be in the normal matrix');
 if (scopedWidths) assert.ok(scopedWidths.every(width => Number.isInteger(width) && width >= 320 && width <= 1920), 'Valid scoped viewport widths');
-const portrait = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json', 'utf8'));
+const portrait = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
 const checkedAssets = new Map();
 const results = [], measurements = [], runtimeErrors = [], transportErrors = [], requestFailures = [], requestDiagnostics = [];
 const browser = await launchBrowser();

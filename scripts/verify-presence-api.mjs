@@ -29,7 +29,7 @@ for (const [init, suffix, status] of [
   assert.deepEqual(await response.json(), { available: false });
   assert.equal(response.headers.get('set-cookie'), null);
 }
-for (const route of ['/', '/academy', '/guides', '/en', '/es/support', '/brand/osey-academy-guide-gesture-v1.webp']) assert.equal((await fetch(base + route, { method: 'HEAD' })).status, 200, route);
+for (const route of ['/', '/academy', '/guides', '/en', '/es/support', '/brand/osey-academy-guide-seal-v2.webp']) assert.equal((await fetch(base + route, { method: 'HEAD' })).status, 200, route);
 assert.equal((await fetch(base + '/definitely-not-an-osey-page', { method: 'HEAD' })).status, 404);
 const report = { base, checkedAt: new Date().toISOString(), initialActiveBrowsers: body.active, cookieDeduplication: true, sameOriginAndBodyValidation: true, staticRoutesIndependent: true, missingRouteStatus: 404 };
 const directory = process.env.TEST_REPORT_DIR || 'test-results/presence-api';

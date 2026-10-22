@@ -36,9 +36,10 @@ async function check(name, run) {
 async function openResult(tab = page) {
   const row = tab.locator('.lesson-list article').last();
   const link = row.locator(':scope > a');
+  assert.equal(new URL(await link.getAttribute('href'), base).hash, '#lesson-summary');
   await link.scrollIntoViewIfNeeded();
   const before = await row.evaluate(item => ({ id: item.querySelector('.lesson-index').textContent, offset: item.getBoundingClientRect().top, scrollY: window.scrollY }));
-  await link.click(); await tab.waitForSelector('.lesson-page h1');
+  await link.click(); await tab.waitForURL(url => url.hash === '#lesson-summary'); await tab.waitForSelector('.lesson-page h1');
   return before;
 }
 async function restored(before, tab = page) {
@@ -194,7 +195,7 @@ try {
       assert.equal(await tab.locator('.back-link').getAttribute('href'), '/academy');
       await tab.locator('.back-link').click();
       assert.equal(await tab.locator('.lesson-list article').count(), 8);
-      assert.ok((await tab.locator('.lesson-list article > a').first().getAttribute('href')).startsWith('/academy/01'));
+      assert.equal(await tab.locator('.lesson-list article > a').first().getAttribute('href'), '/academy/01?from=%2Facademy#lesson-summary');
     } finally { await noJs.close(); }
   });
   assert.deepEqual(errors, []);

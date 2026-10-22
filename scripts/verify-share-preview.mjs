@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { assertDocumentResponse, launchBrowser, navigateDocument } from './browser-engine.mjs';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 
-const gesture = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json'));
+const gesture = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json'));
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const site = new URL(process.env.TEST_SITE_URL || base);
 const approvedIndexPaths = indexablePaths(PRIMARY_SITE_URL, process.env.TEST_SITE_INDEXING || 'disabled');
@@ -100,7 +100,7 @@ try {
         await assertDocumentResponse(await page.goto(`${base}/academy`, { waitUntil: 'networkidle' }));
         const image = page.locator('.academy-brand-visual img');
         await decoded(image);
-        assert.match(await image.evaluate(element => element.currentSrc), /osey-academy-guide-gesture-v1/);
+        assert.match(await image.evaluate(element => element.currentSrc), /osey-academy-guide-seal-v2/);
         const selectedDimensions = await image.evaluate(async element => {
           const selected = new Image();
           selected.src = element.currentSrc;
@@ -123,7 +123,7 @@ try {
       let release;
       const gate = new Promise(resolve => { release = resolve; });
       const intercepted = [];
-      await context.route(/osey-academy-guide-gesture-v1/, async route => { intercepted.push(route.request().url()); await gate; await route.abort('failed'); });
+      await context.route(/osey-academy-guide-seal-v2/, async route => { intercepted.push(route.request().url()); await gate; await route.abort('failed'); });
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`${base}/academy`, { waitUntil: 'domcontentloaded' });

@@ -1,3 +1,5 @@
+import { getLearningTopicFromUrl, hasLearningPathContext } from '../lib/learning-path-context.ts';
+
 export const LOCALES = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'] as const;
 export type SiteLocale = typeof LOCALES[number];
 export const localeNames: Record<SiteLocale, string> = {ko:'한국어',en:'English','zh-CN':'简体中文',ja:'日本語',es:'Español',id:'Bahasa Indonesia'};
@@ -23,6 +25,9 @@ export function languageHref(current: string, locale: SiteLocale, depth=0): stri
  if (!current.startsWith('/') || current.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(current)) return localePath('/',locale);
  const url=new URL(current,'https://osey.app');
  if(url.origin!=='https://osey.app') return localePath('/',locale);
+ // The guide library already uses topic for its independent filter state.
+ if(stripLocale(url.pathname).replace(/\/$/,'')==='/start'&&!getLearningTopicFromUrl(current)) url.searchParams.delete('topic');
+ if(!hasLearningPathContext(current)) url.searchParams.delete('learning');
  url.pathname=localePath(url.pathname,locale);
  // Category labels are localized; do not carry a previous language's label.
  url.searchParams.delete('category');

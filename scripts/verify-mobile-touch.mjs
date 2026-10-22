@@ -125,7 +125,7 @@ try {
     assert.equal(await portrait.count(), 1);
     const portraitURL = new URL(await portrait.getAttribute('src'), base);
     const portraitSource = portraitURL.pathname === '/_next/image' ? portraitURL.searchParams.get('url') : portraitURL.pathname;
-    assert.ok(['/brand/osey-academy-guide-gesture-v1.webp', '/brand/static/osey-academy-guide-gesture-v1-640.webp', '/brand/static/osey-academy-guide-gesture-v1-1086.webp'].includes(portraitSource), `Approved portrait source: ${portraitSource}`);
+    assert.ok(['/brand/osey-academy-guide-seal-v2.webp', '/brand/static/osey-academy-guide-seal-v2-640.webp', '/brand/static/osey-academy-guide-seal-v2-1086.webp'].includes(portraitSource), `Approved portrait source: ${portraitSource}`);
     await portrait.evaluate(image => image.decode());
     assert.equal(await portrait.evaluate(image => getComputedStyle(image).objectFit), 'contain');
     const order = await page.locator('#home-title, .hero-lead, .hero-actions, .home-search, .hero-feature').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));

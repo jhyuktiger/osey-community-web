@@ -31,7 +31,7 @@ test('each selected interest links its matching lesson and guides in every local
     const prefix = locale === 'ko' ? '' : `/${locale}`;
     for (const { topic, paths } of destinations) {
       const links = getTopicLearningLinks(topic, lessons, guides, locale);
-      assert.deepEqual(links.map(link => link.href), paths.map(path => `${prefix}${path}`), `${locale}/${topic}`);
+      assert.deepEqual(links.map(link => link.href), paths.map(path => `${prefix}${path}?learning=${topic}${path.startsWith('/academy/') ? '#lesson-summary' : ''}`), `${locale}/${topic}`);
     }
   }
 });
@@ -48,5 +48,5 @@ test('unknown interests recover to overview, and missing content never creates a
   assert.deepEqual(getTopicLearningPath('unrecognized'), getTopicLearningPath('overview'));
   assert.deepEqual(getTopicLearningLinks('staking', [], [], 'en'), []);
   const links = getTopicLearningLinks('staking', [{ id: '04', title: 'Staking summary' }], [], 'en');
-  assert.deepEqual(links, [{ kind: 'lesson', id: '04', title: 'Staking summary', href: '/en/academy/04' }]);
+  assert.deepEqual(links, [{ kind: 'lesson', id: '04', title: 'Staking summary', href: '/en/academy/04?learning=staking#lesson-summary' }]);
 });

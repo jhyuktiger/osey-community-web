@@ -111,14 +111,14 @@ try {
       for (let index = 0; index < 7; index++) {
         await goto(page, `/academy/${ids[index]}?from=${encodeURIComponent(filtered)}`);
         const next = page.locator('.lesson-pagination > a').last();
-        await page.waitForFunction(href => document.querySelector('.lesson-pagination > a:last-child')?.getAttribute('href') === href, `/academy/${ids[index + 1]}?from=${encodeURIComponent(filtered)}`);
+        await page.waitForFunction(href => document.querySelector('.lesson-pagination > a:last-child')?.getAttribute('href') === href, `/academy/${ids[index + 1]}?from=${encodeURIComponent(filtered)}#lesson-summary`);
         assert.ok((await next.textContent()).includes(`다음 학습 가이드 · ${ids[index + 1]}`));
         assert.equal(await page.getByRole('link', { name: '공식 자료·링크 확인', exact: true }).count(), 0);
       }
       await goto(page, `/academy/08?from=${encodeURIComponent(filtered)}`);
-      await page.waitForFunction(href => document.querySelector('.lesson-pagination > a')?.getAttribute('href') === href, `/academy/07?from=${encodeURIComponent(filtered)}`);
+      await page.waitForFunction(href => document.querySelector('.lesson-pagination > a')?.getAttribute('href') === href, `/academy/07?from=${encodeURIComponent(filtered)}#lesson-summary`);
       await page.locator('.lesson-pagination > a').first().click();
-      await page.waitForURL(url => url.pathname === '/academy/07');
+      await page.waitForURL(url => url.pathname === '/academy/07' && url.hash === '#lesson-summary');
       assert.equal(new URL(page.url()).searchParams.get('from'), filtered);
       await page.locator('.back-link').click();
       await page.waitForFunction(() => document.querySelector('#academy-search')?.value === '계획');
@@ -134,7 +134,7 @@ try {
       assert.equal(await page.getByText('8편의 학습 요약을 모두 읽음으로 표시했어요.', { exact: true }).count(), 0);
       await page.locator('.back-link').click();
       await page.locator('.academy-reading-count').getByText('0/8편', { exact: true }).waitFor();
-      assert.equal(await page.locator('.academy-resume a').first().getAttribute('href'), '/academy/08');
+      assert.equal(await page.locator('.academy-resume a').first().getAttribute('href'), '/academy/08#lesson-summary');
       await page.locator('.academy-resume a').first().click();
       await mark.click();
       await page.getByText('마지막 이야기를 읽음으로 표시했어요. 현재 1/8편 읽음.', { exact: true }).waitFor();

@@ -7,7 +7,7 @@ import { academySharedLessonIds } from './academy-lesson-identity';
 
 export function AcademyResultLink({ id, returnTo, children, className, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy }: { id: string; returnTo: string; children: ReactNode; className?: string; 'aria-labelledby'?: string; 'aria-describedby'?: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
-  return <Link ref={ref} className={className} aria-labelledby={labelledBy} aria-describedby={describedBy} href={academyResultHref(id, returnTo)} prefetch={academySharedLessonIds.has(id) ? undefined : false} onNavigate={() => {
+  return <Link ref={ref} className={className} aria-labelledby={labelledBy} aria-describedby={describedBy} href={academyResultHref(id, returnTo, 'reading')} prefetch={academySharedLessonIds.has(id) ? undefined : false} onNavigate={() => {
     const row = ref.current?.closest<HTMLElement>('[data-lesson-id]');
     rememberAcademyListPosition({ id, target: getAcademyReturnTarget(returnTo), scrollY: window.scrollY, offset: row?.getBoundingClientRect().top ?? 0 });
   }}>{children}</Link>;

@@ -133,7 +133,7 @@ try {
           assert.equal((await link.locator('h3').innerText()).trim(), '노드, 도대체 뭘 사는 걸까요? | EP.02');
           assert.ok((await link.boundingBox()).height >= 44, 'New episode shortcut keeps a comfortable touch target');
           const image = page.locator(imageSelector);
-          assert.match(new URL(await image.getAttribute('src'), base).pathname, /^\/brand\/(?:static\/)?osey-academy-guide-gesture-v1(?:-(?:640|1086))?\.webp$/, 'Approved portrait or its existing responsive variant is retained');
+          assert.match(new URL(await image.getAttribute('src'), base).pathname, /^\/brand\/(?:static\/)?osey-academy-guide-seal-v2(?:-(?:640|1086))?\.webp$/, 'Approved portrait or its existing responsive variant is retained');
           await image.scrollIntoViewIfNeeded();
           await page.waitForFunction(selector => {
             const image = document.querySelector(selector);

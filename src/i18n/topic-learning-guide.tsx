@@ -1,19 +1,41 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { Suspense, useId } from 'react';
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import type { SiteLocale } from './locales';
-import { getTopicLearningLinks, learningTopicIds, type LearningContentTitle, type LearningTopic } from './topic-learning';
+import { getLearningTopicFromUrl, getTopicLearningLinks, learningTopicIds, learningTopicSelectionHref, type LearningContentTitle, type LearningTopic } from './topic-learning';
 import { topicLearningLabels } from './topic-learning-labels';
+import { externalHistoryData } from '../lib/history-state';
 import styles from './topic-learning-guide.module.css';
 
-export function TopicLearningGuide({ locale, lessons, guides }: {
+type Props = {
   locale: SiteLocale;
   lessons: readonly LearningContentTitle[];
   guides: readonly LearningContentTitle[];
-}) {
-  const [topic, setTopic] = useState<LearningTopic>('overview');
+};
+
+export function TopicLearningGuide(props: Props) {
+  return <Suspense fallback={<TopicLearningGuideView {...props} topic="overview" />}>
+    <TopicLearningGuideState {...props} />
+  </Suspense>;
+}
+
+function TopicLearningGuideState(props: Props) {
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const topic = getLearningTopicFromUrl(`${pathname}?${search.toString()}`) ?? 'overview';
+  return <TopicLearningGuideView {...props} topic={topic} />;
+}
+
+function selectTopic(topic: LearningTopic) {
+  const current = location.pathname + location.search + location.hash;
+  const href = learningTopicSelectionHref(current, topic);
+  if (href && href !== current) window.history.pushState(externalHistoryData(window.history.state), '', href);
+}
+
+function TopicLearningGuideView({ locale, lessons, guides, topic }: Props & { topic: LearningTopic }) {
   const instanceId = useId();
   const titleId = `${instanceId}-title`;
   const resultsId = `${instanceId}-results`;
@@ -28,7 +50,7 @@ export function TopicLearningGuide({ locale, lessons, guides }: {
       <p>{labels.introduction}</p>
     </div>
     <div className={styles.choices} role="group" aria-label={labels.choose}>
-      {learningTopicIds.map(id => <button key={id} type="button" aria-pressed={topic === id} aria-controls={resultsId} data-learning-topic={id} onClick={() => setTopic(id)}>{labels.topics[id].label}</button>)}
+      {learningTopicIds.map(id => <button key={id} type="button" aria-pressed={topic === id} aria-controls={resultsId} data-learning-topic={id} onClick={() => selectTopic(id)}>{labels.topics[id].label}</button>)}
     </div>
     <div id={resultsId} className={styles.results}>
       <div className={styles.reading}>
