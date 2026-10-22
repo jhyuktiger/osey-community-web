@@ -1,0 +1,26 @@
+.section {
+  margin-top: 8px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  scroll-margin-block-start: 16px;
+}
+
+.section:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 8px;
+}
+
+.summary {
+  max-width: 800px;
+  margin: 0 auto 28px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .section {
+    padding-top: 24px;
+  }
+}

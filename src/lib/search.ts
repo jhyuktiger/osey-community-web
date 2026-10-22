@@ -13,13 +13,13 @@ const aliases: [RegExp, string][] = [
 const episodeStart = /(?:(?<![\p{L}\p{N}])|(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]))/u.source;
 const episodeEnd = /(?:(?![\p{L}\p{N}])|(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]))/u.source;
 const episodeLabels = [
-  new RegExp(`${episodeStart}${/(?:episode|episodio|ep|에피소드|エピソード)\s*[.·:_-]?\s*\d+/u.source}${episodeEnd}`, 'gu'),
-  new RegExp(`${episodeStart}${/第\s*\d+\s*[集期話]/u.source}${episodeEnd}`, 'gu'),
-  new RegExp(`${episodeStart}${/(?:제\s*)?\d+\s*편/u.source}${episodeEnd}`, 'gu'),
+  new RegExp(`${episodeStart}${/(?:episode|episodio|ep|에피소드|エピソード)\s*[.·:_-]?\s*\d+(?:\s*[-–]\s*\d+)?/u.source}${episodeEnd}`, 'gu'),
+  new RegExp(`${episodeStart}${/第\s*\d+(?:\s*[-–]\s*\d+)?\s*[集期話]/u.source}${episodeEnd}`, 'gu'),
+  new RegExp(`${episodeStart}${/(?:제\s*)?\d+(?:\s*[-–]\s*\d+)?\s*편/u.source}${episodeEnd}`, 'gu'),
 ];
-const episodeToken = /^episode\d+$/;
+const episodeToken = /^episode\d+(?:part\d+)?$/;
 function canonicalEpisode(label: string): string {
-  return ` episode${label.match(/\d+/)![0].replace(/^0+(?=\d)/, '')} `;
+  return ` episode${label.match(/\d+/g)!.map(part => part.replace(/^0+(?=\d)/, '')).join('part')} `;
 }
 export function normalizeQuery(raw: string): string {
   let text = raw.normalize('NFKC').toLowerCase().replace(/(\d),(?=\d{3}\b)/g, '$1');
@@ -38,8 +38,8 @@ export function findQueryToken(text: string, token: string, from = 0): number {
   }
   return -1;
 }
-export function queryEpisodes(raw: string): number[] {
-  return [...new Set(normalizeQuery(raw.slice(0, 160)).split(' ').filter(token => episodeToken.test(token)).map(token => Number(token.slice('episode'.length))))];
+export function queryEpisodes(raw: string): string[] {
+  return [...new Set(normalizeQuery(raw.slice(0, 160)).split(' ').filter(token => episodeToken.test(token)).map(token => token.slice('episode'.length).replace('part', '-')))];
 }
 export function matchesQuery(text: string, query: string): boolean {
   const haystack = normalizeQuery(text);

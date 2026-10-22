@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { lessons } from '../src/data/academy.ts';
+import { getPublishedVideos } from '../src/lib/academy-videos.ts';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
 import { getTopicLearningPath, learningTopicIds, topicLearningContentHref } from '../src/lib/learning-path-context.ts';
 
@@ -20,8 +22,11 @@ const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${rou
 const readingKey = 'odyssey-osey-reading-progress-v1';
 const savedKey = 'odyssey-osey-saved-guides-v1';
 const fixtureState = localPreview ? { [readingKey]: '["01"]', [savedKey]: '["node-basics"]' } : { [readingKey]: null, [savedKey]: null };
-const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4' };
-const videoOrder = ['01', '05', '03', '04', '06'];
+const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4', '06-1': 'DM4ZV21jXyM' };
+const videoOrder = ['01', '05', '03', '04', '06', '06-1'];
+const publishedVideos = getPublishedVideos(lessons);
+assert.deepEqual(publishedVideos.map(video => video.key), videoOrder);
+assert.deepEqual(publishedVideos.map(video => video.youtubeUrl), videoOrder.map(key => `https://www.youtube.com/shorts/${videoIds[key]}`));
 const lessonOrder = ['01', '02', '03', '04', '05', '06', '07', '08'];
 const browser = await launchBrowser();
 await fs.mkdir(output, { recursive: true });
@@ -290,7 +295,8 @@ try {
       try {
         await go(page, locale, '/academy');
         assert.deepEqual(await page.locator('.lesson-list [data-lesson-id]').evaluateAll(items => items.map(item => item.dataset.lessonId)), lessonOrder);
-        assert.deepEqual(await page.locator('[data-published-videos] [data-video-guide-id]').evaluateAll(items => items.map(item => item.dataset.videoGuideId)), videoOrder);
+        assert.deepEqual(await page.locator('[data-published-videos] [data-video-key]').evaluateAll(items => items.map(item => item.dataset.videoKey)), videoOrder);
+        assert.deepEqual(await page.locator('[data-published-videos] [data-video-guide-id]').evaluateAll(items => items.map(item => item.dataset.videoGuideId)), ['01', '05', '03', '04', '06', '06']);
         await page.locator('#academy-search').fill('EP.02');
         await page.waitForFunction(() => document.querySelectorAll('.lesson-list [data-lesson-id]').length === 1);
         const entry = page.locator('[data-lesson-id="05"] .lesson-link');
@@ -313,19 +319,22 @@ try {
       } finally { await closeFixture(context, page, requests); }
     });
 
-    await check(`${locale} 1440 published video entry and all five video IDs stay unchanged`, async () => {
+    await check(`${locale} 1440 published video entry keeps all six video IDs and the eight reading guides`, async () => {
       const { context, page, requests } = await fixture(1440);
       try {
-        for (const id of videoOrder) {
+        for (const video of publishedVideos) {
           await go(page, locale, '/academy');
-          const entry = page.locator(`[data-published-videos] [data-video-guide-id="${id}"] a`);
-          assert.equal(new URL(await entry.getAttribute('href'), base).hash, '', 'Video entry has no reading fragment');
-          await entry.click(); await page.waitForURL(url => url.pathname === routeFor(locale, `/academy/${id}`));
-          assert.equal(new URL(page.url()).hash, '');
+          const entry = page.locator(`[data-published-videos] [data-video-key="${video.key}"] a`);
+          const expectedHref = routeFor(locale, video.href);
+          assert.equal(await entry.getAttribute('href'), expectedHref, 'Each video entry retains its own page or supplement anchor');
+          await entry.click(); await page.waitForURL(url => url.pathname === routeFor(locale, `/academy/${video.lessonId}`));
+          assert.equal(new URL(page.url()).hash, new URL(expectedHref, base).hash);
           assert.equal(new URL(page.url()).searchParams.has('learning'), false);
-          await page.locator('.youtube-player iframe').waitFor();
-          assert.equal(await page.locator('.youtube-player iframe').count(), 1);
-          assert.equal(await page.locator('.youtube-player iframe').getAttribute('src'), `https://www.youtube-nocookie.com/embed/${videoIds[id]}`);
+          const iframe = page.locator(`.youtube-player iframe[src="https://www.youtube-nocookie.com/embed/${videoIds[video.key]}"]`);
+          await iframe.waitFor();
+          assert.equal(await iframe.count(), 1);
+          const guideVideos = publishedVideos.filter(item => item.lessonId === video.lessonId);
+          assert.deepEqual(await page.locator('.youtube-player iframe').evaluateAll(items => items.map(item => item.getAttribute('src'))), guideVideos.map(item => `https://www.youtube-nocookie.com/embed/${videoIds[item.key]}`));
           assert.notEqual(await page.evaluate(() => document.activeElement?.id), 'lesson-summary');
           assert.deepEqual(await learningState(page), fixtureState);
         }

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { lessons } from '../src/data/academy.ts';
+import { getPublishedVideos } from '../src/lib/academy-videos.ts';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3003').replace(/\/$/, '');
@@ -9,9 +11,13 @@ const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/episode
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
 const widths = (process.env.TEST_WIDTHS || '390,1440').split(',').map(Number);
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
-const videoTitles = { '01': '오디세이, 어떤 프로젝트인가요? | EP.01', '05': '노드, 도대체 뭘 사는 걸까요? | EP.02', '03': 'ODS는 어떻게 만들어지고 배분될까? | EP.03', '04': 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '06': '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05' };
-const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4' };
-const publishedOrder = ['01', '05', '03', '04', '06'];
+const videoTitles = { '01': '오디세이, 어떤 프로젝트인가요? | EP.01', '05': '노드, 도대체 뭘 사는 걸까요? | EP.02', '03': 'ODS는 어떻게 만들어지고 배분될까? | EP.03', '04': 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '06': '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', '06-1': 'VIP 등급은 어떻게 달성할까요? | EP.05-1' };
+const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4', '06-1': 'DM4ZV21jXyM' };
+const publishedOrder = ['01', '05', '03', '04', '06', '06-1'];
+const published = getPublishedVideos(lessons);
+assert.deepEqual(published.map(video => video.key), publishedOrder);
+assert.deepEqual(published.map(video => video.title), publishedOrder.map(key => videoTitles[key]));
+assert.deepEqual(published.map(video => video.youtubeUrl), publishedOrder.map(key => `https://www.youtube.com/shorts/${videoIds[key]}`));
 const languageLabels = { ko: '영상: 한국어', en: 'Video: Korean', 'zh-CN': '视频：韩语', ja: '動画：韓国語', es: 'Vídeo: coreano', id: 'Video: Korea' };
 const episodeLabels = { ko: '에피소드 2', en: 'Episode 2', 'zh-CN': '第2集', ja: 'エピソード2', es: 'Episodio 2', id: 'Episode 2' };
 const readingKey = 'odyssey-osey-reading-progress-v1';
@@ -87,13 +93,15 @@ async function assertPublishedResult(page, locale, surface) {
 async function assertPublishedList(page, locale) {
   const section = page.locator('[data-published-videos]');
   assert.equal(await section.count(), 1, 'Each page has one distinct published video list');
-  assert.deepEqual(await section.locator('[data-video-episode]').evaluateAll(items => items.map(item => ({ episode: item.dataset.videoEpisode, guide: item.dataset.videoGuideId }))), [
-    { episode: '1', guide: '01' }, { episode: '2', guide: '05' }, { episode: '3', guide: '03' }, { episode: '4', guide: '04' }, { episode: '5', guide: '06' },
+  assert.deepEqual(await section.locator('[data-video-episode]').evaluateAll(items => items.map(item => ({ key: item.dataset.videoKey, episode: item.dataset.videoEpisode, guide: item.dataset.videoGuideId }))), [
+    { key: '01', episode: '1', guide: '01' }, { key: '05', episode: '2', guide: '05' },
+    { key: '03', episode: '3', guide: '03' }, { key: '04', episode: '4', guide: '04' },
+    { key: '06', episode: '5', guide: '06' }, { key: '06-1', episode: '05-1', guide: '06' },
   ], 'Published videos are ordered by publication episode rather than guide number');
-  for (const id of publishedOrder) {
-    const link = section.locator(`[data-video-guide-id="${id}"] a`);
-    assert.equal(await link.getAttribute('href'), routeFor(locale, `/academy/${id}`));
-    assert.ok((await link.innerText()).includes(translated(locale, videoTitles[id])));
+  for (const video of published) {
+    const link = section.locator(`[data-video-key="${video.key}"] a`);
+    assert.equal(await link.getAttribute('href'), routeFor(locale, video.href));
+    assert.equal((await link.locator('h3').innerText()).trim(), translated(locale, videoTitles[video.key]));
     const bounds = await link.boundingBox();
     assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44, 'Published rows have comfortable touch targets');
   }
@@ -115,16 +123,21 @@ async function assertPortrait(context, page, locale, route) {
   portraits.push({ locale, route, width: page.viewportSize().width, source: new URL(currentSrc).pathname, sha256 });
 }
 async function assertVideo(page, locale, id) {
-  const iframe = page.locator('.youtube-player iframe');
-  assert.equal(await iframe.count(), 1, 'Published video renders immediately without a click gate');
+  const video = published.find(item => item.key === id);
+  assert.ok(video, `Known published video ${id}`);
+  const lessonVideos = published.filter(item => item.lessonId === video.lessonId);
+  assert.deepEqual(await page.locator('.youtube-player iframe').evaluateAll(items => items.map(item => item.getAttribute('src'))), lessonVideos.map(item => `https://www.youtube-nocookie.com/embed/${videoIds[item.key]}`), 'Each published video on the guide renders immediately without a click gate');
+  const iframe = page.locator(`.youtube-player iframe[src="https://www.youtube-nocookie.com/embed/${videoIds[id]}"]`);
+  assert.equal(await iframe.count(), 1, 'Each distinct video has exactly one player');
   assert.equal(await iframe.getAttribute('src'), `https://www.youtube-nocookie.com/embed/${videoIds[id]}`);
   assert.equal(await iframe.getAttribute('title'), translated(locale, videoTitles[id]));
   assert.equal(new URL(await iframe.getAttribute('src')).searchParams.has('autoplay'), false);
   assert.equal((await iframe.getAttribute('allow')).split(';').some(value => value.trim() === 'autoplay'), false);
-  const source = page.locator('#video-original-language');
+  const languageId = video.key === video.lessonId ? 'video-original-language' : `video-original-language-${video.episodeLabel}`;
+  const source = page.locator(`[id="${languageId}"]`);
   assert.equal((await source.innerText()).trim(), languageLabels[locale]);
   assert.equal(await source.getAttribute('data-media-language'), 'ko');
-  assert.equal(await iframe.getAttribute('aria-describedby'), 'video-original-language');
+  assert.equal(await iframe.getAttribute('aria-describedby'), languageId);
   const bounds = await iframe.boundingBox();
   assert.ok(Math.abs(bounds.width / bounds.height - 9 / 16) < 0.02, 'Original portrait video ratio remains');
   await noOverflow(page, 'Video detail');
@@ -158,7 +171,7 @@ try {
         }
       } finally { await close(context, page); }
     });
-    await check(`${locale} ${width}: five published videos are distinct from eight stable learning guides`, async () => {
+    await check(`${locale} ${width}: six published videos are distinct from eight stable learning guides`, async () => {
       const { context, page } = await fixture(width);
       try {
         for (const route of ['/', '/academy']) {
@@ -206,19 +219,18 @@ try {
       } finally { await close(context, page); }
     });
   }
-  for (const locale of locales) await check(`${locale}: all five published episode destinations and continuation links`, async () => {
+  for (const locale of locales) await check(`${locale}: all six published episode destinations and continuation links`, async () => {
     const { context, page } = await fixture(390);
     try {
-      for (const [index, id] of publishedOrder.entries()) {
-        const episode = index + 1;
-        for (const query of [`EP.0${episode}`, `${episode}편`]) {
+      for (const [index, video] of published.entries()) {
+        for (const query of [`EP.${video.episodeLabel}`, `${video.episodeLabel}편`]) {
           await searchPage(page, locale, query);
-          await expectedLinks(page.locator('main .search-page-result'), [routeFor(locale, `/academy/${id}`)], 'Each episode resolves only its actual published topic guide');
+          await expectedLinks(page.locator('main .search-page-result'), [routeFor(locale, video.href)], 'Each episode resolves only its actual published topic guide or supplement anchor');
         }
-        await go(page, locale, `/academy/${id}`);
-        await assertVideo(page, locale, id);
-        const neighbors = [publishedOrder[index - 1], publishedOrder[index + 1]].filter(Boolean).map(guide => routeFor(locale, `/academy/${guide}`));
-        await expectedLinks(page.locator('.academy-video-navigation a'), neighbors, 'Video continuation follows publication order');
+        await go(page, locale, video.href);
+        await assertVideo(page, locale, video.key);
+        const neighbors = [published[index - 1], published[index + 1]].filter(Boolean).map(item => routeFor(locale, item.href));
+        await expectedLinks(page.locator(`[data-video-navigation="${video.key}"] a`), neighbors, 'Video continuation follows publication order, including the supplementary video on the same guide');
         await stored(page);
       }
     } finally { await close(context, page); }

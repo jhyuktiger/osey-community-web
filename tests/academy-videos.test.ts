@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lessons } from '../src/data/academy.ts';
+import * as academyVideos from '../src/lib/academy-videos.ts';
 import { getPublishedLessons, getVideoNeighbors } from '../src/lib/academy-videos.ts';
 
 test('publication episode numbers are separate from stable reading guide IDs', () => {
@@ -39,4 +40,59 @@ test('published video navigation is independent from adjacent reading guides', (
   assert.equal(getVideoNeighbors(lessons, '06').next, null);
   for (const id of ['02','07','08','unknown']) assert.deepEqual(getVideoNeighbors(lessons,id), {previous:null,next:null});
   assert.deepEqual(getVideoNeighbors([], '01'), {previous:null,next:null});
+});
+
+test('the supplementary episode is a distinct sixth video on the existing rewards guide', () => {
+  assert.equal(typeof academyVideos.getPublishedVideos, 'function');
+  const videos = academyVideos.getPublishedVideos(lessons);
+  assert.deepEqual(videos.map(video => [video.key, video.lessonId, video.episodeLabel, video.href]), [
+    ['01', '01', '01', '/academy/01'],
+    ['05', '05', '02', '/academy/05'],
+    ['03', '03', '03', '/academy/03'],
+    ['04', '04', '04', '/academy/04'],
+    ['06', '06', '05', '/academy/06'],
+    ['06-1', '06', '05-1', '/academy/06#video-05-1'],
+  ]);
+  const { summary: _summary, ...supplement } = videos.at(-1)!;
+  assert.deepEqual(supplement, {
+    key: '06-1', lessonId: '06', episodeLabel: '05-1', videoEpisode: 5,
+    title: 'VIP 등급은 어떻게 달성할까요? | EP.05-1',
+    youtubeUrl: 'https://www.youtube.com/shorts/DM4ZV21jXyM',
+    aspect: 'portrait', originalLanguage: 'ko', href: '/academy/06#video-05-1',
+  });
+  assert.equal(videos.find(video => video.key === '06')?.youtubeUrl, 'https://www.youtube.com/shorts/lq0XpqfWpg4');
+  assert.equal(getPublishedLessons(lessons).length, 5);
+  assert.deepEqual(lessons.map(lesson => lesson.id), ['01','02','03','04','05','06','07','08']);
+});
+
+test('supplement navigation follows the primary episode without inventing a new lesson', () => {
+  assert.equal(typeof academyVideos.getPublishedVideoNeighbors, 'function');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '06').next?.key, '06-1');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '06-1').previous?.key, '06');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '06-1').next, null);
+  assert.deepEqual(academyVideos.getPublishedVideoNeighbors(lessons, 'unknown'), { previous: null, next: null });
+});
+
+test('a public video without a supplied title retains its episode in the inquiry reference', () => {
+  const input = [{ ...lessons[1], videoEpisode: 3, youtubeUrl: 'https://www.youtube.com/watch?v=lgdE_U85d4I' }];
+  assert.equal(academyVideos.getPublishedVideos(input)[0].title, 'OneAI는 무엇을 만들까요? | EP.03');
+});
+
+test('only valid supplementary URLs and parent-matching episode identifiers enter the public catalog', () => {
+  assert.equal(typeof academyVideos.getPublishedVideos, 'function');
+  const parent = lessons.find(lesson => lesson.id === '06')!;
+  const valid = parent.supplementaryVideos![0];
+  for (const patch of [
+    { youtubeUrl: 'https://example.com/watch?v=DM4ZV21jXyM' },
+    { key: '06-1#inquiry' },
+    { key: '07-1' },
+    { episodeLabel: '05-1?inquiry=private' },
+    { episodeLabel: '06-1' },
+    { videoEpisode: 5.1 },
+  ]) {
+    const input = [{ ...parent, supplementaryVideos: [{ ...valid, ...patch }] }];
+    assert.deepEqual(academyVideos.getPublishedVideos(input).map(video => video.key), ['06']);
+  }
+  const input = [{ ...parent, supplementaryVideos: [valid, valid] }];
+  assert.deepEqual(academyVideos.getPublishedVideos(input).map(video => video.key), ['06', '06-1']);
 });

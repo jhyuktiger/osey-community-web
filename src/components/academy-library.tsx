@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
-import { getPublishedLessons } from '@/lib/academy-videos';
+import { getPublishedLessons, getPublishedVideos } from '@/lib/academy-videos';
 import { useReadingProgress } from './use-reading-progress';
 import { useAcademyResume } from './use-academy-resume';
 import { selectAcademyResume } from '@/lib/academy-resume';
@@ -30,6 +30,7 @@ const subscribeToClientRender = () => () => {};
 const clientRenderSnapshot = () => true;
 const serverRenderSnapshot = () => false;
 const publishedEpisodes = new Map(getPublishedLessons(lessons).map(lesson => [lesson.id, lesson.videoEpisode!]));
+const publishedVideos = getPublishedVideos(lessons);
 
 export function AcademyLibrary() {
   // Keep the SSR curriculum's input node throughout hydration. Only a new
@@ -80,7 +81,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     lastWrittenUrl.current = `${returnTo}${window.location.hash}`;
     window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
   }, [returnTo, initialized]);
-  const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, lesson.videoTitle || '', ...lesson.points, lesson.summary].join(' '), query));
+  const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, lesson.videoTitle || '', ...publishedVideos.filter(video => video.lessonId === lesson.id).flatMap(video => [video.title, video.summary || '']), ...lesson.points, lesson.summary].join(' '), query));
   return <section className="academy-curriculum" aria-labelledby="curriculum-title">
     <Suspense fallback={null}><AcademyUrlRestore restore={restoreNavigation} /></Suspense>
     <div className="section-heading"><div><h2 id="curriculum-title" tabIndex={-1}>학습 가이드</h2></div><p>순서대로 읽거나 주제를 골라보세요.</p></div>
@@ -107,7 +108,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
             </div>
             <AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity>
             <p>{lesson.subtitle}</p>
-            {videoEpisode && <AcademyVideoConnection locale="ko" episode={videoEpisode} id={`lesson-video-${lesson.id}`} className={styles.videoConnection} />}
+            {videoEpisode && <AcademyVideoConnection locale="ko" episode={videoEpisode} episodeLabels={publishedVideos.filter(video => video.lessonId === lesson.id).map(video => video.episodeLabel)} id={`lesson-video-${lesson.id}`} className={styles.videoConnection} />}
           </div>
           <div className="lesson-availability">{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />학습 가이드 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div>
         </AcademyResultLink>

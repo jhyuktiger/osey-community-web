@@ -1,4 +1,5 @@
 import { lessons } from '../data/academy.ts';
+import { getPublishedVideos } from './academy-videos.ts';
 import { getLearningTopicForContent } from '../i18n/topic-learning.ts';
 
 const lessonIds = new Set(lessons.map(lesson => lesson.id));
@@ -29,14 +30,16 @@ export function academyListReturnTarget(state: { q: string; category: string }):
 
 export type AcademyLessonIntent = 'page' | 'reading';
 
-export function academyResultHref(id: string, returnTo: string | null, intent: AcademyLessonIntent = 'page', learning?: string | null): string {
+export function academyResultHref(id: string, returnTo: string | null, intent: AcademyLessonIntent = 'page', learning?: string | null, videoKey?: string): string {
   if (!lessonIds.has(id)) return '/academy';
   const params = new URLSearchParams();
   if (returnTo !== null) params.set('from', getAcademyReturnTarget(returnTo));
   const topic = getLearningTopicForContent(learning, 'lesson', id);
   if (topic) params.set('learning', topic);
   const query = params.toString();
-  return `/academy/${id}${query ? `?${query}` : ''}${intent === 'reading' ? '#lesson-summary' : ''}`;
+  const video = videoKey ? getPublishedVideos(lessons).find(item => item.key === videoKey && item.lessonId === id) : undefined;
+  const fragment = intent === 'reading' ? '#lesson-summary' : video?.href.includes('#') ? `#${video.href.split('#')[1]}` : '';
+  return `/academy/${id}${query ? `?${query}` : ''}${fragment}`;
 }
 
 export type AcademyListPosition = { id: string; target: string; scrollY: number; offset: number };

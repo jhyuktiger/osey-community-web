@@ -9,11 +9,11 @@ const labels: Record<SiteLocale, { before: string; after: string }> = {
   id: { before: 'Video terkait ', after: '' },
 };
 
-export function AcademyVideoConnection({ locale, episode, id, className }: {
-  locale: SiteLocale; episode: number; id: string; className?: string;
+export function AcademyVideoConnection({ locale, episode, episodeLabels, id, className }: {
+  locale: SiteLocale; episode: number; episodeLabels?: string[]; id: string; className?: string;
 }) {
   const text = labels[locale];
   return <p id={id} className={className} data-academy-video-episode={episode} lang={locale}>
-    {text.before}EP.{String(episode).padStart(2, '0')}{text.after}
+    {text.before}{(episodeLabels || [String(episode).padStart(2, '0')]).map(label => `EP.${label}`).join(' · ')}{text.after}
   </p>;
 }

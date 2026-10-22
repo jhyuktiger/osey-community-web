@@ -2,7 +2,7 @@ import guides from '../data/guides.json' with { type: 'json' };
 import faqs from '../data/faqs.json' with { type: 'json' };
 import nodes from '../data/nodes.json' with { type: 'json' };
 import { lessons } from '../data/academy.ts';
-import { getPublishedLessons } from './academy-videos.ts';
+import { getPublishedVideos } from './academy-videos.ts';
 
 export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string; selection?: boolean };
 
@@ -13,7 +13,7 @@ const stakingPeriods = [
 
 /** Only published identifiers are accepted. Titles, topics and paths are never URL input. */
 export function resolveInquiryContext(value: unknown): InquiryContext | null {
-  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|guide-[a-z]+(?:-[a-z]+)*|video-\d{2}|nodes-[a-z]+(?:-[a-z]+)*|staking-\d{1,3})$/.test(value)) return null;
+  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|guide-[a-z]+(?:-[a-z]+)*|video-\d{2}(?:-[1-9]\d*)?|nodes-[a-z]+(?:-[a-z]+)*|staking-\d{1,3})$/.test(value)) return null;
   if (value.startsWith('nodes-')) {
     const ids = value.slice(6).split('-');
     const selected = nodes.filter(node => ids.includes(node.id));
@@ -26,11 +26,10 @@ export function resolveInquiryContext(value: unknown): InquiryContext | null {
     return period ? { id: value, title: `스테이킹 기간 · ${period.label}`, topic: '스테이킹', sourceHref: `/staking?period=${period.days}#staking-selection-title`, selection: true } : null;
   }
   if (value.startsWith('video-')) {
-    const lesson = getPublishedLessons(lessons).find(item => item.id === value.slice(6));
-    if (!lesson) return null;
-    const title = lesson.videoTitle ?? `${lesson.title} | EP.${String(lesson.videoEpisode).padStart(2, '0')}`;
-    const topic = lesson.id === '05' ? '노드' : lesson.id === '04' ? '스테이킹' : lesson.id === '06' ? '계정·도움' : '프로젝트';
-    return { id: value, title, topic, sourceHref: `/academy/${lesson.id}`, videoUrl: lesson.youtubeUrl! };
+    const video = getPublishedVideos(lessons).find(item => item.key === value.slice(6));
+    if (!video) return null;
+    const topic = video.lessonId === '05' ? '노드' : video.lessonId === '04' ? '스테이킹' : video.lessonId === '06' ? '계정·도움' : '프로젝트';
+    return { id: value, title: video.title, topic, sourceHref: video.href, videoUrl: video.youtubeUrl };
   }
   if (value.startsWith('faq-')) {
     const index = Number(value.slice(4)) - 1;

@@ -7,18 +7,22 @@ export function AcademyReadingEntry({ id }: { id: string }) {
   useEffect(() => {
     let frame = 0;
     const pathname = window.location.pathname;
-    const target = document.getElementById('lesson-summary');
-    if (!target) return;
-    const previousMargin = target.style.scrollMarginBlockStart;
+    const targets = new Map(Array.from(document.querySelectorAll<HTMLElement>('#lesson-summary, [data-supplementary-video]'), target => [
+      `#${target.id}`, { target, previousMargin: target.style.scrollMarginBlockStart },
+    ]));
+    if (!targets.size) return;
     const cancel = () => cancelAnimationFrame(frame);
-    const focus = (search = window.location.search) => {
+    const focus = (search = window.location.search, hash = window.location.hash) => {
       cancel();
+      const entry = targets.get(hash);
+      if (!entry) return;
+      const { target } = entry;
       const focusedAtNavigation = document.activeElement;
       if (focusedAtNavigation?.matches('input, select, textarea, button, summary, [contenteditable="true"], [role="textbox"]')) return;
       // Both native hash focus and the header's route effect must finish first.
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
-          if (window.location.pathname !== pathname || window.location.search !== search || window.location.hash !== '#lesson-summary') return;
+          if (window.location.pathname !== pathname || window.location.search !== search || window.location.hash !== hash) return;
           const active = document.activeElement;
           if (active !== focusedAtNavigation && active !== target && active !== document.body && active?.id !== 'main-content') return;
           const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0;
@@ -36,8 +40,8 @@ export function AcademyReadingEntry({ id }: { id: string }) {
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       const url = new URL(link.href);
-      // Repeating the native summary shortcut should focus again, too.
-      if (url.origin === window.location.origin && url.pathname === pathname && url.hash === '#lesson-summary') focus(url.search);
+      // Repeating a native reading or supplementary-video shortcut focuses it again.
+      if (url.origin === window.location.origin && url.pathname === pathname && targets.has(url.hash)) focus(url.search, url.hash);
     };
     restore();
     document.addEventListener('click', click);
@@ -47,7 +51,7 @@ export function AcademyReadingEntry({ id }: { id: string }) {
     window.addEventListener('keydown', cancel);
     return () => {
       cancel();
-      target.style.scrollMarginBlockStart = previousMargin;
+      targets.forEach(({ target, previousMargin }) => { target.style.scrollMarginBlockStart = previousMargin; });
       document.removeEventListener('click', click);
       window.removeEventListener('hashchange', restore);
       window.removeEventListener('popstate', restore);

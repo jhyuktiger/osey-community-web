@@ -1,10 +1,10 @@
 import { findQueryToken, matchesQuery, normalizeQuery, queryEpisodes, searchableSections } from './search.ts';
-import { getPublishedLessons } from './academy-videos.ts';
+import { getPublishedLessons, getPublishedVideos } from './academy-videos.ts';
 import type { Guide, GuideSection } from '../data/content';
 import type { Lesson } from '../data/academy';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
-export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; videoEpisode?: number };
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; videoEpisode?: number; videoEpisodeLabel?: string };
 type Faq = { q: string; a: string; group: string };
 
 const pages: SearchResult[] = [
@@ -35,9 +35,18 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
       return { id: `lesson-${lesson.id}`, kind: 'Academy' as const,
         title: videoEpisode ? lesson.videoTitle || lesson.title : lesson.title,
         description: videoEpisode ? `공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}` : `학습 가이드 ${lesson.id} · ${lesson.subtitle}`,
-        href: `/academy/${lesson.id}`, videoEpisode,
+        href: `/academy/${lesson.id}`, videoEpisode, videoEpisodeLabel: videoEpisode ? String(videoEpisode) : undefined,
         text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', videoEpisode ? `EP.${videoEpisode}` : '', lesson.category, ...lesson.points, lesson.summary].join(' '),
         sources: [...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary],
+      };
+    }),
+    ...getPublishedVideos(content.lessons).filter(video => video.key !== video.lessonId).map(video => {
+      const lesson = content.lessons.find(item => item.id === video.lessonId)!;
+      return { id: `video-${video.key}`, kind: 'Academy' as const, title: video.title,
+        description: `공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}`,
+        href: video.href, videoEpisode: video.videoEpisode, videoEpisodeLabel: video.episodeLabel.replace(/^0+(?=\d)/, ''),
+        text: [video.title, video.summary || '', lesson.category].join(' '),
+        sources: [video.title, video.summary || ''],
       };
     }),
     ...content.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#faq-${index + 1}`, text: `${faq.q} ${faq.a} ${faq.group}`, sources: [faq.a] })),
@@ -53,5 +62,5 @@ export function searchContent(index: SearchResult[], query: string): SearchResul
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
       + normalized.split(' ').filter(token => findQueryToken(title, token) !== -1).length;
   };
-  return index.filter(item => episodes.every(episode => item.videoEpisode === episode) && matchesQuery(`${item.title} ${item.description} ${item.text}`, query)).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
+  return index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && matchesQuery(`${item.title} ${item.description} ${item.text}`, query)).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
 }

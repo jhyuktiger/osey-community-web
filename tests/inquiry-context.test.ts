@@ -211,3 +211,13 @@ test('the real locale compiler resolves translated context and prefixes only tru
     }
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });
+
+
+test('supplement inquiry retains its exact video and anchor without replacing the main episode', () => {
+  const context = resolveInquiryContext('video-06-1');
+  assert.deepEqual(context, { id: 'video-06-1', title: 'VIP 등급은 어떻게 달성할까요? | EP.05-1', topic: '계정·도움', sourceHref: '/academy/06#video-05-1', videoUrl: 'https://www.youtube.com/shorts/DM4ZV21jXyM' });
+  assert.equal(resolveInquiryContext('video-06')?.videoUrl, 'https://www.youtube.com/shorts/lq0XpqfWpg4');
+  assert.equal(inquiryContextHref('video-06-1'), '/support?inquiry=video-06-1#inquiry');
+  for (const value of ['video-06-2', 'video-05-1', 'video-06-01', 'video-06-1%23', 'video-06-1/']) assert.equal(resolveInquiryContext(value), null, value);
+  assert.match(composeInquiryBody('Question', '', context), /DM4ZV21jXyM/);
+});

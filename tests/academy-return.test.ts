@@ -27,6 +27,16 @@ test('academy result links encode validated list routes once and accept only eig
   for (const id of ['1', '09', '../nodes', '01?from=//example.com']) assert.equal(academyResultHref(id, '/academy'), '/academy');
 });
 
+test('supplement links retain list and learning context while accepting only a video on the same lesson', () => {
+  assert.equal(academyResultHref('06', '/academy?q=VIP', 'page', 'rewards', '06-1'), '/academy/06?from=%2Facademy%3Fq%3DVIP&learning=rewards#video-05-1');
+  assert.equal(academyResultHref('06', null, 'page', null, '06'), '/academy/06');
+  assert.equal(academyResultHref('06', null, 'reading', null, '06-1'), '/academy/06#lesson-summary');
+  for (const key of ['06-2', '06-1#private', '05', 'https://example.com', '../support']) {
+    assert.equal(academyResultHref('06', null, 'page', null, key), '/academy/06');
+  }
+  assert.equal(academyResultHref('05', null, 'page', null, '06-1'), '/academy/05');
+});
+
 test('academy list positions reject unrelated lessons, routes and unbounded coordinates', () => {
   assert.deepEqual(parseAcademyListPosition(JSON.stringify({ id: '08', target: '/academy?category=사업+구상&q=계획', scrollY: 900, offset: 120, ignored: true })), { id: '08', target: '/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81', scrollY: 900, offset: 120 });
   for (const value of [null, {}, { id: '09', target: '/academy', scrollY: 0, offset: 0 }, { id: '01', target: '//example.com', scrollY: 0, offset: 0 }, { id: '01', target: '/academy', scrollY: -1, offset: 0 }, { id: '01', target: '/academy', scrollY: 100001, offset: 0 }, { id: '01', target: '/academy', scrollY: 100, offset: 10001 }, { id: '01', target: '/academy', scrollY: '100', offset: 0 }]) assert.equal(parseAcademyListPosition(JSON.stringify(value)), null);

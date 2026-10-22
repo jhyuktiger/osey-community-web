@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { lessons as lessonCatalog } from '../src/data/academy.ts';
+import { getPublishedVideos } from '../src/lib/academy-videos.ts';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3003').replace(/\/$/u, '');
@@ -15,8 +17,12 @@ const readingKey = 'odyssey-osey-reading-progress-v1', savedKey = 'odyssey-osey-
 const expectedState = { [readingKey]: local ? '["02"]' : null, [savedKey]: local ? '["node-basics"]' : null };
 const lessons = ['01', '02', '03', '04', '05', '06', '07', '08'];
 const publishedIds = ['01', '05', '03', '04', '06'];
-const videoIds = ['lgdE_U85d4I', 'ZnJChR1Oc10', 'mBJbeowHO_I', '6fuUSlkWnpc', 'lq0XpqfWpg4'];
-const fullTitles = ['오디세이, 어떤 프로젝트인가요? | EP.01', '노드, 도대체 뭘 사는 걸까요? | EP.02', 'ODS는 어떻게 만들어지고 배분될까? | EP.03', 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05'];
+const videoIds = ['lgdE_U85d4I', 'ZnJChR1Oc10', 'mBJbeowHO_I', '6fuUSlkWnpc', 'lq0XpqfWpg4', 'DM4ZV21jXyM'];
+const fullTitles = ['오디세이, 어떤 프로젝트인가요? | EP.01', '노드, 도대체 뭘 사는 걸까요? | EP.02', 'ODS는 어떻게 만들어지고 배분될까? | EP.03', 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', 'VIP 등급은 어떻게 달성할까요? | EP.05-1'];
+const publishedVideos = getPublishedVideos(lessonCatalog);
+assert.deepEqual(publishedVideos.map(video => video.key), ['01', '05', '03', '04', '06', '06-1']);
+assert.deepEqual(publishedVideos.map(video => video.title), fullTitles);
+assert.deepEqual(publishedVideos.map(video => video.youtubeUrl), videoIds.map(id => `https://www.youtube.com/shorts/${id}`));
 const sourcePath = '/sources/odyssey-node-benefits-notice-2026-10-16.png';
 const languageNames = { ko: '한국어', en: 'Korean', 'zh-CN': '韩语', ja: '韓国語', es: 'coreano', id: 'Korea' };
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(l => l !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`))])));
@@ -87,10 +93,11 @@ async function academy(page, locale, width, theme) {
   const rows = page.locator('.lesson-list article');
   assert.deepEqual(await rows.evaluateAll(items => items.map(item => item.dataset.lessonId)), lessons);
   const titles = fullTitles.map(t => translate(locale, t));
-  assert.deepEqual(await page.locator('[data-published-videos] h3').allTextContents(), titles, 'All five full published titles stay exact and ordered');
+  assert.deepEqual(await page.locator('[data-published-videos] h3').allTextContents(), titles, 'All six full published titles stay exact and ordered');
   const published = page.locator('[data-published-videos] [data-video-guide-id]');
-  assert.deepEqual(await published.evaluateAll(items => items.map(item => item.dataset.videoGuideId)), publishedIds);
-  assert.deepEqual(await published.evaluateAll(items => items.map(item => Number(item.dataset.videoEpisode))), [1, 2, 3, 4, 5]);
+  assert.deepEqual(await published.evaluateAll(items => items.map(item => item.dataset.videoKey)), ['01', '05', '03', '04', '06', '06-1']);
+  assert.deepEqual(await published.evaluateAll(items => items.map(item => item.dataset.videoGuideId)), ['01', '05', '03', '04', '06', '06']);
+  assert.deepEqual(await published.evaluateAll(items => items.map(item => item.dataset.videoEpisode)), ['1', '2', '3', '4', '5', '05-1']);
   const info = [];
   for (const id of lessons) {
     const row = page.locator(`.lesson-list article[data-lesson-id="${id}"]`), link = row.locator(':scope > a');
@@ -103,6 +110,7 @@ async function academy(page, locale, width, theme) {
     if (expectedEpisode) {
       assert.equal(await row.locator('[data-academy-video-episode]').getAttribute('data-academy-video-episode'), String(expectedEpisode));
       assert.match(text, new RegExp(`EP\\.0${expectedEpisode}(?:\\D|$)`, 'u'), `${id} maps to published EP0${expectedEpisode}`);
+      for (const video of publishedVideos.filter(item => item.lessonId === id)) assert.ok(text.includes(`EP.${video.episodeLabel}`), `${id} identifies each connected public video`);
       assert.equal(await row.locator('[data-media-language="ko"]').count(), 1, 'Korean original video language remains visible');
       const descriptions = (await link.getAttribute('aria-describedby') || '').split(/\s+/u).filter(Boolean);
       const described = await page.evaluate(ids => ids.map(id => document.getElementById(id)?.textContent || '').join(' '), descriptions);
@@ -238,16 +246,22 @@ try {
       assert.deepEqual(await state(page), expectedState);
     } finally { await closeFixture(f); }
   });
-  await check('all five published entries keep exact video IDs and immediate embeds', async () => {
+  await check('all six published entries keep exact video IDs and immediate embeds', async () => {
     const f = await fixture(1440);
-    try { for (let index = 0; index < publishedIds.length; index++) {
+    try { for (const [index, video] of publishedVideos.entries()) {
       await go(f.page, 'ko', '/academy');
-      const link = f.page.locator(`[data-published-videos] [data-video-guide-id="${publishedIds[index]}"] a`);
-      assert.equal(await link.innerText().then(t => t.includes(fullTitles[index])), true);
-      const href = new URL(await link.getAttribute('href'), base); assert.equal(href.hash, '');
-      await link.click(); await f.page.waitForSelector('.youtube-player iframe');
-      assert.equal(new URL(f.page.url()).pathname, `/academy/${publishedIds[index]}`);
-      assert.equal(await f.page.locator('.youtube-player iframe').getAttribute('src'), `https://www.youtube-nocookie.com/embed/${videoIds[index]}`);
+      const link = f.page.locator(`[data-published-videos] [data-video-key="${video.key}"] a`);
+      assert.equal((await link.locator('h3').innerText()).trim(), fullTitles[index]);
+      assert.equal(await link.getAttribute('href'), video.href);
+      await link.click();
+      const iframe = f.page.locator(`.youtube-player iframe[src="https://www.youtube-nocookie.com/embed/${videoIds[index]}"]`);
+      await iframe.waitFor();
+      assert.equal(new URL(f.page.url()).pathname, `/academy/${video.lessonId}`);
+      assert.equal(new URL(f.page.url()).hash, new URL(video.href, base).hash);
+      const guideVideoIds = publishedVideos.filter(item => item.lessonId === video.lessonId).map(item => videoIds[publishedVideos.indexOf(item)]);
+      assert.deepEqual(await f.page.locator('.youtube-player iframe').evaluateAll(items => items.map(item => item.getAttribute('src'))), guideVideoIds.map(id => `https://www.youtube-nocookie.com/embed/${id}`));
+      assert.equal(await iframe.count(), 1);
+      assert.equal(await iframe.getAttribute('title'), fullTitles[index]);
       assert.deepEqual(await state(f.page), expectedState);
     } } finally { await closeFixture(f); }
   });

@@ -129,3 +129,22 @@ test('Korean part aliases keep full original episode highlight ranges and exact 
   assert.ok(mapped.offsets.slice(0, 8).every(range => '👩‍💻 제３편 스테이킹'.slice(range.start, range.end) === '제３편'));
   assert.equal(matchesQuery('EP.30 ODS', '3편'), false);
 });
+
+
+test('supplementary episode aliases resolve only the published supplement and preserve exact offsets', () => {
+  const index = createSearchIndex({ guides: [], faqs: [], lessons });
+  const aliases = ['EP.05-1', 'EP5-1', '5-1편', '제5-1편', '第5-1集', 'エピソード5-1', 'episodio 5-1', 'ＥＰ．０５－１'];
+  for (const label of aliases) {
+    assert.equal(normalizeQuery(label), 'episode5part1', label);
+    assert.deepEqual(searchContent(index, label).map(item => item.href), ['/academy/06#video-05-1'], label);
+  }
+  for (const label of ['EP05-2', 'EP51', 'EP05-10']) assert.deepEqual(searchContent(index, label), [], label);
+  assert.deepEqual(searchContent(index, 'EP05').map(item => item.href), ['/academy/06']);
+  assert.equal(matchesQuery('EP.05 1 VIP', 'EP05-1'), false);
+  assert.equal(matchesQuery('EP.05-10 VIP', 'EP05-1'), false);
+  const source = '영상 ＥＰ．０５－１ 안내';
+  const mapped = normalizeQueryWithOffsets(source)!;
+  assert.ok(mapped);
+  const start = mapped.text.indexOf('episode5part1');
+  assert.ok(mapped.offsets.slice(start, start + 13).every(range => source.slice(range.start, range.end) === 'ＥＰ．０５－１'));
+});

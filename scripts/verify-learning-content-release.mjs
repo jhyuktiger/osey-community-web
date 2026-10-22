@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { lessons } from '../src/data/academy.ts';
+import { getPublishedVideos } from '../src/lib/academy-videos.ts';
 import { learningTopicIds, getTopicLearningLinks } from '../src/i18n/topic-learning.ts';
 import { topicLearningLabels } from '../src/i18n/topic-learning-labels.ts';
 import { nodePolicyComparisonLabels } from '../src/i18n/node-policy-comparison-labels.ts';
@@ -20,8 +21,8 @@ const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, text) => locale === 'ko' ? text : dictionaries[locale]?.[text] || text;
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
-const published = lessons.filter(lesson => lesson.youtubeUrl).sort((a, b) => a.videoEpisode - b.videoEpisode);
-assert.deepEqual(published.map(lesson => lesson.id), ['01', '05', '03', '04', '06'], 'The release exposes the five actual public episodes in publication order');
+const published = getPublishedVideos(lessons);
+assert.deepEqual(published.map(video => video.key), ['01', '05', '03', '04', '06', '06-1'], 'The release exposes all six public videos in publication order without a ninth reading guide');
 const results = [], errors = [], privacyRequests = [], portraits = [], measurements = [], screenshots = [];
 const checkedLinks = new Map();
 await fs.mkdir(output, { recursive: true });
@@ -219,11 +220,15 @@ async function publishedAndState(context, page, locale, width) {
     const section = page.locator('[data-published-videos]');
     assert.equal(await section.count(), 1);
     const rows = section.locator('[data-video-episode]');
-    assert.deepEqual(await rows.evaluateAll(items => items.map(item => ({ episode: Number(item.dataset.videoEpisode), guide: item.dataset.videoGuideId }))), published.map(item => ({ episode: item.videoEpisode, guide: item.id })));
-    for (const lesson of published) {
-      const link = section.locator(`[data-video-guide-id="${lesson.id}"] a`);
-      assert.equal(await link.getAttribute('href'), routeFor(locale, `/academy/${lesson.id}`));
-      assert.equal((await link.locator('h3').innerText()).trim(), translated(locale, lesson.videoTitle));
+    assert.deepEqual(await rows.evaluateAll(items => items.map(item => ({ key: item.dataset.videoKey, episode: item.dataset.videoEpisode, guide: item.dataset.videoGuideId }))), [
+      { key: '01', episode: '1', guide: '01' }, { key: '05', episode: '2', guide: '05' },
+      { key: '03', episode: '3', guide: '03' }, { key: '04', episode: '4', guide: '04' },
+      { key: '06', episode: '5', guide: '06' }, { key: '06-1', episode: '05-1', guide: '06' },
+    ]);
+    for (const video of published) {
+      const link = section.locator(`[data-video-key="${video.key}"] a`);
+      assert.equal(await link.getAttribute('href'), routeFor(locale, video.href));
+      assert.equal((await link.locator('h3').innerText()).trim(), translated(locale, video.title));
       if (locale === 'ko') assert.equal(await link.locator('h3').evaluate(element => getComputedStyle(element).wordBreak), 'keep-all', 'Korean video titles preserve whole-word wrapping');
       await target44(link, 'Published episode');
     }
@@ -238,7 +243,7 @@ async function publishedAndState(context, page, locale, width) {
   await page.waitForFunction(() => document.querySelector('#search-page-query')?.value === 'EP02');
   const result = page.locator('main .search-page-result');
   assert.deepEqual(await result.evaluateAll(items => items.map(item => item.getAttribute('href'))), [routeFor(locale, '/academy/05')], 'Episode search retains guide 05 identity');
-  assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, published[1].videoTitle));
+  assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, published[1].title));
   await stored(page);
   await page.locator('.global-search-toggle').click();
   await page.locator('#global-search-input').fill('EP.03');
@@ -254,7 +259,7 @@ try {
     try {
       await check('baseline: topic guide requires six topic controls', async () => { await go(page, 'ko', '/start'); assert.equal(await page.locator('[data-learning-topic]').count(), 6); });
       await check('baseline: source comparison exposes before and after terms', async () => { await go(page, 'ko', '/nodes'); assert.equal(await page.locator('#node-policy[data-policy-comparison]').count(), 1); });
-      await check('baseline: five published videos replace the previous two', async () => { await go(page, 'ko', '/academy'); assert.equal(await page.locator('[data-published-videos] [data-video-episode]').count(), 5); });
+      await check('baseline: six published videos retain eight learning guides', async () => { await go(page, 'ko', '/academy'); assert.equal(await page.locator('[data-published-videos] [data-video-episode]').count(), 6); });
     } finally { await close(context, page); }
   } else {
     for (const locale of locales) for (const width of widths) {
@@ -263,7 +268,7 @@ try {
         await check(`${locale} ${width}: topic choices, localized recommendations, keyboard and full steps`, () => topicGuide(context, page, locale, width));
         await check(`${locale} ${width}: node policy before-and-after facts, applicability and original source`, () => policyComparison(page, locale, width, '/nodes', 'node-policy'));
         await check(`${locale} ${width}: update guide embeds the compact source comparison`, () => policyComparison(page, locale, width, '/guides/update-check', 'guide-policy-comparison'));
-        await check(`${locale} ${width}: five public episodes, dynamic home caption, approved portrait, search and saved state`, () => publishedAndState(context, page, locale, width));
+        await check(`${locale} ${width}: six public videos, dynamic home caption, approved portrait, search and saved state`, () => publishedAndState(context, page, locale, width));
       } finally { await close(context, page); }
     }
     for (const width of [390, 1440].filter(width => widths.includes(width))) await check(`${width}: dark topic guide and both policy comparisons`, async () => {
@@ -297,12 +302,12 @@ try {
     });
     await check('all UI fixtures honor DNT and GPC without usage or presence requests', async () => { assert.deepEqual(privacyRequests, []); });
     await check('local application responses and client runtime are error free', async () => { assert.deepEqual(errors, []); });
-    if (process.env.TEST_SCREENSHOTS === '1') await check('review screenshots: clean focus, topic and source comparisons, five public videos', async () => {
+    if (process.env.TEST_SCREENSHOTS === '1') await check('review screenshots: clean focus, topic and source comparisons, six public videos', async () => {
       for (const locale of locales) for (const width of widths) for (const theme of (process.env.TEST_SCREENSHOT_THEMES || 'light,dark').split(',')) {
         const { context, page } = await fixture(width, { theme });
         try {
-          const surfaces = [['/start', '#learning-interests', 'learning-topics'], ['/nodes', '#node-policy', 'node-policy'], ['/guides/update-check', '#guide-policy-comparison', 'guide-policy-comparison'], ['/', '[data-published-videos]', 'home-five-videos'], ['/academy', '[data-published-videos]', 'academy-five-videos']];
-          for (const [route, selector, name] of surfaces.filter(([, , name]) => process.env.TEST_SCREENSHOT_SURFACE !== 'videos' || name.includes('five-videos'))) {
+          const surfaces = [['/start', '#learning-interests', 'learning-topics'], ['/nodes', '#node-policy', 'node-policy'], ['/guides/update-check', '#guide-policy-comparison', 'guide-policy-comparison'], ['/', '[data-published-videos]', 'home-six-videos'], ['/academy', '[data-published-videos]', 'academy-six-videos']];
+          for (const [route, selector, name] of surfaces.filter(([, , name]) => process.env.TEST_SCREENSHOT_SURFACE !== 'videos' || name.includes('six-videos'))) {
             await go(page, locale, route);
             const section = page.locator(selector);
             if (route === '/start') await page.locator('[data-learning-topic="nodes"]').click();
