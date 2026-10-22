@@ -161,10 +161,10 @@ try {
 
   await check('Home and global search navigate from tapped results and restore dismissal focus', async page => {
     await goto(page);
-    await fill(page, '#home-search', '오디세이의 출발점');
+    await fill(page, '#home-search', '오디세이, 어떤 프로젝트인가요?');
     await page.locator('.home-search').getByRole('button', { name: '통합 검색', exact: true }).tap();
     await focused(page, '#global-search-input');
-    assert.equal(await page.locator('#global-search-input').inputValue(), '오디세이의 출발점');
+    assert.equal(await page.locator('#global-search-input').inputValue(), '오디세이, 어떤 프로젝트인가요?');
     await page.locator('#global-search-results a[href="/academy/01"]').tap();
     await page.waitForURL(url => url.pathname === '/academy/01');
     await searchClosed(page);

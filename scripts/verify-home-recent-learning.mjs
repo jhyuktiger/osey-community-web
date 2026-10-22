@@ -75,12 +75,12 @@ try {
     try {
       await goto(page); await seed(page, '04', allIds);
       await expectRecent(page, '04');
-      assert.match(await recent(page).innerText(), /스테이킹과 보상 풀 이해하기/);
+      assert.match(await recent(page).innerText(), /ODS 스테이킹, 어떻게 작동할까요?/);
       assert.equal(await page.evaluate(readKey => localStorage.getItem(readKey), readKey), JSON.stringify(allIds));
       assert.equal(await recent(page).getAttribute('href'), '/academy/04', 'recent must not substitute the first unread story');
       await recent(page).click();
       await page.waitForURL(url => url.pathname === '/academy/04');
-      assert.equal(await page.locator('h1').innerText(), '스테이킹과 보상 풀 이해하기');
+      assert.equal(await page.locator('h1').innerText(), 'ODS 스테이킹, 어떻게 작동할까요?');
       await goHome(page); await expectRecent(page, '04');
     } finally { await context.close(); }
   });

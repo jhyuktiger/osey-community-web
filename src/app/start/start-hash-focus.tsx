@@ -10,8 +10,9 @@ export function StartHashFocus() {
       // Wait for the route commit and header focus before focusing the checklist.
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
-          if (window.location.hash === '#participation-checklist') {
-            document.getElementById('participation-checklist')?.focus({ preventScroll: true });
+          const id = window.location.hash.slice(1);
+          if (['participation-checklist', 'learning-interests'].includes(id)) {
+            document.getElementById(id)?.focus({ preventScroll: true });
           }
         });
       });

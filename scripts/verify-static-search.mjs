@@ -86,9 +86,9 @@ try {
   await check('native GET form, edited reset, back and forward keep query and results in sync', async () => {
     await goto(page, '/search');
     assert.equal(await links(page).count(), 7);
-    await input(page).fill('오디세이의 출발점');
+    await input(page).fill('오디세이, 어떤 프로젝트인가요?');
     await page.getByRole('button', { name: '검색', exact: true }).click();
-    await page.waitForURL(url => url.pathname.replace(/\/$/, '') === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
+    await page.waitForURL(url => url.pathname.replace(/\/$/, '') === '/search' && url.searchParams.get('q') === '오디세이, 어떤 프로젝트인가요?');
     await page.waitForLoadState('networkidle');
     assert.equal(await page.locator('main a[href="/academy/01"]').count(), 1);
     await input(page).fill('no-match-zzzz');
@@ -97,7 +97,7 @@ try {
     await page.waitForLoadState('networkidle');
     assert.equal(await links(page).count(), 0);
     await page.goBack({ waitUntil: 'networkidle' });
-    assert.equal(await input(page).inputValue(), '오디세이의 출발점');
+    assert.equal(await input(page).inputValue(), '오디세이, 어떤 프로젝트인가요?');
     assert.equal(await page.locator('main a[href="/academy/01"]').count(), 1);
     await page.goForward({ waitUntil: 'networkidle' });
     assert.equal(await input(page).inputValue(), 'no-match-zzzz');

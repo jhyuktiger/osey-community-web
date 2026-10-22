@@ -23,11 +23,16 @@ test('body-only actual catalog query shows its matching original sentence and ke
   assert.deepEqual(marked(preview), ['중도']);
 });
 
-test('catalog aliases and conjunction result IDs retain the baseline ranking', () => {
-  const expected = ['page-nodes', 'guide-node-purchase', 'guide-node-conditions', 'lesson-05', 'faq-7', 'faq-9', 'faq-10', 'faq-11', 'guide-node-basics', 'guide-computing-power', 'faq-12', 'faq-17', 'guide-botchain-carypact', 'guide-oneai-overview', 'guide-signup-guide', 'guide-update-check', 'guide-market-connection', 'guide-return-pool', 'guide-reward-weights', 'guide-reading-sources', 'lesson-01', 'lesson-02', 'faq-3'];
+test('catalog aliases and conjunctions rank actual published node content consistently', () => {
+  const expected = ['page-nodes', 'guide-node-purchase', 'guide-node-conditions', 'lesson-05', 'faq-7', 'faq-9', 'faq-10', 'faq-11', 'guide-node-basics', 'guide-computing-power', 'faq-12', 'faq-17', 'guide-botchain-carypact', 'guide-oneai-overview', 'guide-signup-guide', 'guide-update-check', 'guide-market-connection', 'guide-return-pool', 'guide-reward-weights', 'guide-reading-sources', 'lesson-02', 'lesson-03', 'faq-3'];
   assert.deepEqual(searchContent(index, 'node').map(item => item.id), expected);
   assert.deepEqual(searchContent(index, '노드').map(item => item.id), expected);
   assert.deepEqual(searchContent(index, '노드 explorer').map(item => item.id), ['page-nodes', 'guide-node-basics', 'guide-node-purchase', 'lesson-05', 'guide-oneai-overview']);
+  const allocation = index.find(item => item.id === 'lesson-03')!;
+  const preview = createSearchPreview(allocation, '노드');
+  assert.ok(preview);
+  assert.equal(preview.text, '노드의 해시레이트와 개인 점유율에 따른 배분 예시');
+  assert.deepEqual(marked(preview), ['노드']);
 });
 
 test('alias normalization maps English and Korean original offsets, including replacements of different lengths', () => {

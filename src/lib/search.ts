@@ -15,6 +15,7 @@ const episodeEnd = /(?:(?![\p{L}\p{N}])|(?=[\p{Script=Han}\p{Script=Hiragana}\p{
 const episodeLabels = [
   new RegExp(`${episodeStart}${/(?:episode|episodio|ep|에피소드|エピソード)\s*[.·:_-]?\s*\d+/u.source}${episodeEnd}`, 'gu'),
   new RegExp(`${episodeStart}${/第\s*\d+\s*[集期話]/u.source}${episodeEnd}`, 'gu'),
+  new RegExp(`${episodeStart}${/(?:제\s*)?\d+\s*편/u.source}${episodeEnd}`, 'gu'),
 ];
 const episodeToken = /^episode\d+$/;
 function canonicalEpisode(label: string): string {

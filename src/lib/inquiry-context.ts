@@ -29,7 +29,8 @@ export function resolveInquiryContext(value: unknown): InquiryContext | null {
     const lesson = getPublishedLessons(lessons).find(item => item.id === value.slice(6));
     if (!lesson) return null;
     const title = lesson.videoTitle ?? `${lesson.title} | EP.${String(lesson.videoEpisode).padStart(2, '0')}`;
-    return { id: value, title, topic: lesson.id === '05' ? '노드' : '프로젝트', sourceHref: `/academy/${lesson.id}`, videoUrl: lesson.youtubeUrl! };
+    const topic = lesson.id === '05' ? '노드' : lesson.id === '04' ? '스테이킹' : lesson.id === '06' ? '계정·도움' : '프로젝트';
+    return { id: value, title, topic, sourceHref: `/academy/${lesson.id}`, videoUrl: lesson.youtubeUrl! };
   }
   if (value.startsWith('faq-')) {
     const index = Number(value.slice(4)) - 1;

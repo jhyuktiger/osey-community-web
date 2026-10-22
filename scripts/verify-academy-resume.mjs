@@ -77,7 +77,7 @@ try {
     try {
       await seed(page, '04', ['01', '02']);
       await primary(page, '이어서 읽기 · 04', '/academy/04');
-      assert.ok(await page.locator('.academy-resume-title').getByText('스테이킹과 보상 풀 이해하기', { exact: true }).isVisible());
+      assert.ok(await page.locator('.academy-resume-title').getByText('ODS 스테이킹, 어떻게 작동할까요?', { exact: true }).isVisible());
       await primary(page, '순서대로 읽기 · 03', '/academy/03');
       await count(page, 2);
       await page.locator('#academy-search').fill('일치하지않는학습내용');
@@ -147,7 +147,7 @@ try {
       await primary(page, '첫 이야기 다시 읽기', '/academy/01');
       await count(page, 8);
       assert.ok(await page.getByText('학습 체크는 이 기기에만 저장됩니다. 영상 시청 인증과는 별개입니다.', { exact: true }).isVisible());
-      assert.ok(await page.locator('.academy-note').getByText('학습 요약 8편 · 영상 2편 공개', { exact: true }).isVisible());
+      assert.ok(await page.locator('.academy-note').getByText('학습 요약 8편 · 영상 5편 공개', { exact: true }).isVisible());
     } finally { await context.close(); }
   });
 

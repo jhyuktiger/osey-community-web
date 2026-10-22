@@ -88,10 +88,10 @@ try {
         measurements.push({ locale, width, surface: 'academy', heroEpisodeLinks: await page.locator('.academy-hero a[href$="/academy/05"]').count(), latestCues: await published.locator('[data-latest-published]').count() });
         assert.equal(await page.locator('.academy-hero a[href$="/academy/05"]').count(), 0, 'Hero no longer duplicates the existing EP.02 video entry');
         assert.equal(await published.locator('[data-latest-published]').count(), 1, 'One quiet latest-release cue is attached to the existing published list');
-        const latest = published.locator('[data-video-guide-id="05"]');
+        const latest = published.locator('[data-video-guide-id="06"]');
         assert.equal((await latest.locator('[data-latest-published]').innerText()).trim(), translated(locale, '최근 공개'));
-        assert.equal(await latest.locator('a').getAttribute('href'), routeFor(locale, '/academy/05'));
-        assert.deepEqual(await published.locator('[data-video-episode]').evaluateAll(items => items.map(item => [item.dataset.videoEpisode, item.dataset.videoGuideId])), [['1', '01'], ['2', '05']], 'Publication order preserves stable learning guide IDs');
+        assert.equal(await latest.locator('a').getAttribute('href'), routeFor(locale, '/academy/06'));
+        assert.deepEqual(await published.locator('[data-video-episode]').evaluateAll(items => items.map(item => [item.dataset.videoEpisode, item.dataset.videoGuideId])), [['1', '01'], ['2', '05'], ['3', '03'], ['4', '04'], ['5', '06']], 'Publication order preserves stable learning guide IDs');
         assert.deepEqual(await page.locator('.lesson-list article').evaluateAll(items => items.map(item => item.dataset.lessonId)), ['01', '02', '03', '04', '05', '06', '07', '08'], 'All eight learning guides stay separate');
         for (const row of await published.locator('a').all()) {
           const bounds = await row.boundingBox();

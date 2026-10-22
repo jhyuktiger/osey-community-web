@@ -15,11 +15,18 @@ test('published video context uses the actual episode title and its stable learn
     id: 'video-05', title: '노드, 도대체 뭘 사는 걸까요? | EP.02', topic: '노드',
     sourceHref: '/academy/05', videoUrl: 'https://www.youtube.com/shorts/ZnJChR1Oc10',
   });
+  for (const [id, title, topic, videoId] of [
+    ['03', 'ODS는 어떻게 만들어지고 배분될까? | EP.03', '프로젝트', 'mBJbeowHO_I'],
+    ['04', 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '스테이킹', '6fuUSlkWnpc'],
+    ['06', '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', '계정·도움', 'lq0XpqfWpg4'],
+  ]) {
+    assert.deepEqual(resolveInquiryContext(`video-${id}`), { id: `video-${id}`, title, topic, sourceHref: `/academy/${id}`, videoUrl: `https://www.youtube.com/shorts/${videoId}` });
+  }
   assert.equal(inquiryContextHref('video-05'), '/support?inquiry=video-05#inquiry');
 });
 
 test('pending videos and nonliteral video identifiers fail closed', () => {
-  for (const value of ['video-02', 'video-03', 'video-04', 'video-06', 'video-07', 'video-08', 'video-00', 'video-09', 'video-5', 'video-005', 'video-05\n', ' video-05', 'VIDEO-05', 'video-%30%35', '%76ideo-05', 'video-05?title=private', 'video-05#inquiry', 'https://evil.example/video-05']) {
+  for (const value of ['video-02', 'video-07', 'video-08', 'video-00', 'video-09', 'video-5', 'video-005', 'video-05\n', ' video-05', 'VIDEO-05', 'video-%30%35', '%76ideo-05', 'video-05?title=private', 'video-05#inquiry', 'https://evil.example/video-05']) {
     assert.equal(resolveInquiryContext(value), null, value);
     assert.equal(inquiryContextHref(value), '/support#inquiry', value);
   }
@@ -180,6 +187,9 @@ test('the real locale compiler resolves translated context and prefixes only tru
       for (const [id, title, topic, url] of [
         ['01', '오디세이, 어떤 프로젝트인가요? | EP.01', '프로젝트', 'https://www.youtube.com/shorts/lgdE_U85d4I'],
         ['05', '노드, 도대체 뭘 사는 걸까요? | EP.02', '노드', 'https://www.youtube.com/shorts/ZnJChR1Oc10'],
+        ['03', 'ODS는 어떻게 만들어지고 배분될까? | EP.03', '프로젝트', 'https://www.youtube.com/shorts/mBJbeowHO_I'],
+        ['04', 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '스테이킹', 'https://www.youtube.com/shorts/6fuUSlkWnpc'],
+        ['06', '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', '계정·도움', 'https://www.youtube.com/shorts/lq0XpqfWpg4'],
       ]) {
         const video = compiled.resolveInquiryContext(`video-${id}`);
         assert.deepEqual(video, { id: `video-${id}`, title: dictionary[title], topic: dictionary[topic], sourceHref: `/${locale}/academy/${id}`, videoUrl: url });

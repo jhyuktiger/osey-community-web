@@ -1,2 +1,6 @@
 .checklist { scroll-margin-top: 16px; }
 .checklist:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+.sequence { margin: 0 0 36px; border-bottom: 1px solid var(--line); }
+.sequence > summary { min-height: 48px; padding: 12px 0; color: var(--ink); font-size: 15px; line-height: 1.6; cursor: pointer; }
+.sequence > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }

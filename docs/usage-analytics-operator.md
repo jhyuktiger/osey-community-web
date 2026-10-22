@@ -1,0 +1,72 @@
+# 익명 이용 집계 확인
+
+2026-10-22 구현. 배포 이후 서버가 정상적으로 받은 행동 횟수만 집계하며 과거 성과를 만들어 채우지 않는다.
+
+## 운영자 전용 확인 경로
+
+Cloudflare에 사이트 소유자 계정으로 로그인한 후 **Durable Objects → 기존 PresenceCounter namespace → Data Studio**를 연다. 객체 이름에는 `osey-active-browsers-v1`을 입력한다. Worker에 Editor 이상 권한이 필요하다. Data Studio는 운영 SQLite에 직접 접근하는 도구이므로 아래 SELECT만 실행한다. `/api/usage`에는 공개 조회 기능이 없고 GET은 405를 반환한다.
+
+[이 사이트의 운영자 Data Studio 바로 열기](https://dash.cloudflare.com/600e738ccdf4010c62d24a331e36c2e0/workers/durable-objects/view/732f29d4080f48f782ecfdfa3be1266f/studio?objectId=0d678616599af5588950ef68a316069ca676bfeb604bc981ca80e29c101eb37d). Cloudflare 로그인과 기존 권한이 필요하며 공개 방문자에게는 열리지 않는다.
+
+기존 Web Analytics 속성이 설정되어 있는 경우 방문 추이는 Cloudflare의 **Web Analytics → osey.app**에서 별도로 확인한다. Web Analytics는 사용자 정의 이벤트를 지원하지 않으므로 아래 행동 집계를 대신하지 않는다. 이 작업에서는 해당 속성의 과거 방문 이력을 검증하지 않았으며 기존 자동 삽입 RUM 설정을 추가하거나 바꾸지 않았다.
+
+## 복사해서 실행할 조회
+
+일별 수집 상태. `capped = 1`은 해당 UTC 날짜에 10,000건 상한에 도달했다는 뜻이다. 누락 요청 수를 뜻하지 않으며 그 날의 전체 행동 수는 알 수 없다.
+
+```sql
+SELECT day AS utc_day, accepted AS accepted_events, capped AS daily_limit_reached
+FROM usage_daily ORDER BY day DESC LIMIT 90;
+```
+
+최근 7일 행동별·콘텐츠별·언어별 횟수:
+
+```sql
+SELECT event, target, locale, SUM(count) AS accepted_actions
+FROM usage_counts
+WHERE day >= date('now', '-6 days')
+GROUP BY event, target, locale
+ORDER BY accepted_actions DESC, event, target;
+```
+
+날짜별 행동 추이:
+
+```sql
+SELECT day AS utc_day, event, SUM(count) AS accepted_actions
+FROM usage_counts
+WHERE day >= date('now', '-29 days')
+GROUP BY day, event ORDER BY day DESC, event;
+```
+
+## 숫자의 의미
+
+| event | target | 관측하는 행동 |
+| --- | --- | --- |
+| `page_view` | `/nodes` 등 고정 경로 | 보이는 문서에서 해당 경로에 처음 진입. 같은 문서 안의 같은 경로 재진입은 중복 제외 |
+| `learning_topic` | `overview`, `nodes`, `ods`, `staking`, `rewards`, `oneai` | 사용자가 다른 학습 주제를 직접 선택. 기본 표시 상태는 제외 |
+| `learning_link` | `ods:lesson:03` 등 고정 조합 | 추천 학습 링크 클릭 |
+| `youtube_open` | 공개된 다섯 영상 ID | YouTube에서 열기 링크 클릭. iframe 자동 로드·재생·시청 완료는 측정하지 않음 |
+| `next_lesson` | `01`–`08` | 가이드 순서 또는 공개 영상 순서에서 다음 항목 링크 클릭 |
+| `read_mark` | `01`–`08` | 학습 가이드의 읽음 표시가 미체크에서 체크로 바뀐 직접 동작. 취소는 제외 |
+| `inquiry_open` | `form`, `email` | 문의 안내 또는 이메일 앱 열기 링크 클릭. 문의 전송·수신 성공은 측정하지 않음 |
+| `source_compare_open` | `node-benefits-2026-11` | 정책 비교에 표시된 원문 자료 열기 링크 클릭 |
+
+방문자 ID나 연결 가능한 개별 이벤트 로그가 없으므로 고유 인원, 개인별 학습 여정, 전환율, 실제 시청 시간은 계산할 수 없다. 클릭은 목적지의 정상 열림이나 결과 달성을 증명하지 않는다. 같은 문서·경로·행동·대상은 한 번만 전송하며, 문서를 새로 열면 다시 집계될 수 있다. 자동화나 위조 요청을 완전히 구별하지 않으므로 인증된 사람의 행동 수로 표현하지 않는다.
+
+## 개인정보와 실패 처리
+
+앱이 보관하는 항목은 **UTC 날짜, 허용된 이벤트명, 고정 콘텐츠 ID, 페이지 언어, 횟수, 일별 상한 도달 여부**뿐이다. IP, 쿠키, 방문자 ID, 이메일 주소, 검색어, 문의 내용, URL 쿼리, 리퍼러를 집계에 저장하지 않는다. 기존 5분 활동 표시용 임시 쿠키와 토큰은 익명 이용 집계에 전달하거나 연결하지 않는다. Workers observability는 꺼져 있다.
+
+클라이언트 DNT·GPC 및 서버 `DNT: 1`·`Sec-GPC: 1`을 확인한다. 해당 신호가 켜진 브라우저는 새 앱 이용 집계에서 제외한다. 기존 Cloudflare RUM의 별도 동작 전체를 보장하는 설명은 아니다. 수집 요청은 쿠키 없이, 리퍼러 없이 전송한다. 중복 방지는 문서 메모리의 최대 256개 키로만 처리하며 클라이언트 저장소를 읽거나 쓰지 않는다. 문서당 전송 오류가 한 번 발생하면 그 문서의 추가 수집을 멈춘다. 재전송 큐나 자동 재시도가 없다.
+
+최근 90개 UTC 날짜만 남기고 매일 기존 Durable Object alarm으로 오래된 집계를 삭제한다. 기존 활동 표시의 5분 만료 알람이 더 빠르면 그 알람을 유지한다. 보관 기간은 실패 없는 정상 운영 기준이며 무료 한도나 장애로 삭제 작업이 실패하면 Cloudflare 재시도·한도 초기화 후 정리된다.
+
+집계 상한은 하루 10,000건이고 이벤트당 집계/메타데이터 최대 두 행을 쓴다. 기존 SQLite DO 하나를 재사용한다. Workers Free의 요청·실행시간·읽기·쓰기 한도를 다른 기존 기능과 공유한다. 상한과 Origin 검사는 완전한 공격 방지 장치가 아니다. 무료 한도를 소진하면 수집이 실패하고 횟수가 누락될 수 있다. 유료 서비스나 자동 업그레이드는 추가하지 않았다. HTML·이미지 등 정적 경로는 Worker 우선 실행 대상에 포함하지 않아 사이트 탐색은 집계 API 성공에 의존하지 않는다.
+
+공개 사이트 검증에는 브라우저 DNT를 켜서 집계를 끈다. 합성 집계는 로컬 SQLite 테스트 및 모든 요청을 loopback으로 가로채는 `node --experimental-strip-types --test scripts/verify-usage-client.ts`에서만 만든다. 운영 `/api/usage`로 테스트 이벤트를 보내지 않는다.
+
+## 공식 근거
+
+- [Durable Objects Data Studio](https://developers.cloudflare.com/durable-objects/observability/data-studio/): SQLite 데이터 조회와 기존 Worker 권한.
+- [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/): Free 한도와 초과 시 실패 처리.
+- [Web Analytics FAQ](https://developers.cloudflare.com/web-analytics/faq/): 사용자 정의 이벤트 미지원, 수집 누락과 표본화 가능성.

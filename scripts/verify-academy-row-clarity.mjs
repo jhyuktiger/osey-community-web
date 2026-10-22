@@ -106,9 +106,9 @@ try {
       const tab = await noJs.newPage();
       await goto('/academy', tab);
       assert.equal(await tab.locator('.lesson-list article a').count(), 8);
-      await tab.locator('.lesson-list article').first().getByRole('link', { name: '오디세이의 출발점', exact: true }).click();
+      await tab.locator('.lesson-list article').first().getByRole('link', { name: '오디세이, 어떤 프로젝트인가요?', exact: true }).click();
       assert.equal(new URL(tab.url()).pathname, '/academy/01');
-      assert.equal(await tab.locator('.lesson-page h1').innerText(), '오디세이의 출발점');
+      assert.equal(await tab.locator('.lesson-page h1').innerText(), '오디세이, 어떤 프로젝트인가요?');
     } finally { await noJs.close(); }
   });
   assert.deepEqual(errors, []);

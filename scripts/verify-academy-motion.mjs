@@ -52,7 +52,7 @@ const page = await context.newPage();
 page.setDefaultTimeout(8000);
 await fs.mkdir(output, { recursive: true });
 const filtered = '/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81';
-const titles = { '01': '오디세이의 출발점', '02': 'OneAI는 무엇을 만들까요?', '03': 'ODS는 어떻게 발행되고 나뉠까요?', '07': 'AI 사업과 글로벌 확장 구상', '08': '미국 주식과 FBAC, 어떤 계획일까요?' };
+const titles = { '01': '오디세이, 어떤 프로젝트인가요?', '02': 'OneAI는 무엇을 만들까요?', '03': 'ODS는 어떻게 만들어지고 배분될까?', '07': 'AI 사업과 글로벌 확장 구상', '08': '미국 주식과 FBAC, 어떤 계획일까요?' };
 async function step(name, run) { currentStep = name; return run(); }
 async function settled(tab = page) {
   if (scriptlessPages.has(tab)) return;
@@ -340,7 +340,7 @@ try {
       const tab = await noJs.newPage(); await goto('/academy', tab);
       assert.equal(await tab.locator('.lesson-list article a').count(), 8);
       await tab.locator('[data-lesson-id="01"] a').click();
-      assert.equal(await tab.locator('.lesson-page h1').innerText(), '오디세이의 출발점');
+      assert.equal(await tab.locator('.lesson-page h1').innerText(), '오디세이, 어떤 프로젝트인가요?');
       await tab.locator('.lesson-pagination a').last().click();
       assert.equal(new URL(tab.url()).pathname, '/academy/02');
     } finally { await noJs.close(); }

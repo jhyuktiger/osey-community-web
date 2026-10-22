@@ -110,3 +110,22 @@ test('attached CJK episode normalization preserves separate complete episode and
     assert.deepEqual(preview.ranges.map(range => preview.text.slice(range.start, range.end)), [episode + topic]);
   }
 });
+
+test('all five published episodes resolve to their existing topic guide across episode aliases', () => {
+  const index = createSearchIndex({ guides: [], faqs: [], lessons });
+  for (const [episode, guide] of [[1, '01'], [2, '05'], [3, '03'], [4, '04'], [5, '06']] as const) {
+    for (const query of [`EP${episode}`, `EP.0${episode}`, `${episode}편`, `제${episode}편`, `第${episode}集`, `エピソード${episode}`, `episodio ${episode}`]) {
+      assert.deepEqual(searchContent(index, query).map(item => item.href), [`/academy/${guide}`], query);
+    }
+  }
+  assert.deepEqual(searchContent(index, '6편'), [], 'unpublished guide 06 is not video EP06');
+  assert.deepEqual(searchContent(index, '5편 staking'), [], 'topic and episode conditions remain conjunctive');
+});
+
+test('Korean part aliases keep full original episode highlight ranges and exact number boundaries', () => {
+  const mapped = normalizeQueryWithOffsets('👩‍💻 제３편 스테이킹');
+  assert.ok(mapped);
+  assert.equal(mapped.text, 'episode3 staking');
+  assert.ok(mapped.offsets.slice(0, 8).every(range => '👩‍💻 제３편 스테이킹'.slice(range.start, range.end) === '제３편'));
+  assert.equal(matchesQuery('EP.30 ODS', '3편'), false);
+});

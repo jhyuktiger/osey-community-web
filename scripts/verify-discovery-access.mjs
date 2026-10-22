@@ -98,7 +98,7 @@ try {
   await check('without JavaScript: native task links, policy disclosure and all table columns remain available',async()=>{
    const context=await browser.newContext({viewport:{width:320,height:900},javaScriptEnabled:false}),page=await context.newPage();
    await visit(page,'/nodes');await page.getByRole('navigation',{name:'노드 안내 바로가기'}).getByRole('link',{name:'노드 선택',exact:true}).click();assert.equal(new URL(page.url()).hash,'#node-selection-title');
-   await page.locator('#node-policy details summary').click();assert.equal(await page.locator('#node-policy tbody tr:visible').count(),2);
+   await page.locator('#node-policy details summary').click();assert.equal(await page.locator('#node-policy ul > li:visible').count(),2);
    await visit(page,'/guides/node-basics');const table=page.locator('.guide-table-scroll');assert.equal(await table.locator('thead th').count(),4);await table.evaluate(el=>el.scrollLeft=el.scrollWidth);assert.ok(await table.evaluate(el=>el.scrollLeft>0));
    await visit(page,'/support');await page.getByRole('navigation',{name:'도움말 바로가기'}).getByRole('link',{name:'원문·공개 링크',exact:true}).click();assert.equal(new URL(page.url()).hash,'#resources-title');await noOverflow(page);await context.close();
   });

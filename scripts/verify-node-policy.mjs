@@ -26,27 +26,22 @@ try {
       const disclosure = policy.locator('details');
       assert.equal(await disclosure.count(), 1);
       assert.equal(await disclosure.getAttribute('open'), null, 'detailed criteria must start collapsed');
-      assert.deepEqual(await policy.locator('ul li').allTextContents(), [
-        'ODYSSEY 컴퓨팅 파워 인센티브25% → 20%',
-        'BOT 클라우드 컴퓨팅 파워 혜택25% → 20%',
-      ], 'both benefit names and their individual rate changes must remain visible before expansion');
-      for (const item of await policy.locator('ul li').all()) assert.ok(await item.isVisible());
+      const rows = policy.locator('ul > li');
+      assert.equal(await rows.count(), 2);
+      assert.deepEqual(await rows.locator('h3').allTextContents(), ['ODYSSEY 컴퓨팅 파워 인센티브', 'BOT 클라우드 컴퓨팅 파워 혜택']);
+      for (const row of await rows.all()) {
+        assert.ok(await row.isVisible(), 'Both changes are visible without opening context');
+        assert.deepEqual(await row.locator('dd').allTextContents(), ['25%', '20%']);
+        const periods = await row.locator('dt').allTextContents();
+        assert.match(periods[0], /2026\.11\.01.*이전/u);
+        assert.match(periods[1], /2026\.11\.01.*신규.*가입/u);
+      }
       const summary = policy.locator('summary');
-      assert.equal(await summary.innerText(), '적용 기준 및 공고 원문');
+      assert.equal(await summary.innerText(), '적용 기준 더 읽기');
       assert.ok((await summary.boundingBox()).height >= 44);
       await summary.click();
       assert.notEqual(await disclosure.getAttribute('open'), null);
-      assert.deepEqual(await policy.locator('thead time').allTextContents(), ['2026.11.01', '2026.11.01']);
-      for (const date of await policy.locator('thead time').all()) {
-        assert.ok(await date.evaluate(el => {
-          const box = el.getBoundingClientRect(), cell = el.closest('th').getBoundingClientRect();
-          return el.getClientRects().length === 1 && box.left >= cell.left && box.right <= cell.right;
-        }), 'effective dates must remain complete on one line within their column');
-      }
-      assert.deepEqual(await policy.locator('tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.cells, cell => cell.textContent.trim()))), [
-        ['ODYSSEY 컴퓨팅 파워 인센티브', '25%', '20%'],
-        ['BOT 클라우드 컴퓨팅 파워 혜택', '25%', '20%'],
-      ]);
+      assert.match(await disclosure.innerText(), /개인.*적용.*최신/su);
       const original = policy.getByRole('link', { name: /공고 원문/u });
       assert.equal(await original.getAttribute('href'), source);
       assert.equal(await original.getAttribute('target'), '_blank');
@@ -54,7 +49,7 @@ try {
       assert.ok((await original.boundingBox()).height >= 44);
       await policy.scrollIntoViewIfNeeded();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-      assert.equal(await policy.locator('table').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
+      assert.equal(await policy.evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
       const accessibility = await new AxeBuilder({ page }).include('#node-policy').withRules(['color-contrast', 'link-name', 'heading-order']).analyze();
       assert.deepEqual(accessibility.violations, []);
       await policy.screenshot({ path: `${output}/policy-${width}-${theme}.png` });
@@ -113,8 +108,8 @@ try {
     for (const item of await policy.locator('ul li').all()) assert.ok(await item.isVisible());
     await policy.locator('summary').click();
     assert.notEqual(await policy.locator('details').getAttribute('open'), null, 'native disclosure must open without JavaScript');
-    assert.ok(await policy.locator('table').isVisible());
-    assert.equal(await page.locator('#node-policy tbody tr').count(), 2);
+    assert.equal(await policy.locator('ul > li').count(), 2);
+    assert.deepEqual(await policy.locator('dd').allTextContents(), ['25%', '20%', '25%', '20%']);
     assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
     results.push({ name: 'dated policy and all comparison rows remain available without JavaScript', status: 'PASS' });

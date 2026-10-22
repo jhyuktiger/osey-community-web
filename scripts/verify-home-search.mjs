@@ -37,18 +37,18 @@ async function check(name, run) {
 
 try {
   await check('home Academy title searches the unified index and preserves the typed query', async () => {
-    await submitHome('오디세이의 출발점');
+    await submitHome('오디세이, 어떤 프로젝트인가요?');
     await dialogReady();
     assert.equal(await page.locator('#global-search-results a[href="/academy/01"]').count(), 1, 'home search must expose the Academy lesson instead of guide-only zero results');
     assert.equal(new URL(page.url()).pathname, '/');
-    assert.equal(await page.locator('#global-search-input').inputValue(), '오디세이의 출발점');
-    assert.equal(await page.locator('#home-search').inputValue(), '오디세이의 출발점');
+    assert.equal(await page.locator('#global-search-input').inputValue(), '오디세이, 어떤 프로젝트인가요?');
+    assert.equal(await page.locator('#home-search').inputValue(), '오디세이, 어떤 프로젝트인가요?');
     assert.equal(await page.locator('dialog').count(), 1);
     const duplicates = await page.locator('[id]').evaluateAll(items => items.map(item => item.id).filter((id, i, all) => all.indexOf(id) !== i));
     assert.deepEqual(duplicates, []);
     await pressKey(page, 'Escape');
     await page.waitForFunction(() => document.activeElement?.id === 'home-search');
-    assert.equal(await page.locator('#home-search').inputValue(), '오디세이의 출발점');
+    assert.equal(await page.locator('#home-search').inputValue(), '오디세이, 어떤 프로젝트인가요?');
   });
   await check('home node aliases return the same four content groups as header search', async () => {
     await submitHome('node'); await dialogReady();
@@ -115,9 +115,9 @@ try {
     const target = watch(await native.newPage()); target.setDefaultTimeout(5000);
     try {
       await goto(target, '/');
-      await target.locator('#home-search').fill('오디세이의 출발점');
+      await target.locator('#home-search').fill('오디세이, 어떤 프로젝트인가요?');
       await target.locator('#home-search').press('Enter');
-      await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
+      await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이, 어떤 프로젝트인가요?');
       const startingLinks = ['/start', '/about', '/academy', '/nodes', '/staking', '/guides', '/support'];
       const assertStartingLinks = async () => {
         assert.deepEqual(await hrefs(target, 'main .search-page-result'), startingLinks);
@@ -147,12 +147,12 @@ try {
     const target = watch(await fallback.newPage()); target.setDefaultTimeout(5000);
     try {
       await goto(target, '/');
-      await target.locator('#home-search').fill('오디세이의 출발점');
+      await target.locator('#home-search').fill('오디세이, 어떤 프로젝트인가요?');
       await target.locator('.home-search button[type="submit"]').click();
-      await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이의 출발점');
+      await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이, 어떤 프로젝트인가요?');
       // Native URL arrival precedes the static search page's client query/results commit.
       await target.waitForFunction(query => document.querySelector('#search-page-query')?.value === query &&
-        document.querySelector('main .search-page-result[href="/academy/01"]') !== null, '오디세이의 출발점');
+        document.querySelector('main .search-page-result[href="/academy/01"]') !== null, '오디세이, 어떤 프로젝트인가요?');
       assert.equal(await target.locator('main a[href="/academy/01"]').count(), 1);
     } finally { await fallback.close(); }
   });

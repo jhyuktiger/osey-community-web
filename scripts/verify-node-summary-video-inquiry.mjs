@@ -302,7 +302,7 @@ try {
     const { context, page } = await fixture(compactWidth);
     try {
       await go(page, locale, '/academy');
-      assert.deepEqual(await page.locator('[data-published-videos] [data-video-guide-id]').evaluateAll(items => items.map(item => item.dataset.videoGuideId)), ['01', '05']);
+      assert.deepEqual(await page.locator('[data-published-videos] [data-video-guide-id]').evaluateAll(items => items.map(item => item.dataset.videoGuideId)), ['01', '05', '03', '04', '06']);
       assert.deepEqual(await page.locator('.lesson-list [data-lesson-id]').evaluateAll(items => items.map(item => item.dataset.lessonId)), ['01', '02', '03', '04', '05', '06', '07', '08']);
       await page.locator('#academy-search').fill('EP.02');
       await page.waitForFunction(() => document.querySelectorAll('.lesson-list article').length === 1);
@@ -312,7 +312,7 @@ try {
       const title = await verifyVideo(page, locale, '05');
       assert.deepEqual(await learningState(page), { [readingKey]: '["01"]', [savedKey]: '["node-basics"]' });
       assert.equal(await page.locator('.reading-progress button[aria-pressed]').getAttribute('aria-pressed'), 'false');
-      assert.deepEqual(await page.locator('.academy-video-navigation a').evaluateAll(links => links.map(link => new URL(link.href).pathname)), [routeFor(locale, '/academy/01')]);
+      assert.deepEqual(await page.locator('.academy-video-navigation a').evaluateAll(links => links.map(link => new URL(link.href).pathname)), [routeFor(locale, '/academy/01'), routeFor(locale, '/academy/03')]);
       assert.deepEqual(await page.locator('.lesson-pagination a').evaluateAll(links => links.map(link => new URL(link.href).pathname)), [routeFor(locale, '/academy/04'), routeFor(locale, '/academy/06')]);
       await page.locator('.reading-progress button[aria-pressed]').click();
       await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '[]').includes('05'), readingKey);
@@ -324,7 +324,7 @@ try {
       await go(page, locale, '/search?q=' + encodeURIComponent(title));
       assert.equal(await page.locator(`main a[href="${routeFor(locale, '/academy/05')}"]`).count(), 1);
       assert.equal(await page.locator(`main a[href="${routeFor(locale, '/academy/02')}"]`).count(), 0);
-      return { publishedVideoOrder: ['01', '05'], readingGuideOrder: ['01', '02', '03', '04', '05', '06', '07', '08'], markedManually: true };
+      return { publishedVideoOrder: ['01', '05', '03', '04', '06'], readingGuideOrder: ['01', '02', '03', '04', '05', '06', '07', '08'], markedManually: true };
     } finally { await closeFixture(context, page); }
   });
 

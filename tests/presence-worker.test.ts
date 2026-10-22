@@ -9,6 +9,11 @@ function fixture() {
   let aborts = 0;
   let failWrites = false;
   const ctx = { storage: {
+    transactionSync<T>(callback: () => T): T {
+      db.exec('BEGIN');
+      try { const result = callback(); db.exec('COMMIT'); return result; }
+      catch (error) { db.exec('ROLLBACK'); throw error; }
+    },
     sql: { exec<T extends Record<string, unknown>>(query: string, ...bindings: (string | number)[]): T[] {
       if (failWrites && /INSERT/i.test(query)) throw new Error('quota');
       const statement = db.prepare(query);

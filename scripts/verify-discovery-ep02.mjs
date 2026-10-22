@@ -8,9 +8,9 @@ const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/discove
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
 const widths = (process.env.TEST_WIDTHS || '390,1440').split(',').map(Number);
 const countLabels = {
-  ko: '학습 요약 8편 · 영상 2편 공개', en: '8 lesson summaries · 2 videos available',
-  'zh-CN': '学习摘要 8 篇 · 已发布视频 2 部', ja: '学習要約 8 編 · 動画 2 本公開',
-  es: '8 resúmenes · 2 vídeos publicados', id: '8 ringkasan pelajaran · 2 video tersedia',
+  ko: '학습 요약 8편 · 영상 5편 공개', en: '8 lesson summaries · 5 videos available',
+  'zh-CN': '学习摘要 8 篇 · 已发布视频 5 部', ja: '学習要約 8 編 · 動画 5 本公開',
+  es: '8 resúmenes · 5 vídeos publicados', id: '8 ringkasan pelajaran · 5 video tersedia',
 };
 const languageLabels = {
   ko: '영상: 한국어', en: 'Video: Korean', 'zh-CN': '视频：韩语',
@@ -89,7 +89,7 @@ try {
       try {
         await go(page, locale, '/academy');
         assert.equal((await page.locator('.academy-note').innerText()).trim(), countLabels[locale]);
-        assert.equal(await page.locator('[data-lesson-id] [data-media-kind="video"]').count(), 2);
+        assert.equal(await page.locator('[data-lesson-id] [data-media-kind="video"]').count(), 5);
         assert.equal(await page.locator('[data-lesson-id="02"] [data-media-kind="video"]').count(), 0, 'OneAI guide remains separate from the node video');
         await page.locator('#academy-search').fill('EP.02');
         await page.waitForFunction(() => document.querySelectorAll('.lesson-list article').length === 1);
