@@ -10,6 +10,7 @@ import { GuideLink, SourceNote } from '@/components/ui';
 import { LessonProgress } from '@/components/lesson-progress';
 import { LessonVisit } from '@/components/lesson-visit';
 import { VideoPlayer } from '@/components/video-player';
+import { AcademyMediaJumps } from '@/components/academy-media-jumps';
 import { AcademyVideoNavigation } from '@/components/academy-video-navigation';
 import { NodeLearningSummary } from '@/components/node-learning-summary';
 import { inquiryContextHref, resolveInquiryContext } from '@/lib/inquiry-context';
@@ -27,10 +28,12 @@ export default async function LessonPage({params}:{params:Promise<{id:string}>})
   const index=lessons.findIndex(value=>value.id===id);
   const lesson=lessons[index]; if(!lesson)notFound();
   const videoInquiry = resolveInquiryContext(`video-${id}`);
-  const supplementaryVideos = getPublishedVideos(lessons).filter(video => video.lessonId === id && video.key !== id);
+  const lessonVideos = getPublishedVideos(lessons).filter(video => video.lessonId === id);
+  const primaryVideo = lessonVideos.find(video => video.key === id);
+  const supplementaryVideos = lessonVideos.filter(video => video.key !== id);
   const lessonTitles = lessons.map(({ id, title }) => ({ id, title }));
   const guideTitles = guides.map(({ id, title }) => ({ id, title }));
-  return <div className="container lesson-page"><LessonVisit id={id} /><AcademyReadingEntry id={id} /><LearningPathReturn kind="lesson" id={id} locale="ko" fallback={<AcademyReturnLink className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />OSEY Academy</AcademyReturnLink>} /><div className="lesson-page-intro"><p className="eyebrow">학습 가이드 <AcademyLessonIdentity id={id} part="number"><span>{id}</span></AcademyLessonIdentity> / 08 · {lesson.category}</p><AcademyLessonIdentity id={id} part="title"><h1>{lesson.title}</h1></AcademyLessonIdentity><p className="lead">{lesson.subtitle}</p></div><VideoPlayer key={id} url={lesson.youtubeUrl} title={lesson.videoTitle || lesson.title} aspect={lesson.videoAspect} originalLanguage={lesson.videoOriginalLanguage} inquiryHref={videoInquiry ? inquiryContextHref(videoInquiry.id) : undefined} /><AcademyVideoNavigation id={id} />{supplementaryVideos.map(video => {
+  return <div className="container lesson-page"><LessonVisit id={id} /><AcademyReadingEntry id={id} /><LearningPathReturn kind="lesson" id={id} locale="ko" fallback={<AcademyReturnLink className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />OSEY Academy</AcademyReturnLink>} /><div className="lesson-page-intro"><p className="eyebrow">학습 가이드 <AcademyLessonIdentity id={id} part="number"><span>{id}</span></AcademyLessonIdentity> / 08 · {lesson.category}</p><AcademyLessonIdentity id={id} part="title"><h1>{lesson.title}</h1></AcademyLessonIdentity><p className="lead">{lesson.subtitle}</p></div><AcademyMediaJumps videos={lessonVideos} /><VideoPlayer key={id} anchorId={primaryVideo ? `video-${primaryVideo.episodeLabel}` : undefined} episodeLabel={primaryVideo?.episodeLabel} titleAlreadyShown={primaryVideo?.title === `${lesson.title} | EP.${primaryVideo?.episodeLabel}`} url={lesson.youtubeUrl} title={lesson.videoTitle || lesson.title} aspect={lesson.videoAspect} originalLanguage={lesson.videoOriginalLanguage} inquiryHref={videoInquiry ? inquiryContextHref(videoInquiry.id) : undefined} /><AcademyVideoNavigation id={id} />{supplementaryVideos.map(video => {
     const inquiry = resolveInquiryContext(`video-${video.key}`);
     return <section key={video.key} id={`video-${video.episodeLabel}`} className={supplementalStyles.section} tabIndex={-1} aria-label={video.title} data-supplementary-video={video.key}>
       <VideoPlayer url={video.youtubeUrl} title={video.title} aspect={video.aspect} originalLanguage={video.originalLanguage} languageLabelId={`video-original-language-${video.episodeLabel}`} inquiryHref={inquiry ? inquiryContextHref(inquiry.id) : undefined} />

@@ -1,0 +1,30 @@
+.navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 800px;
+  margin: 0 auto 24px;
+  border-block: 1px solid var(--line);
+}
+
+.navigation a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--blue);
+}
+
+.navigation a span { overflow-wrap: anywhere; }
+.navigation a svg { flex-shrink: 0; }
+.navigation a:hover { color: var(--ink); }
+.navigation a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .navigation { margin-bottom: 20px; }
+}

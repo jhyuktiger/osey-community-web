@@ -59,7 +59,7 @@ test('published global results lead with actual video titles and identify their 
   const published = index.find(item => item.id === 'lesson-05')!;
   assert.equal(published.title, '노드, 도대체 뭘 사는 걸까요? | EP.02');
   assert.equal(published.kind, 'Academy');
-  assert.equal(published.href, '/academy/05');
+  assert.equal(published.href, '/academy/05#video-02');
   assert.match(published.description, /공개 영상/);
   assert.match(published.description, /학습 가이드 05/);
   const reading = index.find(item => item.id === 'lesson-02')!;
@@ -115,7 +115,7 @@ test('all five published episodes resolve to their existing topic guide across e
   const index = createSearchIndex({ guides: [], faqs: [], lessons });
   for (const [episode, guide] of [[1, '01'], [2, '05'], [3, '03'], [4, '04'], [5, '06']] as const) {
     for (const query of [`EP${episode}`, `EP.0${episode}`, `${episode}편`, `제${episode}편`, `第${episode}集`, `エピソード${episode}`, `episodio ${episode}`]) {
-      assert.deepEqual(searchContent(index, query).map(item => item.href), [`/academy/${guide}`], query);
+      assert.deepEqual(searchContent(index, query).map(item => item.href), [`/academy/${guide}#video-${String(episode).padStart(2, '0')}`], query);
     }
   }
   assert.deepEqual(searchContent(index, '6편'), [], 'unpublished guide 06 is not video EP06');
@@ -139,7 +139,7 @@ test('supplementary episode aliases resolve only the published supplement and pr
     assert.deepEqual(searchContent(index, label).map(item => item.href), ['/academy/06#video-05-1'], label);
   }
   for (const label of ['EP05-2', 'EP51', 'EP05-10']) assert.deepEqual(searchContent(index, label), [], label);
-  assert.deepEqual(searchContent(index, 'EP05').map(item => item.href), ['/academy/06']);
+  assert.deepEqual(searchContent(index, 'EP05').map(item => item.href), ['/academy/06#video-05']);
   assert.equal(matchesQuery('EP.05 1 VIP', 'EP05-1'), false);
   assert.equal(matchesQuery('EP.05-10 VIP', 'EP05-1'), false);
   const source = '영상 ＥＰ．０５－１ 안내';

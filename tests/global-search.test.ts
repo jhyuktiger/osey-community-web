@@ -9,8 +9,8 @@ const faqs = JSON.parse(readFileSync(new URL('../src/data/faqs.json', import.met
 const index = createSearchIndex({ guides, lessons, faqs });
 
 test('published EP01 is discoverable by its visible video title without changing its lesson destination', () => {
-  assert.ok(searchContent(index, '어떤 프로젝트인가요').some(item => item.href === '/academy/01'));
-  assert.ok(searchContent(index, 'EP.01').some(item => item.href === '/academy/01'));
+  assert.ok(searchContent(index, '어떤 프로젝트인가요').some(item => item.href === '/academy/01#video-01'));
+  assert.ok(searchContent(index, 'EP.01').some(item => item.href === '/academy/01#video-01'));
 });
 
 test('published EP02 is discoverable under the existing node guide without moving learning IDs', () => {
@@ -19,8 +19,8 @@ test('published EP02 is discoverable under the existing node guide without movin
   assert.equal(nodeLesson?.youtubeUrl, 'https://www.youtube.com/shorts/ZnJChR1Oc10');
   assert.equal(nodeLesson?.videoOriginalLanguage, 'ko');
   assert.equal(nodeLesson?.videoAspect, 'portrait');
-  assert.deepEqual(searchContent(index, 'EP.02').map(item => item.href), ['/academy/05']);
-  assert.ok(searchContent(index, '도대체 뭘 사는 걸까요').some(item => item.href === '/academy/05'));
+  assert.deepEqual(searchContent(index, 'EP.02').map(item => item.href), ['/academy/05#video-02']);
+  assert.ok(searchContent(index, '도대체 뭘 사는 걸까요').some(item => item.href === '/academy/05#video-02'));
   assert.equal(lessons.find(lesson => lesson.id === '02')?.title, 'OneAI는 무엇을 만들까요?');
   assert.equal(lessons.find(lesson => lesson.id === '02')?.youtubeUrl, null);
 });

@@ -15,6 +15,7 @@ const videoTitles = { '01': '오디세이, 어떤 프로젝트인가요? | EP.01
 const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4', '06-1': 'DM4ZV21jXyM' };
 const publishedOrder = ['01', '05', '03', '04', '06', '06-1'];
 const published = getPublishedVideos(lessons);
+const videoEntryPath = video => `/academy/${video.lessonId}#video-${video.episodeLabel}`;
 assert.deepEqual(published.map(video => video.key), publishedOrder);
 assert.deepEqual(published.map(video => video.title), publishedOrder.map(key => videoTitles[key]));
 assert.deepEqual(published.map(video => video.youtubeUrl), publishedOrder.map(key => `https://www.youtube.com/shorts/${videoIds[key]}`));
@@ -83,7 +84,7 @@ async function expectedLinks(locator, expected, label) {
 }
 async function assertPublishedResult(page, locale, surface) {
   const result = page.locator(surface === 'modal' ? '#global-search-results a' : 'main .search-page-result');
-  await expectedLinks(result, [routeFor(locale, '/academy/05')], 'Episode 2 resolves only to its published video at stable guide 05');
+  await expectedLinks(result, [routeFor(locale, '/academy/05#video-02')], 'Episode 2 resolves only to its published player at stable guide 05');
   assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, videoTitles['05']), 'The complete actual video title survives its question mark');
   const metadata = await result.locator('small').innerText();
   assert.match(metadata, /05/, 'Secondary metadata retains stable learning guide 05');
@@ -100,7 +101,7 @@ async function assertPublishedList(page, locale) {
   ], 'Published videos are ordered by publication episode rather than guide number');
   for (const video of published) {
     const link = section.locator(`[data-video-key="${video.key}"] a`);
-    assert.equal(await link.getAttribute('href'), routeFor(locale, video.href));
+    assert.equal(await link.getAttribute('href'), routeFor(locale, videoEntryPath(video)));
     assert.equal((await link.locator('h3').innerText()).trim(), translated(locale, videoTitles[video.key]));
     const bounds = await link.boundingBox();
     assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44, 'Published rows have comfortable touch targets');
@@ -129,6 +130,9 @@ async function assertVideo(page, locale, id) {
   assert.deepEqual(await page.locator('.youtube-player iframe').evaluateAll(items => items.map(item => item.getAttribute('src'))), lessonVideos.map(item => `https://www.youtube-nocookie.com/embed/${videoIds[item.key]}`), 'Each published video on the guide renders immediately without a click gate');
   const iframe = page.locator(`.youtube-player iframe[src="https://www.youtube-nocookie.com/embed/${videoIds[id]}"]`);
   assert.equal(await iframe.count(), 1, 'Each distinct video has exactly one player');
+  const target = page.locator(`#video-${video.episodeLabel}`);
+  assert.equal(await target.count(), 1, 'Each published episode has one exact fragment target');
+  assert.equal(await target.locator('iframe').getAttribute('src'), `https://www.youtube-nocookie.com/embed/${videoIds[id]}`);
   assert.equal(await iframe.getAttribute('src'), `https://www.youtube-nocookie.com/embed/${videoIds[id]}`);
   assert.equal(await iframe.getAttribute('title'), translated(locale, videoTitles[id]));
   assert.equal(new URL(await iframe.getAttribute('src')).searchParams.has('autoplay'), false);
@@ -197,16 +201,16 @@ try {
         await assertVideo(page, locale, '01');
         await stored(page);
         const videoNext = page.locator('.academy-video-navigation a');
-        await expectedLinks(videoNext, [routeFor(locale, '/academy/05')], 'EP.01 continues to actual EP.02 at guide05');
+        await expectedLinks(videoNext, [routeFor(locale, '/academy/05#video-02')], 'EP.01 continues to the actual EP.02 player at guide05');
         assert.equal(await page.locator('.academy-video-navigation').getAttribute('aria-label'), translated(locale, '공개 영상 이어보기'));
-        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/02'));
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/02#lesson-summary'));
         assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(`${translated(locale, '다음 학습 가이드 ·')} 02`));
         await videoNext.click();
-        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05'));
+        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05') && url.hash === '#video-02');
         await assertVideo(page, locale, '05');
         await stored(page);
-        await expectedLinks(page.locator('.academy-video-navigation a'), [routeFor(locale, '/academy/01'), routeFor(locale, '/academy/03')], 'EP.02 links to actual EP.01 and EP.03');
-        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06'));
+        await expectedLinks(page.locator('.academy-video-navigation a'), [routeFor(locale, '/academy/01#video-01'), routeFor(locale, '/academy/03#video-03')], 'EP.02 links to the actual EP.01 and EP.03 players');
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06#lesson-summary'));
         assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(`${translated(locale, '다음 학습 가이드 ·')} 06`));
         if (locale === 'ko' || locale === 'en') {
           await page.locator('.academy-video-navigation').scrollIntoViewIfNeeded();
@@ -225,12 +229,15 @@ try {
       for (const [index, video] of published.entries()) {
         for (const query of [`EP.${video.episodeLabel}`, `${video.episodeLabel}편`]) {
           await searchPage(page, locale, query);
-          await expectedLinks(page.locator('main .search-page-result'), [routeFor(locale, video.href)], 'Each episode resolves only its actual published topic guide or supplement anchor');
+          await expectedLinks(page.locator('main .search-page-result'), [routeFor(locale, videoEntryPath(video))], 'Each episode resolves only its exact published player anchor');
         }
-        await go(page, locale, video.href);
+        await go(page, locale, videoEntryPath(video));
+        assert.equal(new URL(page.url()).hash, `#video-${video.episodeLabel}`);
         await assertVideo(page, locale, video.key);
-        const neighbors = [published[index - 1], published[index + 1]].filter(Boolean).map(item => routeFor(locale, item.href));
-        await expectedLinks(page.locator(`[data-video-navigation="${video.key}"] a`), neighbors, 'Video continuation follows publication order, including the supplementary video on the same guide');
+        const neighbors = [published[index - 1], published[index + 1]].filter(Boolean);
+        const navigation = page.locator(`[data-video-navigation="${video.key}"]`);
+        await expectedLinks(navigation.locator('a'), neighbors.map(item => routeFor(locale, videoEntryPath(item))), 'Video continuation follows publication order, including exact player fragments on the same guide');
+        for (const neighbor of neighbors) assert.equal(await navigation.getByRole('link', { name: translated(locale, neighbor.title) }).count(), 1, 'Compact mobile navigation retains each full video title in its accessible name');
         await stored(page);
       }
     } finally { await close(context, page); }
@@ -248,7 +255,7 @@ try {
           await expectedLinks(page.locator('main .search-page-result'), [], 'Different episode or unmatched conjunctive term yields no result');
         }
         await searchPage(page, locale, 'node');
-        const result = page.locator(`main .search-page-result[href="${routeFor(locale, '/academy/05')}"]`);
+        const result = page.locator(`main .search-page-result[href="${routeFor(locale, '/academy/05#video-02')}"]`);
         assert.equal(await result.count(), 1, 'Ordinary topic search still reaches stable node guide05');
         assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, videoTitles['05']));
       } finally { await close(context, page); }
@@ -265,10 +272,10 @@ try {
         await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'EP.01' && new URLSearchParams(location.search).get('category') === '프로젝트');
         const original = new URL(page.url()).pathname + new URL(page.url()).search;
         await page.locator('[data-published-videos] [data-video-guide-id="01"] a').click();
-        await page.waitForURL(url => url.pathname === '/academy/01');
+        await page.waitForURL(url => url.pathname === '/academy/01' && url.hash === '#video-01');
         assert.equal(new URL(page.url()).searchParams.get('from'), original, 'Published row carries its actual filtered Academy origin');
         await page.locator('.academy-video-navigation a').click();
-        await page.waitForURL(url => url.pathname === '/academy/05');
+        await page.waitForURL(url => url.pathname === '/academy/05' && url.hash === '#video-02');
         assert.equal(new URL(page.url()).searchParams.get('from'), original);
         await stored(page);
         await page.waitForFunction(original => document.querySelector('.back-link')?.getAttribute('href') === original, original);
@@ -298,7 +305,7 @@ try {
         const bounds = await next.boundingBox();
         assert.ok(bounds.height >= 44 && bounds.width >= 44);
         await pressKey(page, 'Enter');
-        await page.waitForURL(url => url.pathname === '/academy/05');
+        await page.waitForURL(url => url.pathname === '/academy/05' && url.hash === '#video-02');
         assert.equal(new URL(page.url()).searchParams.get('from'), original);
         await page.waitForFunction(original => document.querySelector('.back-link')?.getAttribute('href') === original, original);
         await stored(page);
@@ -314,10 +321,10 @@ try {
         await go(page, 'ko', '/');
         await page.locator('.global-search-toggle').click();
         await page.locator('#global-search-input').fill('EP2');
-        const searchResult = page.locator('#global-search-results a[href="/academy/05"]');
+        const searchResult = page.locator('#global-search-results a[href="/academy/05#video-02"]');
         const selectedId = await searchResult.getAttribute('id');
         await searchResult.click();
-        await page.waitForURL(url => url.pathname === '/academy/05' && !url.search);
+        await page.waitForURL(url => url.pathname === '/academy/05' && !url.search && url.hash === '#video-02');
         await page.goBack();
         await page.waitForFunction(() => document.querySelector('#global-search-dialog')?.open && document.querySelector('#global-search-input')?.value === 'EP2');
         assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), selectedId);
@@ -349,13 +356,13 @@ try {
           if (route === '/academy') assert.equal(await page.locator('.lesson-list article').count(), 8);
         }
         await page.locator('[data-video-guide-id="01"] a').click();
-        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/01'));
+        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/01') && url.hash === '#video-01');
         await assertVideo(page, locale, '01');
-        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/02'));
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/02#lesson-summary'));
         await page.locator('.academy-video-navigation a').click();
-        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05'));
+        await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05') && url.hash === '#video-02');
         await assertVideo(page, locale, '05');
-        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06'));
+        assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06#lesson-summary'));
         await go(page, locale, '/academy/02');
         assert.equal(await page.locator('.academy-video-navigation').count(), 0);
       } finally { await close(context, page); }

@@ -29,7 +29,7 @@ test('academy result links encode validated list routes once and accept only eig
 
 test('supplement links retain list and learning context while accepting only a video on the same lesson', () => {
   assert.equal(academyResultHref('06', '/academy?q=VIP', 'page', 'rewards', '06-1'), '/academy/06?from=%2Facademy%3Fq%3DVIP&learning=rewards#video-05-1');
-  assert.equal(academyResultHref('06', null, 'page', null, '06'), '/academy/06');
+  assert.equal(academyResultHref('06', null, 'page', null, '06'), '/academy/06#video-05');
   assert.equal(academyResultHref('06', null, 'reading', null, '06-1'), '/academy/06#lesson-summary');
   for (const key of ['06-2', '06-1#private', '05', 'https://example.com', '../support']) {
     assert.equal(academyResultHref('06', null, 'page', null, key), '/academy/06');
@@ -42,4 +42,14 @@ test('academy list positions reject unrelated lessons, routes and unbounded coor
   for (const value of [null, {}, { id: '09', target: '/academy', scrollY: 0, offset: 0 }, { id: '01', target: '//example.com', scrollY: 0, offset: 0 }, { id: '01', target: '/academy', scrollY: -1, offset: 0 }, { id: '01', target: '/academy', scrollY: 100001, offset: 0 }, { id: '01', target: '/academy', scrollY: 100, offset: 10001 }, { id: '01', target: '/academy', scrollY: '100', offset: 0 }]) assert.equal(parseAcademyListPosition(JSON.stringify(value)), null);
   assert.equal(parseAcademyListPosition(null), null);
   assert.equal(parseAcademyListPosition('{broken'), null);
+});
+
+
+test('published video intent opens its own player without changing reading identity or context', () => {
+  for (const [key, episode] of [['01','01'],['05','02'],['03','03'],['04','04'],['06','05']]) {
+    assert.equal(academyResultHref(key, null, 'page', null, key), `/academy/${key}#video-${episode}`);
+    assert.equal(academyResultHref(key, null, 'reading', null, key), `/academy/${key}#lesson-summary`);
+  }
+  assert.equal(academyResultHref('06', '/academy?q=VIP', 'page', 'rewards', '06'), '/academy/06?from=%2Facademy%3Fq%3DVIP&learning=rewards#video-05');
+  assert.equal(academyResultHref('06', null), '/academy/06', 'Old guide URLs remain valid');
 });

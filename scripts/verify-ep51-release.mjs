@@ -25,6 +25,7 @@ const savedKey = 'odyssey-osey-saved-guides-v1';
 const expectedState = { [readingKey]: local ? '["01"]' : null, [savedKey]: local ? '["node-basics"]' : null };
 const mainTitle = '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05';
 const supplementTitle = 'VIP 등급은 어떻게 달성할까요? | EP.05-1';
+const mainPath = '/academy/06#video-05';
 const supplementPath = '/academy/06#video-05-1';
 const supplementUrl = 'https://www.youtube.com/shorts/DM4ZV21jXyM';
 const expectedCatalog = [
@@ -35,6 +36,7 @@ const expectedCatalog = [
 const dictionaries = Object.fromEntries(await Promise.all([...new Set([...locales, ...smokeLocales])].filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, source) => locale === 'ko' ? source : dictionaries[locale]?.[source] ?? source;
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
+const videoEntryPath = video => `/academy/${video.lessonId}#video-${video.episodeLabel}`;
 const results = [], errors = [], privacyRequests = [], authoredRequests = [], measurements = [], screenshots = [], blockedMedia = [];
 const firstPartyHeaders = new Map();
 let browser, activePage;
@@ -161,7 +163,7 @@ async function lists(page, locale, width) {
     assert.deepEqual(await rows.evaluateAll(items => items.map(item => item.dataset.videoGuideId)), expectedCatalog.map(item => item[1]));
     for (let index = 0; index < videos.length; index++) {
       const row = rows.nth(index), link = row.locator('a');
-      assert.equal(await link.getAttribute('href'), routeFor(locale, videos[index].href));
+      assert.equal(await link.getAttribute('href'), routeFor(locale, videoEntryPath(videos[index])));
       assert.equal((await row.locator('h3').innerText()).trim(), translated(locale, videos[index].title));
       await target44(link, `Published video ${videos[index].key}`);
     }
@@ -210,6 +212,9 @@ async function guide(page, locale, width, { screenshot = true } = {}) {
   assert.equal(await page.locator('.youtube-player iframe').count(), 2, 'Both published videos share guide 06');
   await video(page, locale, 'lq0XpqfWpg4', mainTitle);
   await video(page, locale, 'DM4ZV21jXyM', supplementTitle);
+  const primary = page.locator('#video-05[data-academy-video-anchor="video-05"]');
+  assert.equal(await primary.count(), 1, 'The primary episode exposes its own stable player anchor');
+  assert.equal(await primary.locator('iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/lq0XpqfWpg4');
   const supplement = page.locator('#video-05-1');
   assert.equal(await supplement.count(), 1);
   assert.ok((await supplement.innerText()).includes(translated(locale, supplementTitle)));
@@ -225,7 +230,8 @@ async function guide(page, locale, width, { screenshot = true } = {}) {
   assert.equal(await primaryNavigation.count(), 1, 'EP.05 continues directly to EP.05-1');
   const supplementNavigation = supplement.locator('.academy-video-navigation');
   assert.equal(await supplementNavigation.count(), 1);
-  assert.equal(await supplementNavigation.locator(`a[href="${routeFor(locale, '/academy/06')}"]`).count(), 1, 'EP.05-1 links back to the exact main episode');
+  assert.equal(await supplementNavigation.locator(`a[href="${routeFor(locale, mainPath)}"]`).count(), 1, 'EP.05-1 links back to the exact main player anchor');
+  assert.equal(await supplementNavigation.getByRole('link', { name: translated(locale, mainTitle) }).count(), 1, 'Compact navigation preserves the complete main video title in its accessible name');
   const next = primaryNavigation.locator(`a[href="${routeFor(locale, supplementPath)}"]`);
   await next.focus(); await pressKey(page, 'Enter');
   await anchoredSupplement(page);
@@ -236,8 +242,14 @@ async function guide(page, locale, width, { screenshot = true } = {}) {
   await uniqueIds(page); await noOverflow(page, 'Anchored supplementary episode'); await stored(page);
   if (locale !== 'ko') assert.doesNotMatch(await supplement.innerText(), /[가-힣]/u, 'Supplement UI and explanatory text are localized');
   if (screenshot && (locale === 'ko' || (locale === 'en' && width === 390))) await capture(supplement, `${locale}-${width}-ep05-1-supplement`);
-  await supplementNavigation.locator(`a[href="${routeFor(locale, '/academy/06')}"]`).click();
-  await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/06') && !url.hash);
+  await supplementNavigation.locator(`a[href="${routeFor(locale, mainPath)}"]`).click();
+  await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/06') && url.hash === '#video-05');
+  await page.waitForFunction(() => {
+    const target = document.querySelector('#video-05[data-academy-video-anchor="video-05"]');
+    const bounds = target?.getBoundingClientRect();
+    const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+    return target === document.activeElement && bounds && bounds.top >= header - 2 && bounds.top < innerHeight - 100;
+  }, null, { timeout: 3500 });
   await page.waitForFunction(() => {
     const main = document.querySelector('iframe[src="https://www.youtube-nocookie.com/embed/lq0XpqfWpg4"]')?.getBoundingClientRect();
     return main && main.top < innerHeight - 100 && main.bottom > 100;
@@ -247,7 +259,7 @@ async function guide(page, locale, width, { screenshot = true } = {}) {
 }
 
 async function search(page, locale) {
-  for (const [query, href, title] of [['EP05-1', supplementPath, supplementTitle], ['EP05', '/academy/06', mainTitle]]) {
+  for (const [query, href, title] of [['EP05-1', supplementPath, supplementTitle], ['EP05', mainPath, mainTitle]]) {
     await go(page, locale, `/search?q=${encodeURIComponent(query)}`);
     await page.waitForFunction(query => document.querySelector('#search-page-query')?.value === query, query);
     const result = page.locator('main .search-page-result');
@@ -278,7 +290,7 @@ async function search(page, locale) {
   measurements.push({ locale, width: page.viewportSize().width, stage: 'Keyboard Academy supplement activation', focused });
   assert.equal(focused.id, 'video-05-1', 'Keyboard Academy supplement entry focuses its exact section after navigation settles');
   await uniqueIds(page); await noOverflow(page, 'Search result supplement'); await stored(page);
-  return { exactSupplement: supplementPath, exactMain: '/academy/06', academyAliasGuide: '06' };
+  return { exactSupplement: supplementPath, exactMain: mainPath, academyAliasGuide: '06' };
 }
 
 async function inquiry(page, locale) {

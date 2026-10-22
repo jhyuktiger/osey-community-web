@@ -38,7 +38,7 @@ export function academyResultHref(id: string, returnTo: string | null, intent: A
   if (topic) params.set('learning', topic);
   const query = params.toString();
   const video = videoKey ? getPublishedVideos(lessons).find(item => item.key === videoKey && item.lessonId === id) : undefined;
-  const fragment = intent === 'reading' ? '#lesson-summary' : video?.href.includes('#') ? `#${video.href.split('#')[1]}` : '';
+  const fragment = intent === 'reading' ? '#lesson-summary' : video ? `#video-${video.episodeLabel}` : '';
   return `/academy/${id}${query ? `?${query}` : ''}${fragment}`;
 }
 

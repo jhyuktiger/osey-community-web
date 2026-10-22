@@ -25,6 +25,7 @@ const fixtureState = localPreview ? { [readingKey]: '["01"]', [savedKey]: '["nod
 const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4', '06-1': 'DM4ZV21jXyM' };
 const videoOrder = ['01', '05', '03', '04', '06', '06-1'];
 const publishedVideos = getPublishedVideos(lessons);
+const videoEntryPath = video => `/academy/${video.lessonId}#video-${video.episodeLabel}`;
 assert.deepEqual(publishedVideos.map(video => video.key), videoOrder);
 assert.deepEqual(publishedVideos.map(video => video.youtubeUrl), videoOrder.map(key => `https://www.youtube.com/shorts/${videoIds[key]}`));
 const lessonOrder = ['01', '02', '03', '04', '05', '06', '07', '08'];
@@ -325,14 +326,17 @@ try {
         for (const video of publishedVideos) {
           await go(page, locale, '/academy');
           const entry = page.locator(`[data-published-videos] [data-video-key="${video.key}"] a`);
-          const expectedHref = routeFor(locale, video.href);
-          assert.equal(await entry.getAttribute('href'), expectedHref, 'Each video entry retains its own page or supplement anchor');
+          const expectedHref = routeFor(locale, videoEntryPath(video));
+          assert.equal(await entry.getAttribute('href'), expectedHref, 'Each video entry reaches its own primary or supplementary player anchor');
           await entry.click(); await page.waitForURL(url => url.pathname === routeFor(locale, `/academy/${video.lessonId}`));
           assert.equal(new URL(page.url()).hash, new URL(expectedHref, base).hash);
           assert.equal(new URL(page.url()).searchParams.has('learning'), false);
           const iframe = page.locator(`.youtube-player iframe[src="https://www.youtube-nocookie.com/embed/${videoIds[video.key]}"]`);
           await iframe.waitFor();
           assert.equal(await iframe.count(), 1);
+          const target = page.locator(`#video-${video.episodeLabel}`);
+          assert.equal(await target.count(), 1, 'The linked video fragment has one rendered target');
+          assert.equal(await target.locator('iframe').getAttribute('src'), `https://www.youtube-nocookie.com/embed/${videoIds[video.key]}`);
           const guideVideos = publishedVideos.filter(item => item.lessonId === video.lessonId);
           assert.deepEqual(await page.locator('.youtube-player iframe').evaluateAll(items => items.map(item => item.getAttribute('src'))), guideVideos.map(item => `https://www.youtube-nocookie.com/embed/${videoIds[item.key]}`));
           assert.notEqual(await page.evaluate(() => document.activeElement?.id), 'lesson-summary');
@@ -380,8 +384,9 @@ try {
         await go(page, locale, '/academy');
         await page.locator('[data-published-videos] [data-video-guide-id="05"] a').click();
         await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05'));
-        assert.equal(new URL(page.url()).hash, '');
+        assert.equal(new URL(page.url()).hash, '#video-02');
         assert.equal(await page.locator('.youtube-player iframe').count(), 1);
+        assert.equal(await page.locator('#video-02[data-academy-video-anchor="video-02"] iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/ZnJChR1Oc10');
       } finally { await closeFixture(context, page, requests); }
     });
 

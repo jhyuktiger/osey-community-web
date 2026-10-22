@@ -35,7 +35,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
       return { id: `lesson-${lesson.id}`, kind: 'Academy' as const,
         title: videoEpisode ? lesson.videoTitle || lesson.title : lesson.title,
         description: videoEpisode ? `공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}` : `학습 가이드 ${lesson.id} · ${lesson.subtitle}`,
-        href: `/academy/${lesson.id}`, videoEpisode, videoEpisodeLabel: videoEpisode ? String(videoEpisode) : undefined,
+        href: `/academy/${lesson.id}${videoEpisode ? `#video-${String(videoEpisode).padStart(2, '0')}` : ''}`, videoEpisode, videoEpisodeLabel: videoEpisode ? String(videoEpisode) : undefined,
         text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', videoEpisode ? `EP.${videoEpisode}` : '', lesson.category, ...lesson.points, lesson.summary].join(' '),
         sources: [...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary],
       };

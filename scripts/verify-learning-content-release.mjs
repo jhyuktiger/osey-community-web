@@ -22,6 +22,7 @@ const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale 
 const translated = (locale, text) => locale === 'ko' ? text : dictionaries[locale]?.[text] || text;
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
 const published = getPublishedVideos(lessons);
+const videoEntryPath = video => `/academy/${video.lessonId}#video-${video.episodeLabel}`;
 assert.deepEqual(published.map(video => video.key), ['01', '05', '03', '04', '06', '06-1'], 'The release exposes all six public videos in publication order without a ninth reading guide');
 const results = [], errors = [], privacyRequests = [], portraits = [], measurements = [], screenshots = [];
 const checkedLinks = new Map();
@@ -227,7 +228,7 @@ async function publishedAndState(context, page, locale, width) {
     ]);
     for (const video of published) {
       const link = section.locator(`[data-video-key="${video.key}"] a`);
-      assert.equal(await link.getAttribute('href'), routeFor(locale, video.href));
+      assert.equal(await link.getAttribute('href'), routeFor(locale, videoEntryPath(video)));
       assert.equal((await link.locator('h3').innerText()).trim(), translated(locale, video.title));
       if (locale === 'ko') assert.equal(await link.locator('h3').evaluate(element => getComputedStyle(element).wordBreak), 'keep-all', 'Korean video titles preserve whole-word wrapping');
       await target44(link, 'Published episode');
@@ -242,13 +243,13 @@ async function publishedAndState(context, page, locale, width) {
   await go(page, locale, '/search?q=EP02');
   await page.waitForFunction(() => document.querySelector('#search-page-query')?.value === 'EP02');
   const result = page.locator('main .search-page-result');
-  assert.deepEqual(await result.evaluateAll(items => items.map(item => item.getAttribute('href'))), [routeFor(locale, '/academy/05')], 'Episode search retains guide 05 identity');
+  assert.deepEqual(await result.evaluateAll(items => items.map(item => item.getAttribute('href'))), [routeFor(locale, '/academy/05#video-02')], 'Episode search retains guide 05 identity and targets its actual player');
   assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, published[1].title));
   await stored(page);
   await page.locator('.global-search-toggle').click();
   await page.locator('#global-search-input').fill('EP.03');
-  await page.waitForFunction(href => [...document.querySelectorAll('#global-search-results a')].some(item => item.getAttribute('href') === href), routeFor(locale, '/academy/03'));
-  assert.deepEqual(await page.locator('#global-search-results a').evaluateAll(items => items.map(item => item.getAttribute('href'))), [routeFor(locale, '/academy/03')]);
+  await page.waitForFunction(href => [...document.querySelectorAll('#global-search-results a')].some(item => item.getAttribute('href') === href), routeFor(locale, '/academy/03#video-03'));
+  assert.deepEqual(await page.locator('#global-search-results a').evaluateAll(items => items.map(item => item.getAttribute('href'))), [routeFor(locale, '/academy/03#video-03')]);
   await page.keyboard.press('Escape');
   await noOverflow(page, 'Search results'); await stored(page);
 }
