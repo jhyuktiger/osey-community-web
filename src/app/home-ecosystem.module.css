@@ -1,3 +1,11 @@
+/* Ecosystem provenance is a source note, with no action affordance. */
+.provenance:global(.quiet-label) {
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 /* Keep the desktop flow intact; mobile rows share one readable text edge. */
 @media (max-width: 760px) {
   .mobileLayout :global(.ecosystem-flow) > :global(.ecosystem-item) {

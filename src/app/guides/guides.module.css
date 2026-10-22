@@ -1,17 +1,26 @@
 .intro {
-  margin-bottom: 40px;
-  padding-bottom: 23px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  margin-bottom: 28px;
+  padding: 44px 0 20px;
   border-bottom: 1px solid var(--line);
 }
 
 .intro > :global(.page-intro) {
-  margin-bottom: 0;
-  padding-bottom: 10px;
-  border-bottom: 0;
+  display: contents;
 }
+
+.intro :global(.eyebrow) { grid-column: 1 / -1; margin-bottom: 12px; }
+.intro :global(.page-intro) h1 { grid-column: 1; grid-row: 2; margin-bottom: 0; }
+.intro :global(.lead) { grid-column: 1 / -1; margin-top: 12px; }
 
 .sourceShortcut {
   display: inline-flex;
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  align-self: center;
   align-items: center;
   gap: 8px;
   min-height: 44px;
@@ -29,12 +38,14 @@
 
 @media (max-width: 760px) {
   .intro {
-    margin-bottom: 20px;
-    padding-bottom: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 4px 12px;
+    margin-bottom: 12px;
+    padding: 16px 0 12px;
   }
 
-  .intro > :global(.page-intro) { padding-top:32px; padding-bottom:6px; }
-  .intro :global(.eyebrow) { margin-bottom:12px; }
-  .intro h1 { margin-bottom:12px; }
-  .intro :global(.lead) { line-height:1.75; }
+  .intro :global(.eyebrow) { grid-column: 1; grid-row: 1; align-self: center; margin: 0; }
+  .intro :global(.page-intro) h1 { grid-column: 1 / -1; }
+  .intro :global(.lead) { margin-top: 4px; line-height: 1.75; }
+  .sourceShortcut { grid-row: 1; }
 }
