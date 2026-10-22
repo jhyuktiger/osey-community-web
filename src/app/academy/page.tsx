@@ -1,5 +1,6 @@
 import { AcademyCountSummary } from '@/i18n/learning-count-labels';
 import type { Metadata } from 'next';
+import { indexingMetadata } from '@/lib/indexing-policy';
 import { OseyPortraitImage } from '@/components/osey-feature-image';
 import { AcademyLibrary } from '@/components/academy-library';
 import { AcademyResume } from '@/components/academy-resume';
@@ -9,7 +10,7 @@ import { lessons } from '@/data/academy';
 import { getPublishedVideos } from '@/lib/academy-videos';
 import { participation } from '@/data/content';
 import styles from './page.module.css';
-export const metadata: Metadata = { title: 'OSEY Academy', description: '오세이의 8편 학습 여정으로 ODYSSEY, OneAI, 노드와 스테이킹의 핵심 내용을 이해하세요.' };
+export const metadata: Metadata = { ...indexingMetadata('/academy'), title: 'OSEY Academy', description: '오세이의 8편 학습 여정으로 ODYSSEY, OneAI, 노드와 스테이킹의 핵심 내용을 이해하세요.' };
 export default function Academy() {
   return <div className={`container ${styles.page}`}>
     <section className="academy-hero">

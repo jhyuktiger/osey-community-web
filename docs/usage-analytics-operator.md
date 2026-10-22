@@ -1,6 +1,6 @@
 # 익명 이용 집계 확인
 
-2026-10-22 구현. 배포 이후 서버가 정상적으로 받은 행동 횟수만 집계하며 과거 성과를 만들어 채우지 않는다.
+2026-10-22 구현, 2026-10-23 실제 영상 재생 집계 추가. 배포 이후 서버가 정상적으로 받은 행동 횟수만 집계하며 과거 성과를 만들어 채우지 않는다.
 
 ## 운영자 전용 확인 경로
 
@@ -45,13 +45,28 @@ GROUP BY day, event ORDER BY day DESC, event;
 | `page_view` | `/nodes` 등 고정 경로 | 보이는 문서에서 해당 경로에 처음 진입. 같은 문서 안의 같은 경로 재진입은 중복 제외 |
 | `learning_topic` | `overview`, `nodes`, `ods`, `staking`, `rewards`, `oneai` | 사용자가 다른 학습 주제를 직접 선택. 기본 표시 상태는 제외 |
 | `learning_link` | `ods:lesson:03` 등 고정 조합 | 추천 학습 링크 클릭 |
-| `youtube_open` | 공개된 다섯 영상 ID | YouTube에서 열기 링크 클릭. iframe 자동 로드·재생·시청 완료는 측정하지 않음 |
+| `youtube_open` | 공개된 여섯 영상 ID | YouTube에서 열기 링크 클릭. 실제 iframe 재생 이벤트와 구분 |
+| `video_start` | 같은 공개 영상 ID | 공식 YouTube IFrame API가 실제 PLAYING 상태를 처음 알림. iframe 로드·재개·단순 링크 클릭은 제외 |
+| `video_complete` | 같은 공개 영상 ID | 같은 player에서 PLAYING 이후 첫 ENDED 상태. 전체 구간을 시청했다는 증명이나 시청 시간은 아님 |
 | `next_lesson` | `01`–`08` | 가이드 순서 또는 공개 영상 순서에서 다음 항목 링크 클릭 |
 | `read_mark` | `01`–`08` | 학습 가이드의 읽음 표시가 미체크에서 체크로 바뀐 직접 동작. 취소는 제외 |
 | `inquiry_open` | `form`, `email` | 문의 안내 또는 이메일 앱 열기 링크 클릭. 문의 전송·수신 성공은 측정하지 않음 |
 | `source_compare_open` | `node-benefits-2026-11` | 정책 비교에 표시된 원문 자료 열기 링크 클릭 |
 
+동영상 상태는 [공식 YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference)의 `onStateChange`로 관측한다. 시작·완료는 player별 한 번만 알리고 같은 문서·경로·영상은 기존 메모리 중복 방지를 추가로 적용한다. 영상 재생은 자동 실행하지 않는다. DNT/GPC에서는 선택적 API 관측을 연결하지 않고 기본 iframe과 YouTube 링크를 유지한다. API가 차단·실패하거나 10초 안에 준비되지 않으면 실제 재생 집계가 누락될 수 있으며, 링크 클릭을 재생으로 대체하지 않는다. 숨긴 문서·오프라인·전송 실패에서도 기존 수집 제외가 적용된다. 시작과 완료는 서로 다른 시점의 집계이므로 두 신호의 수집 상태가 다를 수 있다.
+
 방문자 ID나 연결 가능한 개별 이벤트 로그가 없으므로 고유 인원, 개인별 학습 여정, 전환율, 실제 시청 시간은 계산할 수 없다. 클릭은 목적지의 정상 열림이나 결과 달성을 증명하지 않는다. 같은 문서·경로·행동·대상은 한 번만 전송하며, 문서를 새로 열면 다시 집계될 수 있다. 자동화나 위조 요청을 완전히 구별하지 않으므로 인증된 사람의 행동 수로 표현하지 않는다.
+
+영상별 최근 7일 재생 신호와 외부 열기 클릭(고유 시청자나 완주율로 해석하지 않음):
+
+```sql
+SELECT target AS public_video_id, locale, event, SUM(count) AS accepted_actions
+FROM usage_counts
+WHERE day >= date('now', '-6 days')
+  AND event IN ('youtube_open', 'video_start', 'video_complete')
+GROUP BY target, locale, event
+ORDER BY public_video_id, locale, event;
+```
 
 ## 개인정보와 실패 처리
 

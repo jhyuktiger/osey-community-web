@@ -3,6 +3,7 @@ import { MediaLanguageLabel, type MediaLanguage } from '@/i18n/media-language';
 import { SummaryJump } from '@/i18n/summary-jump';
 import { youtubeVideoId } from '@/lib/safety';
 import { ArrowUpRight } from 'lucide-react';
+import { YouTubeEmbed } from './youtube-embed';
 import styles from './video-player.module.css';
 
 type VideoPlayerProps = {
@@ -27,7 +28,7 @@ export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage
       {originalLanguage && <p className={styles.language}><MediaLanguageLabel locale="ko" sourceLanguage={originalLanguage} kind="video" id={languageLabelId} /></p>}
       <SummaryJump locale="ko" />
     </div>
-    <div className={`youtube-player ${styles.frame}`} data-video-frame><iframe src={`https://www.youtube-nocookie.com/embed/${id}`} title={title} aria-describedby={originalLanguage ? languageLabelId : undefined} allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+    <div className={`youtube-player ${styles.frame}`} data-video-frame><YouTubeEmbed key={id} videoId={id} title={title} describedBy={originalLanguage ? languageLabelId : undefined} /></div>
     <div className={styles.links} data-video-actions>
       <a aria-describedby={originalLanguage ? languageLabelId : undefined} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">YouTube에서 보기<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
       {inquiryHref && <Link href={inquiryHref} data-video-inquiry>이 영상에 대해 문의하기</Link>}

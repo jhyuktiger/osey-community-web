@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import { indexingMetadata } from '@/lib/indexing-policy';
 import { lessons } from '@/data/academy';
 import { guides } from '@/data/content';
 import { AcademyReadingEntry } from '@/components/academy-reading-entry';
@@ -22,7 +23,7 @@ import { AcademyLessonLink } from '@/components/academy-lesson-link';
 import summaryStyles from '@/i18n/summary-jump.module.css';
 import supplementalStyles from './supplemental-video.module.css';
 export function generateStaticParams() { return lessons.map(({id})=>({id})); }
-export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{const {id}=await params;const lesson=lessons.find(value=>value.id===id);return {title:lesson ? `${lesson.id}. ${lesson.title}` : '학습 내용을 찾을 수 없습니다'};}
+export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{const {id}=await params;const lesson=lessons.find(value=>value.id===id);return {...indexingMetadata(`/academy/${id}`),description:lesson?.subtitle,title:lesson ? `${lesson.id}. ${lesson.title}` : '학습 내용을 찾을 수 없습니다'};}
 export default async function LessonPage({params}:{params:Promise<{id:string}>}) {
   const {id}=await params;
   const index=lessons.findIndex(value=>value.id===id);
