@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { UsagePrivacyNote } from '@/i18n/usage-privacy-note';
 import { NoScriptLanguages } from '@/i18n/language-switcher';
 import Image from 'next/image';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
@@ -14,8 +13,6 @@ export function Footer() {
       <p>소개된 사업 계획·수치·혜택은 제공 자료에 따른 참고 정보입니다. 실제 이행·지급·수익을 보장하지 않습니다.</p>
       <p>최신 이용 조건과 권리·의무는 해당 서비스의 공식 안내 및 계약을 확인하세요.</p>
       <p>프로젝트명·로고·원자료의 권리는 각 권리자에게 있습니다.</p>
-      <p>접속 표시는 최근 5분간 활동한 브라우저를 익명으로 집계합니다. 임시 식별값만 사용하며 IP·방문 경로·문의 내용은 저장하지 않습니다. 실제 인원과 차이가 있을 수 있습니다.</p>
-      <UsagePrivacyNote locale="ko" />
       </div></details>
     </div>
   </div></footer>;
