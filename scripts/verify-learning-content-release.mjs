@@ -157,15 +157,16 @@ async function policyComparison(page, locale, width, route, id) {
   assert.equal((await section.locator('h2').innerText()).trim(), labels.title);
   const visible = await section.innerText();
   for (const text of [labels.targetPrefix + '2026.11.01' + labels.targetSuffix, labels.retained, labels.rateNote, 'ODYSSEY [2026] No.002', '2026.10.16']) assert.ok(visible.includes(text), `Visible policy context: ${text}`);
-  assert.deepEqual(await section.locator('h3').allInnerTexts(), [...labels.items]);
-  const rows = section.locator('li');
+  assert.deepEqual(await section.locator('thead th[scope="col"]').allInnerTexts(), [labels.benefit, labels.before, labels.after]);
+  assert.deepEqual(await section.locator('tbody th[scope="row"]').allInnerTexts(), [...labels.items]);
+  const rows = section.locator('tbody tr');
   assert.equal(await rows.count(), 2, 'The adjustment applies separately to two benefits');
   for (const row of await rows.all()) {
-    assert.deepEqual(await row.locator('dd').allInnerTexts(), ['25%', '20%']);
-    assert.deepEqual(await row.locator('dt').allInnerTexts(), [labels.before.replace('{date}', '2026.11.01'), labels.after.replace('{date}', '2026.11.01')]);
+    assert.deepEqual(await row.locator('td').allInnerTexts(), ['25%', '20%']);
   }
+  assert.equal(await section.locator('time[datetime="2026-11-01"]').count(), 1, 'The common effective date is shown once');
   assert.ok(await section.locator('time[datetime="2026-11-01"]').isVisible());
-  assert.equal(await section.locator('time[datetime="2026-10-16"]').count(), 2);
+  assert.equal(await section.locator('time[datetime="2026-10-16"]').count(), 1, 'The original announcement date is shown once');
   const details = section.locator('details'), summary = details.locator('summary');
   assert.equal(await details.evaluate(element => element.open), false, 'Secondary applicability text starts collapsed');
   await target44(summary, 'Policy context disclosure');
@@ -179,6 +180,12 @@ async function policyComparison(page, locale, width, route, id) {
   assert.equal(await source.getAttribute('target'), '_blank');
   assert.match(await source.getAttribute('rel'), /noopener/);
   assert.ok((await source.innerText()).includes(labels.openSource));
+  const sourceMetadata = section.locator(`#${id}-source-meta`);
+  assert.ok(await sourceMetadata.isVisible());
+  assert.equal(await source.getAttribute('aria-describedby'), `${id}-source-meta`);
+  assert.ok((await sourceMetadata.innerText()).includes(labels.sourceFormat));
+  assert.ok((await sourceMetadata.innerText()).includes(labels.newTab));
+  assert.equal(await sourceMetadata.locator('[data-media-kind="document"]').getAttribute('data-media-language'), 'ko');
   await target44(source, 'Original notice source');
   const sourceResponse = await page.context().request.get(base + await source.getAttribute('href'));
   assert.equal(sourceResponse.status(), 200);

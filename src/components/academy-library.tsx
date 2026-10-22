@@ -1,11 +1,13 @@
 'use client';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyReadingLabel } from '@/i18n/learning-count-labels';
+import { AcademyVideoConnection } from '@/i18n/academy-video-connection';
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
+import { getPublishedLessons } from '@/lib/academy-videos';
 import { useReadingProgress } from './use-reading-progress';
 import { useAcademyResume } from './use-academy-resume';
 import { selectAcademyResume } from '@/lib/academy-resume';
@@ -27,6 +29,7 @@ function AcademyUrlRestore({ restore }: { restore: () => void }) {
 const subscribeToClientRender = () => () => {};
 const clientRenderSnapshot = () => true;
 const serverRenderSnapshot = () => false;
+const publishedEpisodes = new Map(getPublishedLessons(lessons).map(lesson => [lesson.id, lesson.videoEpisode!]));
 
 export function AcademyLibrary() {
   // Keep the SSR curriculum's input node throughout hydration. Only a new
@@ -92,8 +95,9 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     <p className="result-count" role="status">학습 내용 <strong>{results.length}</strong> / 8편</p>
     <div className="lesson-list">{results.map(lesson => {
       const isResume = lesson.id === resumeId;
+      const videoEpisode = publishedEpisodes.get(lesson.id);
       return <article key={lesson.id} data-lesson-id={lesson.id} data-resume-lesson={isResume ? lesson.id : undefined} className={`${styles.lessonRow}${isResume ? ` ${styles.resumeRow}` : ''}`}>
-        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[isResume ? `lesson-resume-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
+        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[isResume ? `lesson-resume-${lesson.id}` : null, videoEpisode ? `lesson-video-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
           <AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity>
           <div className={styles.lessonCopy}>
             <div className="lesson-meta">
@@ -102,7 +106,8 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
               {isResume && <span id={`lesson-resume-${lesson.id}`} className={styles.resumeBadge}><BookOpen size={13} aria-hidden="true" />읽던 편</span>}
             </div>
             <AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity>
-            <p>{lesson.subtitle}</p>{lesson.videoTitle && <p className={styles.videoTitle}>{lesson.videoTitle}</p>}
+            <p>{lesson.subtitle}</p>
+            {videoEpisode && <AcademyVideoConnection locale="ko" episode={videoEpisode} id={`lesson-video-${lesson.id}`} className={styles.videoConnection} />}
           </div>
           <div className="lesson-availability">{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />학습 가이드 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div>
         </AcademyResultLink>

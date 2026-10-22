@@ -80,6 +80,11 @@
   }
 }
 
-.lessonCopy .videoTitle { margin-top: 6px; color: var(--blue); font-size: 13px; line-height: 1.6; }
+.lessonCopy .videoConnection {
+  margin-top: 6px;
+  color: var(--blue);
+  font-size: 14px;
+  line-height: 1.5;
+}
 
 .lessonLink :global(.lesson-availability) { display: flex; flex-direction: column; align-items: flex-start; }
