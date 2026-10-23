@@ -4,7 +4,7 @@ import { languageAlternates } from '../i18n/locales.ts';
 export const PRIMARY_SITE_URL = 'https://osey.app';
 export const PUBLIC_INDEXABLE_PATHS = Object.freeze([
   '/', '/about', '/start', '/guides', '/guides/project-overview',
-  '/guides/botchain-carypact', '/guides/wallet-check', '/guides/reading-sources',
+  '/guides/botchain-carypact', '/guides/wallet-check', '/guides/reading-sources', '/academy', '/academy/01',
 ] as const);
 
 const approvedPaths: ReadonlySet<string> = new Set(PUBLIC_INDEXABLE_PATHS);

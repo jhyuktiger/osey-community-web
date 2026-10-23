@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { stripLocale } from '../src/i18n/locales.ts';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
+import { LOCALES, languageAlternates } from '../src/i18n/locales.ts';
 import { checkPresenceConfig } from './check-presence-config.mjs';
 
 const output = path.resolve('out');
@@ -47,6 +48,11 @@ for (const page of [html, academyHtml]) {
 }
 assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
 const approved = indexablePaths(process.env.SITE_URL, process.env.SITE_INDEXING);
+const sitemap = await fs.readFile(path.join(output, 'sitemap.xml'), 'utf8');
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert.equal(sitemapUrls.length, approved.length ? 60 : 0, 'Ten approved paths in six languages, or no preview sitemap URLs');
+const headerText = await fs.readFile(path.join(output, '_headers'), 'utf8');
+const headerRules = new Map(headerText.split(/\n\s*\n/).map(block => [block.split('\n')[0], block]));
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
   const page = await fs.readFile(path.join(output, entry.file), 'utf8');
@@ -56,7 +62,20 @@ for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
     const canonical = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(canonical, `Canonical: ${route}`);
     assert.equal(new URL(canonical).href, new URL(route, PRIMARY_SITE_URL).href, `Canonical: ${route}`);
+    assert.ok(sitemapUrls.some(url => new URL(url).href === new URL(canonical).href), `Sitemap includes approved canonical: ${route}`);
+    const alternates = new Map([...page.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map(match => [match[1], match[2]]));
+    for (const [locale, href] of Object.entries(languageAlternates(stripLocale(route)))) {
+      assert.ok(alternates.has(locale), `Language alternate ${locale}: ${route}`);
+      assert.equal(new URL(alternates.get(locale)).href, new URL(href).href, `Language alternate URL ${locale}: ${route}`);
+    }
   }
+  const headerRoute = route.replace(/^\/(?:en|zh-CN|ja|es|id)(?=\/)/, '/:language');
+  assert.ok((headerRules.get(approved.length ? headerRoute : '/*') || '').includes(`X-Robots-Tag: ${expectedRobots}`), `Matching indexing header: ${route}`);
+}
+for (const locale of LOCALES) for (const guide of ['project-overview', 'botchain-carypact']) {
+  const prefix = locale === 'ko' ? '' : `/${locale}`;
+  const guideHtml = await fs.readFile(path.join(output, `${prefix.slice(1)}${prefix ? '/' : ''}guides/${guide}.html`), 'utf8');
+  assert.match(guideHtml, new RegExp(`href="${prefix}/academy/01#video-01"`), `${locale}: ${guide} connects directly to the public introduction video`);
 }
 await fs.mkdir('test-results/free-static', { recursive: true });
 await fs.writeFile('test-results/free-static/export-manifest.json', JSON.stringify({ checkedAt: new Date().toISOString(), files: files.length, bytes: files.reduce((total, entry) => total + entry.bytes, 0), largest: files.toSorted((a, b) => b.bytes - a.bytes).slice(0, 5), staticAssetsOnly: true, optionalPresenceRuntime: true, entries: files }, null, 2) + '\n');

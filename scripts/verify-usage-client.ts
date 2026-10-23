@@ -61,6 +61,27 @@ test('collector sends canonical route and whitelisted actions, without URL queri
       { event: 'source_compare_open', target: 'node-benefits-2026-11', locale: 'en' },
       { event: 'next_lesson', target: '03', locale: 'en' },
     ]);
+    // Publication order crosses from guide06's supplement to EP06 on guide02.
+    // The reverse player link must not count as another forward lesson action.
+    for (const [current, destination] of [
+      ['/en/academy/06#video-05-1', '/en/academy/02?from=private#video-06'],
+      ['/en/academy/02#video-06', '/en/academy/06?from=private#video-05-1'],
+    ]) {
+      await f.page.evaluate(({ current, destination }) => {
+        history.replaceState(null, '', current);
+        window.usageTest.route(location.pathname);
+        document.body.innerHTML = '<div class="academy-video-navigation"><a>Continue video</a></div>';
+        const anchor = document.querySelector('a')!;
+        anchor.setAttribute('href', destination);
+        anchor.addEventListener('click', event => event.preventDefault());
+      }, { current, destination });
+      await f.page.locator('.academy-video-navigation a').click();
+      await settle(f.page);
+    }
+    assert.deepEqual(f.events().filter(item => item.event === 'next_lesson'), [
+      { event: 'next_lesson', target: '03', locale: 'en' },
+      { event: 'next_lesson', target: '02', locale: 'en' },
+    ]);
     assert.ok(f.requests.every(item => !item.headers.referer && !item.headers.cookie));
     assert.ok(f.requests.every(item => !/private|secret|draft|example\.test|\?/.test(item.body)));
   } finally { await f.context.close(); }
@@ -173,4 +194,187 @@ test('SPA route changes preserve locale without queries; repeated actions dedupe
     await settle(healthy.page);
     assert.equal(healthy.requests.length, 2);
   } finally { await healthy.context.close(); }
+});
+
+
+// Only the external YouTube SDK is doubled. The actual lifecycle helper,
+// collector, DOM, privacy checks and first-party request serialization run here.
+async function playbackFixture(options: Parameters<typeof fixture>[0] = {}) {
+  const f = await fixture(options);
+  await f.page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html></html>' }));
+  await f.page.route('https://www.youtube.com/iframe_api', route => route.abort());
+  const helper = stripTypeScriptTypes(readFileSync(new URL('../src/i18n/youtube-player.ts', import.meta.url), 'utf8')).replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '');
+  await f.page.addScriptTag({ content: helper + '\nwindow.connectPlayback = connectYouTubePlayback;' });
+  await f.page.evaluate(() => {
+    window.usageTest.route(location.pathname);
+    document.body.innerHTML = '<div id="host"><iframe title="Public video" src="https://www.youtube-nocookie.com/embed/lgdE_U85d4I?enablejsapi=1&origin=http%3A%2F%2F127.0.0.1%3A43129"></iframe></div><a href="https://www.youtube.com/watch?v=lgdE_U85d4I">YouTube</a>';
+    window.videoCallbacks = [];
+    window.destroyedPlayers = 0;
+    window.YT = { Player: class {
+      constructor(iframe: HTMLIFrameElement, options: { events: { onStateChange: (event: { data: number }) => void } }) {
+        window.videoCallbacks.push(options.events.onStateChange);
+        this.iframe = iframe;
+      }
+      iframe: HTMLIFrameElement;
+      destroy() { window.destroyedPlayers++; this.iframe.remove(); }
+    } };
+  });
+  return f;
+}
+
+declare global { interface Window {
+  connectPlayback: (iframe: HTMLIFrameElement, videoId: string) => () => void;
+  stopPlayback: () => void;
+  videoCallbacks: ((event: { data: number }) => void)[];
+  destroyedPlayers: number;
+} }
+
+test('real player state starts once, completes only after play, and stays distinct from YouTube links', async () => {
+  const f = await playbackFixture();
+  try {
+    await f.page.evaluate(() => {
+      window.stopPlayback = window.connectPlayback(document.querySelector('iframe')!, 'lgdE_U85d4I');
+    });
+    await f.page.waitForFunction(() => window.videoCallbacks.length === 1);
+    await f.page.evaluate(() => {
+      const callback = window.videoCallbacks[0];
+      for (const data of [-1, 5, 3, 0]) callback({ data });
+    });
+    await settle(f.page);
+    assert.deepEqual(f.events().filter(item => item.event.startsWith('video_')), []);
+    await f.page.evaluate(() => {
+      const callback = window.videoCallbacks[0];
+      for (const data of [1, 1, 2, 3, 1, 0, 0, 1, 0]) callback({ data });
+      document.querySelector('a')!.addEventListener('click', event => event.preventDefault());
+    });
+    await f.page.locator('a').click();
+    await settle(f.page);
+    assert.deepEqual(f.events().slice(1), [
+      { event: 'video_start', target: 'lgdE_U85d4I', locale: 'en' },
+      { event: 'video_complete', target: 'lgdE_U85d4I', locale: 'en' },
+      { event: 'youtube_open', target: 'lgdE_U85d4I', locale: 'en' },
+    ]);
+    assert.ok(f.requests.every(item => !item.headers.referer && !item.headers.cookie));
+  } finally { await f.context.close(); }
+});
+
+test('player disposal destroys SDK resources, ignores late states and preserves a playable iframe for remounts', async () => {
+  const f = await playbackFixture();
+  try {
+    await f.page.evaluate(() => { window.stopPlayback = window.connectPlayback(document.querySelector('iframe')!, 'lgdE_U85d4I'); });
+    await f.page.waitForFunction(() => window.videoCallbacks.length === 1);
+    await f.page.evaluate(() => { window.stopPlayback(); window.stopPlayback(); window.videoCallbacks[0]({ data: 1 }); window.videoCallbacks[0]({ data: 0 }); });
+    assert.equal(await f.page.locator('#host iframe').count(), 1);
+    assert.equal(await f.page.evaluate(() => window.destroyedPlayers), 1);
+    await f.page.evaluate(() => { window.stopPlayback = window.connectPlayback(document.querySelector('iframe')!, 'lgdE_U85d4I'); });
+    await f.page.waitForFunction(() => window.videoCallbacks.length === 2);
+    await f.page.evaluate(() => { window.videoCallbacks[1]({ data: 1 }); window.videoCallbacks[1]({ data: 0 }); });
+    await settle(f.page);
+    assert.deepEqual(f.events().slice(1).map(item => item.event), ['video_start', 'video_complete']);
+    await f.page.evaluate(() => { window.usageTest.stop(); window.videoCallbacks[1]({ data: 1 }); });
+  } finally { await f.context.close(); }
+});
+
+test('DNT/GPC, hidden or offline playback and failed transport cannot bypass usage exclusions', async () => {
+  for (const options of [{ dnt: '1' }, { gpc: true }, { failure: true }, {}]) {
+    const f = await playbackFixture(options);
+    try {
+      if (!Object.keys(options).length) await f.page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }));
+      await f.page.evaluate(() => { window.stopPlayback = window.connectPlayback(document.querySelector('iframe')!, 'lgdE_U85d4I'); });
+      await settle(f.page);
+      await f.page.evaluate(() => { for (const callback of window.videoCallbacks) { callback({ data: 1 }); callback({ data: 0 }); } });
+      await settle(f.page);
+      assert.deepEqual(f.events().filter(item => item.event.startsWith('video_')), []);
+      if ('dnt' in options || 'gpc' in options) assert.equal(await f.page.evaluate(() => window.videoCallbacks.length), 0);
+      assert.equal(await f.page.locator('iframe').count(), 1);
+      assert.equal(await f.page.locator('a').getAttribute('href'), 'https://www.youtube.com/watch?v=lgdE_U85d4I');
+    } finally { await f.context.close(); }
+  }
+  const hidden = await playbackFixture();
+  try {
+    await hidden.page.evaluate(() => Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }));
+    await hidden.page.evaluate(() => { window.stopPlayback = window.connectPlayback(document.querySelector('iframe')!, 'lgdE_U85d4I'); });
+    await hidden.page.waitForFunction(() => window.videoCallbacks.length === 1);
+    await hidden.page.evaluate(() => { window.videoCallbacks[0]({ data: 1 }); window.videoCallbacks[0]({ data: 0 }); });
+    await settle(hidden.page);
+    assert.deepEqual(hidden.events().filter(item => item.event.startsWith('video_')), []);
+  } finally { await hidden.context.close(); }
+});
+
+test('blocked API or unmount before API readiness leaves the basic iframe and external link usable', async () => {
+  for (const cancel of [false, true]) {
+    const f = await playbackFixture();
+    try {
+      await f.page.evaluate(cancel => {
+        delete window.YT;
+        window.stopPlayback = window.connectPlayback(document.querySelector('iframe')!, 'lgdE_U85d4I');
+        if (cancel) window.stopPlayback();
+      }, cancel);
+      await settle(f.page);
+      if (cancel) await f.page.evaluate(() => { window.onYouTubeIframeAPIReady?.(); });
+      assert.equal(await f.page.locator('iframe').count(), 1);
+      assert.equal(await f.page.locator('a').count(), 1);
+      assert.deepEqual(f.events().filter(item => item.event.startsWith('video_')), []);
+      assert.equal(await f.page.evaluate(() => window.videoCallbacks.length), 0);
+    } finally { await f.context.close(); }
+  }
+});
+
+test('one shared SDK load connects simultaneous videos after readiness without replaying disposed players', async () => {
+  const f = await playbackFixture();
+  let apiLoads = 0;
+  try {
+    await f.page.route('https://www.youtube.com/iframe_api', async route => {
+      apiLoads++;
+      await route.fulfill({ contentType: 'application/javascript', body: 'window.YT = window.delayedApi; window.onYouTubeIframeAPIReady();' });
+    });
+    await f.page.evaluate(() => {
+      const host = document.querySelector('#host')!;
+      const primary = document.querySelector('iframe')!;
+      const second = primary.cloneNode(true) as HTMLIFrameElement;
+      second.src = 'https://www.youtube-nocookie.com/embed/mBJbeowHO_I?enablejsapi=1&origin=http%3A%2F%2F127.0.0.1%3A43129';
+      host.append(second);
+      window.delayedApi = window.YT;
+      delete window.YT;
+      const dispose = window.connectPlayback(primary, 'lgdE_U85d4I');
+      dispose();
+      window.connectPlayback(primary, 'lgdE_U85d4I');
+      window.connectPlayback(second, 'mBJbeowHO_I');
+    });
+    await f.page.waitForFunction(() => window.videoCallbacks.length === 2);
+    await f.page.evaluate(() => { for (const callback of window.videoCallbacks) { callback({ data: 1 }); callback({ data: 0 }); } });
+    await settle(f.page);
+    assert.equal(apiLoads, 1);
+    assert.deepEqual(f.events().slice(1), [
+      { event: 'video_start', target: 'lgdE_U85d4I', locale: 'en' },
+      { event: 'video_complete', target: 'lgdE_U85d4I', locale: 'en' },
+      { event: 'video_start', target: 'mBJbeowHO_I', locale: 'en' },
+      { event: 'video_complete', target: 'mBJbeowHO_I', locale: 'en' },
+    ]);
+    const origins = await f.page.locator('iframe').evaluateAll(frames => frames.map(frame => new URL((frame as HTMLIFrameElement).src).searchParams.get('origin')));
+    assert.deepEqual(origins, ['http://127.0.0.1:43129', 'http://127.0.0.1:43129']);
+  } finally { await f.context.close(); }
+});
+
+declare global { interface Window { delayedApi?: Window['YT'] } }
+
+test('unconfigured or wrong-origin players remain untouched rather than weakening origin checks', async () => {
+  const f = await playbackFixture();
+  try {
+    const sources = [
+      'https://www.youtube-nocookie.com/embed/lgdE_U85d4I',
+      'https://www.youtube-nocookie.com/embed/lgdE_U85d4I?enablejsapi=1&origin=https%3A%2F%2Felsewhere.test',
+    ];
+    for (const src of sources) {
+      await f.page.evaluate(src => {
+        const iframe = document.querySelector('iframe')!;
+        iframe.src = src;
+        window.stopPlayback = window.connectPlayback(iframe, 'lgdE_U85d4I');
+      }, src);
+      await settle(f.page);
+      assert.equal(await f.page.locator('iframe').getAttribute('src'), src);
+      assert.equal(await f.page.evaluate(() => window.videoCallbacks.length), 0);
+    }
+    assert.deepEqual(f.events().filter(item => item.event.startsWith('video_')), []);
+  } finally { await f.context.close(); }
 });

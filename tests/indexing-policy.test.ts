@@ -7,7 +7,7 @@ import { indexablePaths, indexingMetadata, isPublicIndexingEnabled } from '../sr
 
 const approvedPaths = [
   '/', '/about', '/start', '/guides', '/guides/project-overview',
-  '/guides/botchain-carypact', '/guides/wallet-check', '/guides/reading-sources',
+  '/guides/botchain-carypact', '/guides/wallet-check', '/guides/reading-sources', '/academy', '/academy/01',
 ];
 
 function withIndexingEnvironment(siteUrl: string | undefined, mode: string | undefined, run: () => void) {
@@ -66,7 +66,7 @@ test('indexing requires the explicit mode and the exact production origin', () =
   });
 });
 
-test('only the eight approved pages receive index and follow metadata', () => {
+test('only the ten approved pages receive index and follow metadata', () => {
   for (const pathname of approvedPaths) {
     assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', 'public-guides'), {
       robots: { index: true, follow: true },
@@ -75,9 +75,9 @@ test('only the eight approved pages receive index and follow metadata', () => {
   }
 });
 
-test('financial, Academy, search, support and unapproved guide pages remain noindex and nofollow', () => {
+test('financial, remaining Academy lessons, search, support and unapproved guide pages remain noindex and nofollow', () => {
   for (const pathname of [
-    '/nodes', '/staking', '/dashboard', '/academy', '/academy/01', '/search', '/support',
+    '/nodes', '/staking', '/dashboard', '/academy/02', '/academy/03', '/academy/04', '/academy/05', '/academy/06', '/academy/07', '/academy/08', '/search', '/support',
     '/share/osey', '/guides/node-basics', '/guides/node-conditions', '/guides/new-guide', '/unknown-page',
   ]) {
     assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', 'public-guides'), {
@@ -135,7 +135,7 @@ test('inactive and preview robots preserve sharing bots without advertising any 
 test('production sitemap contains exactly the approved canonical URLs without invented modification dates', () => {
   withIndexingEnvironment('https://osey.app', 'public-guides', () => {
     const result = sitemap();
-    assert.equal(result.length, 48);
+    assert.equal(result.length, 60);
     const locales = ['', '/en', '/zh-CN', '/ja', '/es', '/id'];
     for (const pathname of approvedPaths) for (const locale of locales) {
       const url = `https://osey.app${locale}${pathname === '/' && locale ? '' : pathname}`;
@@ -153,5 +153,12 @@ test('inactive and preview sitemap generation cannot leak the production allowli
     ['https://osey.app:443', 'public-guides'], ['https://osey.app', 'public'],
   ]) {
     withIndexingEnvironment(siteUrl, mode, () => assert.deepEqual(sitemap(), []));
+  }
+});
+
+
+test('whole-site noindex also excludes the newly approved Academy entry paths', () => {
+  for (const pathname of ['/academy', '/academy/01']) for (const mode of ['disabled', '']) {
+    assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', mode).robots, { index: false, follow: false });
   }
 });

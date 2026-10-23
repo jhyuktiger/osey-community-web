@@ -7,7 +7,7 @@ export const usageGuideIds = ['botchain-carypact', 'project-overview', 'oneai-ov
 export const usageTopicIds = ['overview', 'nodes', 'ods', 'staking', 'rewards', 'oneai'] as const;
 export const usageVideoIds = ['lgdE_U85d4I', 'ZnJChR1Oc10', 'mBJbeowHO_I', '6fuUSlkWnpc', 'lq0XpqfWpg4', 'DM4ZV21jXyM', 'W0BkfjaXuj8'] as const;
 export const usageRoutes: readonly string[] = ['/', '/about', '/start', '/academy', '/nodes', '/staking', '/guides', '/support', '/dashboard', '/search', '/share/osey', ...usageLessonIds.map(id => `/academy/${id}`), ...usageGuideIds.map(id => `/guides/${id}`)];
-export const usageEventNames = ['page_view', 'learning_topic', 'learning_link', 'youtube_open', 'next_lesson', 'read_mark', 'inquiry_open', 'source_compare_open'] as const;
+export const usageEventNames = ['page_view', 'learning_topic', 'learning_link', 'youtube_open', 'video_start', 'video_complete', 'next_lesson', 'read_mark', 'inquiry_open', 'source_compare_open'] as const;
 export type UsageEventName = typeof usageEventNames[number];
 export type UsageEvent = { event: UsageEventName; target: string; locale: SiteLocale };
 const contains = (values: readonly string[], value: unknown): value is string => typeof value === 'string' && values.includes(value);
@@ -30,7 +30,7 @@ export function isUsageEvent(value: unknown): value is UsageEvent {
       const [topic, kind, id, extra] = record.target.split(':');
       return extra === undefined && contains(usageTopicIds, topic) && (kind === 'lesson' ? contains(usageLessonIds, id) : kind === 'guide' && contains(usageGuideIds, id));
     }
-    case 'youtube_open': return contains(usageVideoIds, record.target);
+    case 'youtube_open': case 'video_start': case 'video_complete': return contains(usageVideoIds, record.target);
     case 'next_lesson': case 'read_mark': return contains(usageLessonIds, record.target);
     case 'inquiry_open': return record.target === 'form' || record.target === 'email';
     case 'source_compare_open': return record.target === 'node-benefits-2026-11';
