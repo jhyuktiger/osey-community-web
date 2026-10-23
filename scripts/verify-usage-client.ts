@@ -276,7 +276,7 @@ test('player disposal destroys SDK resources, ignores late states and preserves 
 });
 
 test('DNT/GPC, hidden or offline playback and failed transport cannot bypass usage exclusions', async () => {
-  for (const options of [{ dnt: '1' }, { gpc: true }, { failure: true }, {}]) {
+  for (const options of [{ dnt: '1' }, { dnt: 'yes' }, { gpc: true }, { failure: true }, {}]) {
     const f = await playbackFixture(options);
     try {
       if (!Object.keys(options).length) await f.page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }));

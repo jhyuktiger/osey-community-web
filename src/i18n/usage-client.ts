@@ -10,10 +10,18 @@ let usageTransportFailed = false;
 const videoGuideOrder = ['01', '05', '03', '04', '06', '02'];
 type VideoUsageEvent = 'video_start' | 'video_complete';
 const videoUsageListeners = new Set<(event: VideoUsageEvent, target: string) => void>();
+const usagePrivacyOptOut = () => ['1', 'yes'].includes(navigator.doNotTrack?.toLowerCase() ?? '')
+  || ['1', 'yes'].includes((window as Window & { doNotTrack?: string }).doNotTrack?.toLowerCase() ?? '')
+  || !!(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
 
-/** First-party player callbacks share the same bounded, privacy-aware transport. */
+/** Each optional transport subscribes directly; one sink cannot silence another. */
 export function recordVideoUsage(event: VideoUsageEvent, target: string) {
-  for (const listener of videoUsageListeners) listener(event, target);
+  for (const listener of videoUsageListeners) { try { listener(event, target); } catch { /* Playback and other sinks remain independent. */ } }
+}
+
+export function subscribeVideoUsage(listener: (event: VideoUsageEvent, target: string) => void): () => void {
+  videoUsageListeners.add(listener);
+  return () => { videoUsageListeners.delete(listener); };
 }
 
 export function createUsageCollector() {
@@ -32,9 +40,7 @@ export function createUsageCollector() {
     pendingClicks.delete(event);
     queueMicrotask(() => { if (!isNavigationBlocked(event)) for (const action of actions) action(); });
   };
-  const eligible = () => !stopped && !usageTransportFailed && navigator.doNotTrack !== '1'
-    && (window as Window & { doNotTrack?: string }).doNotTrack !== '1'
-    && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
+  const eligible = () => !stopped && !usageTransportFailed && !usagePrivacyOptOut()
     && navigator.onLine !== false && document.visibilityState === 'visible';
   const emit = (event: UsageEventName, target: string) => {
     if (!eligible()) return;
@@ -113,7 +119,7 @@ export function createUsageCollector() {
   };
   const visible = () => { if (currentPath) route(currentPath); };
   // Respect privacy before installing any optional telemetry listeners.
-  if (navigator.doNotTrack !== '1' && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) {
+  if (!usagePrivacyOptOut()) {
     videoUsageListeners.add(emit);
     document.addEventListener('click', click, true);
     window.addEventListener('click', finishClick);

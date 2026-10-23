@@ -40,8 +40,8 @@ function loadYouTubeApi(): Promise<YouTubeApi | null> {
 }
 
 function playbackTrackingAllowed(): boolean {
-  return !(navigator.doNotTrack === '1'
-    || (window as Window & { doNotTrack?: string }).doNotTrack === '1'
+  return !(['1', 'yes'].includes(navigator.doNotTrack?.toLowerCase() ?? '')
+    || ['1', 'yes'].includes((window as Window & { doNotTrack?: string }).doNotTrack?.toLowerCase() ?? '')
     || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl);
 }
 
