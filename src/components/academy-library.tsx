@@ -19,6 +19,7 @@ import { academyListReturnTarget, getAcademyReturnTarget } from '@/lib/academy-r
 import { externalHistoryData } from '@/lib/history-state';
 import './academy-progress.css';
 import styles from './academy-rows.module.css';
+import emptyStyles from './academy-empty-actions.module.css';
 
 function AcademyUrlRestore({ restore }: { restore: () => void }) {
   const query = useSearchParams().toString();
@@ -104,7 +105,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
             <div className="lesson-meta">
               <p className="lesson-category"><span>학습 가이드</span> · {lesson.category}</p>
               {readIds.some(id => id === lesson.id) && <span className="lesson-read-badge"><Check size={12} aria-hidden="true" />읽음</span>}
-              {isResume && <span id={`lesson-resume-${lesson.id}`} className={styles.resumeBadge}><BookOpen size={13} aria-hidden="true" />읽던 편</span>}
+              {isResume && <span id={`lesson-resume-${lesson.id}`} className={styles.resumeBadge}><BookOpen size={13} aria-hidden="true" />최근 학습</span>}
             </div>
             <AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity>
             <p>{lesson.subtitle}</p>
@@ -114,7 +115,10 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
         </AcademyResultLink>
       </article>;
     })}</div>
-    {!results.length&&<div className="empty-state"><h3>일치하는 학습 내용이 없어요.</h3><p>다른 검색어를 사용하거나 전체 주제로 돌아가 보세요.</p><button className="button secondary" onClick={()=>{search.current?.focus({preventScroll:true});setQuery('');setCategory('전체');}}>검색 초기화</button></div>}
+    {!results.length&&<div className="empty-state"><h3>일치하는 학습 내용이 없어요.</h3><p>다른 검색어를 사용하거나 전체 주제로 돌아가 보세요.</p><div className={emptyStyles.actions}>
+      {query.trim() && <button type="button" className="button secondary" data-academy-clear-query onClick={()=>{setQuery('');search.current?.focus({preventScroll:true});}}>검색어만 지우기</button>}
+      <button type="button" className={emptyStyles.reset} data-academy-reset-all onClick={()=>{setQuery('');setCategory('전체');search.current?.focus({preventScroll:true});}}>전체 조건 초기화</button>
+    </div></div>}
     <AcademyListRestore ready={initialized} />
   </section>;
 }

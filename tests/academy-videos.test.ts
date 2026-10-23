@@ -59,7 +59,7 @@ test('the supplementary episode remains distinct before EP06 on eight stable rea
   const { summary: _summary, ...supplement } = videos.find(video => video.key === '06-1')!;
   assert.deepEqual(supplement, {
     key: '06-1', lessonId: '06', episodeLabel: '05-1', videoEpisode: 5,
-    title: 'VIP 등급은 어떻게 달성할까요? | EP.05-1',
+    title: 'VIP 등급은 어떻게 달성할까요? | EP.05-1', shortTitle: 'VIP 등급',
     youtubeUrl: 'https://www.youtube.com/shorts/DM4ZV21jXyM',
     aspect: 'portrait', originalLanguage: 'ko', href: '/academy/06#video-05-1',
   });

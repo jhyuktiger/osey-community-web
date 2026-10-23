@@ -1,0 +1,43 @@
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--blue);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.link > svg {
+  flex-shrink: 0;
+}
+
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  color: var(--muted);
+}
+
+.copy strong {
+  font-weight: 600;
+}
+
+.link:hover strong,
+.link:focus-visible strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}

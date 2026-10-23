@@ -14,7 +14,7 @@ export function AcademyResume() {
   const { lastVisitedId, storageAvailable } = useAcademyResume();
   const selection = selectAcademyResume(lastVisitedId, readIds);
   const lesson = lessons.find(value => value.id === selection.primaryId);
-  const label = selection.mode === 'resume' ? `이어서 읽기 · ${lesson?.id}`
+  const label = selection.mode === 'resume' ? `최근 학습 열기 · ${lesson?.id}`
     : selection.mode === 'next' ? `다음 이야기 읽기 · ${lesson?.id}` : '첫 번째 이야기 읽기';
 
   return <div className={`academy-resume ${styles.actions}`}>
@@ -28,6 +28,6 @@ export function AcademyResume() {
       {selection.sequentialId && <Link className={`text-link ${styles.secondary}`} href={academyResultHref(selection.sequentialId, null, 'reading')}>순서대로 읽기 · {selection.sequentialId}<ArrowRight size={15} aria-hidden="true" /></Link>}
     </>}
     <a className={`text-link ${styles.listJump}`} href="#curriculum-title">학습 목록 보기<ArrowDown size={15} aria-hidden="true" /></a>
-    {!storageAvailable && <p className={styles.storageNote} role="status">이어 읽기 위치는 현재 탭에서만 유지됩니다.</p>}
+    {!storageAvailable && <p className={styles.storageNote} role="status">최근 학습 기록은 현재 탭에서만 유지됩니다.</p>}
   </div>;
 }
