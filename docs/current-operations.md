@@ -22,7 +22,7 @@ Git 연결과 토큰의 기존 설정 근거는 [최초 공개 배포 기록](30
 
 작업 전후 같은 Cloudflare Worker의 **Settings → Domains & Routes**에서 `osey.app`·`www.osey.app` 두 Custom Domain이 연결되어 있는지 확인한다. [wrangler.jsonc](../wrangler.jsonc)의 두 routes와 비교하고 TLS 오류 없이 두 호스트의 홈·깊은 경로가 열리는지 확인한다. 대표 canonical은 `https://osey.app`이며 `www` 리디렉션 여부를 추측하지 말고 응답으로 확인한다.
 
-최소 확인 항목은 홈·Academy·`/academy/06#video-05-1`·자료실·문의, 언어 전환, 영상 6개/읽기 8개, 공유 이미지·현재 Academy 사진, 없는 경로의 404다. 검색 노출은 원본 8경로의 6개 언어 대응 URL만 허용하므로 `/sitemap.xml`의 48개 URL, 공개 페이지와 Academy/DEMO의 서로 다른 robots 정책을 확인한다. 관련 자동 HTTP 검사는 다음과 같다.
+최소 확인 항목은 홈·Academy·`/academy/06#video-05-1`·자료실·문의, 언어 전환, 영상 6개/읽기 8개, 공유 이미지·현재 Academy 사진, 없는 경로의 404다. 검색 노출은 원본 10경로의 6개 언어 대응 URL만 허용하므로 `/sitemap.xml`의 60개 URL을 확인한다. Academy 허브 `/academy`와 공개 프로젝트 소개 `/academy/01`은 선별 공개하며, 나머지 Academy 수업·금융 조건·DEMO의 noindex/nofollow와 헤더 제외 정책은 유지한다. 전체 noindex 모드에서는 Academy를 포함한 모든 경로가 제외된다. 관련 자동 HTTP 검사는 다음과 같다.
 
 ```sh
 TEST_BASE_URL=https://osey.app TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=public-guides npm run test:deployment

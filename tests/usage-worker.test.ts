@@ -125,3 +125,23 @@ test('usage cleanup scheduled first never delays the five-minute presence expiry
     assert.equal(f.scheduled(), Date.UTC(2026, 9, 23));
   } finally { Date.now = originalNow; f.db.close(); }
 });
+
+
+test('actual playback events use the existing private aggregate and DNT/GPC exclusions', async () => {
+  const f = fixture();
+  try {
+    for (const event of ['video_start', 'video_complete']) {
+      const payload = { event, target: 'lgdE_U85d4I', locale: 'en' };
+      const previousForward = f.forwarded();
+      assert.equal((await f.post(payload, { DNT: '1' })).status, 204);
+      assert.equal((await f.post(payload, { 'Sec-GPC': '1' })).status, 204);
+      assert.equal(f.forwarded(), previousForward);
+      assert.equal((await f.post(payload)).status, 204);
+      assert.equal((await f.post({ ...payload, target: 'private' })).status, 400);
+    }
+    assert.deepEqual(f.db.prepare('SELECT event, target, locale, count FROM usage_counts ORDER BY event').all().map(row => ({ ...row })), [
+      { event: 'video_complete', target: 'lgdE_U85d4I', locale: 'en', count: 1 },
+      { event: 'video_start', target: 'lgdE_U85d4I', locale: 'en', count: 1 },
+    ]);
+  } finally { f.db.close(); }
+});

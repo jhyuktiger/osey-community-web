@@ -8,6 +8,13 @@ const usageSeen = new Set<string>();
 const MAX_DOCUMENT_EVENTS = 256;
 let usageTransportFailed = false;
 const videoGuideOrder = ['01', '05', '03', '04', '06'];
+type VideoUsageEvent = 'video_start' | 'video_complete';
+const videoUsageListeners = new Set<(event: VideoUsageEvent, target: string) => void>();
+
+/** First-party player callbacks share the same bounded, privacy-aware transport. */
+export function recordVideoUsage(event: VideoUsageEvent, target: string) {
+  for (const listener of videoUsageListeners) listener(event, target);
+}
 
 export function createUsageCollector() {
   let stopped = false;
@@ -107,6 +114,7 @@ export function createUsageCollector() {
   const visible = () => { if (currentPath) route(currentPath); };
   // Respect privacy before installing any optional telemetry listeners.
   if (navigator.doNotTrack !== '1' && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) {
+    videoUsageListeners.add(emit);
     document.addEventListener('click', click, true);
     window.addEventListener('click', finishClick);
     document.addEventListener('change', change, true);
@@ -114,6 +122,7 @@ export function createUsageCollector() {
   }
   return { route, stop() {
     stopped = true;
+    videoUsageListeners.delete(emit);
     document.removeEventListener('click', click, true);
     window.removeEventListener('click', finishClick);
     document.removeEventListener('change', change, true);

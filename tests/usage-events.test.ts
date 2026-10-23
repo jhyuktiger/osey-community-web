@@ -17,3 +17,16 @@ test('new published supplementary video is allowlisted without adding a reading 
   assert.equal(isUsageEvent({ event: 'youtube_open', target: 'DM4ZV21jXyM', locale: 'ko' }), true);
   assert.equal(isUsageEvent({ event: 'read_mark', target: '06-1', locale: 'ko' }), false);
 });
+
+
+test('real playback events accept only existing public video IDs and the exact anonymous schema', () => {
+  for (const event of ['video_start', 'video_complete']) {
+    for (const target of ['lgdE_U85d4I', 'ZnJChR1Oc10', 'mBJbeowHO_I', '6fuUSlkWnpc', 'lq0XpqfWpg4', 'DM4ZV21jXyM']) {
+      assert.equal(isUsageEvent({ event, target, locale: 'ja' }), true);
+    }
+    for (const target of ['01', 'unpublished', 'https://www.youtube.com/watch?v=lgdE_U85d4I']) {
+      assert.equal(isUsageEvent({ event, target, locale: 'ko' }), false);
+    }
+    assert.equal(isUsageEvent({ event, target: 'lgdE_U85d4I', locale: 'ko', seconds: 100 }), false);
+  }
+});
