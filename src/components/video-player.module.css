@@ -20,3 +20,5 @@
 .compactHeader { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 16px; }
 .compactHeader .title, .compactHeader .language { margin: 0; }
 .compactHeader > a { grid-column: 1 / -1; }
+
+.duration { color: var(--muted); font-size: 14px; line-height: 1.6; font-variant-numeric: tabular-nums; white-space: nowrap; }

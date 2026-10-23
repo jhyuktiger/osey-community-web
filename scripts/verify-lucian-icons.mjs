@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -169,6 +170,21 @@ async function readable(control, expected) {
 }
 async function openMenu(page) { const button = page.locator('#menu-toggle'); await button.click(); await page.locator('#mobile-navigation').waitFor(); await contract(button, 'menu', 'open'); return button; }
 async function showTheme(page) { if (page.viewportSize().width <= 760) await openMenu(page); return page.locator(`[data-theme-toggle="${page.viewportSize().width <= 760 ? 'menu' : 'header'}"]`); }
+async function themeContract(control, mode, ready = true) {
+  assert.equal(await control.evaluate(element => element.tagName), 'SELECT', 'Appearance is a native select');
+  assert.equal(await control.inputValue(), mode, 'Current appearance mode is explicitly selected');
+  assert.deepEqual(await control.locator('option').evaluateAll(options => options.map(option => option.value)), ['system', 'light', 'dark']);
+  const plate = control.locator('..');
+  if (await control.getAttribute('data-theme-toggle') === 'menu') {
+    assert.equal(await plate.locator('[data-lucian-icon]').count(), 0, 'Mobile appearance is a labeled native control, not an action icon');
+  } else if (mode === 'system') {
+    assert.equal(await plate.locator('svg.lucide-monitor').count(), 1, 'Automatic appearance uses the current System icon');
+    assert.equal(await plate.locator('[data-lucian-icon]').count(), 0);
+  } else {
+    await contract(plate, mode === 'light' ? 'sun' : 'moon', undefined, ready);
+  }
+}
+
 async function waitState(control, value) { await control.page().waitForFunction(({ selector, value }) => document.querySelector(selector)?.dataset.copyStatus === value, { selector: await control.evaluate(element => element.hasAttribute('data-recipient-copy') ? '[data-recipient-copy]' : element.closest('.share-control') ? '.share-control button[data-copy-status]' : '#inquiry button[data-copy-status]:not([data-recipient-copy])'), value }); }
 async function settleCopy(page, rejected = false) { await page.evaluate(rejected => { const pending = window.__lucianBoundary.pending.shift(); if (!pending) throw new Error('Expected deferred clipboard request'); rejected ? pending.reject() : pending.resolve(); }, rejected); }
 async function clipboardContract(fixture, kind) {
@@ -202,7 +218,7 @@ try {
     await check('RED home: Lucian theme menu and Academy book are present', { width: 390 }, async ({ page }) => {
       await go(page, 'ko', '/', { ready: false }); await capture(page, 'before-home-390'); await neutralRecords(page);
       assert.equal(await page.locator('#menu-toggle [data-lucian-icon="menu"]').count(), 1, 'Approved Lucian menu replaces the existing glyph');
-      assert.equal(await page.locator('[data-theme-toggle="header"] [data-lucian-icon="moon"]').count(), 1, 'Approved Lucian moon is present');
+      assert.equal(await page.locator('[data-theme-toggle="header"]').locator('..').locator('[data-lucian-icon="sun"]').count(), 1, 'Current light appearance uses the approved Lucian sun');
       assert.equal(await page.locator('.hero-feature .feature-status [data-lucian-icon="book"]').count(), 1, 'Approved decorative Lucian book is present');
     });
     await check('RED guide: Lucian bookmark and copy controls are present', { width: 1440 }, async ({ page }) => {
@@ -213,7 +229,7 @@ try {
   } else {
     for (const width of widths) for (const theme of ['light', 'dark']) await check(`presentation ${width} ${theme}: all five approved placements fit`, { width, theme }, async ({ page }) => {
       await go(page); const feature = page.locator('.hero-feature'); await contract(feature.locator('.feature-status'), 'book');
-      const themeControl = await showTheme(page); await contract(themeControl, theme === 'light' ? 'moon' : 'sun'); await readable(themeControl, theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환');
+      const themeControl = await showTheme(page); await themeContract(themeControl, theme); await readable(themeControl, '화면 모드');
       if (width <= 760) { await contract(page.locator('#menu-toggle'), 'menu', 'open'); await pressKey(page, 'Escape'); await contract(page.locator('#menu-toggle'), 'menu', 'closed'); }
       await fit(page); await neutralRecords(page); await capture(page, `${width}-${theme}-home`); await capture(feature, `${width}-${theme}-academy-card`);
       await go(page, 'ko', '/guides/wallet-check'); await contract(bookmark(page), 'bookmark', 'off'); await readable(bookmark(page), '나중에 읽기'); await contract(share(page), 'copy', 'idle'); await readable(share(page).locator('button').first(), '주소 복사');
@@ -222,22 +238,26 @@ try {
     });
     for (const locale of locales) await check(`locale ${locale} 320: affected names and controls remain readable`, { width: 320 }, async ({ page }) => {
       await go(page, locale); await readable(page.locator('.hero-feature'), translate(locale, '학습 요약 읽기'));
-      const themeControl = await showTheme(page); await readable(themeControl, translate(locale, '다크 모드로 전환')); await pressKey(page, 'Escape');
+      const themeControl = await showTheme(page); await themeContract(themeControl, 'light'); await readable(themeControl, translate(locale, '화면 모드')); await pressKey(page, 'Escape');
       await go(page, locale, '/guides/wallet-check'); await readable(bookmark(page), translate(locale, '나중에 읽기')); await readable(share(page).locator('button').first(), translate(locale, '주소 복사'));
       await go(page, locale, '/support#inquiry'); await readable(recipient(page)); await readable(composer(page), translate(locale, '문의 문구 복사')); await contract(recipient(page), 'copy', 'idle'); await contract(composer(page), 'copy', 'idle'); await fit(page); await neutralRecords(page);
     });
-    await check('theme: real toggle persists and explicit preference survives system changes', { width: 1440, preference: null }, async ({ page }) => {
-      await go(page); const button = page.locator('[data-theme-toggle="header"]'); await contract(button, 'moon');
-      await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await readyIcons(page); await contract(button, 'sun');
-      await button.focus(); await pressKey(page, 'Enter'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await readyIcons(page); await contract(button, 'moon');
+    await check('theme: native selection persists and explicit preference survives system changes', { width: 1440, preference: null }, async ({ page }) => {
+      await go(page); const control = page.locator('select[data-theme-toggle="header"]'); await themeContract(control, 'system');
+      await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await readyIcons(page); await themeContract(control, 'system');
+      await selectTheme(page, 'light'); await readyIcons(page); await themeContract(control, 'light');
+      assert.equal(await control.evaluate(element => document.activeElement === element), true, 'Native selection preserves keyboard focus');
       assert.equal(await page.evaluate(key => localStorage.getItem(key), themeKey), 'light');
       await page.emulateMedia({ colorScheme: 'light' }); await page.emulateMedia({ colorScheme: 'dark' }); assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
-      await go(page); assert.equal(await page.locator('html').getAttribute('data-theme'), 'light'); await contract(button, 'moon');
+      await go(page); assert.equal(await page.locator('html').getAttribute('data-theme'), 'light'); await themeContract(control, 'light');
+      await selectTheme(page, 'dark'); await readyIcons(page); await themeContract(control, 'dark'); assert.equal(await page.evaluate(key => localStorage.getItem(key), themeKey), 'dark');
+      await selectTheme(page, 'system'); await readyIcons(page); await themeContract(control, 'system'); assert.equal(await page.evaluate(key => localStorage.getItem(key), themeKey), 'system');
+      await page.emulateMedia({ colorScheme: 'light' }); await page.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await themeContract(control, 'system');
     });
     await check('menu: keyboard state Escape and existing link navigation close correctly', { width: 390 }, async ({ page }) => {
       await go(page); const button = page.locator('#menu-toggle'); await contract(button, 'menu', 'closed'); await button.focus(); await pressKey(page, 'Enter'); await page.locator('#mobile-navigation').waitFor(); await contract(button, 'menu', 'open');
       await pressKey(page, 'Escape'); await page.waitForFunction(() => !document.querySelector('#mobile-navigation')); await contract(button, 'menu', 'closed'); assert.equal(await button.evaluate(element => document.activeElement === element), true);
-      await openMenu(page); const themeControl = page.locator('[data-theme-toggle="menu"]'); await themeControl.focus(); await pressKey(page, 'Space'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await readyIcons(page); await contract(themeControl, 'sun'); assert.equal(await page.evaluate(key => localStorage.getItem(key), themeKey), 'dark');
+      await openMenu(page); const themeControl = page.locator('select[data-theme-toggle="menu"]'); await themeControl.focus(); await themeControl.selectOption('dark'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await readyIcons(page); await themeContract(themeControl, 'dark'); assert.equal(await themeControl.evaluate(element => document.activeElement === element), true, 'Selecting the native appearance keeps keyboard focus'); assert.equal(await page.evaluate(key => localStorage.getItem(key), themeKey), 'dark');
       await page.locator('#mobile-navigation a[href="/guides"]').click(); await page.waitForURL(url => url.pathname === '/guides'); await page.waitForFunction(() => !document.querySelector('#mobile-navigation')); await contract(button, 'menu', 'closed');
     });
     await check('bookmark: actual save reload and keyboard undo follow on and off', { width: 390, motion: 'no-preference', localOnly: true }, async ({ page }) => {
@@ -268,7 +288,7 @@ try {
       await page.waitForFunction(() => [...document.querySelectorAll('[data-lucian-icon]')].every(element => [...element.querySelectorAll('.lucian-icon__glyph')].every(child => !child.shadowRoot || child.shadowRoot.getAnimations({ subtree: true }).every(animation => !['running', 'pending'].includes(animation.playState)))));
       assert.deepEqual(await activeAnimations(), [], 'Intent-triggered book animation finishes rather than loops');
       await page.emulateMedia({ reducedMotion: 'reduce' }); const beforeReduced = await page.evaluate(() => window.__lucianAnimationCalls.length); await page.mouse.move(0, 0); await feature.hover(); await glyph.dispatchEvent('pointerdown', { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }); await glyph.dispatchEvent('pointerup', { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }); assert.deepEqual(await activeAnimations(), [], 'Reduced-motion hover and press create no active icon animation');
-      await page.locator('[data-theme-toggle="header"]').click(); await readyIcons(page); assert.deepEqual(await activeAnimations(), [], 'Reduced-motion theme state change creates no active icon animation');
+      await selectTheme(page, 'dark'); await readyIcons(page); assert.deepEqual(await activeAnimations(), [], 'Reduced-motion theme state change creates no active icon animation');
       assert.equal(await page.evaluate(() => window.__lucianAnimationCalls.length), beforeReduced, 'Reduced-motion pointer and state interactions invoke no Web Animation');
       await feature.focus(); await pressKey(page, 'Enter'); await page.waitForURL(url => url.pathname === '/academy/01'); await page.locator('main').waitFor();
     });
@@ -313,4 +333,4 @@ try {
   await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({ base, local, engine, baseline, widths, locales, results, errors, transportFailures, privacyRequests, blockedOptionalScripts, remoteScripts, routeObservations, requestHeaders, measurements, screenshots }, null, 2) + '\n');
 }
 async function bounded(promise, message) { let timer; try { await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), 6000); })]); } finally { clearTimeout(timer); } }
-async function openMenuFallback(page) { await page.locator('#menu-toggle').click(); await page.locator('#mobile-navigation').waitFor(); await contract(page.locator('#menu-toggle'), 'menu', 'open', false); const themeControl = page.locator('[data-theme-toggle="menu"]'); await themeControl.click(); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await waitForDocumentRequests(page); await contract(themeControl, 'sun', undefined, false); await pressKey(page, 'Escape'); await contract(page.locator('#menu-toggle'), 'menu', 'closed', false); }
+async function openMenuFallback(page) { await page.locator('#menu-toggle').click(); await page.locator('#mobile-navigation').waitFor(); await contract(page.locator('#menu-toggle'), 'menu', 'open', false); const themeControl = page.locator('select[data-theme-toggle="menu"]'); await themeControl.selectOption('dark'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await waitForDocumentRequests(page); await themeContract(themeControl, 'dark', false); await pressKey(page, 'Escape'); await contract(page.locator('#menu-toggle'), 'menu', 'closed', false); }

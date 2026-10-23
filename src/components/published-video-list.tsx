@@ -1,6 +1,7 @@
 import { ArrowUpRight, Play } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { getPublishedVideos } from '@/lib/academy-videos';
+import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyLessonLink } from './academy-lesson-link';
 import { ExternalResource } from './ui';
@@ -25,6 +26,7 @@ export function PublishedVideoList({ id, className = '', showLatest = false, cha
             <div className={styles.metadata}>
               {video.key === latestKey && <span className={styles.latest} data-latest-published>최근 공개</span>}
               {video.originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={video.originalLanguage} kind="video" />}
+              <AcademyVideoDuration locale="ko" seconds={video.durationSeconds} className={styles.duration} />
               <span className={styles.mobilePurpose} aria-hidden="true" data-published-purpose>영상·요약</span>
             </div>
           </div>

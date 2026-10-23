@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -81,7 +82,7 @@ async function inspectLogos(page, theme, failures) {
 }
 
 async function toggle(page, theme, reference, failures) {
-  await page.getByRole('button', { name: theme === 'dark' ? '다크 모드로 전환' : '라이트 모드로 전환', exact: true }).click();
+  await selectTheme(page, theme);
   await page.waitForFunction(theme => document.documentElement.dataset.theme === theme, theme, { timeout: 5000 });
   const frames = [];
   // Observe real rendered frames during the theme change, rather than only its endpoint.
@@ -91,7 +92,7 @@ async function toggle(page, theme, reference, failures) {
     compareFrames(reference, observed, `${theme} frame ${frame}`, failures);
     frames.push(observed);
   }
-  assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-concept-theme')), theme, 'The actual toggle persists the selected theme');
+  assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-concept-theme')), theme, 'The actual native selection persists the selected theme');
   return frames;
 }
 
@@ -111,7 +112,7 @@ try {
       page.on('pageerror', error => errors.push({ name, url: page.url(), message: error.message, stack: error.stack }));
       try {
         await assertDocumentResponse(await navigateDocument(page, `${base}/`, { waitUntil: 'networkidle' }), '/');
-        await page.getByRole('button', { name: '다크 모드로 전환', exact: true }).waitFor();
+        await page.locator('select[data-theme-toggle="header"]').waitFor({ state: 'attached' });
         record.lightLogos = await inspectLogos(page, 'light', failures);
         record.light = await snapshot(page);
         assert.equal(record.light.theme, 'light');
@@ -126,7 +127,7 @@ try {
         // Prepare a normal document reload; rapid prefetch cancellation is a separate engine diagnostic.
         await waitForDocumentRequests(page);
         await assertDocumentResponse(await page.reload({ waitUntil: 'networkidle' }), 'persisted dark reload');
-        await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).waitFor();
+        await page.waitForFunction(() => document.querySelector('select[data-theme-toggle="header"]')?.value === 'dark');
         record.reloadedLogos = await inspectLogos(page, 'dark', failures);
         record.reloaded = await snapshot(page);
         assert.equal(record.reloaded.theme, 'dark', 'Dark theme survives a real reload');

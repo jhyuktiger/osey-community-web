@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
@@ -173,7 +174,7 @@ try {
     assert.equal(await page.locator('.selection-highlight').evaluate(item => getComputedStyle(item).transitionDuration), '0s');
     assert.equal(await page.locator('.academy-reading-track > span').evaluate(item => getComputedStyle(item).transitionDuration), '0s');
     for (const theme of ['light', 'dark']) {
-      if (theme === 'dark') await page.getByRole('button', { name: '다크 모드로 전환', exact: true }).click();
+      if (theme === 'dark') await selectTheme(page, 'dark');
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 1080 });
         await goto(page, '/academy'); await audit(`academy-${theme}-${width}`);
@@ -182,7 +183,7 @@ try {
         await pressKey(page, 'Escape');
       }
     }
-    await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).click();
+    await selectTheme(page, 'light');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await goto(page, '/academy');
     assert.match(await page.locator('.selection-highlight').evaluate(item => getComputedStyle(item).transitionDuration), /0\.18s/);

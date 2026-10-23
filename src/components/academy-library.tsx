@@ -1,4 +1,6 @@
 'use client';
+import { AcademyReadingTime } from '@/i18n/academy-time-labels';
+import { academyReadingMinutes } from '@/lib/academy-time';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyReadingLabel } from '@/i18n/learning-count-labels';
 import { AcademyVideoConnection } from '@/i18n/academy-video-connection';
@@ -93,13 +95,14 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
       </div>
       <div className="academy-reading-track" role="progressbar" aria-label="학습 내용 읽기 진행" aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={readCount} aria-valuetext={`${readCount}/${lessons.length}편 읽음`}><span style={{ transform: `scaleX(${readCount / lessons.length})` }} /></div>
     </div>
+    <p className={styles.timeNote}>읽기 시간은 요약 분량을 기준으로 한 예상입니다.</p>
     <div className="academy-tools"><div ref={filters} className="filter-pills selection-group selection-pills" role="group" aria-label="학습 주제"><SelectionHighlight container={filters} value={category} />{['전체','프로젝트','ODS·참여','사업 구상'].map(value=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}</div><div className="search-field"><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="academy-search">학습 내용 검색</label><input ref={search} id="academy-search" type="search" maxLength={160} placeholder="궁금한 학습 내용 검색" value={query} onChange={event=>setQuery(event.target.value)} /></div></div>
     <p className="result-count" role="status">학습 내용 <strong>{results.length}</strong> / 8편</p>
     <div className="lesson-list">{results.map(lesson => {
       const isResume = lesson.id === resumeId;
       const videoEpisode = publishedEpisodes.get(lesson.id);
       return <article key={lesson.id} data-lesson-id={lesson.id} data-resume-lesson={isResume ? lesson.id : undefined} className={`${styles.lessonRow}${isResume ? ` ${styles.resumeRow}` : ''}`}>
-        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[isResume ? `lesson-resume-${lesson.id}` : null, videoEpisode ? `lesson-video-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
+        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[`lesson-time-${lesson.id}`, isResume ? `lesson-resume-${lesson.id}` : null, videoEpisode ? `lesson-video-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
           <AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity>
           <div className={styles.lessonCopy}>
             <div className="lesson-meta">
@@ -111,7 +114,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
             <p>{lesson.subtitle}</p>
             {videoEpisode && <AcademyVideoConnection locale="ko" episode={videoEpisode} episodeLabels={publishedVideos.filter(video => video.lessonId === lesson.id).map(video => video.episodeLabel)} id={`lesson-video-${lesson.id}`} className={styles.videoConnection} />}
           </div>
-          <div className="lesson-availability">{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />학습 가이드 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div>
+          <div className="lesson-availability"><AcademyReadingTime locale="ko" minutes={academyReadingMinutes(lesson)} id={`lesson-time-${lesson.id}`} className={styles.readingTime} />{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />학습 가이드 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div>
         </AcademyResultLink>
       </article>;
     })}</div>

@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, scrollHorizontally } from './browser-engine.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
@@ -186,7 +187,7 @@ try {
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const theme of ['light', 'dark']) {
-      if (theme === 'dark') await page.getByRole('button', { name: '다크 모드로 전환', exact: true }).click();
+      if (theme === 'dark') await selectTheme(page, 'dark');
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 1080 }); await goto(page, '/guides/node-basics'); await audit(`guide-${theme}-${width}`);
         await goto(page, '/support');
@@ -196,7 +197,7 @@ try {
         await audit(`support-${theme}-${width}`);
       }
     }
-    await page.getByRole('button', { name: '라이트 모드로 전환', exact: true }).click();
+    await selectTheme(page, 'light');
   });
   await check('Desktop/mobile screenshots show guide contents, FAQ, successful copy and the approved documents', async () => {
     for (const [device, width] of [['desktop', 1440], ['mobile', 390]]) {

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { createThemePreference, themePreferenceBootstrap, THEME_PREFERENCE_KEY, type Theme } from '../src/lib/theme-preference.ts';
+import { createThemePreference, themePreferenceBootstrap, THEME_PREFERENCE_KEY, type ThemeMode } from '../src/lib/theme-preference.ts';
 
 test('fresh visits follow system changes without saving an automatic preference', () => {
-  const writes: Theme[] = [];
+  const writes: ThemeMode[] = [];
   const preference = createThemePreference({ read: () => null, write: theme => writes.push(theme), systemDark: true });
   assert.equal(preference.theme, 'dark');
   assert.equal(preference.setSystemDark(false), 'light');
@@ -27,7 +27,7 @@ test('only explicit light and dark preferences override either system setting', 
 });
 
 test('a manual toggle uses the latest automatic theme, persists it and stops following the system', () => {
-  const writes: Theme[] = [];
+  const writes: ThemeMode[] = [];
   const preference = createThemePreference({ read: () => null, write: theme => writes.push(theme), systemDark: false });
   preference.setSystemDark(true);
   assert.equal(preference.toggle(), 'light');
@@ -39,7 +39,7 @@ test('a manual toggle uses the latest automatic theme, persists it and stops fol
 });
 
 test('blocked storage reads still allow automatic changes and an explicit manual choice', () => {
-  const writes: Theme[] = [];
+  const writes: ThemeMode[] = [];
   const preference = createThemePreference({ read: () => { throw Error('blocked'); }, write: theme => writes.push(theme), systemDark: true });
   assert.equal(preference.theme, 'dark');
   assert.equal(preference.setSystemDark(false), 'light');
@@ -82,4 +82,28 @@ test('the prepaint script has a safe light fallback if browser preference APIs a
   const document = { documentElement: { dataset: {} as { theme?: string } } };
   vm.runInNewContext(themePreferenceBootstrap(), { document, window: {} });
   assert.equal(document.documentElement.dataset.theme, 'light');
+});
+
+test('selecting system after a manual choice resumes the latest device preference', () => {
+  const writes: string[] = [];
+  const preference = createThemePreference({read: () => 'light', write: value => writes.push(value), systemDark: false});
+  assert.equal(preference.mode, 'light');
+  preference.setSystemDark(true);
+  assert.equal(preference.theme, 'light');
+  assert.equal(preference.select('system'), 'dark');
+  assert.equal(preference.mode, 'system');
+  assert.deepEqual(writes, ['system']);
+  assert.equal(preference.setSystemDark(false), 'light');
+  assert.equal(preference.select('dark'), 'dark');
+  assert.equal(preference.setSystemDark(false), 'dark');
+});
+
+test('explicit system survives denied writes in memory and keeps following device changes', () => {
+  const preference = createThemePreference({read: () => 'dark', write: () => {throw Error('quota');}, systemDark: false});
+  assert.equal(preference.select('system'), 'light');
+  assert.equal(preference.mode, 'system');
+  assert.equal(preference.setSystemDark(true), 'dark');
+  assert.equal(preference.select('light'), 'light');
+  assert.equal(preference.mode, 'light');
+  assert.equal(preference.setSystemDark(true), 'light');
 });

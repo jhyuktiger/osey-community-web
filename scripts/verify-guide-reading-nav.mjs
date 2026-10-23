@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -89,7 +90,7 @@ try {
  // Original list-return URL and SSR anchors continue to work.
  await page.goto(`${base}/guides/project-overview?from=topic%3Dstart`); await pause(page);
  assert.ok((await page.locator('.guide-bottom a').getAttribute('href')).startsWith('/guides'));
- await page.getByRole('button',{name:'다크 모드로 전환'}).click();
+ await selectTheme(page, 'dark');
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
  for (const viewport of [{width:320,height:568},{width:760,height:390},{width:1440,height:900}]) {
   await page.setViewportSize(viewport);

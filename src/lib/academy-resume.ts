@@ -11,6 +11,14 @@ export function parseAcademyResume(raw: string | null): ReadingLessonId | null {
   return isReadingLessonId(raw) ? raw : null;
 }
 
+export function selectNextUnreadLesson(currentId: string, readIds: readonly string[]): ReadingLessonId | null {
+  if (!isReadingLessonId(currentId)) return null;
+  const current = READING_LESSON_IDS.indexOf(currentId);
+  const read = normalizeReadingProgress(readIds);
+  const remaining = [...READING_LESSON_IDS.slice(current + 1), ...READING_LESSON_IDS.slice(0, current)];
+  return remaining.find(id => !read.includes(id)) ?? null;
+}
+
 export function selectAcademyResume(lastVisitedId: unknown, readIds: readonly string[]): AcademyResumeSelection {
   const read = normalizeReadingProgress(readIds);
   const firstUnread = READING_LESSON_IDS.find(id => !read.includes(id));

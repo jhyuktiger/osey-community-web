@@ -1,0 +1,70 @@
+{
+  "checkedDate": "2026-10-23",
+  "source": "Official YouTube public watch-page HTML; parsed balanced ytInitialPlayerResponse JSON, never related-video duration snippets",
+  "expectedChannelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+  "items": [
+    {
+      "videoId": "lgdE_U85d4I",
+      "sourceUrl": "https://www.youtube.com/watch?v=lgdE_U85d4I",
+      "title": "오디세이, 어떤 프로젝트인가요? | EP.01",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 101,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "839f6100c935544f3e855e096f6b246e832cd504b2f4840d4cf6889d795ec1e0"
+    },
+    {
+      "videoId": "ZnJChR1Oc10",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZnJChR1Oc10",
+      "title": "노드, 도대체 뭘 사는 걸까요? | EP.02",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 62,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "ef98b8462035e502e69dcca8952757b92a73e988658b41e517cda5e3c93f06b3"
+    },
+    {
+      "videoId": "mBJbeowHO_I",
+      "sourceUrl": "https://www.youtube.com/watch?v=mBJbeowHO_I",
+      "title": "ODS는 어떻게 만들어지고 배분될까? | EP.03",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 178,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "c8b37d162c2c7437fa36aa897094d6a7840e61dea170bb97d03590c5cc56d7e0"
+    },
+    {
+      "videoId": "6fuUSlkWnpc",
+      "sourceUrl": "https://www.youtube.com/watch?v=6fuUSlkWnpc",
+      "title": "ODS 스테이킹, 어떻게 작동할까요? | EP.04",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 178,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "3e5c6a83da76ea24c56f147b8a0338fafdf3e5ff503cafb54e58733f513fef48"
+    },
+    {
+      "videoId": "lq0XpqfWpg4",
+      "sourceUrl": "https://www.youtube.com/watch?v=lq0XpqfWpg4",
+      "title": "추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 157,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "2a1b2337b9d53dde865309344009adbbe139a215e9ce8c3f3344b7f92cd0ff59"
+    },
+    {
+      "videoId": "DM4ZV21jXyM",
+      "sourceUrl": "https://www.youtube.com/watch?v=DM4ZV21jXyM",
+      "title": "VIP 등급은 어떻게 달성할까요? | EP.05-1",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 170,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "5d00ea109a4d22813ad20a234f3b10e842d0e6f7d3cbc8975743bf6dca26af74"
+    },
+    {
+      "videoId": "W0BkfjaXuj8",
+      "sourceUrl": "https://www.youtube.com/watch?v=W0BkfjaXuj8",
+      "title": "OneAI, 어떤 서비스를 이용할 수 있을까요?  | EP.06",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 141,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "a8669be30cabe86d0fe943b45a3c4de42b276c67c4b166a74ad7ded1cd1c997c"
+    }
+  ]
+}

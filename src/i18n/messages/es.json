@@ -1300,5 +1300,11 @@
   "도움말 보기": "Ver ayuda",
   "문의 작성": "Redactar consulta",
   "ODS 배분": "Distribución ODS",
-  "추천·VIP 보상": "Recompensas: referidos · VIP"
+  "추천·VIP 보상": "Recompensas: referidos · VIP",
+  "화면 모드": "Apariencia",
+  "기기 설정": "Sistema",
+  "라이트": "Claro",
+  "다크": "Oscuro",
+  "다음 미완료 학습 ·": "Próxima guía sin leer ·",
+  "읽기 시간은 요약 분량을 기준으로 한 예상입니다.": "El tiempo de lectura se estima según la extensión del resumen."
 }

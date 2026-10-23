@@ -1,4 +1,5 @@
 export type Theme = 'light' | 'dark';
+export type ThemeMode = Theme | 'system';
 export const THEME_PREFERENCE_KEY = 'odyssey-concept-theme';
 
 // This resolver is also serialized into the head script. Keep it self-contained.
@@ -8,7 +9,7 @@ export function resolveTheme(preference: unknown, systemDark: boolean): Theme {
 
 export function createThemePreference({ read, write, systemDark }: {
   read: () => unknown;
-  write: (theme: Theme) => void;
+  write: (theme: ThemeMode) => void;
   systemDark: boolean;
 }) {
   let manual: unknown;
@@ -16,8 +17,16 @@ export function createThemePreference({ read, write, systemDark }: {
   let current = resolveTheme(manual, systemDark);
   return {
     get theme() { return current; },
+    get mode(): ThemeMode { return manual === 'light' || manual === 'dark' ? manual : 'system'; },
     setSystemDark(dark: boolean): Theme {
+      systemDark = dark;
       current = resolveTheme(manual, dark);
+      return current;
+    },
+    select(mode: ThemeMode): Theme {
+      manual = mode;
+      current = resolveTheme(manual, systemDark);
+      try { write(mode); } catch { /* Keep the explicit choice on this page. */ }
       return current;
     },
     toggle(): Theme {

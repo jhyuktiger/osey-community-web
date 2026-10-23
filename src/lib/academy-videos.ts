@@ -16,6 +16,7 @@ export type PublishedVideo = {
   videoEpisode: number;
   title: string;
   shortTitle?: string;
+  durationSeconds?: number;
   youtubeUrl: string;
   aspect: 'portrait' | 'landscape';
   originalLanguage?: MediaLanguage;
@@ -33,6 +34,7 @@ export function getPublishedVideos(lessons: readonly Lesson[]): PublishedVideo[]
       key: lesson.id, lessonId: lesson.id, episodeLabel, videoEpisode: lesson.videoEpisode!,
       title: lesson.videoTitle || `${lesson.title} | EP.${episodeLabel}`, youtubeUrl: lesson.youtubeUrl!,
       ...(lesson.videoShortTitle ? { shortTitle: lesson.videoShortTitle } : {}),
+      ...(lesson.videoDurationSeconds ? { durationSeconds: lesson.videoDurationSeconds } : {}),
       aspect: lesson.videoAspect || 'landscape', originalLanguage: lesson.videoOriginalLanguage,
       href: `/academy/${lesson.id}`,
     });

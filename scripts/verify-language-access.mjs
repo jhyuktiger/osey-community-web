@@ -184,13 +184,13 @@ for (const locale of locales) {
         await page.locator('#menu-toggle').click();
         const theme = page.locator('#mobile-navigation [data-theme-toggle="menu"]');
         assert.equal(await theme.isVisible(), true, 'Theme remains reachable in the mobile menu');
-        await theme.click();
+        await theme.selectOption('dark');
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
         assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-concept-theme')), 'dark');
       } else {
         const theme = page.locator('[data-theme-toggle="header"]');
         assert.equal(await theme.isVisible(), true, 'Desktop retains its header theme control');
-        await theme.click();
+        await theme.selectOption('dark');
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
       }
     }));

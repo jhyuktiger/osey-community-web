@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
 import { MediaLanguageLabel, type MediaLanguage } from '@/i18n/media-language';
 import { SummaryJump } from '@/i18n/summary-jump';
 import { youtubeVideoId } from '@/lib/safety';
@@ -16,16 +17,17 @@ type VideoPlayerProps = {
   anchorId?: string;
   episodeLabel?: string;
   titleAlreadyShown?: boolean;
+  durationSeconds?: number;
 };
 
-export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage, inquiryHref, languageLabelId = 'video-original-language', anchorId, episodeLabel, titleAlreadyShown = false }: VideoPlayerProps) {
+export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage, inquiryHref, languageLabelId = 'video-original-language', anchorId, episodeLabel, titleAlreadyShown = false, durationSeconds }: VideoPlayerProps) {
   const id = url && youtubeVideoId(url);
   if (!id) return <div className={styles.pending}><span className="quiet-label">영상 공개 준비 중</span><p>지금은 아래 학습 요약을 먼저 읽어보세요</p></div>;
   const compactTitle = titleAlreadyShown && episodeLabel;
   return <section id={anchorId} tabIndex={anchorId ? -1 : undefined} className={`${styles.video}${aspect === 'portrait' ? ` ${styles.portraitVideo}` : ''}`} aria-label="설명 영상" data-video-player data-academy-video-anchor={anchorId || undefined}>
     <div className={`${styles.header}${compactTitle ? ` ${styles.compactHeader}` : ''}`} data-video-header>
       <p className={`${styles.title}${compactTitle ? ` ${styles.episode}` : ''}`} data-video-title>{compactTitle ? `EP.${episodeLabel}` : title}</p>
-      {originalLanguage && <p className={styles.language}><MediaLanguageLabel locale="ko" sourceLanguage={originalLanguage} kind="video" id={languageLabelId} /></p>}
+      {(originalLanguage || durationSeconds) && <p className={styles.language}>{originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={originalLanguage} kind="video" id={languageLabelId} />}{originalLanguage && durationSeconds && <span aria-hidden="true"> · </span>}<AcademyVideoDuration locale="ko" seconds={durationSeconds} className={styles.duration} plain={Boolean(originalLanguage)} /></p>}
       <SummaryJump locale="ko" />
     </div>
     <div className={`youtube-player ${styles.frame}`} data-video-frame><YouTubeEmbed key={id} videoId={id} title={title} describedBy={originalLanguage ? languageLabelId : undefined} /></div>

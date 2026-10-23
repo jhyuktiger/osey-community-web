@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
 import { revealInquirySubject } from './inquiry-fixture.mjs';
 import AxeBuilder from '@axe-core/playwright';
@@ -132,16 +133,18 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const [route, name] of [['/', 'home'], ['/academy', 'academy'], ['/nodes', 'nodes'], ['/staking', 'staking']]) { await goto(route); await page.screenshot({ path: `${output}/${name}-mobile.png`, fullPage: true }); }
     await goto('/'); await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
-    await page.locator('#mobile-navigation').getByRole('button', { name: '다크 모드로 전환', exact: true }).click();
+    await selectTheme(page, 'dark');
     await pressKey(page, 'Escape');
     await waitForDocumentRequests(page); await page.reload({ waitUntil: 'networkidle' });
     await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
-    assert.ok(await page.locator('#mobile-navigation').getByRole('button', { name: '라이트 모드로 전환', exact: true }).isVisible());
+    assert.ok(await page.locator('#mobile-navigation select[data-theme-toggle="menu"]').isVisible());
+    assert.equal(await page.locator('#mobile-navigation select[data-theme-toggle="menu"]').inputValue(), 'dark');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await pressKey(page, 'Escape'); assert.equal(await overflow(), false);
     const darkAudit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
     assert.deepEqual(darkAudit.violations.map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.map(node=>node.target)})), [], 'dark home');
     await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
-    await page.locator('#mobile-navigation').getByRole('button', { name: '라이트 모드로 전환', exact: true }).click();
+    await selectTheme(page, 'light');
     await pressKey(page, 'Escape');
   });
   assert.deepEqual(errors, []);

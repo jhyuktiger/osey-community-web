@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -50,7 +51,7 @@ async function fixture(locale, width, options = {}) {
   return { context, page };
 }
 
-async function assertTheme(page, expected, labels, controls = true) {
+async function assertTheme(page, expected, labels, controls = true, expectedMode = 'system') {
   await page.waitForFunction(theme => document.documentElement.dataset.theme === theme, expected);
   const observed = await page.evaluate(() => ({
     theme: document.documentElement.dataset.theme,
@@ -66,22 +67,22 @@ async function assertTheme(page, expected, labels, controls = true) {
   assert.ok(observed.overflow <= 1, `Unexpected horizontal overflow: ${observed.overflow}px`);
   assert.deepEqual(observed.logo, [expected === 'dark' ? '/brand/odyssey-white.png' : '/brand/odyssey.png']);
   if (!controls) return;
-  const label = expected === 'dark' ? labels.light : labels.dark;
-  const header = page.locator('[data-theme-toggle="header"]');
-  await page.waitForFunction(label => document.querySelector('[data-theme-toggle="header"]')?.getAttribute('aria-label') === label, label);
-  assert.equal(await header.getAttribute('aria-label'), label);
-  assert.match(await header.locator('svg').getAttribute('class'), expected === 'dark' ? /sun/ : /moon/);
+  const header = page.locator('select[data-theme-toggle="header"]');
+  await page.waitForFunction(mode => document.querySelector('select[data-theme-toggle="header"]')?.value === mode, expectedMode);
+  assert.equal(await header.getAttribute('aria-label'), labels.name);
+  assert.equal(await header.inputValue(), expectedMode);
+  assert.deepEqual(await header.locator('option').evaluateAll(options => options.map(option => [option.value, option.textContent])), [['system', labels.system], ['light', labels.light], ['dark', labels.dark]]);
+  const plate = header.locator('..');
+  if (expectedMode === 'system') assert.equal(await plate.locator('svg.lucide-monitor').count(), 1);
+  else assert.equal(await plate.locator(`[data-lucian-icon="${expected === 'dark' ? 'moon' : 'sun'}"]`).count(), 1);
   if (await header.isVisible()) return;
   if (!(await page.locator('#mobile-navigation').isVisible())) await page.locator('#menu-toggle').click();
-  const menu = page.locator('[data-theme-toggle="menu"]');
+  const menu = page.locator('select[data-theme-toggle="menu"]');
   assert.equal(await menu.isVisible(), true);
-  assert.equal(await menu.innerText(), label);
-  assert.match(await menu.locator('svg').getAttribute('class'), expected === 'dark' ? /sun/ : /moon/);
-}
-
-async function manualToggle(page) {
-  const header = page.locator('[data-theme-toggle="header"]');
-  await (await header.isVisible() ? header : page.locator('[data-theme-toggle="menu"]')).click();
+  assert.equal(await menu.getAttribute('aria-label'), labels.name);
+  assert.equal(await menu.inputValue(), expectedMode);
+  assert.deepEqual(await menu.locator('option').evaluateAll(options => options.map(option => [option.value, option.textContent])), [['system', labels.system], ['light', labels.light], ['dark', labels.dark]]);
+  assert.equal(await menu.locator('..').locator('[data-lucian-icon]').count(), 0, 'Mobile appearance retains a native select without an unrelated action icon');
 }
 
 async function check(name, run) {
@@ -98,7 +99,7 @@ async function check(name, run) {
 try {
   for (const locale of locales) {
     const dictionary = locale === 'ko' ? {} : JSON.parse(await fs.readFile(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
-    const labels = { light: dictionary['라이트 모드로 전환'] || '라이트 모드로 전환', dark: dictionary['다크 모드로 전환'] || '다크 모드로 전환' };
+    const labels = Object.fromEntries([['name', '화면 모드'], ['system', '기기 설정'], ['light', '라이트'], ['dark', '다크']].map(([name, key]) => [name, dictionary[key] || key]));
     for (const width of widths) await check(`${locale} ${width}px: system changes, manual choice and reload`, async () => {
       const { context, page } = await fixture(locale, width);
       try {
@@ -108,16 +109,24 @@ try {
         await assertTheme(page, 'light', labels);
         await page.emulateMedia({ colorScheme: 'dark' });
         await assertTheme(page, 'dark', labels);
-        await manualToggle(page);
-        await assertTheme(page, 'light', labels);
+        await selectTheme(page, 'light');
+        await assertTheme(page, 'light', labels, true, 'light');
         assert.equal(await page.evaluate(key => localStorage.getItem(key), key), 'light');
         await page.emulateMedia({ colorScheme: 'light' });
-        await assertTheme(page, 'light', labels);
+        await assertTheme(page, 'light', labels, true, 'light');
         await page.emulateMedia({ colorScheme: 'dark' });
-        await assertTheme(page, 'light', labels);
+        await assertTheme(page, 'light', labels, true, 'light');
         await waitForDocumentRequests(page);
         await assertDocumentResponse(await page.reload({ waitUntil: 'networkidle' }), 'manual light reload');
-        await assertTheme(page, 'light', labels);
+        await assertTheme(page, 'light', labels, true, 'light');
+        await selectTheme(page, 'system');
+        await assertTheme(page, 'dark', labels, true, 'system');
+        assert.equal(await page.evaluate(key => localStorage.getItem(key), key), 'system');
+        await page.emulateMedia({ colorScheme: 'light' });
+        await assertTheme(page, 'light', labels, true, 'system');
+        await waitForDocumentRequests(page);
+        await assertDocumentResponse(await page.reload({ waitUntil: 'networkidle' }), 'explicit system reload');
+        await assertTheme(page, 'light', labels, true, 'system');
       } finally { await context.close(); }
     });
 
@@ -129,17 +138,17 @@ try {
     ]) await check(`${locale} 390px: ${scenario.name}`, async () => {
       const { context, page } = await fixture(locale, 390, scenario);
       try {
-        await assertTheme(page, scenario.initial, labels);
+        await assertTheme(page, scenario.initial, labels, true, scenario.saved === 'dark' ? 'dark' : 'system');
         await page.emulateMedia({ colorScheme: 'light' });
-        await assertTheme(page, scenario.changed, labels);
+        await assertTheme(page, scenario.changed, labels, true, scenario.saved === 'dark' ? 'dark' : 'system');
         if (scenario.blockWrite) {
           await page.emulateMedia({ colorScheme: 'dark' });
           await assertTheme(page, 'dark', labels);
-          await manualToggle(page);
-          await assertTheme(page, 'light', labels);
+          await selectTheme(page, 'light');
+          await assertTheme(page, 'light', labels, true, 'light');
           await page.emulateMedia({ colorScheme: 'light' });
           await page.emulateMedia({ colorScheme: 'dark' });
-          await assertTheme(page, 'light', labels);
+          await assertTheme(page, 'light', labels, true, 'light');
         }
       } finally { await context.close(); }
     });
