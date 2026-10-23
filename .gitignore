@@ -10,3 +10,4 @@ test-results/
 .superpowers/
 deploy-artifacts/
 .wrangler/
+private-reports/

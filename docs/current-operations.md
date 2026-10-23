@@ -16,13 +16,17 @@
 
 Git 연결과 토큰의 기존 설정 근거는 [최초 공개 배포 기록](30-public-release-preparation.md), 현재 동작은 [릴리스 스크립트](../scripts/build-release.mjs), [배포 스크립트](../scripts/deploy-static.mjs), [구성 검사](../scripts/check-presence-config.mjs)에 있다. Free 플랜 확인은 2026-10-21 기록이며 이후 요금·한도는 작업 시 계정에서 확인한다. 도메인 갱신료는 별도다.
 
+영상 게시 전에는 `npm run test:content`로 카탈로그·번역·문의·집계 참조·원문 근거와 README 발행 목록의 일치를 확인한다. 이 명령은 기본 읽기 전용이며, 검증을 통과한 목록 갱신만 명시적인 `npm run test:content -- --write`로 수행한다.
+
+기존 익명 집계는 [비공개 이용 보고서 절차](private-usage-report.md)에 따라 SELECT로 내보내고 `npm run report:usage`로 로컬 HTML을 만든다. 실제 내보내기·보고서는 `private-reports/`에만 보관하며 Git과 배포에 포함하지 않는다. 자동 예약·공개 조회 API·GA4/YouTube 지표 합산은 추가하지 않는다.
+
 로컬에서 `npm run build:release`로 검증된 정적 결과를 만들고 `npm run preview:static`으로 확인한다. `npm run deploy:static -- --dry-run`은 업로드하지 않는다. 실제 배포는 검토한 변경을 연결 브랜치에 push하거나, 기존 인증 환경에서 `npm run deploy:static`을 실행한다. 자동 배포의 성공 상태와 적용된 버전은 Cloudflare **Workers & Pages → osey-community-web → Deployments**에서 확인한다. 빌드 성공과 실제 운영 배포 성공을 따로 기록한다.
 
 ## 도메인·배포 뒤 확인
 
 작업 전후 같은 Cloudflare Worker의 **Settings → Domains & Routes**에서 `osey.app`·`www.osey.app` 두 Custom Domain이 연결되어 있는지 확인한다. [wrangler.jsonc](../wrangler.jsonc)의 두 routes와 비교하고 TLS 오류 없이 두 호스트의 홈·깊은 경로가 열리는지 확인한다. 대표 canonical은 `https://osey.app`이며 `www` 리디렉션 여부를 추측하지 말고 응답으로 확인한다.
 
-최소 확인 항목은 홈·Academy·`/academy/06#video-05-1`·자료실·문의, 언어 전환, 영상 6개/읽기 8개, 공유 이미지·현재 Academy 사진, 없는 경로의 404다. 검색 노출은 원본 10경로의 6개 언어 대응 URL만 허용하므로 `/sitemap.xml`의 60개 URL을 확인한다. Academy 허브 `/academy`와 공개 프로젝트 소개 `/academy/01`은 선별 공개하며, 나머지 Academy 수업·금융 조건·DEMO의 noindex/nofollow와 헤더 제외 정책은 유지한다. 전체 noindex 모드에서는 Academy를 포함한 모든 경로가 제외된다. 관련 자동 HTTP 검사는 다음과 같다.
+최소 확인 항목은 홈·Academy·`/academy/06#video-05-1`·자료실·문의, 언어 전환, [자동 생성 발행 목록](../README.md#academy-발행-목록)의 공개 영상·학습 가이드, 공유 이미지·현재 Academy 사진, 없는 경로의 404다. 검색 노출은 원본 10경로의 6개 언어 대응 URL만 허용하므로 `/sitemap.xml`의 60개 URL을 확인한다. Academy 허브 `/academy`와 공개 프로젝트 소개 `/academy/01`은 선별 공개하며, 나머지 Academy 수업·금융 조건·DEMO의 noindex/nofollow와 헤더 제외 정책은 유지한다. 전체 noindex 모드에서는 Academy를 포함한 모든 경로가 제외된다. 관련 자동 HTTP 검사는 다음과 같다.
 
 ```sh
 TEST_BASE_URL=https://osey.app TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=public-guides npm run test:deployment

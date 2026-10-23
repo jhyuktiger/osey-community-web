@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const env = { ...process.env, SITE_URL: 'https://osey.app', SITE_INDEXING: 'public-guides' };
-for (const script of ['test', 'typecheck', 'build:static']) {
+for (const script of ['test:content', 'test', 'typecheck', 'build:static']) {
   console.log(`Release check: npm run ${script}`);
   await new Promise((resolve, reject) => {
     const child = spawn('npm', ['run', script], { cwd: root, env, stdio: 'inherit' });

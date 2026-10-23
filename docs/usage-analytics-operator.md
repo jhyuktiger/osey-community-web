@@ -45,7 +45,7 @@ GROUP BY day, event ORDER BY day DESC, event;
 | `page_view` | `/nodes` 등 고정 경로 | 보이는 문서에서 해당 경로에 처음 진입. 같은 문서 안의 같은 경로 재진입은 중복 제외 |
 | `learning_topic` | `overview`, `nodes`, `ods`, `staking`, `rewards`, `oneai` | 사용자가 다른 학습 주제를 직접 선택. 기본 표시 상태는 제외 |
 | `learning_link` | `ods:lesson:03` 등 고정 조합 | 추천 학습 링크 클릭 |
-| `youtube_open` | 공개된 여섯 영상 ID | YouTube에서 열기 링크 클릭. 실제 iframe 재생 이벤트와 구분 |
+| `youtube_open` | [현재 발행 목록](../README.md#academy-발행-목록)의 공개 영상 ID | YouTube에서 열기 링크 클릭. 실제 iframe 재생 이벤트와 구분 |
 | `video_start` | 같은 공개 영상 ID | 공식 YouTube IFrame API가 실제 PLAYING 상태를 처음 알림. iframe 로드·재개·단순 링크 클릭은 제외 |
 | `video_complete` | 같은 공개 영상 ID | 같은 player에서 PLAYING 이후 첫 ENDED 상태. 전체 구간을 시청했다는 증명이나 시청 시간은 아님 |
 | `next_lesson` | `01`–`08` | 가이드 순서 또는 공개 영상 순서에서 다음 항목 링크 클릭 |

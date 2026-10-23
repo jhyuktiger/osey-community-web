@@ -1,15 +1,17 @@
 # ODYSSEY × OSEY 교육·안내 플랫폼
 
-2026-10-22 소스 기준. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. [홈](https://osey.app), [OSEY Academy](https://osey.app/academy), [공유 진입](https://osey.app/share/osey)을 Cloudflare에서 제공합니다. 페이지·검색·학습 자료는 정적 자산이며 익명 활동 표시와 이용 행동 집계만 별도 Worker·SQLite-backed Durable Object를 사용합니다.
+2026-10-24 소스 기준. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. [홈](https://osey.app), [OSEY Academy](https://osey.app/academy), [공유 진입](https://osey.app/share/osey)을 Cloudflare에서 제공합니다. 페이지·검색·학습 자료는 정적 자산이며 익명 활동 표시와 이용 행동 집계만 별도 Worker·SQLite-backed Durable Object를 사용합니다.
 
 서비스·배포·도메인·복구·토큰 관리는 [현재 운영 가이드](docs/current-operations.md), 익명 집계 조회와 수치의 의미는 [이용 집계 운영 문서](docs/usage-analytics-operator.md)를 참조하세요. 이전 Mac 서버·터널 문서는 도입 당시의 역사 기록입니다.
+
+권한자가 내보낸 집계를 로컬에서 검토하는 [비공개 이용 현황 보고서](docs/private-usage-report.md)도 제공합니다. 실제 집계 파일과 생성 보고서는 Git·공개 사이트·배포 자산에 포함하지 않습니다.
 
 ## 현재 제공 범위
 
 | 영역 | 제공 기능 | 경계 |
 | --- | --- | --- |
 | 홈·소개·시작 | 프로젝트 관계·로드맵 설명, 최근 학습, 6개 관심 주제별 학습 요약·가이드와 순서별 이동 | 공개 자료 기반 안내 |
-| OSEY Academy | 공개 영상 6개(EP.01–05·EP.05-1), 학습 가이드 8개, 영상/요약 바로가기, 공개 회차 이동, 검색·주제·목록 복귀 | 영상 6개와 읽음 기록 8개는 별도 구성 |
+| OSEY Academy | 아래 자동 생성 발행 목록의 공개 영상·학습 가이드, 영상/요약 바로가기, 공개 회차 이동, 검색·주제·목록 복귀 | 공개 회차와 읽음 기록은 별도 구성 |
 | 자료실 | 가이드 19개, 본문·표·출처·개정일, 검색·단계·주제·정렬, 북마크·읽던 위치·목록 복귀 | 읽기 기록은 이 브라우저에 저장 |
 | 노드·스테이킹 | 노드 4종 비교, 기간·M 배수 안내, 2026-10-16 공고의 2026-11-01 신규 노드 혜택 변경과 원문 비교 | 구매·예치·출금 실행 없음 |
 | 도움말·문의·자료 | FAQ 20개, 관련 가이드, 내용·영상·선택 조건을 담은 문의 문구, 복사·이메일 앱 연결, PDF 첫 페이지 확대·원문 | 사이트가 문의를 접수하거나 이메일을 전송하지 않음 |
@@ -18,7 +20,25 @@
 | 익명 집계 | 최근 5분 활동 브라우저 표시, 날짜·행동·고정 콘텐츠 ID·언어별 이용 횟수 | 고유 인원·개인 여정·영상 시청 완료·문의 전송 성공을 측정하지 않음 |
 | 대시보드 | 계정·노드·ODS·추천·팀·활동 화면 구조 | DEMO, 실제 계정·자산 미연결 |
 
-읽음 기록의 ID는 `01`–`08`을 유지합니다. EP.02는 학습 가이드 `05`, EP.05와 보충편 EP.05-1은 같은 학습 가이드 `06`에 연결됩니다. 두 영상은 최초 HTML에 iframe으로 제공하며 자동 재생하지 않습니다. 읽음 체크는 수동 표시이며 영상 시청·수료 인증이 아닙니다. 북마크·읽음·테마는 계정과 동기화하지 않으며 저장소가 제한되면 가능한 현재 탭 상태와 안내를 제공합니다.
+<!-- academy-inventory:start -->
+### Academy 발행 목록
+
+학습 가이드 8개 · 공개 영상 7개 · 최근 공개 EP.06
+
+| 회차 | 제목 | 학습 가이드 | 영상 길이 |
+| --- | --- | --- | --- |
+| EP.01 | [오디세이, 어떤 프로젝트인가요?](https://www.youtube.com/shorts/lgdE_U85d4I) | [01](https://osey.app/academy/01#video-01) | 1:41 |
+| EP.02 | [노드, 도대체 뭘 사는 걸까요?](https://www.youtube.com/shorts/ZnJChR1Oc10) | [05](https://osey.app/academy/05#video-02) | 1:02 |
+| EP.03 | [ODS는 어떻게 만들어지고 배분될까?](https://www.youtube.com/shorts/mBJbeowHO_I) | [03](https://osey.app/academy/03#video-03) | 2:58 |
+| EP.04 | [ODS 스테이킹, 어떻게 작동할까요?](https://www.youtube.com/shorts/6fuUSlkWnpc) | [04](https://osey.app/academy/04#video-04) | 2:58 |
+| EP.05 | [추천 보상과 VIP 보상은 어떻게 이루어질까요?](https://www.youtube.com/shorts/lq0XpqfWpg4) | [06](https://osey.app/academy/06#video-05) | 2:37 |
+| EP.05-1 | [VIP 등급은 어떻게 달성할까요?](https://www.youtube.com/shorts/DM4ZV21jXyM) | [06](https://osey.app/academy/06#video-05-1) | 2:50 |
+| EP.06 | [OneAI, 어떤 서비스를 이용할 수 있을까요?](https://www.youtube.com/shorts/W0BkfjaXuj8) | [02](https://osey.app/academy/02#video-06) | 2:21 |
+
+이 목록은 `src/data/academy.ts`에서 생성합니다. 변경 후 `npm run test:content -- --write`로 갱신하고 기본 검사로 재확인하세요.
+<!-- academy-inventory:end -->
+
+읽음 기록의 ID는 `01`–`08`을 유지합니다. EP.02는 학습 가이드 `05`, EP.05와 보충편 EP.05-1은 같은 학습 가이드 `06`에 연결됩니다. 공개 영상은 추가 불러오기 클릭 없이 플레이어를 표시하며 자동 재생하지 않습니다. 읽음 체크는 수동 표시이며 영상 시청·수료 인증이 아닙니다. 북마크·읽음·테마는 계정과 동기화하지 않으며 저장소가 제한되면 가능한 현재 탭 상태와 안내를 제공합니다.
 
 승인된 [OSEY YouTube 채널](https://www.youtube.com/@Osey-j7t), [ODYSSEY 공식 홈페이지](https://www.odyssey.site/), 문의 이메일 `0sey7ya@gmail.com`(맨 앞은 숫자 0)을 연결합니다. 공식 홈페이지를 직접 가입·구매 주소로 표시하지 않습니다. 구매·가입·지갑 연결·결제·서명·예치·출금·회원 인증·관리자 권한은 구현하지 않았습니다. DEMO의 `--`는 미조회 상태입니다.
 
@@ -40,7 +60,15 @@ npm run build:release
 npm run preview:static
 ```
 
-`build:release`는 단위 검사→타입 검사→번역 누락·수치·승인 이미지 검사→격리된 6개 언어 정적 빌드·출력 검증을 수행합니다. 실패하면 중단하고 배포는 실행하지 않습니다. [정적 미리보기](http://127.0.0.1:3001)와 `/en`, `/zh-CN`, `/ja`, `/es`, `/id`에서 결과를 확인합니다. JavaScript가 없을 때도 기본 자료·원문·언어 링크를 제공하고 검색에는 사용 조건을 안내합니다.
+`build:release`는 발행 정합성 검사→단위 검사→타입 검사→번역 누락·수치·승인 이미지 검사→격리된 6개 언어 정적 빌드·출력 검증을 수행합니다. 실패하면 중단하고 배포는 실행하지 않습니다. [정적 미리보기](http://127.0.0.1:3001)와 `/en`, `/zh-CN`, `/ja`, `/es`, `/id`에서 결과를 확인합니다. JavaScript가 없을 때도 기본 자료·원문·언어 링크를 제공하고 검색에는 사용 조건을 안내합니다.
+
+### 새 영상 게시 순서
+
+1. 실제 공개된 YouTube 제목·채널·영상 길이를 확인한 뒤 `src/data/academy.ts`의 기존 학습 ID에 영상 정보를 추가합니다. 보충편은 `supplementaryVideos`를 사용하고 읽음 ID를 새로 만들지 않습니다.
+2. 공식 watch 페이지의 `videoDetails`에서 확인한 원문 제목·초 단위 길이·채널·확인일·원문 해시를 `assets/content/academy-video-duration-sources.json`에 보존합니다. 원문 제목의 단순 공백 차이는 무시하지만 내용·회차·길이 차이는 검사 실패입니다. 이 기록은 확인 당시의 근거이며 오프라인 검사가 현재 YouTube 공개 상태를 보증하지는 않습니다.
+3. 새 콘텐츠 문구의 다섯 언어 사전과 `src/i18n/usage-events.ts`의 영상 ID, `src/i18n/ga4-config.ts`의 고정 영상 메타데이터를 함께 갱신합니다. 계정·태그 ID·동의·수집 권한 설정은 영상 게시 작업에서 바꾸지 않습니다.
+4. `npm run test:content`의 오류를 먼저 해결하고, `npm run test:content -- --write`로 위 README 발행 목록만 갱신합니다. 기본 명령은 읽기 전용이며 네트워크 요청·소스 자동 수정·배포를 실행하지 않습니다.
+5. `npm run build:release`와 로컬 PC·모바일 확인을 마친 뒤 기존 배포 절차를 따릅니다. 실제 영상 재생 확인은 카탈로그 정합성·iframe 주소 검사와 구분합니다.
 
 현재 Git 배포는 비공개 저장소 [jhyuktiger/osey-community-web](https://github.com/jhyuktiger/osey-community-web)의 `feat/odyssey-osey-community-mvp` 브랜치에 연결되어 있습니다. 검토한 변경을 push하면 Cloudflare Builds가 릴리스 검사와 기존 서비스 배포를 실행합니다. 수동 업로드 없는 검사는 다음과 같습니다.
 

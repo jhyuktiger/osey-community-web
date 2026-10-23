@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { lessons } from '../src/data/academy.ts';
+import guides from '../src/data/guides.json' with { type: 'json' };
+import sources from '../assets/content/academy-video-duration-sources.json' with { type: 'json' };
+import { usageVideoIds } from '../src/i18n/usage-events.ts';
+import { ga4VideoCatalog } from '../src/i18n/ga4-config.ts';
+import { resolveInquiryContext } from '../src/lib/inquiry-context.ts';
+import { getPublishedVideos } from '../src/lib/academy-videos.ts';
+import { validateAcademyPublication, renderAcademyInventory, checkAcademyInventory, replaceAcademyInventory, type PublicationInput } from '../scripts/lib/academy-publication.ts';
+
+function fixture(): PublicationInput {
+  return structuredClone({
+    lessons, guideIds: guides.map(guide => guide.id), usageVideoIds: [...usageVideoIds], ga4VideoCatalog,
+    inquiries: Object.fromEntries(getPublishedVideos(lessons).map(video => [video.key, resolveInquiryContext(`video-${video.key}`)])),
+    durationSources: sources,
+    dictionaries: Object.fromEntries(['en','zh-CN','ja','es','id'].map(locale => [locale, JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'))])),
+  });
+}
+
+test('current source metadata, references and all five translation dictionaries agree', () => {
+  assert.deepEqual(validateAcademyPublication(fixture()), []);
+});
+
+test('invalid raw publication URLs fail instead of silently shrinking the public catalog', () => {
+  const data=fixture(); data.lessons[0].youtubeUrl='https://example.com/watch?v=lgdE_U85d4I';
+  assert.ok(validateAcademyPublication(data).some(message => message.includes('source video') && message.includes('01')));
+});
+
+test('stable reading IDs, publication episodes and video identifiers cannot collide', () => {
+  const data=fixture(); data.lessons[1].videoEpisode=1; data.lessons[2].youtubeUrl=data.lessons[0].youtubeUrl;
+  const errors=validateAcademyPublication(data);
+  assert.ok(errors.some(message => message.includes('duplicate episode')));
+  assert.ok(errors.some(message => message.includes('duplicate video ID')));
+  data.lessons.reverse();
+  assert.ok(validateAcademyPublication(data).some(message => message.includes('stable reading IDs')));
+});
+
+test('usage and GA4 references must include every public video and its exact guide and episode', () => {
+  const data=fixture(); data.usageVideoIds.pop(); data.ga4VideoCatalog.W0BkfjaXuj8.lesson_id='05';
+  const errors=validateAcademyPublication(data);
+  assert.ok(errors.some(message => message.includes('usage video IDs')));
+  assert.ok(errors.some(message => message.includes('GA4 metadata') && message.includes('W0BkfjaXuj8')));
+});
+
+test('inquiry references cannot point at another video or reading guide', () => {
+  const data=fixture(); data.inquiries['02']!.videoUrl=lessons[0].youtubeUrl!;
+  assert.ok(validateAcademyPublication(data).some(message => message.includes('inquiry reference') && message.includes('02')));
+});
+
+test('published durations and titles must match retained official channel evidence', () => {
+  const data=fixture(); data.lessons[0].videoDurationSeconds=99; data.lessons[1].videoTitle='Wrong title | EP.06';
+  const errors=validateAcademyPublication(data);
+  assert.ok(errors.some(message => message.includes('duration source') && message.includes('lgdE_U85d4I')));
+  assert.ok(errors.some(message => message.includes('title source') && message.includes('W0BkfjaXuj8')));
+  data.durationSources.items[0].channelId='another-channel';
+  assert.ok(validateAcademyPublication(data).some(message => message.includes('source channel')));
+});
+
+test('retained evidence requires a real calendar date rather than only a date-shaped string', () => {
+  for (const checkedDate of ['', '2026-02-30', '2026-99-01']) {
+    const data = fixture();
+    data.durationSources.checkedDate = checkedDate;
+    assert.ok(validateAcademyPublication(data).some(message => message.includes('source date')), checkedDate);
+  }
+});
+
+test('missing translations, guide references and source-language metadata fail with an actionable location', () => {
+  const data=fixture(); delete data.dictionaries.es[lessons[0].videoTitle!]; data.lessons[0].guides.push('missing-guide'); data.lessons[0].videoOriginalLanguage=undefined;
+  const errors=validateAcademyPublication(data);
+  assert.ok(errors.some(message => message.includes('es translation') && message.includes('EP.01')));
+  assert.ok(errors.some(message => message.includes('guide reference') && message.includes('missing-guide')));
+  assert.ok(errors.some(message => message.includes('source language') && message.includes('01')));
+});
+
+test('README inventory drift is detected without writing and explicit replacement preserves surrounding content', () => {
+  const input=fixture(); const inventory=renderAcademyInventory(input.lessons);
+  assert.match(inventory,/공개 영상 7개/); assert.match(inventory,/EP\.06/); assert.match(inventory,/EP\.05-1/);
+  const original='Before\n<!-- academy-inventory:start -->\nStale count 6\n<!-- academy-inventory:end -->\nAfter\n';
+  assert.match(checkAcademyInventory(original,inventory) || '',/stale/);
+  const next=replaceAcademyInventory(original,inventory);
+  assert.equal(checkAcademyInventory(next,inventory),null);
+  assert.ok(next.startsWith('Before\n')); assert.ok(next.endsWith('\nAfter\n'));
+  assert.equal(checkAcademyInventory(original,inventory)?.includes('stale'),true);
+  assert.throws(()=>replaceAcademyInventory('Missing marker',inventory),/markers/);
+});
+
+test('a newly verified video on an existing guide extends inventory without changing a hardcoded video count', () => {
+  const data=fixture(), lesson=data.lessons.find(item => item.id==='07')!;
+  lesson.youtubeUrl='https://www.youtube.com/shorts/NewVideo007'; lesson.videoEpisode=7; lesson.videoDurationSeconds=120;
+  lesson.videoTitle=`${lesson.title} | EP.07`; lesson.videoOriginalLanguage='ko';
+  data.usageVideoIds.push('NewVideo007');
+  data.ga4VideoCatalog.NewVideo007={lesson_id:'07',video_episode:'07',video_provider:'youtube',video_title:'OSEY Academy EP07'};
+  data.inquiries['07']={id:'video-07',title:lesson.videoTitle,sourceHref:'/academy/07',videoUrl:lesson.youtubeUrl};
+  data.durationSources.items.push({videoId:'NewVideo007',sourceUrl:'https://www.youtube.com/watch?v=NewVideo007',title:lesson.videoTitle,channelId:data.durationSources.expectedChannelId,durationSeconds:120,metadataField:'ytInitialPlayerResponse.videoDetails.lengthSeconds',sourceHtmlSha256:'0'.repeat(64)});
+  for(const dictionary of Object.values(data.dictionaries))dictionary[lesson.videoTitle]='A fixture-only translated video title | EP.07';
+  assert.deepEqual(validateAcademyPublication(data),[]);
+  assert.match(renderAcademyInventory(data.lessons),/학습 가이드 8개 · 공개 영상 8개/);
+});
+
+test('a malformed supplementary entry cannot be silently omitted from publication', () => {
+  const data=fixture(); data.lessons.find(item=>item.id==='06')!.supplementaryVideos![0].episodeLabel='06-1';
+  assert.ok(validateAcademyPublication(data).some(message=>message.includes('silently omitted')));
+});
