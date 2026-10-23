@@ -10,7 +10,13 @@ const output = path.resolve('test-results/academy-content-seo');
 await fs.mkdir(output, { recursive: true });
 const videoSource = JSON.parse(await fs.readFile('assets/content/academy-ep01-search-metadata-source.json', 'utf8'));
 const homeHtml = await fs.readFile(path.join(root, 'index.html'), 'utf8');
-assert.match(homeHtml.match(/<head>([\s\S]*?)<\/head>/)?.[1] || '', /<meta name="google-site-verification" content="dc2unfQmvC8g11ahq6BH_K2CTcsBuqRFNSHVm5tfUUc"\s*\/>/, 'The exported homepage head contains the owner-provided Search Console verification token');
+const homeHead = homeHtml.match(/<head>([\s\S]*?)<\/head>/)?.[1] || '';
+assert.match(homeHead, /<meta name="google-site-verification" content="dc2unfQmvC8g11ahq6BH_K2CTcsBuqRFNSHVm5tfUUc"\s*\/>/, 'The exported homepage head contains the owner-provided Search Console verification token');
+assert.match(homeHead, /<meta name="naver-site-verification" content="d867e985c490b1b2f1e5ffb8a98f9cf314436f3d"\s*\/>/, 'The exported homepage head contains the owner-provided Naver verification token');
+if (process.argv.includes('--head-only')) {
+  console.log('PASS exported homepage head: Google and Naver owner verification tags');
+  process.exit(0);
+}
 for (const locale of ['', 'en/', 'zh-CN/', 'ja/', 'es/', 'id/']) {
   const html = await fs.readFile(path.join(root, locale, 'academy/01.html'), 'utf8');
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]));

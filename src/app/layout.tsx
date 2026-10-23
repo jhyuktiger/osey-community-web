@@ -17,7 +17,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || 'http://127.0.0.1:3000'),
   title: { default: 'ODYSSEY × OSEY | 함께 이해하는 커뮤니티', template: '%s | ODYSSEY × OSEY' },
   description: 'ODYSSEY 발표자료와 공개 문서를 정리해 프로젝트 이해를 돕습니다. OSEY 학습 시리즈와 노드·스테이킹 안내를 확인하세요.',
-  verification: { google: 'dc2unfQmvC8g11ahq6BH_K2CTcsBuqRFNSHVm5tfUUc' },
+  verification: {
+    google: 'dc2unfQmvC8g11ahq6BH_K2CTcsBuqRFNSHVm5tfUUc',
+    other: { 'naver-site-verification': 'd867e985c490b1b2f1e5ffb8a98f9cf314436f3d' },
+  },
   openGraph: { ...sharedOpenGraph, description: 'ODYSSEY 관련 자료를 정리해 프로젝트 이해를 돕습니다. 프로젝트 운영사나 관련 회사를 대변하지 않습니다.' },
   twitter: { card: 'summary', images: [brandShareImage] },
   icons: {

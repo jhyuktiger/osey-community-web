@@ -87,3 +87,9 @@ YouTube 설명란용 한국어 링크 초안:
 - WebKit 검사는 로컬 실행 파일 `webkit-2370/pw_run.sh`가 없어 시작하지 못했습니다. Chrome 결과를 WebKit 통과로 대신 표기하지 않습니다.
 
 이 기록은 코드·출력·동선 검증이며 검색 순위, 실제 시청 증가, Search Console 소유권 확인 완료의 증거는 아닙니다.
+
+## 네이버 소유권 확인 태그 추가
+
+2026-10-24, 사용자의 네이버 약관 승인 후 제공된 공개 확인 토큰을 루트 `metadata.verification.other`에 추가했습니다. 기존 Google 확인 토큰을 보존하며 색인 허용 목록·영상·화면·통계 수집은 바꾸지 않습니다.
+
+`npm run typecheck`, 운영 색인 설정의 `npm run build:static`, `node scripts/verify-academy-content-seo.mjs --head-only`가 통과했습니다. 정적 출력 1,620개 파일과 기존 색인 정책을 검증하고, 6개 언어 홈페이지의 서버 출력 `head`에서 Google·네이버 확인 태그가 각각 한 번씩 존재함을 확인했습니다. 이번 태그 추가에는 전체 브라우저 검사를 반복하지 않았습니다. 실제 네이버 소유권 확인과 사이트맵 제출은 운영 배포 후 별도로 확인해야 합니다.
