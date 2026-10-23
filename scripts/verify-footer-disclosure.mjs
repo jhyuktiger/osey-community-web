@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey } from './browser-engine.mjs';
+import { analyticsCopy } from '../src/i18n/analytics-copy.ts';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
 const output = process.env.TEST_REPORT_DIR || 'test-results/footer-disclosure/local-chrome';
@@ -10,6 +11,7 @@ const paragraphs = [
   '소개된 사업 계획·수치·혜택은 제공 자료에 따른 참고 정보입니다. 실제 이행·지급·수익을 보장하지 않습니다.',
   '최신 이용 조건과 권리·의무는 해당 서비스의 공식 안내 및 계약을 확인하세요.',
   '프로젝트명·로고·원자료의 권리는 각 권리자에게 있습니다.',
+  analyticsCopy.ko.footerNote,
 ];
 const browser = await launchBrowser(), results = [], errors = [];
 await fs.mkdir(output, { recursive: true });
@@ -28,6 +30,7 @@ try {
       assert.equal(await details.evaluate(el => el.open), false);
       assert.equal(await brief.count(), 0, 'all guidance belongs inside the disclosure');
       assert.equal(await footer.locator('.footer-bottom p:visible').count(), 0);
+      assert.equal(await footer.locator('[data-usage-privacy="summary"]').innerText(), analyticsCopy.ko.footerSummary);
       assert.equal(await summary.evaluate(el => getComputedStyle(el).fontSize), '12px');
       assert.deepEqual(await details.locator('p').allTextContents(), paragraphs);
       for (const text of await details.locator('p').all()) assert.equal(await text.isVisible(), false);

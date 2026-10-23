@@ -15,7 +15,6 @@
 .bottom .detailsContent p { margin: 0 0 8px; font-size: .8125rem; line-height: 1.75; text-align: left; }
 .bottom .detailsContent p:last-child { margin-bottom: 0; }
 @media (max-width: 760px) {
-  .analyticsNote[data-usage-privacy] { font-size: .875rem; }
   .copyright { float: none; display: block; min-height: 0; }
   .disclosure { margin-top: 6px; }
   .disclosure > summary { margin-left: 0; }

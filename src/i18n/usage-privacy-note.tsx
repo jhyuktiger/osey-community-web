@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { analyticsCopy } from './analytics-copy';
 import { localePath, type SiteLocale } from './locales';
 
-export function UsagePrivacyNote({ locale, className }: { locale: SiteLocale; className?: string }) {
-  return <p className={className} lang={locale} data-usage-privacy>{analyticsCopy[locale].footerNote}</p>;
+export function UsagePrivacyNote({ locale, className, compact = false }: { locale: SiteLocale; className?: string; compact?: boolean }) {
+  return <p className={className} lang={locale} data-usage-privacy={compact ? 'summary' : 'full'}>{compact ? analyticsCopy[locale].footerSummary : analyticsCopy[locale].footerNote}</p>;
 }
 
 export function AnalyticsSettingsLink({ locale }: { locale: SiteLocale }) {

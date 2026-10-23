@@ -18,6 +18,10 @@ Git 연결과 토큰의 기존 설정 근거는 [최초 공개 배포 기록](30
 
 영상 게시 전에는 `npm run test:content`로 카탈로그·번역·문의·집계 참조·원문 근거와 README 발행 목록의 일치를 확인한다. 이 명령은 기본 읽기 전용이며, 검증을 통과한 목록 갱신만 명시적인 `npm run test:content -- --write`로 수행한다.
 
+가이드의 원문 쪽수는 [명시적 출처 메타데이터](../src/data/guide-source-pages.ts)와 [PDF 대조 근거](../assets/content/guide-source-page-provenance.json)를 함께 관리한다. V5 자료는 별도 인쇄 쪽번호가 없는55페이지 PDF이며, 인용 쪽수는1부터 시작하는 PDF 위치다. 여러 범위는 첫 위치로 열고 전체 인용 범위를 링크 문구에 남긴다. 뷰어가 페이지 fragment를 무시해도 표시된 쪽수로 찾을 수 있다. 문서 전체를 인용한 두 안내에는 임의의 쪽수를 붙이지 않는다.
+
+관련 글의 복귀는 원래 검색·필터·보기와 행 위치를 같은 탭에서 이어간다. 새 목록 선택은 이전 연속 이동 상태를 초기화한다. 새 탭·재로드는 필터 URL을 유지하지만 같은 탭의 추가 행 복귀 권한을 새로 만들지 않는다. 로컬 미리보기를7575포트에서 실행한 뒤 `npm run test:guide-source-footer`로 관련 글·PDF·하단 안내의 회귀를 확인한다. 운영 URL은 `TEST_PASSIVE=1` 읽기 전용 모드만 허용한다.
+
 기존 익명 집계는 [비공개 이용 보고서 절차](private-usage-report.md)에 따라 SELECT로 내보내고 `npm run report:usage`로 로컬 HTML을 만든다. 실제 내보내기·보고서는 `private-reports/`에만 보관하며 Git과 배포에 포함하지 않는다. 자동 예약·공개 조회 API·GA4/YouTube 지표 합산은 추가하지 않는다.
 
 로컬에서 `npm run build:release`로 검증된 정적 결과를 만들고 `npm run preview:static`으로 확인한다. `npm run deploy:static -- --dry-run`은 업로드하지 않는다. 실제 배포는 검토한 변경을 연결 브랜치에 push하거나, 기존 인증 환경에서 `npm run deploy:static`을 실행한다. 자동 배포의 성공 상태와 적용된 버전은 Cloudflare **Workers & Pages → osey-community-web → Deployments**에서 확인한다. 빌드 성공과 실제 운영 배포 성공을 따로 기록한다.

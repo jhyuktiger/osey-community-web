@@ -6,7 +6,7 @@ type AnalyticsCopy = {
   signal: string; unavailable: string; saveFailed: string; noScript: string;
   measurementTitle: string; measurement: string; google: string; completion: string;
   exclusionsTitle: string; exclusions: string; anonymousTitle: string; anonymous: string;
-  privacyLink: string; footerLink: string; footerNote: string;
+  privacyLink: string; footerLink: string; footerSummary: string; footerNote: string;
 };
 
 // Shared, complete copy is also used by server-rendered pages and footer links.
@@ -22,6 +22,7 @@ export const analyticsCopy: Record<SiteLocale, AnalyticsCopy> = {
     completion: '영상 종료는 플레이어가 끝에 도달했다는 뜻입니다. 건너뛰기 후에도 발생할 수 있으므로 전체 영상을 시청했다는 의미는 아닙니다.',
     exclusionsTitle: '분석에 보내지 않는 정보', exclusions: '이름·이메일·문의 내용·금융 입력값·검색어는 보내지 않습니다. 페이지 주소의 쿼리와 해시를 제외하고 검증된 캠페인 값만 사용합니다. 노드·스테이킹·지원·대시보드·검색·분석 설정 페이지에서는 GA4를 수집하지 않습니다.',
     anonymousTitle: '사이트 자체의 익명 집계', anonymous: '사이트는 별도로 방문·학습 및 영상 링크 이용·재생 시작/종료·읽음 표시·문의와 원문 링크 클릭의 익명 일별 횟수를 최대 90일 집계합니다. 이 집계에는 문의 내용과 개인 식별자가 없습니다. 위 선택은 GA4에만 적용되며, 브라우저의 DNT·GPC는 두 집계를 모두 중지합니다.',
+    footerSummary: '익명 집계와 Google Analytics 4를 이용합니다.',
     privacyLink: 'Google 개인정보처리방침', footerLink: '분석 안내·설정', footerNote: '사이트 자체 익명 일별 집계(최대 90일)와 Google Analytics 4를 이용합니다. GA4는 쿠키·기기 식별자로 공개 학습 페이지 유입과 영상 재생을 측정하며 설정에서 끌 수 있습니다. 브라우저의 추적 거부(DNT·GPC)를 존중합니다.',
   },
   en: {
@@ -35,6 +36,7 @@ export const analyticsCopy: Record<SiteLocale, AnalyticsCopy> = {
     completion: 'A video end means the player reached its end. Seeking can trigger this too, so it does not prove the entire video was watched.',
     exclusionsTitle: 'Information excluded from analytics', exclusions: 'We do not send names, emails, inquiry text, financial inputs, or search terms. Page URLs exclude queries and fragments; only validated campaign values are used. GA4 is not collected on nodes, staking, support, dashboard, search, or analytics settings pages.',
     anonymousTitle: 'The site’s own anonymous counts', anonymous: 'Separately, the site retains anonymous daily counts of visits, learning and video-link choices, playback starts/ends, read marks, and inquiry/source-link clicks for up to 90 days. These counts contain no inquiry text or personal identifiers. The choice above applies only to GA4; browser DNT and GPC stop both types of measurement.',
+    footerSummary: 'We use anonymous site counts and Google Analytics 4.',
     privacyLink: 'Google Privacy Policy', footerLink: 'Analytics notice and settings', footerNote: 'We use anonymous daily site counts (up to 90 days) and Google Analytics 4. GA4 uses cookies and device identifiers to measure public learning-page traffic and video playback; you can turn it off in settings. Browser DNT and GPC are respected.',
   },
   'zh-CN': {
@@ -48,6 +50,7 @@ export const analyticsCopy: Record<SiteLocale, AnalyticsCopy> = {
     completion: '视频结束仅表示播放器到达结尾。跳转进度也可能触发，因此不代表完整观看了视频。',
     exclusionsTitle: '不发送到分析的信息', exclusions: '我们不发送姓名、电子邮件、咨询内容、财务输入或搜索词。页面地址不含查询参数和片段，仅使用经过验证的广告活动值。节点、质押、支持、仪表板、搜索和分析设置页面不收集 GA4 数据。',
     anonymousTitle: '网站自身的匿名统计', anonymous: '网站还单独保留访问、学习和视频链接选择、播放开始/结束、已读标记以及咨询和原文链接点击的匿名每日次数，最长90天。不包含咨询内容或个人标识符。上方选择仅适用于 GA4；浏览器 DNT 和 GPC 会停止这两类统计。',
+    footerSummary: '我们使用网站匿名统计和 Google Analytics 4。',
     privacyLink: 'Google 隐私权政策', footerLink: '分析说明与设置', footerNote: '我们使用网站自身的匿名每日统计（最长90天）和 Google Analytics 4。GA4 使用 Cookie 和设备标识符统计公开学习页面的访问与视频播放，可在设置中关闭。我们尊重浏览器的 DNT 和 GPC。',
   },
   ja: {
@@ -61,6 +64,7 @@ export const analyticsCopy: Record<SiteLocale, AnalyticsCopy> = {
     completion: '動画終了はプレーヤーが末尾に達したことを示します。早送りでも発生するため、全編を視聴した証明ではありません。',
     exclusionsTitle: '解析に送信しない情報', exclusions: '氏名、メール、問い合わせ内容、金融情報の入力値、検索語は送信しません。ページ URL のクエリとフラグメントを除外し、検証済みのキャンペーン値のみを使用します。ノード、ステーキング、サポート、ダッシュボード、検索、解析設定ページでは GA4 を収集しません。',
     anonymousTitle: 'サイト独自の匿名集計', anonymous: '別途、訪問、学習と動画リンクの利用、再生開始/終了、既読マーク、問い合わせと原文リンクのクリックを匿名の日別回数として最大90日間集計します。問い合わせ内容や個人識別子は含みません。上の選択は GA4 のみに適用され、ブラウザーの DNT と GPC は両方の集計を停止します。',
+    footerSummary: 'サイトの匿名集計と Google Analytics 4 を使用します。',
     privacyLink: 'Google プライバシーポリシー', footerLink: '解析の案内・設定', footerNote: 'サイト独自の匿名日別集計（最大90日）と Google Analytics 4 を使用します。GA4 は Cookie とデバイス識別子で公開学習ページの流入と動画再生を測定し、設定でオフにできます。ブラウザーの DNT と GPC を尊重します。',
   },
   es: {
@@ -74,6 +78,7 @@ export const analyticsCopy: Record<SiteLocale, AnalyticsCopy> = {
     completion: 'El final de un vídeo significa que el reproductor llegó al final. Adelantar el vídeo también puede activarlo, por lo que no demuestra que se haya visto completo.',
     exclusionsTitle: 'Información excluida de la analítica', exclusions: 'No enviamos nombres, correos, texto de consultas, datos financieros introducidos ni términos de búsqueda. Las URL de las páginas excluyen consultas y fragmentos; solo se usan valores de campaña validados. No se recopila GA4 en las páginas de nodos, staking, soporte, panel, búsqueda o configuración de analítica.',
     anonymousTitle: 'Recuentos anónimos propios del sitio', anonymous: 'Por separado, el sitio conserva durante un máximo de 90 días recuentos diarios anónimos de visitas, opciones de aprendizaje y enlaces de vídeo, inicios/finales de reproducción, marcas de lectura y clics en enlaces de consulta y fuentes. No contienen texto de consultas ni identificadores personales. La elección anterior solo afecta a GA4; DNT y GPC del navegador detienen ambas mediciones.',
+    footerSummary: 'Usamos recuentos anónimos del sitio y Google Analytics 4.',
     privacyLink: 'Política de privacidad de Google', footerLink: 'Aviso y ajustes de analítica', footerNote: 'Usamos recuentos diarios anónimos del sitio (hasta 90 días) y Google Analytics 4. GA4 usa cookies e identificadores de dispositivo para medir el tráfico de páginas públicas de aprendizaje y la reproducción de vídeos; puede desactivarse en los ajustes. Respetamos DNT y GPC del navegador.',
   },
   id: {
@@ -87,6 +92,7 @@ export const analyticsCopy: Record<SiteLocale, AnalyticsCopy> = {
     completion: 'Video berakhir berarti pemutar mencapai bagian akhir. Melompat ke bagian akhir juga dapat memicunya, sehingga ini bukan bukti bahwa seluruh video telah ditonton.',
     exclusionsTitle: 'Informasi yang tidak dikirim ke analitik', exclusions: 'Kami tidak mengirim nama, email, isi pertanyaan, masukan keuangan, atau istilah pencarian. URL halaman tidak memuat kueri dan fragmen; hanya nilai kampanye yang tervalidasi yang digunakan. GA4 tidak dikumpulkan di halaman node, staking, dukungan, dasbor, pencarian, atau pengaturan analitik.',
     anonymousTitle: 'Hitungan anonim milik situs', anonymous: 'Secara terpisah, situs menyimpan jumlah harian anonim untuk kunjungan, pilihan belajar dan tautan video, pemutaran dimulai/berakhir, tanda sudah dibaca, serta klik tautan pertanyaan dan sumber hingga 90 hari. Hitungan ini tidak memuat isi pertanyaan atau pengenal pribadi. Pilihan di atas hanya berlaku untuk GA4; DNT dan GPC pada browser menghentikan kedua jenis pengukuran.',
+    footerSummary: 'Kami menggunakan hitungan anonim situs dan Google Analytics 4.',
     privacyLink: 'Kebijakan Privasi Google', footerLink: 'Pemberitahuan dan pengaturan analitik', footerNote: 'Kami menggunakan hitungan harian anonim situs (hingga 90 hari) dan Google Analytics 4. GA4 menggunakan cookie dan pengenal perangkat untuk mengukur kunjungan halaman belajar publik serta pemutaran video; Anda dapat mematikannya di pengaturan. DNT dan GPC pada browser dihormati.',
   },
 };

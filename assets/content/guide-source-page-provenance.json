@@ -1,0 +1,42 @@
+{
+  "resourceId": "odyssey-v5",
+  "publicPath": "/sources/odyssey-v5.pdf",
+  "sha256": "066279b84102c8a54f03a60a18e3de86bd64a2cb8725f65a6a7c205847c9a7a2",
+  "byteLength": 11233667,
+  "pageCount": 55,
+  "checkedAt": "2026-10-24",
+  "pageNumbering": "one-based-pdf-position; no printed folios",
+  "method": "Poppler pdfinfo and pdftotext -layout; all cited positions rendered with pdftoppm at 75 dpi and visually inspected, with separate full-page inspection of positions 37, 38 and 39. No PDF bytes changed.",
+  "evidenceDirectory": "test-results/guide-source-footer/pdf/",
+  "rulings": [
+    "The inspected slides have no printed page-number folios. Existing guide citations correspond to one-based physical PDF positions; there is no cover-page offset.",
+    "reading-sources describes a 55-page document, not a citation to position 55. Its link keeps the full document.",
+    "update-check cites the V5 document generally alongside the separate policy notice. Its link keeps the full document.",
+    "Cited ranges remain complete, including chapter dividers such as position 53 within the existing 48-54 range.",
+    "For multiple cited ranges, the link opens the first verified PDF position while its caption retains all cited page numbers. PDF viewers may ignore page fragments; the visible caption remains available."
+  ],
+  "pages": [
+    { "citationPage": 16, "viewerPage": 16, "heading": "우리는 무엇을 구축하고 있는가? / 삼위일체: 하나의 완전한 가치 선순환" },
+    { "citationPage": 17, "viewerPage": 17, "heading": "OneAI / The Gateway to AI" },
+    { "citationPage": 18, "viewerPage": 18, "heading": "1. OneAI 브랜드 포지셔닝" },
+    { "citationPage": 19, "viewerPage": 19, "heading": "2. OneAI 핵심 제품 역량" },
+    { "citationPage": 20, "viewerPage": 20, "heading": "3. OneAI와 OpenRouter의 차이" },
+    { "citationPage": 21, "viewerPage": 21, "heading": "4. 구독 시스템 / Subscription System" },
+    { "citationPage": 23, "viewerPage": 23, "heading": "5. 글로벌 2단계 추천 메커니즘" },
+    { "citationPage": 33, "viewerPage": 33, "heading": "2. ODYSSEY 제품 포지셔닝" },
+    { "citationPage": 34, "viewerPage": 34, "heading": "3. ODYSSEY의 3대 제품 라인" },
+    { "citationPage": 35, "viewerPage": 35, "heading": "4. ODYSSEY의 미션" },
+    { "citationPage": 36, "viewerPage": 36, "heading": "5. ODYSSEY 보상 제도 / ODS 토큰 기본 발행 규칙" },
+    { "citationPage": 37, "viewerPage": 37, "heading": "ODYSSEY 보상 제도 / VIP 등급 기준" },
+    { "citationPage": 38, "viewerPage": 38, "heading": "PoS 스테이킹 시스템" },
+    { "citationPage": 39, "viewerPage": 39, "heading": "6. ODYSSEY 노드 시스템" },
+    { "citationPage": 41, "viewerPage": 41, "heading": "Odyssey 글로벌 시장 발전 계획" },
+    { "citationPage": 48, "viewerPage": 48, "heading": "1. OneAI 상장 경로" },
+    { "citationPage": 49, "viewerPage": 49, "heading": "2. 상장 일정 계획" },
+    { "citationPage": 50, "viewerPage": 50, "heading": "3. OneAI 주주 혜택 / V4-V10 장기 주식 인센티브 계획" },
+    { "citationPage": 51, "viewerPage": 51, "heading": "(2) 주식 보유 가치 상승 계획" },
+    { "citationPage": 52, "viewerPage": 52, "heading": "진정한 가치 선순환이 형성되고 있습니다." },
+    { "citationPage": 53, "viewerPage": 53, "heading": "우리의 별과 바다" },
+    { "citationPage": 54, "viewerPage": 54, "heading": "향후 3년 원정 로드맵" }
+  ]
+}

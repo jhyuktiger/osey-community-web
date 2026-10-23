@@ -36,7 +36,8 @@
     "test:academy-flow": "node scripts/verify-academy-entry.mjs && node scripts/verify-academy-return.mjs && node scripts/verify-home-recent-learning.mjs",
     "test:clarity": "node scripts/verify-navigation-clarity.mjs && node scripts/verify-academy-row-clarity.mjs && node scripts/verify-terms-readability.mjs",
     "test:content": "node --experimental-strip-types scripts/check-academy-content.ts",
-    "report:usage": "node --experimental-strip-types scripts/private-usage-report.ts"
+    "report:usage": "node --experimental-strip-types scripts/private-usage-report.ts",
+    "test:guide-source-footer": "node --experimental-strip-types scripts/verify-guide-source-footer.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

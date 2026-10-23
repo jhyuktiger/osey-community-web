@@ -2,6 +2,7 @@ import guides from '../data/guides.json' with { type: 'json' };
 import type { GuideFilters } from './guide-filters.ts';
 
 const guideIds = new Set(guides.map(guide => guide.id));
+const relatedGuideIds = new Map(guides.map(guide => [guide.id, guide.related]));
 const stages = new Set(guides.map(guide => guide.stage));
 const topics = new Set(guides.map(guide => guide.topic));
 export const GUIDE_LIST_POSITION_KEY = 'odyssey-osey-guide-list-position-v1';
@@ -41,6 +42,14 @@ export function guideResultHref(id: string, returnTo: string): string {
   return `/guides/${id}?${new URLSearchParams({ from: getGuideReturnTarget(returnTo) })}`;
 }
 
+/** Only the published related link carries an existing library origin. */
+export function guideRelatedHref(id: string, currentId: string, from: string | null): string {
+  if (!guideIds.has(id)) return '/guides';
+  return relatedGuideIds.get(currentId) === id && isLibraryRoute(from)
+    ? guideResultHref(id, from)
+    : `/guides/${id}`;
+}
+
 export type GuideListPosition = { id: string; target: string; scrollY: number; offset: number };
 
 export function parseGuideListPosition(raw: string | null): GuideListPosition | null {
@@ -59,9 +68,14 @@ export function parseGuideListPosition(raw: string | null): GuideListPosition | 
 let memoryPosition: GuideListPosition | null = null;
 let memoryOnly = false;
 let requestedPosition: GuideListPosition | null = null;
+// Permission lasts only in this client session and is bounded by published IDs.
+const continuedGuideIds = new Set<string>();
+let continuedPosition: string | null = null;
 
 export function rememberGuideListPosition(value: GuideListPosition) {
   requestedPosition = null;
+  continuedGuideIds.clear();
+  continuedPosition = null;
   const position = parseGuideListPosition(JSON.stringify({
     id: value.id, target: value.target,
     scrollY: Math.max(0, Math.min(100000, value.scrollY)),
@@ -75,16 +89,40 @@ export function rememberGuideListPosition(value: GuideListPosition) {
   } catch { memoryOnly = true; }
 }
 
-/** An explicit detail return is the only action that requests custom scrolling. */
-export function requestGuideListRestore(from: string | null) {
-  requestedPosition = null;
-  if (!isLibraryRoute(from)) return;
+function savedGuideListPosition() {
   let position = memoryPosition;
   if (!memoryOnly) {
     try { position = parseGuideListPosition(window.sessionStorage.getItem(GUIDE_LIST_POSITION_KEY)); }
     catch { /* The in-memory position remains useful when storage is blocked. */ }
   }
-  if (position?.target === getGuideReturnTarget(from) && window.location.pathname === `/guides/${position.id}`) {
+  return position;
+}
+
+function isOriginOrContinuation(position: GuideListPosition) {
+  if (window.location.pathname === `/guides/${position.id}`) return true;
+  const currentId = window.location.pathname.match(/^\/guides\/([^/]+)$/)?.[1];
+  return currentId !== undefined && continuedPosition === JSON.stringify(position) && continuedGuideIds.has(currentId);
+}
+
+/** Grant continuation only when a published related link navigates in this tab. */
+export function continueGuideListRestore(id: string, currentId: string, from: string | null) {
+  requestedPosition = null;
+  if (!guideIds.has(id) || relatedGuideIds.get(currentId) !== id || !isLibraryRoute(from) ||
+    window.location.pathname !== `/guides/${currentId}`) return;
+  const position = savedGuideListPosition();
+  if (position?.target !== getGuideReturnTarget(from) || !isOriginOrContinuation(position)) return;
+  const source = JSON.stringify(position);
+  if (continuedPosition !== source) continuedGuideIds.clear();
+  continuedPosition = source;
+  continuedGuideIds.add(id);
+}
+
+/** An explicit detail return is the only action that requests custom scrolling. */
+export function requestGuideListRestore(from: string | null) {
+  requestedPosition = null;
+  if (!isLibraryRoute(from)) return;
+  const position = savedGuideListPosition();
+  if (position?.target === getGuideReturnTarget(from) && isOriginOrContinuation(position)) {
     requestedPosition = position;
   }
 }
