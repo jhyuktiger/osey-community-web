@@ -186,7 +186,7 @@ async function playbackFixture(options: Parameters<typeof fixture>[0] = {}) {
   await f.page.addScriptTag({ content: helper + '\nwindow.connectPlayback = connectYouTubePlayback;' });
   await f.page.evaluate(() => {
     window.usageTest.route(location.pathname);
-    document.body.innerHTML = '<div id="host"><iframe title="Public video" src="https://www.youtube-nocookie.com/embed/lgdE_U85d4I?enablejsapi=1"></iframe></div><a href="https://www.youtube.com/watch?v=lgdE_U85d4I">YouTube</a>';
+    document.body.innerHTML = '<div id="host"><iframe title="Public video" src="https://www.youtube-nocookie.com/embed/lgdE_U85d4I?enablejsapi=1&origin=http%3A%2F%2F127.0.0.1%3A43129"></iframe></div><a href="https://www.youtube.com/watch?v=lgdE_U85d4I">YouTube</a>';
     window.videoCallbacks = [];
     window.destroyedPlayers = 0;
     window.YT = { Player: class {
@@ -311,7 +311,7 @@ test('one shared SDK load connects simultaneous videos after readiness without r
       const host = document.querySelector('#host')!;
       const primary = document.querySelector('iframe')!;
       const second = primary.cloneNode(true) as HTMLIFrameElement;
-      second.src = 'https://www.youtube-nocookie.com/embed/mBJbeowHO_I?enablejsapi=1';
+      second.src = 'https://www.youtube-nocookie.com/embed/mBJbeowHO_I?enablejsapi=1&origin=http%3A%2F%2F127.0.0.1%3A43129';
       host.append(second);
       window.delayedApi = window.YT;
       delete window.YT;
@@ -336,3 +336,24 @@ test('one shared SDK load connects simultaneous videos after readiness without r
 });
 
 declare global { interface Window { delayedApi?: Window['YT'] } }
+
+test('unconfigured or wrong-origin players remain untouched rather than weakening origin checks', async () => {
+  const f = await playbackFixture();
+  try {
+    const sources = [
+      'https://www.youtube-nocookie.com/embed/lgdE_U85d4I',
+      'https://www.youtube-nocookie.com/embed/lgdE_U85d4I?enablejsapi=1&origin=https%3A%2F%2Felsewhere.test',
+    ];
+    for (const src of sources) {
+      await f.page.evaluate(src => {
+        const iframe = document.querySelector('iframe')!;
+        iframe.src = src;
+        window.stopPlayback = window.connectPlayback(iframe, 'lgdE_U85d4I');
+      }, src);
+      await settle(f.page);
+      assert.equal(await f.page.locator('iframe').getAttribute('src'), src);
+      assert.equal(await f.page.evaluate(() => window.videoCallbacks.length), 0);
+    }
+    assert.deepEqual(f.events().filter(item => item.event.startsWith('video_')), []);
+  } finally { await f.context.close(); }
+});

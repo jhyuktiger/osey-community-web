@@ -39,11 +39,31 @@ function loadYouTubeApi(): Promise<YouTubeApi | null> {
   return apiPromise;
 }
 
-/** Observe actual PLAYING/ENDED states; loading, pauses and links never count. */
-export function connectYouTubePlayback(iframe: HTMLIFrameElement, videoId: string): () => void {
-  if (!(usageVideoIds as readonly string[]).includes(videoId) || navigator.doNotTrack === '1'
+function playbackTrackingAllowed(): boolean {
+  return !(navigator.doNotTrack === '1'
     || (window as Window & { doNotTrack?: string }).doNotTrack === '1'
-    || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return () => {};
+    || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl);
+}
+
+/** Build the initial iframe URL before mounting any interactive player. */
+export function youtubeEmbedSource(videoId: string): string {
+  const src = new URL(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`);
+  if (playbackTrackingAllowed()) {
+    src.searchParams.set('enablejsapi', '1');
+    src.searchParams.set('origin', window.location.origin);
+  }
+  return src.href;
+}
+
+/** Attach without navigating an iframe that may already be playing. */
+export function connectYouTubePlayback(iframe: HTMLIFrameElement, videoId: string): () => void {
+  if (!(usageVideoIds as readonly string[]).includes(videoId) || !playbackTrackingAllowed()) return () => {};
+  try {
+    const src = new URL(iframe.src);
+    // Never retrofit API parameters into an active frame or omit origin safety.
+    if (src.origin !== 'https://www.youtube-nocookie.com' || src.pathname !== `/embed/${videoId}`
+      || src.searchParams.get('enablejsapi') !== '1' || src.searchParams.get('origin') !== window.location.origin) return () => {};
+  } catch { return () => {}; }
   let stopped = false;
   let player: YouTubePlayer | undefined;
   let started = false;
@@ -58,10 +78,6 @@ export function connectYouTubePlayback(iframe: HTMLIFrameElement, videoId: strin
     const parent = iframe.parentNode;
     const next = iframe.nextSibling;
     try {
-      const src = new URL(iframe.src);
-      src.searchParams.set('enablejsapi', '1');
-      src.searchParams.set('origin', window.location.origin);
-      if (iframe.src !== src.href) iframe.src = src.href;
       player = new api.Player(iframe, { events: { onStateChange({ data }) {
         if (stopped) return;
         if (data === 1 && !started) {

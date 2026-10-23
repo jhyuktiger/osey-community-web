@@ -53,7 +53,7 @@ GROUP BY day, event ORDER BY day DESC, event;
 | `inquiry_open` | `form`, `email` | 문의 안내 또는 이메일 앱 열기 링크 클릭. 문의 전송·수신 성공은 측정하지 않음 |
 | `source_compare_open` | `node-benefits-2026-11` | 정책 비교에 표시된 원문 자료 열기 링크 클릭 |
 
-동영상 상태는 [공식 YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference)의 `onStateChange`로 관측한다. 시작·완료는 player별 한 번만 알리고 같은 문서·경로·영상은 기존 메모리 중복 방지를 추가로 적용한다. 영상 재생은 자동 실행하지 않는다. DNT/GPC에서는 선택적 API 관측을 연결하지 않고 기본 iframe과 YouTube 링크를 유지한다. API가 차단·실패하거나 10초 안에 준비되지 않으면 실제 재생 집계가 누락될 수 있으며, 링크 클릭을 재생으로 대체하지 않는다. 숨긴 문서·오프라인·전송 실패에서도 기존 수집 제외가 적용된다. 시작과 완료는 서로 다른 시점의 집계이므로 두 신호의 수집 상태가 다를 수 있다.
+동영상 상태는 [공식 YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference)의 `onStateChange`로 관측한다. 시작·완료는 player별 한 번만 알리고 같은 문서·경로·영상은 기존 메모리 중복 방지를 추가로 적용한다. 실제 origin과 API 설정은 iframe을 처음 생성하기 전에 정하고, SDK가 늦게 준비되어도 재생 중인 iframe 주소를 바꾸거나 다시 로드하지 않는다. JavaScript가 꺼져 있으면 기본 iframe을 표시한다. 영상 재생은 자동 실행하지 않는다. DNT/GPC에서는 선택적 API 관측을 연결하지 않고 기본 iframe과 YouTube 링크를 유지한다. API가 차단·실패하거나 10초 안에 준비되지 않으면 실제 재생 집계가 누락될 수 있으며, 링크 클릭을 재생으로 대체하지 않는다. 숨긴 문서·오프라인·전송 실패에서도 기존 수집 제외가 적용된다. 시작과 완료는 서로 다른 시점의 집계이므로 두 신호의 수집 상태가 다를 수 있다.
 
 방문자 ID나 연결 가능한 개별 이벤트 로그가 없으므로 고유 인원, 개인별 학습 여정, 전환율, 실제 시청 시간은 계산할 수 없다. 클릭은 목적지의 정상 열림이나 결과 달성을 증명하지 않는다. 같은 문서·경로·행동·대상은 한 번만 전송하며, 문서를 새로 열면 다시 집계될 수 있다. 자동화나 위조 요청을 완전히 구별하지 않으므로 인증된 사람의 행동 수로 표현하지 않는다.
 
