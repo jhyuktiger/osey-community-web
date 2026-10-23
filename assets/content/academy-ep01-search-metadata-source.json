@@ -1,0 +1,46 @@
+{
+  "checked_date": "2026-10-24",
+  "source_url": "https://www.youtube.com/watch?v=lgdE_U85d4I",
+  "html_sha256": "3b8a2619746ebe345d254e8ab7f0b4a94b4dccd2e0bfe1929bcec13bc24df2d7",
+  "video_id": "lgdE_U85d4I",
+  "channel_id": "UCJJLwe0HspZLyAvL_Dnmyjg",
+  "title": "오디세이, 어떤 프로젝트인가요? | EP.01",
+  "length_seconds": "101",
+  "publish_date": "2026-10-18T16:00:13-07:00",
+  "upload_date": "2026-10-18T16:00:13-07:00",
+  "is_family_safe": true,
+  "thumbnails": [
+    {
+      "url": "https://i.ytimg.com/vi/lgdE_U85d4I/hqdefault.jpg?sqp=-oaymwEiCKgBEF5IWvKriqkDFQgBFQAAAAAYASUAAMhCPQCAokN4AQ==&rs=AOn4CLBb6N20uiQZUv7KK7LoZNxI95Ob1w",
+      "width": 168,
+      "height": 94
+    },
+    {
+      "url": "https://i.ytimg.com/vi/lgdE_U85d4I/hqdefault.jpg?sqp=-oaymwEiCMQBEG5IWvKriqkDFQgBFQAAAAAYASUAAMhCPQCAokN4AQ==&rs=AOn4CLA8vWgcBQwt-g8MZ3m31ClcE2Ut-A",
+      "width": 196,
+      "height": 110
+    },
+    {
+      "url": "https://i.ytimg.com/vi/lgdE_U85d4I/hqdefault.jpg?sqp=-oaymwEjCPYBEIoBSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLD6f8h7_k8Cdt6v2UZkMlMttIEDDw",
+      "width": 246,
+      "height": 138
+    },
+    {
+      "url": "https://i.ytimg.com/vi/lgdE_U85d4I/hqdefault.jpg?sqp=-oaymwEjCNACELwBSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLAa_7icNDWJGVJYIOg0PnVU_mb1SA",
+      "width": 336,
+      "height": 188
+    },
+    {
+      "url": "https://i.ytimg.com/vi/lgdE_U85d4I/maxresdefault.jpg",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "thumbnail_http_check": {
+    "checked_date": "2026-10-24",
+    "url": "https://i.ytimg.com/vi/lgdE_U85d4I/maxresdefault.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "content_length": 51961
+  }
+}

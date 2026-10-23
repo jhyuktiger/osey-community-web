@@ -1,0 +1,19 @@
+.questions {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.questions h2 {
+  font-size: clamp(23px, 2.4vw, 29px);
+}
+
+.questions h3 {
+  margin-top: 28px;
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+
+.questions p:last-child {
+  margin-bottom: 0;
+}

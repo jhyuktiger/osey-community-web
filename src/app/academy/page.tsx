@@ -2,6 +2,7 @@ import { LatestAcademyVideoLink } from '@/components/latest-academy-video-link';
 import { AcademyCountSummary } from '@/i18n/learning-count-labels';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
+import { sharedOpenGraph } from '@/lib/site-metadata';
 import { OseyPortraitImage } from '@/components/osey-feature-image';
 import { AcademyLibrary } from '@/components/academy-library';
 import { AcademyResume } from '@/components/academy-resume';
@@ -11,7 +12,9 @@ import { lessons } from '@/data/academy';
 import { getPublishedVideos } from '@/lib/academy-videos';
 import { participation } from '@/data/content';
 import styles from './page.module.css';
-export const metadata: Metadata = { ...indexingMetadata('/academy'), title: 'OSEY Academy', description: '오세이의 8편 학습 여정으로 ODYSSEY, OneAI, 노드와 스테이킹의 핵심 내용을 이해하세요.' };
+const title = '오디세이 프로젝트 영상·학습 가이드 | OSEY Academy';
+const description = 'ODYSSEY·BOT Chain·CaryPact·OneAI를 알아보는 공개 영상 7편과 학습 가이드 8편. 한국어 영상과 6개 언어의 학습 요약을 OSEY Academy에서 만나보세요.';
+export const metadata: Metadata = { ...indexingMetadata('/academy'), title, description, openGraph: { ...sharedOpenGraph, title, description } };
 export default function Academy() {
   return <div className={`container ${styles.page}`}>
     <section className="academy-hero">
