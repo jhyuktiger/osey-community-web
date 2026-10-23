@@ -1307,5 +1307,19 @@
   "다크": "Oscuro",
   "다음 미완료 학습 ·": "Próxima guía sin leer ·",
   "읽기 시간은 요약 분량을 기준으로 한 예상입니다.": "El tiempo de lectura se estima según la extensión del resumen.",
-  "분석 설정": "Configuración de analítica"
+  "분석 설정": "Configuración de analítica",
+  "오디세이 프로젝트 소개 영상 · EP.01": "Video de presentación de ODYSSEY · EP.01",
+  "오디세이 프로젝트 소개 영상 EP.01에서 BOT Chain·CaryPact·ODYSSEY와 OneAI의 역할을 살펴보세요. 한국어 영상 1분 41초와 학습 요약·자료 출처를 함께 제공합니다.": "Conoce las funciones de BOT Chain, CaryPact, ODYSSEY y OneAI en EP.01. Incluye un video en coreano de 1 minuto y 41 segundos, un resumen y las fuentes.",
+  "EP.01을 이해하는 세 가지 질문": "Tres preguntas para entender EP.01",
+  "아래 답변은 공개 자료와 V5 발표자료를 바탕으로 정리한 설명이며, 영상 대본은 아닙니다.": "Estas respuestas se basan en fuentes públicas y en la presentación V5. No son una transcripción del video.",
+  "BOT Chain은 무엇인가요?": "¿Qué es BOT Chain?",
+  "BOT Chain은 AI 서비스와 분산 컴퓨팅 생태계의 기반으로 소개되는 블록체인 네트워크입니다. EVM 호환 네트워크와 개발 문서를 공개하고 있습니다.": "BOT Chain es una red blockchain presentada como infraestructura para servicios de IA y un ecosistema de computación distribuida. Publica una red compatible con EVM y documentación para desarrolladores.",
+  "CaryPact와 ODYSSEY는 어떤 관계인가요?": "¿Qué relación tienen CaryPact y ODYSSEY?",
+  "CaryPact는 여러 곳의 컴퓨터 연산 자원을 연결하는 서비스를 지향하며, BOT Chain 공식 로드맵에서 첫 대표 서비스로 소개됩니다. ODYSSEY는 V5 자료에서 사용자·교육·커뮤니티와 AI 서비스를 연결하는 플랫폼 구상입니다. 서로 다른 역할을 구분하고 정확한 프로젝트 관계는 최신 공식 자료로 확인하세요.": "CaryPact busca conectar recursos de cómputo de distintos lugares y figura como el primer servicio insignia en la hoja de ruta oficial de BOT Chain. Los materiales V5 presentan ODYSSEY como un concepto de plataforma que conecta usuarios, educación, comunidades y servicios de IA. Distingue sus funciones y consulta las fuentes oficiales más recientes para verificar su relación exacta.",
+  "BOT Chain·CaryPact 공개 자료 확인": "Consultar fuentes públicas de BOT Chain y CaryPact",
+  "OneAI는 어떤 서비스로 소개되나요?": "¿Cómo se presenta el servicio OneAI?",
+  "OneAI는 질문·문서 작업·창작에 맞는 여러 AI 모델과 도구, AI 에이전트를 연결하는 서비스로 제시됩니다. EP.01은 이 구상을 소개하며, 현재 이용할 수 있는 기능과 출시 일정은 별도로 확인해야 합니다.": "OneAI se presenta como un servicio que conecta modelos, herramientas y agentes de IA para preguntas, documentos y tareas creativas. EP.01 introduce este concepto. Las funciones disponibles actualmente y las fechas de lanzamiento deben verificarse por separado.",
+  "ODYSSEY·OneAI 역할과 출처 확인": "Consultar funciones y fuentes de ODYSSEY y OneAI",
+  "오디세이 프로젝트 영상·학습 가이드 | OSEY Academy": "Videos y guías de ODYSSEY | OSEY Academy",
+  "ODYSSEY·BOT Chain·CaryPact·OneAI를 알아보는 공개 영상 7편과 학습 가이드 8편. 한국어 영상과 6개 언어의 학습 요약을 OSEY Academy에서 만나보세요.": "Conoce ODYSSEY, BOT Chain, CaryPact y OneAI con 7 videos públicos y 8 guías. Encuentra videos en coreano y resúmenes en 6 idiomas en OSEY Academy."
 }
