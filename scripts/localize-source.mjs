@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const {parse}=require('next/dist/compiled/babel/parser');
 export const foreignLocales=['en','zh-CN','ja','es','id'];
-const routes=/^\/(?:about|start|academy|nodes|staking|guides|support|dashboard|search|share\/osey)(?=[/?#]|$)/;
+const routes=/^\/(?:about|start|academy|nodes|staking|guides|support|dashboard|search|analytics|share\/osey)(?=[/?#]|$)/;
 function prefix(value,locale){return value==='/'?'/'+locale:routes.test(value)?'/'+locale+value:value;}
 function translated(value,dictionary,file){
  const key=value.trim();if(!/[가-힣]/.test(key))return value;

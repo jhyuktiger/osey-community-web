@@ -91,3 +91,10 @@ test('Latin UI count phrases separate numbers from the following words', async (
     }
   }
 });
+
+test('analytics preference links remain in the selected language', () => {
+  for (const locale of ['en', 'zh-CN', 'ja', 'es', 'id']) {
+    const localized = translateSource('export const href="/analytics";', { locale, file: 'src/components/preferences.tsx' });
+    assert.equal(Function(localized.replace('export ', '') + ';return href;')(), `/${locale}/analytics`);
+  }
+});
