@@ -11,9 +11,9 @@ const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/episode
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
 const widths = (process.env.TEST_WIDTHS || '390,1440').split(',').map(Number);
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
-const videoTitles = { '01': '오디세이, 어떤 프로젝트인가요? | EP.01', '05': '노드, 도대체 뭘 사는 걸까요? | EP.02', '03': 'ODS는 어떻게 만들어지고 배분될까? | EP.03', '04': 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '06': '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', '06-1': 'VIP 등급은 어떻게 달성할까요? | EP.05-1' };
-const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4', '06-1': 'DM4ZV21jXyM' };
-const publishedOrder = ['01', '05', '03', '04', '06', '06-1'];
+const videoTitles = { '01': '오디세이, 어떤 프로젝트인가요? | EP.01', '05': '노드, 도대체 뭘 사는 걸까요? | EP.02', '03': 'ODS는 어떻게 만들어지고 배분될까? | EP.03', '04': 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '06': '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', '06-1': 'VIP 등급은 어떻게 달성할까요? | EP.05-1', '02': 'OneAI, 어떤 서비스를 이용할 수 있을까요? | EP.06' };
+const videoIds = { '01': 'lgdE_U85d4I', '05': 'ZnJChR1Oc10', '03': 'mBJbeowHO_I', '04': '6fuUSlkWnpc', '06': 'lq0XpqfWpg4', '06-1': 'DM4ZV21jXyM', '02': 'W0BkfjaXuj8' };
+const publishedOrder = ['01', '05', '03', '04', '06', '06-1', '02'];
 const published = getPublishedVideos(lessons);
 const videoEntryPath = video => `/academy/${video.lessonId}#video-${video.episodeLabel}`;
 assert.deepEqual(published.map(video => video.key), publishedOrder);
@@ -82,13 +82,13 @@ async function searchPage(page, locale, query) {
 async function expectedLinks(locator, expected, label) {
   assert.deepEqual(await locator.evaluateAll(items => items.map(item => item.getAttribute('href'))), expected, label);
 }
-async function assertPublishedResult(page, locale, surface) {
+async function assertPublishedResult(page, locale, surface, key = '05') {
+  const video = published.find(item => item.key === key);
   const result = page.locator(surface === 'modal' ? '#global-search-results a' : 'main .search-page-result');
-  await expectedLinks(result, [routeFor(locale, '/academy/05#video-02')], 'Episode 2 resolves only to its published player at stable guide 05');
-  assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, videoTitles['05']), 'The complete actual video title survives its question mark');
+  await expectedLinks(result, [routeFor(locale, videoEntryPath(video))], `Episode ${video.episodeLabel} resolves only to its published player at stable guide ${video.lessonId}`);
+  assert.equal((await result.locator('strong').innerText()).trim(), translated(locale, videoTitles[key]), 'The complete actual video title survives its question mark');
   const metadata = await result.locator('small').innerText();
-  assert.match(metadata, /05/, 'Secondary metadata retains stable learning guide 05');
-  assert.ok(metadata.includes(`${translated(locale, '공개 영상 · 학습 가이드')} 05`), 'Stable learning guide identity stays in secondary metadata');
+  assert.ok(metadata.includes(`${translated(locale, '공개 영상 · 학습 가이드')} ${video.lessonId}`), 'Stable learning guide identity stays in secondary metadata');
   await noOverflow(page, `${surface} search`);
 }
 async function assertPublishedList(page, locale) {
@@ -98,6 +98,7 @@ async function assertPublishedList(page, locale) {
     { key: '01', episode: '1', guide: '01' }, { key: '05', episode: '2', guide: '05' },
     { key: '03', episode: '3', guide: '03' }, { key: '04', episode: '4', guide: '04' },
     { key: '06', episode: '5', guide: '06' }, { key: '06-1', episode: '05-1', guide: '06' },
+    { key: '02', episode: '6', guide: '02' },
   ], 'Published videos are ordered by publication episode rather than guide number');
   for (const video of published) {
     const link = section.locator(`[data-video-key="${video.key}"] a`);
@@ -106,6 +107,10 @@ async function assertPublishedList(page, locale) {
     const bounds = await link.boundingBox();
     assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44, 'Published rows have comfortable touch targets');
   }
+  const latest = section.locator('[data-latest-published]');
+  const isAcademy = new URL(page.url()).pathname === routeFor(locale, '/academy');
+  assert.equal(await latest.count(), isAcademy ? 1 : 0, 'Only Academy marks the latest publication');
+  if (isAcademy) assert.equal(await latest.locator('xpath=ancestor::li').getAttribute('data-video-key'), '02', 'EP06 is the latest publication while preserving reading guide02');
   await noOverflow(page, 'Published video rows');
 }
 async function assertPortrait(context, page, locale, route) {
@@ -175,7 +180,24 @@ try {
         }
       } finally { await close(context, page); }
     });
-    await check(`${locale} ${width}: six published videos are distinct from eight stable learning guides`, async () => {
+    await check(`${locale} ${width}: EP06 search stays on stable OneAI guide02 across search surfaces`, async () => {
+      const { context, page } = await fixture(width);
+      try {
+        for (const query of ['EP06', 'EP6', 'EP.06', '6편', 'EP6 OneAI']) {
+          await searchPage(page, locale, query);
+          await assertPublishedResult(page, locale, 'page', '02');
+        }
+        await page.locator('.global-search-toggle').click();
+        await page.locator('#global-search-input').fill('EP6 OneAI');
+        await assertPublishedResult(page, locale, 'modal', '02');
+        await page.keyboard.press('Escape');
+        await go(page, locale, '/academy');
+        await page.locator('#academy-search').fill('EP.06');
+        assert.deepEqual(await page.locator('.lesson-list article').evaluateAll(items => items.map(item => item.dataset.lessonId)), ['02']);
+        await stored(page);
+      } finally { await close(context, page); }
+    });
+    await check(`${locale} ${width}: seven published videos are distinct from eight stable learning guides`, async () => {
       const { context, page } = await fixture(width);
       try {
         for (const route of ['/', '/academy']) {
@@ -216,14 +238,14 @@ try {
           await page.locator('.academy-video-navigation').scrollIntoViewIfNeeded();
           await page.screenshot({ path: path.join(output, `${locale}-${width}-episode-continuation.png`) });
         }
-        await go(page, locale, '/academy/02');
-        assert.equal(await page.locator('.academy-video-navigation').count(), 0, 'Unpublished OneAI guide invents no video continuation');
+        await go(page, locale, '/academy/07');
+        assert.equal(await page.locator('.academy-video-navigation').count(), 0, 'Unpublished guide invents no video continuation');
         assert.equal(await page.locator('.youtube-player iframe').count(), 0);
         await stored(page);
       } finally { await close(context, page); }
     });
   }
-  for (const locale of locales) await check(`${locale}: all six published episode destinations and continuation links`, async () => {
+  for (const locale of locales) await check(`${locale}: all seven published episode destinations and continuation links`, async () => {
     const { context, page } = await fixture(390);
     try {
       for (const [index, video] of published.entries()) {
@@ -363,7 +385,7 @@ try {
         await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05') && url.hash === '#video-02');
         await assertVideo(page, locale, '05');
         assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06#lesson-summary'));
-        await go(page, locale, '/academy/02');
+        await go(page, locale, '/academy/07');
         assert.equal(await page.locator('.academy-video-navigation').count(), 0);
       } finally { await close(context, page); }
     });

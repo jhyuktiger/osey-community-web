@@ -21,8 +21,18 @@ test('published EP02 is discoverable under the existing node guide without movin
   assert.equal(nodeLesson?.videoAspect, 'portrait');
   assert.deepEqual(searchContent(index, 'EP.02').map(item => item.href), ['/academy/05#video-02']);
   assert.ok(searchContent(index, '도대체 뭘 사는 걸까요').some(item => item.href === '/academy/05#video-02'));
-  assert.equal(lessons.find(lesson => lesson.id === '02')?.title, 'OneAI는 무엇을 만들까요?');
-  assert.equal(lessons.find(lesson => lesson.id === '02')?.youtubeUrl, null);
+});
+
+test('EP06 search reaches the OneAI video on stable guide02 without replacing the node episode', () => {
+  const oneai = lessons.find(lesson => lesson.id === '02')!;
+  assert.equal(oneai.youtubeUrl, 'https://www.youtube.com/shorts/W0BkfjaXuj8');
+  assert.equal(oneai.videoOriginalLanguage, 'ko');
+  assert.equal(oneai.videoAspect, 'portrait');
+  const result = searchContent(index, 'EP06 OneAI');
+  assert.deepEqual(result.map(item => item.href), ['/academy/02#video-06']);
+  assert.equal(result[0]?.title, 'OneAI, 어떤 서비스를 이용할 수 있을까요? | EP.06');
+  assert.ok(searchContent(index, '어떤 서비스를 이용할 수 있을까요').some(item => item.href === '/academy/02#video-06'));
+  assert.deepEqual(searchContent(index, 'EP.02').map(item => item.href), ['/academy/05#video-02']);
 });
 
 test('global search keeps bilingual aliases and conjunctions across guides, lessons and FAQ', () => {

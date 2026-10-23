@@ -62,8 +62,8 @@ test('published global results lead with actual video titles and identify their 
   assert.equal(published.href, '/academy/05#video-02');
   assert.match(published.description, /공개 영상/);
   assert.match(published.description, /학습 가이드 05/);
-  const reading = index.find(item => item.id === 'lesson-02')!;
-  assert.match(reading.description, /학습 가이드 02/);
+  const reading = index.find(item => item.id === 'lesson-07')!;
+  assert.match(reading.description, /학습 가이드 07/);
   assert.doesNotMatch(reading.description, /공개 영상/);
 });
 
@@ -111,14 +111,14 @@ test('attached CJK episode normalization preserves separate complete episode and
   }
 });
 
-test('all five published episodes resolve to their existing topic guide across episode aliases', () => {
+test('all six primary episodes resolve to their existing topic guide across episode aliases', () => {
   const index = createSearchIndex({ guides: [], faqs: [], lessons });
-  for (const [episode, guide] of [[1, '01'], [2, '05'], [3, '03'], [4, '04'], [5, '06']] as const) {
+  for (const [episode, guide] of [[1, '01'], [2, '05'], [3, '03'], [4, '04'], [5, '06'], [6, '02']] as const) {
     for (const query of [`EP${episode}`, `EP.0${episode}`, `${episode}편`, `제${episode}편`, `第${episode}集`, `エピソード${episode}`, `episodio ${episode}`]) {
       assert.deepEqual(searchContent(index, query).map(item => item.href), [`/academy/${guide}#video-${String(episode).padStart(2, '0')}`], query);
     }
   }
-  assert.deepEqual(searchContent(index, '6편'), [], 'unpublished guide 06 is not video EP06');
+  assert.deepEqual(searchContent(index, '7편'), [], 'unpublished guide07 is not video EP07');
   assert.deepEqual(searchContent(index, '5편 staking'), [], 'topic and episode conditions remain conjunctive');
 });
 

@@ -8,7 +8,7 @@ test('route normalization keeps public canonical IDs and locale without acceptin
 });
 
 test('fixed event schema rejects free text, unknown IDs and additional user fields', () => {
-  for (const [event, target] of [['page_view', '/nodes'], ['learning_topic', 'rewards'], ['learning_link', 'ods:lesson:03'], ['learning_link', 'nodes:guide:node-basics'], ['youtube_open', 'mBJbeowHO_I'], ['next_lesson', '03'], ['read_mark', '05'], ['inquiry_open', 'email'], ['source_compare_open', 'node-benefits-2026-11']]) assert.equal(isUsageEvent({ event, target, locale: 'id' }), true);
+  for (const [event, target] of [['page_view', '/nodes'], ['learning_topic', 'rewards'], ['learning_link', 'ods:lesson:03'], ['learning_link', 'nodes:guide:node-basics'], ['youtube_open', 'mBJbeowHO_I'], ['youtube_open', 'W0BkfjaXuj8'], ['next_lesson', '03'], ['read_mark', '05'], ['inquiry_open', 'email'], ['source_compare_open', 'node-benefits-2026-11']]) assert.equal(isUsageEvent({ event, target, locale: 'id' }), true);
   for (const value of [null, [], { event: 'page_view', target: '/', locale: 'en', query: 'private' }, { event: 'watched', target: '05', locale: 'ko' }, { event: 'youtube_open', target: 'unpublished', locale: 'ko' }, { event: 'learning_link', target: 'nodes:guide:private', locale: 'ko' }, { event: 'learning_link', target: 'nodes:guide:node-basics:extra', locale: 'ko' }, { event: 'read_mark', target: '09', locale: 'ko' }, { event: 'inquiry_open', target: 'private@example.test', locale: 'ko' }, { event: 'page_view', target: '/', locale: 'other' }]) assert.equal(isUsageEvent(value), false);
 });
 

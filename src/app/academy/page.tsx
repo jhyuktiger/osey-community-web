@@ -28,7 +28,7 @@ export default function Academy() {
       <div>
         <p className="eyebrow">STAY CONNECTED</p>
         <h2>웹에서 이해하고<br />영상으로 다시 만나요</h2>
-        <p>OSEY YouTube 채널에서 공개 콘텐츠를 만나보세요.<br />EP.01부터 EP.05와 보충편 EP.05-1까지 프로젝트·노드·ODS 배분·스테이킹·추천과 VIP 보상을 영상으로 만나보세요. 새 영상도 공개되면 연결합니다.</p>
+        <p>OSEY YouTube 채널에서 공개 콘텐츠를 만나보세요.<br />EP.01부터 EP.06과 보충편 EP.05-1까지 프로젝트·노드·ODS 배분·스테이킹·추천과 VIP 보상·OneAI를 영상으로 만나보세요. 새 영상도 공개되면 연결합니다.</p>
       </div>
       <ExternalResource href={participation.youtubeChannelUrl} className="button secondary">OSEY YouTube 채널 열기</ExternalResource>
     </section>
