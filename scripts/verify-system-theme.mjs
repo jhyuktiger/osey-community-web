@@ -1,14 +1,16 @@
+import { assertLocalThemeFixture, protectThemeFixture } from './theme-qa-safety.mjs';
 import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { assertDocumentResponse, launchBrowser, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/system-theme');
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
 const widths = (process.env.TEST_WIDTHS || '320,390,1440').split(',').map(Number);
 const key = 'odyssey-concept-theme';
+assertLocalThemeFixture(base);
 const browser = await launchBrowser();
 const results = [], runtimeErrors = [];
 await fs.mkdir(output, { recursive: true });
@@ -16,6 +18,7 @@ await fs.mkdir(output, { recursive: true });
 async function fixture(locale, width, options = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: options.scheme || 'dark', reducedMotion: 'reduce' });
   context.setDefaultTimeout(5000);
+  await protectThemeFixture(context);
   await context.addInitScript(({ key, saved, blockRead, blockWrite }) => {
     if (!sessionStorage.getItem('system-theme-fixture-seeded')) {
       localStorage.removeItem(key);
@@ -67,22 +70,25 @@ async function assertTheme(page, expected, labels, controls = true, expectedMode
   assert.ok(observed.overflow <= 1, `Unexpected horizontal overflow: ${observed.overflow}px`);
   assert.deepEqual(observed.logo, [expected === 'dark' ? '/brand/odyssey-white.png' : '/brand/odyssey.png']);
   if (!controls) return;
-  const header = page.locator('select[data-theme-toggle="header"]');
-  await page.waitForFunction(mode => document.querySelector('select[data-theme-toggle="header"]')?.value === mode, expectedMode);
-  assert.equal(await header.getAttribute('aria-label'), labels.name);
-  assert.equal(await header.inputValue(), expectedMode);
-  assert.deepEqual(await header.locator('option').evaluateAll(options => options.map(option => [option.value, option.textContent])), [['system', labels.system], ['light', labels.light], ['dark', labels.dark]]);
-  const plate = header.locator('..');
-  if (expectedMode === 'system') assert.equal(await plate.locator('svg.lucide-monitor').count(), 1);
-  else assert.equal(await plate.locator(`[data-lucian-icon="${expected === 'dark' ? 'moon' : 'sun'}"]`).count(), 1);
-  if (await header.isVisible()) return;
+  const header = page.locator('button[data-theme-toggle="header"]');
+  await page.waitForFunction(mode => document.querySelector('button[data-theme-toggle="header"]')?.dataset.themeMode === mode, expectedMode);
+  assert.ok((await header.getAttribute('aria-label')).includes(labels.name));
+  assert.equal(await header.getAttribute('data-theme-mode'), expectedMode);
+  if (await header.isVisible()) {
+    await header.click();
+    const choices = page.locator('[data-theme-picker="header"] [role="menuitemradio"]');
+    assert.deepEqual(await choices.evaluateAll(options => options.map(option => [option.dataset.themeValue, option.textContent.trim()])), [['system', labels.system], ['light', labels.light], ['dark', labels.dark]]);
+    assert.equal(await choices.locator('..').locator('[aria-checked="true"]').getAttribute('data-theme-value'), expectedMode);
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('role')==='menuitemradio');
+    await pressKey(page, 'Escape');
+    return;
+  }
   if (!(await page.locator('#mobile-navigation').isVisible())) await page.locator('#menu-toggle').click();
-  const menu = page.locator('select[data-theme-toggle="menu"]');
+  const menu = page.locator('fieldset[data-theme-toggle="menu"]');
   assert.equal(await menu.isVisible(), true);
-  assert.equal(await menu.getAttribute('aria-label'), labels.name);
-  assert.equal(await menu.inputValue(), expectedMode);
-  assert.deepEqual(await menu.locator('option').evaluateAll(options => options.map(option => [option.value, option.textContent])), [['system', labels.system], ['light', labels.light], ['dark', labels.dark]]);
-  assert.equal(await menu.locator('..').locator('[data-lucian-icon]').count(), 0, 'Mobile appearance retains a native select without an unrelated action icon');
+  assert.equal(await menu.getAttribute('data-theme-mode'), expectedMode);
+  assert.deepEqual(await menu.locator('input[type="radio"]').evaluateAll(options => options.map(option => option.dataset.themeValue)), ['system','light','dark']);
+  assert.equal(await menu.locator('input:checked').getAttribute('data-theme-value'), expectedMode);
 }
 
 async function check(name, run) {

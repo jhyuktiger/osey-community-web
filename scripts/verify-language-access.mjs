@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -184,13 +185,13 @@ for (const locale of locales) {
         await page.locator('#menu-toggle').click();
         const theme = page.locator('#mobile-navigation [data-theme-toggle="menu"]');
         assert.equal(await theme.isVisible(), true, 'Theme remains reachable in the mobile menu');
-        await theme.selectOption('dark');
+        await selectTheme(page, 'dark');
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
         assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-concept-theme')), 'dark');
       } else {
         const theme = page.locator('[data-theme-toggle="header"]');
         assert.equal(await theme.isVisible(), true, 'Desktop retains its header theme control');
-        await theme.selectOption('dark');
+        await selectTheme(page, 'dark');
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
       }
     }));
@@ -349,7 +350,7 @@ for (const locale of locales.filter(value => value === 'ko' || value === 'en')) 
     await page.waitForFunction(() => document.activeElement?.id === 'menu-toggle');
     assert.equal(await headerTheme.isVisible(), false, 'Header theme is hidden after entering the narrow layout');
     await page.locator('#menu-toggle').click();
-    const menuTheme = page.locator('#mobile-navigation [data-theme-toggle="menu"]');
+    const menuTheme = page.locator('#mobile-navigation input[data-theme-value="system"]');
     await menuTheme.focus();
     assert.equal(await menuTheme.evaluate(element => document.activeElement === element), true);
     await page.setViewportSize({ width: 800, height: 844 });

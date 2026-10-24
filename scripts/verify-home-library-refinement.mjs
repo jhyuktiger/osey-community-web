@@ -1,3 +1,4 @@
+import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -257,7 +258,7 @@ try {
     await page.locator('#guide-filter-toggle').click();
     await page.locator('.library-view button').nth(1).click(); await page.waitForSelector('.library-grid');
     await page.locator('#menu-toggle').click(); await page.waitForSelector('#mobile-navigation');
-    await page.locator('select[data-theme-toggle="menu"]').selectOption('dark'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    await selectTheme(page, 'dark'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await pressKey(page, 'Escape'); await page.waitForFunction(() => !document.querySelector('#mobile-navigation'));
     detail.grid = await libraryGeometry(page); await capture(page, `guides-${locale}-320-dark-grid`);
     // Cross the real sidebar breakpoint, then return to the compact layout.
@@ -348,9 +349,9 @@ try {
     assert.equal(detail.photo.sha256, approved.sha256);
     assert.equal(createHash('sha256').update(await fs.readFile(approved.file)).digest('hex'), approved.sha256, 'Local approved source bytes unchanged');
     const menu = page.locator('#menu-toggle'); await iconState(menu, 'menu', 'closed'); await menu.click(); await page.waitForSelector('#mobile-navigation'); await iconState(menu, 'menu', 'open');
-    const toggle = page.locator('select[data-theme-toggle="menu"]'); await readyIcons(page); assert.equal(await toggle.inputValue(), 'light');
-    assert.equal(await toggle.locator('option').count(), 3); assert.equal(await toggle.locator('..').locator('[data-lucian-icon]').count(), 0, 'Mobile appearance uses a labeled native select');
-    await toggle.selectOption('dark'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); assert.equal(await toggle.inputValue(), 'dark');
+    const toggle = page.locator('fieldset[data-theme-toggle="menu"]'); await readyIcons(page); assert.equal(await toggle.getAttribute('data-theme-mode'), 'light');
+    assert.equal(await toggle.locator('input[type="radio"]').count(), 3); assert.equal(await toggle.locator('input:checked').getAttribute('data-theme-value'), 'light');
+    await selectTheme(page, 'dark'); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); assert.equal(await toggle.getAttribute('data-theme-mode'), 'dark');
     assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-concept-theme')), 'dark');
     await pressKey(page, 'Escape'); await page.waitForFunction(() => !document.querySelector('#mobile-navigation')); await iconState(menu, 'menu', 'closed'); await fit(page);
     await capture(page, 'home-ko-390-dark-icons');

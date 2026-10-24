@@ -3,20 +3,20 @@ import Image from 'next/image';
 import { IntentLink as Link } from './intent-link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Monitor } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { GlobalSearch } from './global-search';
+import { ThemePicker } from './theme-picker';
 import styles from './header.module.css';
 import { LanguageSwitcher } from '@/i18n/language-switcher';
 import { LucianIcon } from '@/i18n/lucian-icon';
 import { createThemePreference, THEME_PREFERENCE_KEY, type Theme, type ThemeMode } from '@/lib/theme-preference';
 
-const themeOptions = [['system', '기기 설정'], ['light', '라이트'], ['dark', '다크']] as const;
 const navigation = [['/', '홈'], ['/about', '프로젝트'], ['/nodes', '노드'], ['/staking', '스테이킹'], ['/academy', 'OSEY Academy'], ['/guides', '자료·가이드'], ['/support', '도움말·문의']] as const;
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
   const [themeMode, setThemeMode] = useState<ThemeMode>('system');
+  const [themeCloseCount, setThemeCloseCount] = useState(0);
   const themePreference = useRef<ReturnType<typeof createThemePreference> | null>(null);
   const previousPath = useRef(pathname);
   useLayoutEffect(() => {
@@ -29,7 +29,6 @@ export function Header() {
     themePreference.current = preference;
     const apply = (theme: Theme) => {
       document.documentElement.dataset.theme = theme;
-      setDark(theme === 'dark');
       setThemeMode(preference.mode);
     };
     apply(preference.theme);
@@ -56,15 +55,17 @@ export function Header() {
       const menuHadFocus = focused?.id === 'menu-toggle' || document.getElementById('mobile-navigation')?.contains(focused);
       setOpen(false);
       if (menuHadFocus) {
-        const target = document.querySelector<HTMLElement>('.desktop-nav a[aria-current="page"]') ?? document.querySelector<HTMLElement>('.desktop-nav a');
+        const target = focused?.closest('[data-theme-toggle="menu"]')
+          ? document.querySelector<HTMLElement>('[data-theme-toggle="header"]')
+          : document.querySelector<HTMLElement>('.desktop-nav a[aria-current="page"]') ?? document.querySelector<HTMLElement>('.desktop-nav a');
         target?.focus({ preventScroll: true });
       }
     };
     const compactTools = window.matchMedia('(max-width: 760px)');
     const updateThemeFocus = () => {
       const focused = document.activeElement === document.body ? lastFocused : document.activeElement;
-      if (compactTools.matches && focused?.matches('[data-theme-toggle="header"]')) document.getElementById('menu-toggle')?.focus({ preventScroll: true });
-      if (!compactTools.matches && focused?.matches('[data-theme-toggle="menu"]')) document.querySelector<HTMLElement>('[data-theme-toggle="header"]')?.focus({ preventScroll: true });
+      if (compactTools.matches && focused?.closest('[data-theme-picker="header"]')) document.getElementById('menu-toggle')?.focus({ preventScroll: true });
+      if (!compactTools.matches && focused?.closest('[data-theme-toggle="menu"]')) document.querySelector<HTMLElement>('[data-theme-toggle="header"]')?.focus({ preventScroll: true });
     };
     update();
     updateThemeFocus();
@@ -89,8 +90,11 @@ export function Header() {
     const theme = themePreference.current?.select(mode);
     if (!theme) return;
     setThemeMode(mode);
-    setDark(theme === 'dark');
     document.documentElement.dataset.theme = theme;
+  }
+  function openOtherControl() {
+    setOpen(false);
+    setThemeCloseCount(count => count + 1);
   }
   function isCurrentSection(href: string) {
     if (href === '/' && pathname === '/share/osey') return true;
@@ -107,9 +111,12 @@ export function Header() {
         <Image className="brand-dark" src="/brand/odyssey-white.png" alt="ODYSSEY" width={148} height={37} loading="eager" />
       </Link>
       <nav className="desktop-nav" aria-label="주요 메뉴">{navigation.map(([href, label]) => <Link href={href} key={href} aria-current={isCurrentSection(href) ? 'page' : undefined}>{label}</Link>)}</nav>
-      <div className="header-tools"><LanguageSwitcher locale="ko" onOpen={() => setOpen(false)} /><GlobalSearch onOpen={() => setOpen(false)} /><label className={`icon-button ${styles.themeHeader}`} title="화면 모드"><span className="sr-only">화면 모드</span>{themeMode === 'system' ? <Monitor size={19} aria-hidden="true" /> : <LucianIcon name={dark ? 'moon' : 'sun'} size={19} className={styles.themeIcon} />}<ChevronDown size={10} aria-hidden="true" /><select className={styles.themeSelect} data-theme-toggle="header" aria-label="화면 모드" value={themeMode} onChange={event => selectTheme(event.currentTarget.value as ThemeMode)}>{themeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}><LucianIcon name="menu" size={22} state={open ? 'open' : 'closed'} /></button></div>
+      <div className="header-tools"><LanguageSwitcher locale="ko" onOpen={openOtherControl} /><GlobalSearch onOpen={openOtherControl} /><ThemePicker mode={themeMode} onChange={selectTheme} closeSignal={`${pathname}:${themeCloseCount}`} onOpen={() => {
+        setOpen(false);
+        document.querySelectorAll<HTMLDetailsElement>('details[data-language-switcher]').forEach(details => { details.open = false; });
+      }} /><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => { setOpen(!open); setThemeCloseCount(count => count + 1); }} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}><LucianIcon name="menu" size={22} state={open ? 'open' : 'closed'} /></button></div>
     </div>
-    {open && <nav id="mobile-navigation" className="mobile-navigation container" aria-label="모바일 주요 메뉴">{navigation.map(([href, label]) => <Link key={href} href={href} onNavigate={() => selectMenuPage(href)} aria-current={isCurrentSection(href) ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={isCurrentSection('/dashboard') ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><label className={styles.themeMenu}><span>화면 모드</span><select data-theme-toggle="menu" aria-label="화면 모드" value={themeMode} onChange={event => selectTheme(event.currentTarget.value as ThemeMode)}>{themeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></nav>}
+    {open && <nav id="mobile-navigation" className="mobile-navigation container" aria-label="모바일 주요 메뉴">{navigation.map(([href, label]) => <Link key={href} href={href} onNavigate={() => selectMenuPage(href)} aria-current={isCurrentSection(href) ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={isCurrentSection('/dashboard') ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} /></nav>}
     </header>
   </>;
 }

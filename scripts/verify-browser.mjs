@@ -137,8 +137,8 @@ try {
     await pressKey(page, 'Escape');
     await waitForDocumentRequests(page); await page.reload({ waitUntil: 'networkidle' });
     await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
-    assert.ok(await page.locator('#mobile-navigation select[data-theme-toggle="menu"]').isVisible());
-    assert.equal(await page.locator('#mobile-navigation select[data-theme-toggle="menu"]').inputValue(), 'dark');
+    assert.ok(await page.locator('#mobile-navigation fieldset[data-theme-toggle="menu"]').isVisible());
+    assert.equal(await page.locator('#mobile-navigation fieldset[data-theme-toggle="menu"]').getAttribute('data-theme-mode'), 'dark');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await pressKey(page, 'Escape'); assert.equal(await overflow(), false);
     const darkAudit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();

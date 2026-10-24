@@ -1,3 +1,4 @@
+import { assertLocalThemeFixture, protectThemeFixture } from './theme-qa-safety.mjs';
 import { selectTheme } from './native-theme-driver.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,6 +7,7 @@ import { assertDocumentResponse, launchBrowser, navigateDocument, waitForDocumen
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
 const output = path.resolve(process.env.TEST_REPORT_DIR || process.env.TEST_SCREENSHOT_DIR || 'test-results/logo-theme');
+assertLocalThemeFixture(base);
 const browser = await launchBrowser();
 const results = [], measurements = [], errors = [];
 const selectors = {
@@ -92,7 +94,7 @@ async function toggle(page, theme, reference, failures) {
     compareFrames(reference, observed, `${theme} frame ${frame}`, failures);
     frames.push(observed);
   }
-  assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-concept-theme')), theme, 'The actual native selection persists the selected theme');
+  assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-concept-theme')), theme, 'The appearance selection persists the selected theme');
   return frames;
 }
 
@@ -103,6 +105,7 @@ try {
       if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) continue;
       const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'light', reducedMotion });
       context.setDefaultTimeout(5000);
+  await protectThemeFixture(context);
       await context.addInitScript(() => {
         if (!localStorage.getItem('odyssey-concept-theme')) localStorage.setItem('odyssey-concept-theme', 'light');
       });
@@ -112,7 +115,7 @@ try {
       page.on('pageerror', error => errors.push({ name, url: page.url(), message: error.message, stack: error.stack }));
       try {
         await assertDocumentResponse(await navigateDocument(page, `${base}/`, { waitUntil: 'networkidle' }), '/');
-        await page.locator('select[data-theme-toggle="header"]').waitFor({ state: 'attached' });
+        await page.locator('button[data-theme-toggle="header"]').waitFor({ state: 'attached' });
         record.lightLogos = await inspectLogos(page, 'light', failures);
         record.light = await snapshot(page);
         assert.equal(record.light.theme, 'light');
@@ -127,7 +130,7 @@ try {
         // Prepare a normal document reload; rapid prefetch cancellation is a separate engine diagnostic.
         await waitForDocumentRequests(page);
         await assertDocumentResponse(await page.reload({ waitUntil: 'networkidle' }), 'persisted dark reload');
-        await page.waitForFunction(() => document.querySelector('select[data-theme-toggle="header"]')?.value === 'dark');
+        await page.waitForFunction(() => document.querySelector('button[data-theme-toggle="header"]')?.dataset.themeMode === 'dark');
         record.reloadedLogos = await inspectLogos(page, 'dark', failures);
         record.reloaded = await snapshot(page);
         assert.equal(record.reloaded.theme, 'dark', 'Dark theme survives a real reload');
