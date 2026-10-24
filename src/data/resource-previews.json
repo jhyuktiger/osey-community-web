@@ -8,7 +8,8 @@
       "firstPageSizePoints": [
         960.0,
         540.0
-      ]
+      ],
+      "bytes": 11233667
     },
     "preview": {
       "src": "/previews/odyssey-v5-cover.webp",
@@ -28,7 +29,8 @@
       "firstPageSizePoints": [
         918.0,
         1188.0
-      ]
+      ],
+      "bytes": 4996437
     },
     "preview": {
       "src": "/previews/account-guide-cover.webp",

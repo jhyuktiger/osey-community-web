@@ -22,6 +22,10 @@ Git 연결과 토큰의 기존 설정 근거는 [최초 공개 배포 기록](30
 
 관련 글의 복귀는 원래 검색·필터·보기와 행 위치를 같은 탭에서 이어간다. 새 목록 선택은 이전 연속 이동 상태를 초기화한다. 새 탭·재로드는 필터 URL을 유지하지만 같은 탭의 추가 행 복귀 권한을 새로 만들지 않는다. 로컬 미리보기를7575포트에서 실행한 뒤 `npm run test:guide-source-footer`로 관련 글·PDF·하단 안내의 회귀를 확인한다. 운영 URL은 `TEST_PASSIVE=1` 읽기 전용 모드만 허용한다.
 
+명시적인 목록 복귀는 원래 결과 링크에 초점도 돌려준다. 복귀가 끝나기 전에 사용자가 입력·클릭·초점 이동을 하면 해당 조작을 우선한다. PDF 용량은 원본 파일의 `source.bytes`를 사용하며, `preview.bytes`와 구분한다. 원본을 바꿀 때는 승인된 해시와 생성 메타데이터도 함께 검증한다. 메뉴·보조 카탈로그는 마우스 접근·키보드 초점이 있을 때 미리 불러오며, 주요 시작·다음 학습의 기존 미리 불러오기는 유지한다.
+
+7580포트의 로컬 미리보기에서 `npm run test:focus-pdf-prefetch`로 결과 초점·PDF 안내·보조 링크 동작을 확인한다. 다른 로컬 포트는 `TEST_BASE_URL`을 지정한다. 이 적극적 검사는 운영 주소를 거부한다. 공개 검증은 앞의 passive 절차로 진행하고, 미리 불러오기 변경의 전송량 비교는 같은 브라우저·화면·관찰 시간·캐시 조건을 사용한다.
+
 기존 익명 집계는 [비공개 이용 보고서 절차](private-usage-report.md)에 따라 SELECT로 내보내고 `npm run report:usage`로 로컬 HTML을 만든다. 실제 내보내기·보고서는 `private-reports/`에만 보관하며 Git과 배포에 포함하지 않는다. 자동 예약·공개 조회 API·GA4/YouTube 지표 합산은 추가하지 않는다.
 
 로컬에서 `npm run build:release`로 검증된 정적 결과를 만들고 `npm run preview:static`으로 확인한다. `npm run deploy:static -- --dry-run`은 업로드하지 않는다. 실제 배포는 검토한 변경을 연결 브랜치에 push하거나, 기존 인증 환경에서 `npm run deploy:static`을 실행한다. 자동 배포의 성공 상태와 적용된 버전은 Cloudflare **Workers & Pages → osey-community-web → Deployments**에서 확인한다. 빌드 성공과 실제 운영 배포 성공을 따로 기록한다.

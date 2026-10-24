@@ -1,4 +1,5 @@
 'use client';
+import { SourcePdfCue } from './source-pdf-cue';
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
@@ -78,7 +79,7 @@ export function ResourceLightbox({ resource, opener, onClose }: {
       <div className="resource-lightbox-stage"><FirstPage resource={resource} /></div>
       <footer className="resource-lightbox-footer">
         <div><p id="resource-lightbox-source">출처: {resource.sourceLabel}</p><MediaLanguageLabel locale="ko" sourceLanguage={resource.originalLanguage} id="resource-lightbox-language" /></div>
-        <a aria-describedby="resource-lightbox-language" href={resource.source.href} target="_blank" rel="noopener noreferrer">원문 PDF 열기 <ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
+        <a aria-describedby="resource-lightbox-language" href={resource.source.href} target="_blank" rel="noopener noreferrer"><span>원문 PDF 열기 · <SourcePdfCue locale="ko" bytes={resource.source.bytes} includeFormat={false} /></span> <ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
       </footer>
     </>}
   </dialog>;

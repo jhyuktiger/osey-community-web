@@ -72,6 +72,7 @@ def main() -> None:
                 "source": {
                     "href": f"/sources/{filename}",
                     "sha256": original_hash,
+                    "bytes": source.stat().st_size,
                     "pageCount": page_count,
                     "firstPageSizePoints": size_points,
                 },

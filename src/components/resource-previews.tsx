@@ -1,4 +1,5 @@
 'use client';
+import { SourcePdfCue } from './source-pdf-cue';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 
 import { useEffect, useRef, useState } from 'react';
@@ -19,17 +20,17 @@ export function ResourcePreviews() {
 
   return <div className="source-preview-list">
     {sourceResources.map(resource => <article className="source-preview" key={resource.id} data-resource-id={resource.id}>
-      <a className="source-preview-cover-link" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-label={`${resource.title} 원문 열기 · 새 탭에서 열림`} aria-describedby={`${resource.id}-language`}>
+      <a className="source-preview-cover-link" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-label={`${resource.title} 원문 PDF 열기 · 새 탭에서 열림`} aria-describedby={`${resource.id}-language`}>
         <ResourcePreviewImage src={resource.preview.src} width={resource.preview.width} height={resource.preview.height} title={resource.title} />
       </a>
       <div className="source-preview-copy">
-        <p className="source-preview-meta"><span>{resource.type} · {resource.source.pageCount}쪽</span><MediaLanguageLabel locale="ko" sourceLanguage={resource.originalLanguage} id={`${resource.id}-language`} /></p>
+        <p className="source-preview-meta"><span>{resource.type} · {resource.source.pageCount}쪽 · <SourcePdfCue locale="ko" bytes={resource.source.bytes} includeFormat={false} /></span><MediaLanguageLabel locale="ko" sourceLanguage={resource.originalLanguage} id={`${resource.id}-language`} /></p>
         <h4 className="source-preview-title" id={`${resource.id}-title`}>{resource.title}</h4>
         <p className="source-preview-source">출처: {resource.sourceLabel}</p>
       </div>
       <div className="source-preview-actions">
-          <a className="source-preview-action" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-labelledby={`${resource.id}-title ${resource.id}-open`} aria-describedby={`${resource.id}-language`}><span id={`${resource.id}-open`}>원문 열기<span className="sr-only"> · 새 탭에서 열림</span></span> <ArrowUpRight size={16} aria-hidden="true" /></a>
-          <button type="button" className="source-preview-enlarge" hidden={!ready} aria-label={`${resource.title} 첫 페이지 크게 보기`} aria-describedby={`${resource.id}-language`} aria-haspopup="dialog" aria-controls="resource-lightbox" aria-expanded={selected?.id === resource.id} onClick={event => { opener.current = event.currentTarget; setSelected(resource); }}><Maximize2 size={15} aria-hidden="true" />크게 보기</button>
+          <a className="source-preview-action" href={resource.source.href} target="_blank" rel="noopener noreferrer" aria-labelledby={`${resource.id}-title ${resource.id}-open`} aria-describedby={`${resource.id}-language`}><span id={`${resource.id}-open`}>원문 PDF 열기<span className="sr-only"> · 새 탭에서 열림</span></span> <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <button type="button" className="source-preview-enlarge" hidden={!ready} aria-label={`${resource.title} 첫 페이지 확대`} aria-describedby={`${resource.id}-language`} aria-haspopup="dialog" aria-controls="resource-lightbox" aria-expanded={selected?.id === resource.id} onClick={event => { opener.current = event.currentTarget; setSelected(resource); }}><Maximize2 size={15} aria-hidden="true" />첫 페이지 확대</button>
       </div>
     </article>)}
     <ResourceLightbox resource={selected} opener={opener.current} onClose={() => setSelected(null)} />

@@ -45,3 +45,6 @@
 @media (prefers-reduced-motion: reduce) {
   .support-resources .source-preview, .support-resources .source-preview-frame, .support-resources .source-preview-title, .support-resources .source-preview-action { transition: none !important; }
 }
+
+.support-resources .source-preview-action, .support-resources .source-preview-enlarge { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.support-resources .source-preview-action svg, .support-resources .source-preview-enlarge svg { flex-shrink: 0; }

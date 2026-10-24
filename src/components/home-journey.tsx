@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { IntentLink } from './intent-link';
 import styles from './home-journey.module.css';
 
 // This introduces the guide order; it does not represent completed learning.
@@ -9,7 +10,7 @@ export function HomeJourney() {
         <span className={styles.line} data-journey-line />
       </div>
       <ol className={styles.steps}>
-        <li><Link href="/about">프로젝트 이해</Link></li>
+        <li><IntentLink href="/about">프로젝트 이해</IntentLink></li>
         <li><Link href="/academy">순서별 학습</Link></li>
         <li><Link href="/start">참여 조건 안내</Link></li>
       </ol>

@@ -19,7 +19,7 @@ export function PublishedVideoList({ id, className = '', showLatest = false, cha
     </div>
     <ul className={styles.list}>
       {published.map(video => <li key={video.key} data-video-key={video.key} data-video-episode={video.episodeLabel.includes('-') ? video.episodeLabel : video.videoEpisode} data-video-guide-id={video.lessonId}>
-        <AcademyLessonLink id={video.lessonId} videoKey={video.key} className={styles.link}>
+        <AcademyLessonLink prefetchPolicy="intent" id={video.lessonId} videoKey={video.key} className={styles.link}>
           <Play className={styles.play} size={18} aria-hidden="true" />
           <div className={styles.copy}>
             <h3 className={styles.title}>{video.title}</h3>

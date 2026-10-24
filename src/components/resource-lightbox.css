@@ -38,3 +38,6 @@
 @media (prefers-reduced-motion: reduce) {
   .resource-lightbox, .resource-lightbox[open][data-closing], .resource-lightbox::backdrop { transition: none !important; animation-duration: 0s !important; transform: none; }
 }
+
+.resource-lightbox-footer a { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.resource-lightbox-footer a svg { flex-shrink: 0; }

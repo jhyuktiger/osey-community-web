@@ -1,20 +1,22 @@
 'use client';
 
 import Link from 'next/link';
+import { IntentLink } from './intent-link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useRef, type ReactNode } from 'react';
 import { academyResultHref, clearAcademyListPosition, continueAcademyListRestore, getAcademyReturnTarget, rememberAcademyListPosition, type AcademyLessonIntent } from '@/lib/academy-return';
 import { getLearningPathContext } from '@/i18n/topic-learning';
 
-type Props = { id: string; children: ReactNode; className?: string; intent?: AcademyLessonIntent; videoKey?: string };
+type Props = { id: string; children: ReactNode; className?: string; intent?: AcademyLessonIntent; videoKey?: string; prefetchPolicy?: 'intent' };
 
-export function AcademyLessonLink({ id, children, className, intent = 'page', videoKey }: Props) {
-  return <Suspense fallback={<Link href={academyResultHref(id, null, intent, null, videoKey)} className={className}>{children}</Link>}>
-    <AcademyLessonTarget id={id} className={className} intent={intent} videoKey={videoKey}>{children}</AcademyLessonTarget>
+export function AcademyLessonLink({ id, children, className, intent = 'page', videoKey, prefetchPolicy }: Props) {
+  const FallbackLink = prefetchPolicy === 'intent' ? IntentLink : Link;
+  return <Suspense fallback={<FallbackLink href={academyResultHref(id, null, intent, null, videoKey)} className={className}>{children}</FallbackLink>}>
+    <AcademyLessonTarget id={id} className={className} intent={intent} videoKey={videoKey} prefetchPolicy={prefetchPolicy}>{children}</AcademyLessonTarget>
   </Suspense>;
 }
 
-function AcademyLessonTarget({ id, children, className, intent, videoKey }: Props) {
+function AcademyLessonTarget({ id, children, className, intent, videoKey, prefetchPolicy }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const params = useSearchParams();
   const pathname = usePathname();
@@ -38,5 +40,6 @@ function AcademyLessonTarget({ id, children, className, intent, videoKey }: Prop
       if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) rememberNavigation();
     }}>{children}</a>;
   }
-  return <Link ref={ref} href={href} className={className} onNavigate={rememberNavigation}>{children}</Link>;
+  const TargetLink = prefetchPolicy === 'intent' ? IntentLink : Link;
+  return <TargetLink ref={ref} href={href} className={className} onNavigate={rememberNavigation}>{children}</TargetLink>;
 }

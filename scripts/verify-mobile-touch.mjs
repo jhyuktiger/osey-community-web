@@ -110,7 +110,7 @@ async function resourceGeometry(page, source) {
 async function closeResource(page, source) {
   await page.getByRole('button', { name: '미리보기 닫기', exact: true }).tap();
   await page.locator('#resource-lightbox').waitFor({ state: 'hidden' });
-  await page.waitForFunction(title => document.activeElement?.getAttribute('aria-label') === `${title} 첫 페이지 크게 보기` && document.body.style.overflow === '', source.title);
+  await page.waitForFunction(title => document.activeElement?.getAttribute('aria-label') === `${title} 첫 페이지 확대` && document.body.style.overflow === '', source.title);
 }
 
 try {
@@ -283,9 +283,9 @@ try {
 
   await check('Resource first-page touch modals close with opener focus and released body scrolling', async page => {
     await goto(page, '/support');
-    assert.equal(await page.getByRole('button', { name: /첫 페이지 크게 보기$/ }).count(), 2);
+    assert.equal(await page.getByRole('button', { name: /첫 페이지 확대$/ }).count(), 2);
     for (const source of sources) {
-      await page.getByRole('button', { name: `${source.title} 첫 페이지 크게 보기`, exact: true }).tap();
+      await page.getByRole('button', { name: `${source.title} 첫 페이지 확대`, exact: true }).tap();
       const dialog = page.locator('#resource-lightbox');
       await dialog.waitFor({ state: 'visible' });
       assert.ok(await dialog.evaluate(element => element.matches(':modal')));
@@ -334,7 +334,7 @@ try {
     await page.setViewportSize({ width: 844, height: 390 });
     await goto(page, '/support');
     const source = sources[1];
-    await page.getByRole('button', { name: `${source.title} 첫 페이지 크게 보기`, exact: true }).tap();
+    await page.getByRole('button', { name: `${source.title} 첫 페이지 확대`, exact: true }).tap();
     await resourceGeometry(page, source);
     await screenshot(page, 'resource-portrait-landscape-844x390');
     await closeResource(page, source);

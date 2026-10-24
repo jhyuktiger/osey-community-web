@@ -28,7 +28,7 @@ async function goto(target = page) {
   const response = await navigateDocument(target, `${base}/support`, { waitUntil: 'networkidle' });
   await assertDocumentResponse(response);
 }
-function opener(source) { return page.getByRole('button', { name: `${source.title} 첫 페이지 크게 보기`, exact: true }); }
+function opener(source) { return page.getByRole('button', { name: `${source.title} 첫 페이지 확대`, exact: true }); }
 async function settleMotion() {
   await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running' && !animation.pending));
 }
@@ -42,7 +42,7 @@ async function close(source, method = 'Escape') {
   if (method === 'Escape') await pressKey(page, 'Escape');
   else await dialog.getByRole('button', { name: '미리보기 닫기', exact: true }).click();
   await dialog.waitFor({ state: 'hidden' });
-  await page.waitForFunction(title => document.activeElement?.getAttribute('aria-label') === `${title} 첫 페이지 크게 보기`, source.title);
+  await page.waitForFunction(title => document.activeElement?.getAttribute('aria-label') === `${title} 첫 페이지 확대`, source.title);
   await page.waitForFunction(() => document.body.style.overflow === '');
   assert.equal(await page.evaluate(() => document.body.style.overflow), '');
 }
@@ -82,7 +82,7 @@ async function audit(name) {
 try {
   await goto();
   await check('Each supplied resource has a separate first-page control and a direct original PDF link', async () => {
-    assert.equal(await page.getByRole('button', { name: /첫 페이지 크게 보기$/ }).count(), 2, 'Two first-page lightbox controls are available');
+    assert.equal(await page.getByRole('button', { name: /첫 페이지 확대$/ }).count(), 2, 'Two first-page lightbox controls are available');
     for (const source of sources) {
       assert.equal(await opener(source).evaluate(button => button.closest('a') !== null), false, 'No nested interaction inside the PDF anchor');
       const original = page.locator(`.source-preview-action[href="${source.href}"]`);
