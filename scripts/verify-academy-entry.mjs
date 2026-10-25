@@ -32,7 +32,7 @@ async function check(name, run) {
   try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
   catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); }
 }
-const jump = page => page.locator('.academy-resume').getByRole('link', { name: '학습 목록 보기', exact: true });
+const jump = page => page.locator('nav[data-academy-browse] a[href="#curriculum-title"]');
 async function settle(page) {
   await page.waitForFunction(() => {
     const title = document.querySelector('#curriculum-title').getBoundingClientRect();
@@ -101,11 +101,11 @@ try {
           const geometry = await actions.evaluate(element => ({
             bounds: element.getBoundingClientRect().toJSON(),
             links: [...element.querySelectorAll('a')].map(link => { const rect = link.getBoundingClientRect(); return { x: rect.x, y: rect.y, bottom: rect.bottom, height: rect.height, right: rect.right }; }),
-            noteY: document.querySelector('.academy-note').getBoundingClientRect().y,
+            browseY: document.querySelector('[data-academy-browse]').getBoundingClientRect().y,
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
             viewport: innerWidth,
           }));
-          const { bounds, links, noteY, overflow } = geometry;
+          const { bounds, links, browseY, overflow } = geometry;
           measurements.push({ state: name, width, ...geometry });
           assert.ok(links.every(link => link.height >= 44 && link.x >= 0 && link.right <= width), `${name} ${width}px actions remain usable`);
           assert.ok(links.every(link => link.bottom <= bounds.y + bounds.height + 1), `${name} ${width}px actions grow around wrapped content`);
@@ -116,7 +116,7 @@ try {
             const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
             assert.ok(overlapX <= 1 || overlapY <= 1, `${name} ${width}px action targets ${index}/${other} must not overlap`);
           }
-          assert.ok(noteY >= bounds.y + bounds.height, `${name} ${width}px source note follows every action`);
+          assert.ok(browseY >= bounds.y + bounds.height, `${name} ${width}px browse shortcuts follow every primary action`);
           assert.equal(overflow, false, `${name} ${width}px document must not overflow`);
           assert.equal(await page.locator('.academy-brand-visual img').getAttribute('src').then(src => src.includes('osey-academy-guide-seal-v2')), true);
           if (width === 390) await page.locator('.academy-hero').screenshot({ path: `${output}/academy-${name}-390.png` });

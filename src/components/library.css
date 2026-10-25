@@ -221,15 +221,15 @@
   .inquiry-section { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .library-search { margin-bottom: 10px; }
-  .library-search > label { margin-bottom:8px; line-height:1.5; }
-  .library-search > p { margin-top:4px; line-height:1.5; }
+  .library-search { margin-bottom: 0; }
+  .library-search > label { margin-bottom:6px; line-height:1.5; }
+  .library-search > p { margin-top:2px; line-height:1.5; }
   .library-search-field { min-height: 58px; padding: 0 12px; gap: 10px; }
   .library-search .library-search-field { min-height:54px; }
   .library-search .library-search-field input { min-height:50px; }
-  .library-layout { gap:8px; }
-  .library-filters { padding-bottom:4px; }
-  .library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap:4px; margin-bottom:6px; }
+  .library-layout { gap:4px; }
+  .library-filters { padding-bottom:0; }
+  .library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap:0; margin-bottom:2px; }
   .library-result-tools { display: flex; flex-wrap: wrap; width: 100%; gap: 8px; }
   .library-recent { font-size: .8125rem; }
   .library .library-result-tools select { font-size: 1rem; }
@@ -282,3 +282,14 @@
   .library-mobile-saved[aria-pressed="true"] { color: var(--blue); border-color: currentColor; }
 }
 @media (max-width: 600px) { .library-mobile-saved { margin-bottom:8px; } }
+
+/* Keep long-list recovery inline, with no overlay or extra desktop chrome. */
+.library-tools-return { display: none; }
+#guide-search { scroll-margin-top: 16px; }
+@media (max-width: 900px) {
+  .library-tools-return { display: flex; justify-content: flex-end; grid-column: 1 / -1; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .library-tools-return a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; color: var(--blue); font-size: .875rem; line-height: 1.6; }
+  .library-tools-return svg { flex-shrink: 0; }
+  .library-tools-return a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .library-tools-return a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+}

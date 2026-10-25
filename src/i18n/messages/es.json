@@ -514,6 +514,8 @@
   "직접 전송": "Enviar la consulta",
   "이메일 문의 작성": "Redactar consulta por correo",
   "문의 주제": "Tema de la consulta",
+  "필수": "Obligatorio",
+  "자동 입력": "Autocompletado",
   "이메일 제목": "Asunto del correo",
   "이메일 제목을 입력하세요.": "Escriba el asunto del correo.",
   "문의 본문": "Mensaje de consulta",

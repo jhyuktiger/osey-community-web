@@ -66,7 +66,7 @@ try {
 
           await assertDocumentResponse(await navigateDocument(page, `${base}/academy`, { waitUntil: 'networkidle' }), '/academy');
           await assetsAndOverflow(page);
-          const academy = await geometry(page, { intro: '.academy-hero', brand: '.academy-brand-visual', row: '.lesson-list article', title: '.lesson-list h3', primary: '.academy-resume .button', shortcut: '.academy-resume a[href="#curriculum-title"]' });
+          const academy = await geometry(page, { intro: '.academy-hero', brand: '.academy-brand-visual', row: '.lesson-list article', title: '.lesson-list h3', primary: '.academy-resume .button', shortcut: 'nav[data-academy-browse] a[href="#curriculum-title"]' });
           measurements.push({ route: '/academy', width, theme, ...academy });
           assert.equal(await page.locator('.academy-brand-visual img').count(), 1, 'One approved Academy portrait');
           assert.match(new URL(await page.locator('.academy-brand-visual img').evaluate(image => image.currentSrc)).pathname, /\/brand\/(?:static\/)?osey-academy-guide-seal-v2(?:-\d+)?\.webp$/);
@@ -75,7 +75,7 @@ try {
           if (width <= 760 && academy.row.y >= 1200) failures.push(`First Academy row must precede the 1230px baseline with at least 30px gained; got ${academy.row.y}`);
           await page.screenshot({ path: `${output}/academy-${width}-${theme}.png`, fullPage: true });
           await page.locator('.academy-hero').screenshot({ path: `${output}/academy-intro-${width}-${theme}.png` });
-          const jump = page.locator('.academy-resume a[href="#curriculum-title"]');
+          const jump = page.locator('nav[data-academy-browse] a[href="#curriculum-title"]');
           await jump.focus();
           await pressKey(page, 'Enter');
           await page.waitForURL(url => url.hash === '#curriculum-title');
@@ -98,7 +98,7 @@ try {
         assert.ok(home.caption.bottom <= home.portrait.y + 1 && home.status.bottom <= home.portrait.y + 1, 'SSR mobile reading copy comes before portrait');
         await page.goto(`${base}/academy`, { waitUntil: 'networkidle' });
         assert.equal(await page.locator('.academy-resume .button').getAttribute('href'), '/academy/01#lesson-summary');
-        await page.locator('.academy-resume a[href="#curriculum-title"]').click();
+        await page.locator('nav[data-academy-browse] a[href="#curriculum-title"]').click();
         await page.waitForURL(url => url.hash === '#curriculum-title');
         assert.equal(await page.locator('.lesson-list article').count(), 8);
         await assetsAndOverflow(page);

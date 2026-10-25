@@ -157,11 +157,14 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
         <details ref={subjectDetails} className={styles.subject} id="inquiry-subject-details">
           <summary>
             <span className={styles.legend}>이메일 제목</span>
-            <span className={styles.subjectPreview} data-inquiry-subject-preview>{subject}</span>
+            <span className={styles.subjectSummary}>
+              <span className={styles.subjectPreview} data-inquiry-subject-preview>{subject}</span>
+              {subject === defaultSubject(topic) && <span className={styles.autoSubject} data-inquiry-auto-subject>자동 입력</span>}
+            </span>
             <span className={styles.subjectEdit}>제목 수정</span>
           </summary>
-          <label htmlFor="inquiry-subject">이메일 제목</label>
-          <input ref={subjectInput} id="inquiry-subject" data-inquiry-input type="text" maxLength={INQUIRY_INPUT_LIMITS.subject} value={subject} autoComplete="off" aria-invalid={errors.subject || subject.length > INQUIRY_INPUT_LIMITS.subject || undefined} aria-describedby={`inquiry-subject-count inquiry-subject-limit${errors.subject ? ' inquiry-subject-error' : ''}`} onPaste={event => guardPaste(event, 'subject')} onCompositionStart={() => clearPasteFeedback('subject')} onChange={event => { setSubject(event.target.value); clearPasteFeedback('subject'); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
+          <label htmlFor="inquiry-subject">이메일 제목 <span className={styles.required}>필수</span></label>
+          <input ref={subjectInput} id="inquiry-subject" data-inquiry-input type="text" required aria-required="true" maxLength={INQUIRY_INPUT_LIMITS.subject} value={subject} autoComplete="off" aria-invalid={errors.subject || subject.length > INQUIRY_INPUT_LIMITS.subject || undefined} aria-describedby={`inquiry-subject-count inquiry-subject-limit${errors.subject ? ' inquiry-subject-error' : ''}`} onPaste={event => guardPaste(event, 'subject')} onCompositionStart={() => clearPasteFeedback('subject')} onChange={event => { setSubject(event.target.value); clearPasteFeedback('subject'); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
           <InquiryInputFeedback locale="ko" field="subject" inputId="inquiry-subject" value={subject} pasteBlocked={pasteBlocked.subject} />
           {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
         </details>
@@ -172,8 +175,8 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           </details>
           <button type="button" aria-label="참고 자료 제외" title="참고 자료 제외" data-inquiry-context-remove onClick={removeContext}><X size={18} aria-hidden="true" /></button>
         </div>}
-        <label htmlFor="inquiry-template">문의 본문</label>
-        <textarea ref={bodyInput} id="inquiry-template" data-inquiry-input maxLength={INQUIRY_INPUT_LIMITS.body} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || body.length > INQUIRY_INPUT_LIMITS.body || undefined} aria-describedby={`inquiry-template-count inquiry-template-limit${errors.body ? ' inquiry-body-error' : ''}`} onPaste={event => guardPaste(event, 'body')} onCompositionStart={() => clearPasteFeedback('body')} onChange={event => { setBody(event.target.value); clearPasteFeedback('body'); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
+        <label htmlFor="inquiry-template">문의 본문 <span className={styles.required}>필수</span></label>
+        <textarea ref={bodyInput} id="inquiry-template" data-inquiry-input required aria-required="true" maxLength={INQUIRY_INPUT_LIMITS.body} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || body.length > INQUIRY_INPUT_LIMITS.body || undefined} aria-describedby={`inquiry-template-count inquiry-template-limit${errors.body ? ' inquiry-body-error' : ''}`} onPaste={event => guardPaste(event, 'body')} onCompositionStart={() => clearPasteFeedback('body')} onChange={event => { setBody(event.target.value); clearPasteFeedback('body'); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
         <InquiryInputFeedback locale="ko" field="body" inputId="inquiry-template" value={body} pasteBlocked={pasteBlocked.body} />
         {errors.body && <p className={styles.error} id="inquiry-body-error">문의 본문을 입력하세요.</p>}
         <details ref={situationDetails} className={styles.situation} id="inquiry-situation-details">

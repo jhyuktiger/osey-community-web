@@ -34,7 +34,11 @@
 .subject summary:hover .subjectEdit { text-decoration: underline; }
 .subject summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .subjectEdit { flex: 0 0 auto; max-width: 45%; color: var(--blue); font-size: .875rem; line-height: 1.7; font-weight: 400; text-underline-offset: 3px; overflow-wrap: anywhere; }
-.subjectPreview { display: block; flex: 1; min-width: 0; color: var(--muted); font-size: .875rem; line-height: 1.7; overflow-wrap: anywhere; user-select: text; min-height: 1.7em; }
+.subjectSummary { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; min-width: 0; }
+.autoSubject, .required { color: var(--muted); font-size: .875rem; font-weight: 400; line-height: 1.7; overflow-wrap: anywhere; }
+.autoSubject { max-width: 100%; }
+.required { margin-inline-start: 6px; }
+.subjectPreview { display: block; flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: .875rem; line-height: 1.7; overflow-wrap: anywhere; user-select: text; min-height: 1.7em; }
 .subject[open] summary { margin-bottom: 16px; }
 .composer .fields .subject input { margin-bottom: 16px; }
 .subject .error { margin-bottom: 16px; }

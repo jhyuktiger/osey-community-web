@@ -39,7 +39,8 @@
     "report:usage": "node --experimental-strip-types scripts/private-usage-report.ts",
     "test:guide-source-footer": "node --experimental-strip-types scripts/verify-guide-source-footer.mjs",
     "test:focus-pdf-prefetch": "node scripts/test-guide-focus-browser.mjs && node scripts/verify-intent-prefetch.mjs && node --experimental-strip-types scripts/verify-focus-pdf-layout.mjs",
-    "test:theme-control": "node scripts/verify-theme-control.mjs"
+    "test:theme-control": "node scripts/verify-theme-control.mjs",
+    "test:learning-library-inquiry": "node scripts/verify-learning-library-inquiry.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

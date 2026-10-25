@@ -76,10 +76,10 @@ try {
         const titleY=await page.locator('.lesson-list h3').first().evaluate(element=>element.getBoundingClientRect().top+scrollY);
         measurements.push({width,titleY,max});
         assert.ok(titleY<=max,`${width}px first title ${titleY} must be ≤${max}`);
-        for(const selector of ['.academy-resume .button','.academy-resume a[href="#curriculum-title"]','.academy-tools button','.academy-tools .search-field']) {
+        for(const selector of ['.academy-resume .button','nav[data-academy-browse] a[href="#curriculum-title"]','.academy-tools button','.academy-tools .search-field']) {
           for(const control of await page.locator(selector).all()) assert.ok((await control.boundingBox()).height>=44,`44px ${selector}`);
         }
-        const jump=page.locator('.academy-resume a[href="#curriculum-title"]');
+        const jump=page.locator('nav[data-academy-browse] a[href="#curriculum-title"]');
         await jump.focus();await pressKey(page,'Enter');
         await page.waitForURL(url=>url.hash==='#curriculum-title');
         await page.waitForFunction(()=>document.activeElement?.id==='curriculum-title');

@@ -20,14 +20,6 @@
   gap: 8px;
 }
 
-.listJump {
-  display: flex;
-  width: fit-content;
-  margin-top: 4px;
-  font-size: 14px;
-  gap: 8px;
-}
-
 .complete {
   margin: 0 0 8px;
   color: var(--ink);
@@ -60,10 +52,6 @@
   .complete,
   .storageNote {
     flex-basis: 100%;
-  }
-
-  .listJump {
-    margin-top: 0;
   }
 
   .secondary {

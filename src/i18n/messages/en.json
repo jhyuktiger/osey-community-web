@@ -514,6 +514,8 @@
   "직접 전송": "Send it yourself",
   "이메일 문의 작성": "Compose an email inquiry",
   "문의 주제": "Inquiry topic",
+  "필수": "Required",
+  "자동 입력": "Auto-filled",
   "이메일 제목": "Email subject",
   "이메일 제목을 입력하세요.": "Enter an email subject.",
   "문의 본문": "Email message",

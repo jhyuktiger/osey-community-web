@@ -1,5 +1,5 @@
 import { LatestAcademyVideoLink } from '@/components/latest-academy-video-link';
-import { AcademyCountSummary } from '@/i18n/learning-count-labels';
+import { AcademyBrowse } from '@/i18n/academy-browse';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { sharedOpenGraph } from '@/lib/site-metadata';
@@ -23,7 +23,7 @@ export default function Academy() {
         <h1>쉽게 이해하는<br />오디세이 이야기</h1>
         <p className="lead">처음 만나는 프로젝트도 어렵지 않도록.<br />오세이가 안내하는 8편의 학습 여정을 만나보세요.</p>
         <AcademyResume />
-        <p className="academy-note"><AcademyCountSummary locale="ko" lessons={lessons.length} videos={getPublishedVideos(lessons).length} /></p>
+        <AcademyBrowse locale="ko" videos={getPublishedVideos(lessons).length} guides={lessons.length} />
         <LatestAcademyVideoLink />
       </div>
       <div className="academy-brand-visual"><OseyPortraitImage sizes="(max-width: 760px) 100vw, 510px" /></div>

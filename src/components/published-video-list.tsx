@@ -14,7 +14,7 @@ export function PublishedVideoList({ id, className = '', showLatest = false, cha
 
   return <section className={`${styles.section} ${className}`} aria-labelledby={`${id}-title`} data-published-videos>
     <div className={styles.headingRow}>
-      <h2 id={`${id}-title`} className={styles.heading}>공개 영상</h2>
+      <h2 id={`${id}-title`} tabIndex={-1} className={styles.heading}>공개 영상</h2>
       {channelUrl && <span data-published-channel><ExternalResource href={channelUrl} className={styles.channelLink}>OSEY YouTube</ExternalResource></span>}
     </div>
     <ul className={styles.list}>

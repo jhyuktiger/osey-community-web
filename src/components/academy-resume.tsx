@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { selectAcademyResume } from '@/lib/academy-resume';
 import { academyResultHref } from '@/lib/academy-return';
@@ -27,7 +27,6 @@ export function AcademyResume() {
       {selection.mode !== 'start' && <p className={`academy-resume-title ${styles.title}`} aria-live="polite" aria-atomic="true">{lesson?.title}</p>}
       {selection.sequentialId && <Link className={`text-link ${styles.secondary}`} href={academyResultHref(selection.sequentialId, null, 'reading')}>순서대로 읽기 · {selection.sequentialId}<ArrowRight size={15} aria-hidden="true" /></Link>}
     </>}
-    <a className={`text-link ${styles.listJump}`} href="#curriculum-title">학습 목록 보기<ArrowDown size={15} aria-hidden="true" /></a>
     {!storageAvailable && <p className={styles.storageNote} role="status">최근 학습 기록은 현재 탭에서만 유지됩니다.</p>}
   </div>;
 }

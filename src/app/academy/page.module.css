@@ -4,11 +4,13 @@
   min-height: 0;
 }
 
-.page :global(#curriculum-title) {
+.page :global(#curriculum-title),
+.page :global(#academy-published-videos-title) {
   scroll-margin-top: 16px;
 }
 
-.page :global(#curriculum-title):focus-visible {
+.page :global(#curriculum-title):focus-visible,
+.page :global(#academy-published-videos-title):focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 6px;
 }
@@ -40,10 +42,6 @@
 
   .page :global(.academy-resume) {
     margin-top: 16px;
-  }
-
-  .page :global(.academy-note) {
-    margin-top: 8px;
   }
 
   .page :global(.academy-curriculum) {
