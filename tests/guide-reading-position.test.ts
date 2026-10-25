@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as api from '../src/lib/guide-reading-position.ts';
+import guides from '../src/data/guides.json' with { type: 'json' };
 const valid = { guideId: 'project-overview', updatedAt: '2026-10-08', section: 'section-2', ratio: 0.4 };
 test('saved location accepts only published, current guide sections and finite bounded offsets', () => {
   assert.equal(typeof api.parseReadingPositions, 'function', 'reading position validation is implemented');
@@ -61,7 +62,7 @@ test('starting over clears only the current guide from persistent and same-tab p
 
 test('denied clearing forgets the current fallback without resurrecting stale storage when access returns', () => {
   assert.equal(typeof api.clearReadingPosition, 'function');
-  const other = { guideId: 'node-purchase', updatedAt: '2026-10-08', section: 'section-2', ratio: 0.3 };
+  const other = { guideId: 'node-purchase', updatedAt: guides.find(guide => guide.id === 'node-purchase')!.updatedAt, section: 'section-2', ratio: 0.3 };
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { get localStorage() { throw new Error('denied'); } } });
   try {
     assert.equal(api.saveReadingPosition(valid), false);
