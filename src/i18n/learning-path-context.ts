@@ -5,13 +5,13 @@ export type LearningTopic = typeof learningTopicIds[number];
 export type LearningReference = { kind: 'lesson' | 'guide'; id: string };
 export type LearningPathStep = LearningReference & { href: string };
 export type LearningPathContext = {
-  topic: LearningTopic; index: number; total: number; returnHref: string;
+  topic: LearningTopic; index: number; total: number; returnHref: string; finishHref: string;
   previous: LearningPathStep | null; next: LearningPathStep | null;
 };
 
 // Fixed references keep translated titles and global library/video order independent.
 const topicPaths: Record<LearningTopic, readonly LearningReference[]> = {
-  overview: [{ kind: 'lesson', id: '01' }, { kind: 'guide', id: 'botchain-carypact' }, { kind: 'guide', id: 'project-overview' }],
+  overview: [{ kind: 'lesson', id: '01' }, { kind: 'lesson', id: '02' }, { kind: 'lesson', id: '05' }],
   nodes: [{ kind: 'lesson', id: '05' }, { kind: 'guide', id: 'node-basics' }, { kind: 'guide', id: 'node-conditions' }],
   ods: [{ kind: 'lesson', id: '03' }, { kind: 'guide', id: 'issuance-supply' }, { kind: 'guide', id: 'computing-power' }],
   staking: [{ kind: 'lesson', id: '04' }, { kind: 'guide', id: 'staking-terms' }, { kind: 'guide', id: 'staking-howto' }],
@@ -92,6 +92,7 @@ export function getLearningPathContext(current: string, kind: LearningReference[
   return {
     topic, index, total: references.length,
     returnHref: `${currentRoute.prefix}/start?topic=${topic}#learning-interests`,
+    finishHref: topic === 'overview' ? `${currentRoute.prefix}/start#participation-checklist` : `${currentRoute.prefix}/start?topic=${topic}#learning-interests`,
     previous: step(references[index - 1]), next: step(references[index + 1]),
   };
 }

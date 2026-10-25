@@ -2,7 +2,7 @@ import { SourcePdfLink } from '@/components/source-pdf-link';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import Link from 'next/link';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { PageIntro, ExternalResource, GuideLink } from '@/components/ui';
 import { participation, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
@@ -13,6 +13,11 @@ export const metadata: Metadata = { ...indexingMetadata('/start'), title: '처�
 export default function Start(){
   const lessonTitles = lessons.map(({ id, title }) => ({ id, title }));
   const guideTitles = guides.map(({ id, title }) => ({ id, title }));
+  const introduction = [
+    { title: '어떤 프로젝트인가요?', text: 'ODYSSEY는 사람과 커뮤니티, AI 서비스를 잇는 사업 구상입니다.' },
+    { title: 'OneAI는 무엇인가요?', text: '글쓰기·번역·이미지 제작 등 여러 AI 도구를 한곳에서 쓰도록 제시된 서비스 구상입니다. 현재 제공 범위는 공식 안내에서 확인하세요.' },
+    { title: '참여 전에 무엇을 보나요?', text: '가입 준비와 참여금액, 구독·유지·출금 조건을 확인하세요. 실제 가입은 별도 공식 사이트에서 진행합니다.' },
+  ];
   const steps=[
     {title:'먼저 프로젝트를 이해해요',text:'ODYSSEY·OSEY의 역할과 BOT Chain·CaryPact의 관계를 읽어보세요.',href:'/about',label:'프로젝트 소개'},
     {title:'오세이와 핵심 내용을 배워요',text:'8편의 학습 요약을 순서대로 읽고 관련 가이드에서 조건을 확인하세요.',href:'/academy/01',label:'첫 번째 이야기'},
@@ -20,5 +25,22 @@ export default function Start(){
     {title:'노드와 스테이킹 조건을 살펴봐요',text:'참여금액, 교육·유지 조건, 기간·출금·수수료를 이해한 뒤 판단하세요.',href:'/nodes',label:'노드 유형 비교'},
     {title:'공식 사이트와 문의 방법을 확인해요',text:'ODYSSEY 공식 사이트에서 현재 가입 방식과 적용 조건을 확인하세요. 이 사이트의 안내·콘텐츠는 사이트 운영 이메일로 문의할 수 있습니다.',href:'/support#inquiry',label:'이메일 문의 안내'},
   ];
-  return <div className="container"><StartHashFocus /><PageIntro eyebrow="GETTING STARTED" title="첫걸음부터 차근차근" description="프로젝트를 이해하고 학습 요약과 참여 전 확인 목록을 읽어보세요. 실제 가입과 상품 이용은 별도 공식 사이트에서 진행합니다." /><div id="learning-interests" tabIndex={-1} className={styles.checklist}><TopicLearningGuide locale="ko" lessons={lessonTitles} guides={guideTitles} /></div><details className={styles.sequence}><summary>전체 시작 순서 보기</summary><ol className="start-steps">{steps.map((step,i)=><li key={step.title}><span className="start-number">0{i+1}</span><div><h2>{step.title}</h2><p>{step.text}</p>{i===2&&<SourcePdfLink resourceId="account-guide" label="제공된 등록·활성화 화면 가이드 PDF" className="text-link" />}{i===3&&<Link className="text-link" href="/staking">스테이킹 조건도 읽기<ArrowUpRight size={17} aria-hidden="true" /></Link>}</div><Link className="text-link" href={step.href}>{step.label}<ArrowUpRight size={18} aria-hidden="true" /></Link></li>)}</ol></details><section className="section split"><div><p className="eyebrow">BEFORE YOU CONTINUE</p><h2 id="participation-checklist" tabIndex={-1} className={styles.checklist}>참여 전 확인 목록</h2><ul className="check-list">{['현재 접속 주소와 운영 주체','지원 네트워크와 결제·수수료 자산','추천인 적용 기준과 변경 가능 여부','구독·교육·유지 조건','출금·수수료·중도 인출 조건'].map(value=><li key={value}><Check size={17} aria-hidden="true" />{value}</li>)}</ul></div><div><ExternalResource href={participation.officialSiteUrl} className="button secondary">ODYSSEY 공식 사이트 열기</ExternalResource><p className="small-note">공식 홈페이지로 이동합니다. 가입 방식과 최신 이용 조건은 해당 서비스에서 확인하세요.</p><GuideLink id="signup-guide" /><GuideLink id="node-purchase" /><GuideLink id="staking-howto" /><p className="small-note">제공된 화면 가이드는 참고자료입니다. 현재 서비스 화면과 적용 조건은 달라질 수 있습니다. 시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section></div>;
+  return <div className="container">
+    <StartHashFocus />
+    <div className={styles.intro}><PageIntro eyebrow="GETTING STARTED" title="첫걸음부터 차근차근" description="프로젝트의 목적, AI 서비스 구상, 참여 조건을 순서대로 알아보세요." /></div>
+    <section className={styles.orientation} aria-labelledby="start-overview-title" data-beginner-intro>
+      <h2 id="start-overview-title">먼저 이 세 가지를 알아보세요</h2>
+      <ol className={styles.takeaways}>{introduction.map(item => <li key={item.title}>
+        <h3>{item.title}</h3>
+        <p>{item.text}</p>
+      </li>)}</ol>
+      <Link href="/academy/01?learning=overview#lesson-summary" className={`button ${styles.begin}`} data-beginner-start>첫 설명부터 읽기<ArrowRight size={18} aria-hidden="true" /></Link>
+    </section>
+    <div id="learning-interests" tabIndex={-1} className={styles.checklist}><TopicLearningGuide locale="ko" lessons={lessonTitles} guides={guideTitles} disclosureLabel="궁금한 주제로 바로 찾기" /></div>
+    <details className={styles.sequence}>
+      <summary>전체 시작 순서 보기</summary>
+      <ol className="start-steps">{steps.map((step,i)=><li key={step.title}><span className="start-number">0{i+1}</span><div><h2>{step.title}</h2><p>{step.text}</p>{i===2&&<SourcePdfLink resourceId="account-guide" label="제공된 등록·활성화 화면 가이드 PDF" className="text-link" />}{i===3&&<Link className="text-link" href="/staking">스테이킹 조건도 읽기<ArrowUpRight size={17} aria-hidden="true" /></Link>}</div><Link className="text-link" href={step.href}>{step.label}<ArrowUpRight size={18} aria-hidden="true" /></Link></li>)}</ol>
+    </details>
+    <section className="section split"><div><p className="eyebrow">BEFORE YOU CONTINUE</p><h2 id="participation-checklist" tabIndex={-1} className={styles.checklist}>참여 전 확인 목록</h2><ul className="check-list">{['현재 접속 주소와 운영 주체','지원 네트워크와 결제·수수료 자산','추천인 적용 기준과 변경 가능 여부','구독·교육·유지 조건','출금·수수료·중도 인출 조건'].map(value=><li key={value}><Check size={17} aria-hidden="true" />{value}</li>)}</ul></div><div><ExternalResource href={participation.officialSiteUrl} className="button secondary">ODYSSEY 공식 사이트 열기</ExternalResource><p className="small-note">공식 홈페이지로 이동합니다. 가입 방식과 최신 이용 조건은 해당 서비스에서 확인하세요.</p><GuideLink id="signup-guide" /><GuideLink id="node-purchase" /><GuideLink id="staking-howto" /><p className="small-note">제공된 화면 가이드는 참고자료입니다. 현재 서비스 화면과 적용 조건은 달라질 수 있습니다. 시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section>
+  </div>;
 }

@@ -7,12 +7,12 @@ import { getTopicLearningLinks, getTopicLearningPath, learningTopicIds } from '.
 
 const guides = JSON.parse(readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8')) as { id: string; title: string }[];
 
-test('each topic resolves one existing lesson and two existing guides without duplicated destinations', () => {
+test('beginner recommendations resolve three lessons while specialist topics retain a lesson and two guides', () => {
   for (const topic of learningTopicIds) {
     const links = getTopicLearningLinks(topic, lessons, guides, 'ko');
     assert.equal(links.length, 3, topic);
-    assert.equal(links.filter(link => link.kind === 'lesson').length, 1, topic);
-    assert.equal(links.filter(link => link.kind === 'guide').length, 2, topic);
+    assert.equal(links.filter(link => link.kind === 'lesson').length, topic === 'overview' ? 3 : 1, topic);
+    assert.equal(links.filter(link => link.kind === 'guide').length, topic === 'overview' ? 0 : 2, topic);
     assert.equal(new Set(links.map(link => link.href)).size, 3, topic);
     assert.ok(links.every(link => link.title.trim().length > 0), topic);
   }
@@ -20,7 +20,7 @@ test('each topic resolves one existing lesson and two existing guides without du
 
 test('each selected interest links its matching lesson and guides in every locale', () => {
   const destinations = [
-    { topic: 'overview', paths: ['/academy/01', '/guides/botchain-carypact', '/guides/project-overview'] },
+    { topic: 'overview', paths: ['/academy/01', '/academy/02', '/academy/05'] },
     { topic: 'nodes', paths: ['/academy/05', '/guides/node-basics', '/guides/node-conditions'] },
     { topic: 'ods', paths: ['/academy/03', '/guides/issuance-supply', '/guides/computing-power'] },
     { topic: 'staking', paths: ['/academy/04', '/guides/staking-terms', '/guides/staking-howto'] },

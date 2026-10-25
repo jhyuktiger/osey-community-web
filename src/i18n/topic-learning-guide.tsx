@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useId } from 'react';
+import { Suspense, useEffect, useId, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
@@ -14,6 +14,7 @@ type Props = {
   locale: SiteLocale;
   lessons: readonly LearningContentTitle[];
   guides: readonly LearningContentTitle[];
+  disclosureLabel?: string;
 };
 
 export function TopicLearningGuide(props: Props) {
@@ -25,8 +26,8 @@ export function TopicLearningGuide(props: Props) {
 function TopicLearningGuideState(props: Props) {
   const pathname = usePathname();
   const search = useSearchParams();
-  const topic = getLearningTopicFromUrl(`${pathname}?${search.toString()}`) ?? 'overview';
-  return <TopicLearningGuideView {...props} topic={topic} />;
+  const explicitTopic = getLearningTopicFromUrl(`${pathname}?${search.toString()}`);
+  return <TopicLearningGuideView {...props} topic={explicitTopic ?? 'overview'} explicitTopic={explicitTopic} />;
 }
 
 function selectTopic(topic: LearningTopic) {
@@ -35,15 +36,21 @@ function selectTopic(topic: LearningTopic) {
   if (href && href !== current) window.history.pushState(externalHistoryData(window.history.state), '', href);
 }
 
-function TopicLearningGuideView({ locale, lessons, guides, topic }: Props & { topic: LearningTopic }) {
+function TopicLearningGuideView({ locale, lessons, guides, disclosureLabel, topic, explicitTopic = null }: Props & { topic: LearningTopic; explicitTopic?: LearningTopic | null }) {
   const instanceId = useId();
+  const disclosureRef = useRef<HTMLDetailsElement>(null);
   const titleId = `${instanceId}-title`;
   const resultsId = `${instanceId}-results`;
   const labels = topicLearningLabels[locale];
   const selected = labels.topics[topic];
   const links = getTopicLearningLinks(topic, lessons, guides, locale);
 
-  return <section className={styles.section} aria-labelledby={titleId} lang={locale}>
+  useEffect(() => {
+    // A valid topic return must reveal the recommendations even after a manual close.
+    if (explicitTopic && disclosureRef.current) disclosureRef.current.open = true;
+  }, [explicitTopic]);
+
+  const content = <section className={styles.section} aria-labelledby={titleId} lang={locale}>
     <div className={styles.intro}>
       <p className="eyebrow">{labels.eyebrow}</p>
       <h2 id={titleId}>{labels.title}</h2>
@@ -71,4 +78,9 @@ function TopicLearningGuideView({ locale, lessons, guides, topic }: Props & { to
       </aside>
     </div>
   </section>;
+
+  return disclosureLabel ? <details ref={disclosureRef} className={styles.disclosure} open={Boolean(explicitTopic)} data-topic-disclosure>
+    <summary>{disclosureLabel}</summary>
+    {content}
+  </details> : content;
 }

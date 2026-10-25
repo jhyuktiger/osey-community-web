@@ -15,6 +15,17 @@
 .terminal { grid-column: 2; padding-block: 10px; }
 .terminal p { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .terminal a { display: inline-flex; min-height: 44px; line-height: 1.7; }
+.beginner .next { padding: 16px 20px; border-radius: 7px; background: var(--soft); }
+.beginner .next .direction { color: var(--blue); }
+.beginner .next:hover { background: var(--cream); }
+.beginner .terminal p { margin-bottom: 14px; }
+.beginner .terminal a { text-align: start; }
+.relatedDetails { border-block: 1px solid var(--line); }
+.relatedDetails > summary { padding-block: 16px; min-height: 52px; color: var(--ink); font-size: 16px; font-weight: 550; line-height: 1.7; cursor: pointer; overflow-wrap: anywhere; }
+.relatedDetails > summary:hover { color: var(--blue); }
+.relatedDetails > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.relatedDetails[open] > summary { margin-bottom: 4px; }
+.relatedDetails > div { padding-bottom: 12px; }
 .navigation a:focus-visible, .returnLink:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 @media (max-width: 600px) {
   .navigation { margin-top: 28px; padding-top: 20px; }

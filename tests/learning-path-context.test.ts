@@ -42,6 +42,7 @@ test('ODS continues from issuance supply to computing power and ends at its sele
   const middle = getLearningPathContext('/guides/issuance-supply?learning=ods', 'guide', 'issuance-supply', 'ko');
   assert.deepEqual(middle, {
     topic: 'ods', index: 1, total: 3, returnHref: '/start?topic=ods#learning-interests',
+    finishHref: '/start?topic=ods#learning-interests',
     previous: { kind: 'lesson', id: '03', href: '/academy/03?learning=ods#lesson-summary' },
     next: { kind: 'guide', id: 'computing-power', href: '/guides/computing-power?learning=ods' },
   });
@@ -51,9 +52,28 @@ test('ODS continues from issuance supply to computing power and ends at its sele
   assert.equal(terminal?.returnHref, '/en/start?topic=ods#learning-interests');
 });
 
-test('every topic keeps all three destinations, summary entry and exact return across locales', () => {
+test('beginner overview continues through project, OneAI and node conditions before the participation checklist in every locale', () => {
+  for (const locale of LOCALES) {
+    const prefix = locale === 'ko' ? '' : `/${locale}`;
+    const initial = getLearningPathContext(`${prefix}/academy/01?learning=overview#lesson-summary`, 'lesson', '01', locale);
+    assert.equal(initial?.previous, null, locale);
+    assert.equal(initial?.next?.href, `${prefix}/academy/02?learning=overview#lesson-summary`, locale);
+    const middle = getLearningPathContext(initial!.next!.href, 'lesson', '02', locale);
+    assert.equal(middle?.index, 1, locale);
+    assert.equal(middle?.previous?.href, `${prefix}/academy/01?learning=overview#lesson-summary`, locale);
+    assert.equal(middle?.next?.href, `${prefix}/academy/05?learning=overview#lesson-summary`, locale);
+    const terminal = getLearningPathContext(middle!.next!.href, 'lesson', '05', locale);
+    assert.equal(terminal?.index, 2, locale);
+    assert.equal(terminal?.total, 3, locale);
+    assert.equal(terminal?.previous?.href, `${prefix}/academy/02?learning=overview#lesson-summary`, locale);
+    assert.equal(terminal?.next, null, locale);
+    assert.equal(terminal?.finishHref, `${prefix}/start#participation-checklist`, locale);
+    assert.equal(terminal?.returnHref, `${prefix}/start?topic=overview#learning-interests`, locale);
+  }
+});
+
+test('specialist topics keep all three destinations, summary entry and exact return across locales', () => {
   const paths = [
-    ['overview', '01', 'botchain-carypact', 'project-overview'],
     ['nodes', '05', 'node-basics', 'node-conditions'],
     ['ods', '03', 'issuance-supply', 'computing-power'],
     ['staking', '04', 'staking-terms', 'staking-howto'],
@@ -72,13 +92,14 @@ test('every topic keeps all three destinations, summary entry and exact return a
       const terminal = getLearningPathContext(middle!.next!.href, 'guide', last, locale);
       assert.equal(terminal?.next, null);
       assert.equal(terminal?.returnHref, `${prefix}/start?topic=${topic}#learning-interests`);
+      assert.equal(terminal?.finishHref, `${prefix}/start?topic=${topic}#learning-interests`);
     }
   }
 });
 
 test('duplicate malformed wrong-page external and mismatched locale contexts use ordinary navigation', () => {
   for (const url of [
-    '/academy/05', '/academy/05?learning=', '/academy/05?learning=overview',
+    '/academy/05', '/academy/05?learning=', '/academy/05?learning=oneai',
     '/academy/05?learning=nodes&learning=nodes', '/academy/05?learning=nodes&learning=ods',
     '/academy/05?learning=nodes%ZZ', '/academy/05?learning=nodes%00',
     '/academy/01?learning=nodes', '/guides/node-basics?learning=nodes',
@@ -89,11 +110,29 @@ test('duplicate malformed wrong-page external and mismatched locale contexts use
   ]) assert.equal(getLearningPathContext(url, 'lesson', '05', 'ko'), null, url);
 });
 
+test('stale guide links and malformed overview intent never activate the beginner sequence', () => {
+  const cases = [
+    { url: '/guides/botchain-carypact?learning=overview', kind: 'guide', id: 'botchain-carypact' },
+    { url: '/guides/project-overview?learning=overview', kind: 'guide', id: 'project-overview' },
+    { url: '/academy/06?learning=overview', kind: 'lesson', id: '06' },
+    { url: '/academy/02?learning=overview&learning=overview', kind: 'lesson', id: '02' },
+    { url: '/academy/02?learning=overview&learning=oneai', kind: 'lesson', id: '02' },
+    { url: '/academy/02?learning=overview%ZZ', kind: 'lesson', id: '02' },
+    { url: '/academy/02?learning=overview%00', kind: 'lesson', id: '02' },
+    { url: '/academy/02?learning=unknown', kind: 'lesson', id: '02' },
+    { url: '/en/academy/02?learning=overview', kind: 'lesson', id: '02' },
+    { url: 'https://evil.example/academy/02?learning=overview', kind: 'lesson', id: '02' },
+  ] as const;
+  for (const { url, kind, id } of cases) assert.equal(getLearningPathContext(url, kind, id, 'ko'), null, url);
+});
+
 test('language switching preserves valid topic intent and removes invalid query context', () => {
   assert.equal(languageHref('/start?topic=nodes#learning-interests', 'ja'), '/ja/start?topic=nodes#learning-interests');
   assert.equal(languageHref('/guides/issuance-supply?learning=ods', 'en'), '/en/guides/issuance-supply?learning=ods');
   assert.equal(languageHref('/academy/05?learning=nodes#lesson-summary', 'es'), '/es/academy/05?learning=nodes#lesson-summary');
-  for (const current of ['/start?topic=nodes&topic=ods', '/start?learning=nodes', '/academy/01?learning=nodes', '/academy/05?learning=nodes%ZZ']) {
+  assert.equal(languageHref('/academy/02?learning=overview#lesson-summary', 'ja'), '/ja/academy/02?learning=overview#lesson-summary');
+  assert.equal(languageHref('/en/academy/05?learning=overview#lesson-summary', 'ko'), '/academy/05?learning=overview#lesson-summary');
+  for (const current of ['/start?topic=nodes&topic=ods', '/start?learning=nodes', '/academy/01?learning=nodes', '/academy/05?learning=nodes%ZZ', '/guides/project-overview?learning=overview']) {
     const result = new URL(languageHref(current, 'en'), 'https://osey.app');
     assert.equal(result.searchParams.has('topic'), false, current);
     assert.equal(result.searchParams.has('learning'), false, current);
