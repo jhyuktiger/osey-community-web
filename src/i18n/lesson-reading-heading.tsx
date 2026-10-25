@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { getLearningPathContext } from '../lib/learning-path-context';
 import { learningPathLabels } from './learning-path-labels';
@@ -8,7 +8,7 @@ import type { SiteLocale } from './locales';
 import { topicLearningLabels } from './topic-learning-labels';
 import styles from './summary-jump.module.css';
 
-type HeadingProps = { id: string; title: string; locale: SiteLocale };
+type HeadingProps = { id: string; title: string; locale: SiteLocale; children?: ReactNode };
 
 /** Only the short stage label suspends: the hash/focus target and topic are SSR. */
 export function LessonReadingHeading(props: HeadingProps) {
@@ -17,6 +17,7 @@ export function LessonReadingHeading(props: HeadingProps) {
       <Suspense fallback={topicLearningLabels[props.locale].lesson}><ReadingStage {...props} /></Suspense>
     </p>
     <h2 id="lesson-summary-title">{props.title}</h2>
+    {props.children}
   </header>;
 }
 

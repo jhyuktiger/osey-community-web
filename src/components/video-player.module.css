@@ -5,20 +5,22 @@
 .title { margin: 0 0 12px; font-weight: 650; font-size: 17px; line-height: 1.6; }
 .title.episode { margin-bottom: 8px; color: var(--blue); font-size: 14px; letter-spacing: .04em; }
 .video .frame { margin-bottom: 8px; border: 1px solid var(--line); }
-.portraitVideo .frame { width: min(100%, calc(clamp(360px, 68svh, 560px) * 9 / 16)); margin-inline: auto; aspect-ratio: 9 / 16; }
+.portraitVideo .frame { width: min(100%, calc(clamp(320px, 56svh, 480px) * 9 / 16)); margin-inline: auto; aspect-ratio: 9 / 16; }
+.video :global([data-video-navigation]) { margin-bottom: 12px; }
 .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px 20px; }
 .links a { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding-block: 8px; border-bottom: 1px solid var(--line); color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .links > span { grid-column: 1 / -1; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .links a:hover, .links a:active { color: var(--ink); border-color: var(--blue); }
 .video:focus-visible, .links a:focus-visible, .frame iframe:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 @media (max-width: 760px) {
-  .portraitVideo .frame { width: min(100%, calc(clamp(360px, 68svh, 540px) * 9 / 16)); }
   .links { column-gap: 16px; }
 }
 
 .language { margin: -4px 0 10px; }
-.compactHeader { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 16px; }
+.compactHeader { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 .compactHeader .title, .compactHeader .language { margin: 0; }
-.compactHeader > a { grid-column: 1 / -1; }
+.compactHeader .title { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.compactHeader > a { flex-basis: 100%; }
+.topic { color: var(--ink); letter-spacing: 0; }
 
 .duration { color: var(--muted); font-size: 14px; line-height: 1.6; font-variant-numeric: tabular-nums; white-space: nowrap; }

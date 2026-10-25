@@ -1,102 +1,51 @@
 .navigation {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   max-width: 800px;
-  margin: 0 auto 36px;
+  margin: 0 auto 28px;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
 }
-
 .link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 12px;
   min-width: 0;
-  min-height: 64px;
-  padding: 14px 0;
-  border-block: 1px solid var(--line);
+  min-height: 80px;
+  padding: 10px 12px;
+  border-radius: 4px;
 }
-
-.link > span {
-  min-width: 0;
+.link > span { min-width: 0; }
+.link strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.previous { grid-column: 1; }
+.next { grid-column: 2; background: var(--soft); text-align: right; }
+.label { display: block; margin-bottom: 2px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.link > svg { flex-shrink: 0; color: var(--blue); }
+.link:hover, .link:active { background: var(--soft); }
+.link:hover strong, .link:active strong { color: var(--blue); }
+.compactEpisode { display: block; font-size: 16px; line-height: 1.5; }
+.compactTopic { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.5; }
+.fullTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
-
-.link strong {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.65;
-  overflow-wrap: anywhere;
-}
-
-.label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.link > svg {
-  color: var(--blue);
-}
-
-.link:hover strong {
-  color: var(--blue);
-}
-
-.compactEpisode {
-  display: none;
-}
-
+.terminal { grid-column: 2; min-width: 0; padding: 8px 12px; }
+.terminal p { margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.terminal a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.6; }
+.terminal a:hover, .terminal a:active { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.link:focus-visible, .terminal a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 @media (max-width: 760px) {
-  .navigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .link {
-    gap: 8px;
-    padding-block: 12px;
-  }
-
-  .previous {
-    grid-column: 1;
-  }
-
-  .next {
-    grid-column: 2;
-    text-align: right;
-  }
-
-  .label {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .compactEpisode {
-    display: block;
-    font-size: 16px;
-    line-height: 1.5;
-  }
-
-  .compactTopic {
-    display: block;
-    margin-top: 2px;
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--muted);
-  }
-
-  .fullTitle {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  .navigation { gap: 8px; }
+  .link { gap: 8px; padding-inline: 8px; }
+  .label { font-size: 14px; }
+  .terminal { padding-inline: 8px; }
 }

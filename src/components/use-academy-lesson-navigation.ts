@@ -1,0 +1,27 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { getAcademyLessonNavigation } from '@/lib/academy-lesson-navigation';
+import { getLearningPathContext } from '@/i18n/topic-learning';
+
+/** Native hashes and browser history can change without a Next route render. */
+export function useAcademyLessonNavigation(id: string) {
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const inLearningPath = Boolean(getLearningPathContext(`${pathname}?${search}`, 'lesson', id));
+  const [state, setState] = useState(() => getAcademyLessonNavigation(id, '', false));
+
+  useEffect(() => {
+    const update = () => setState(previous => getAcademyLessonNavigation(id, window.location.hash, inLearningPath, previous.videoKey));
+    update();
+    window.addEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    return () => {
+      window.removeEventListener('hashchange', update);
+      window.removeEventListener('popstate', update);
+    };
+  }, [id, pathname, inLearningPath]);
+
+  return state;
+}

@@ -1,0 +1,18 @@
+.footer[data-continuation-mode='video'] { margin-top: 48px; }
+.reading { border-block: 1px solid var(--line); }
+.reading > summary {
+  min-height: 48px;
+  padding: 12px 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.reading > summary:hover, .reading > summary:active { color: var(--blue); }
+.reading > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.reading :global(.lesson-pagination) { margin-top: 0; padding-top: 20px; padding-bottom: 24px; border-top-color: var(--line); }
+.footer :global([data-footer-video-navigation]) { margin-bottom: 20px; }
+@media (max-width: 760px) {
+  .footer[data-continuation-mode='video'] { margin-top: 36px; }
+}
