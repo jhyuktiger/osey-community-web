@@ -28,6 +28,51 @@ test('plain Korean questions reach explanatory sources and keep subscription and
   assert.ok(search.searchContent(index, 'DAO가 뭐야').some(item => item.id === 'guide-node-conditions'));
 });
 
+// Removing a complete polite/native question must stop its explanatory topic results.
+test('bounded polite and everyday questions reach the correct explanatory topics', () => {
+  const cases = [
+    [['오디세이가 뭐예요', '오디세이가 뭔가요', '오디세이가 무엇인가요', '오디세이란 무엇인가요', 'ODYSSEY가 뭐예요', "what's odyssey", '请问ODYSSEY是什么', 'ODYSSEYとは何でしょうか', 'qué es el proyecto odyssey', 'apa yang dimaksud dengan odyssey'], ['lesson-01', 'guide-project-overview']],
+    [['노드가 뭐예요', '노드가 무엇인가요', '노드란 무엇인가요', "what's a node", '请问节点是什么', 'ノードとは何でしょうか', 'qué significa nodo', 'apa yang dimaksud dengan node'], ['lesson-05', 'guide-node-basics']],
+    [['가입 비용은 얼마예요', '가입비가 얼마인가요'], ['guide-signup-guide', 'guide-oneai-overview']],
+    [['OneAI는 뭐예요', 'OneAI가 뭔가요', 'OneAI로 뭘 할 수 있나요'], ['lesson-02', 'guide-oneai-overview']],
+    [['지갑이 뭐예요', '지갑이 뭔가요'], ['guide-wallet-check']],
+    [['스테이킹이 뭐예요', '스테이킹이 뭔가요'], ['lesson-04', 'guide-staking-terms']],
+    [['DAO가 뭐예요', 'DAO가 뭔가요'], ['guide-node-conditions']],
+    [['권익이 뭐예요', '권익이 뭔가요', '권리가 뭐예요', '권리가 뭔가요'], ['guide-node-conditions']],
+  ] as const;
+  for (const [queries, ids] of cases) {
+    for (const query of queries) {
+      const results = search.searchContent(index, query);
+      for (const id of ids) assert.ok(results.some(item => item.id === id), `${query}: ${id}`);
+    }
+  }
+  for (const query of ['  오디세이가   뭐예요？！  ', '  WHAT\'S   A NODE?  ', '¿QUÉ SIGNIFICA NODO?']) {
+    const id = query.includes('오디세이') ? 'lesson-01' : 'lesson-05';
+    assert.ok(search.searchContent(index, query).some(item => item.id === id), query);
+  }
+});
+
+test('polite question expansion keeps every additional qualifier strict', () => {
+  for (const question of ['오디세이가 뭐예요', '노드가 뭐예요', "what's a node", '请问节点是什么', 'ノードとは何でしょうか', 'qué significa nodo', 'apa yang dimaksud dengan node']) {
+    for (const suffix of [' zzzz', ' 99999', ' ９９９９９', ' EP99', ' EP05-2', ' 제99편', ' 아니다', ' not', ' ではない', ' bukan']) {
+      const query = question + suffix;
+      assert.deepEqual(search.searchContent(index, query), [], query);
+    }
+  }
+  for (const query of ['오디세이가 아닌가요', '노드가 아닌가요', "what's not a node", '请问节点不是什么', 'ノードではないでしょうか', 'qué no significa nodo', 'apa yang bukan node']) {
+    assert.deepEqual(search.searchContent(index, query), [], query);
+  }
+});
+
+test('inflected Korean negatives suppress recovery without changing the failed input', () => {
+  for (const query of ['오디세이가 아닌가요', '노드가 아닌가요', '노드 아님 zzzz']) {
+    const results = search.searchContent(index, query);
+    assert.deepEqual(results, [], query);
+    assert.deepEqual(search.relatedSearches(index, query), [], query);
+    assert.equal(parseSearchReturn({ url: '/', query, selectedId: 'lesson-05', scroll: 0 }, '/', results), null);
+  }
+});
+
 test('short actual summaries, examples, scope and glossary definitions enrich existing IDs only', () => {
   for (const [id, summary] of [['01', beginnerLearningSummaries['01']!], ['02', beginnerLearningSummaries['02']!], ['05', nodeLearningSummary]] as const) {
     const result = index.find(item => item.id === `lesson-${id}`)!;
@@ -71,11 +116,11 @@ test('native plain questions find actual localized sources in all five translate
   const directory = await mkdtemp(join(tmpdir(), 'osey-question-search-'));
   const sources = ['src/lib/global-search.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts', 'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts'];
   const questions = {
-    en: ['what is a node?', 'how much does it cost to join?', 'what can OneAI do?'],
-    'zh-CN': ['节点是什么？', '加入需要多少钱？', 'OneAI能做什么？'],
-    ja: ['ノードとは何ですか？', '参加費用はいくらですか？', 'OneAIで何ができますか？'],
-    es: ['¿Qué es un nodo?', '¿Cuánto cuesta unirse?', '¿Qué puede hacer OneAI?'],
-    id: ['apa itu node?', 'berapa biaya bergabung?', 'apa yang bisa dilakukan OneAI?'],
+    en: ['what is a node?', 'how much does it cost to join?', 'what can OneAI do?', "what's Odyssey?", "what's a node?"],
+    'zh-CN': ['节点是什么？', '加入需要多少钱？', 'OneAI能做什么？', '请问ODYSSEY是什么？', '请问节点是什么？'],
+    ja: ['ノードとは何ですか？', '参加費用はいくらですか？', 'OneAIで何ができますか？', 'ODYSSEYとは何でしょうか？', 'ノードとは何でしょうか？'],
+    es: ['¿Qué es un nodo?', '¿Cuánto cuesta unirse?', '¿Qué puede hacer OneAI?', '¿Qué es el proyecto Odyssey?', '¿Qué significa nodo?'],
+    id: ['apa itu node?', 'berapa biaya bergabung?', 'apa yang bisa dilakukan OneAI?', 'apa yang dimaksud dengan Odyssey?', 'apa yang dimaksud dengan node?'],
   };
   try {
     for (const [locale, queries] of Object.entries(questions)) {
@@ -90,7 +135,7 @@ test('native plain questions find actual localized sources in all five translate
       const localized = model.createSearchIndex(translateData({ guides, lessons, faqs }, locale, dictionary));
       for (const [position, query] of queries.entries()) {
         const results = model.searchContent(localized, query);
-        const id = ['lesson-05', 'guide-oneai-overview', 'lesson-02'][position];
+        const id = ['lesson-05', 'guide-oneai-overview', 'lesson-02', 'lesson-01', 'lesson-05'][position];
         assert.ok(results.some((item: search.SearchResult) => item.id === id), `${locale}: ${query}`);
         assert.ok(results.every((item: search.SearchResult) => item.href.startsWith(`/${locale}/`)), locale);
         assert.ok(results.every((item: search.SearchResult) => !/[가-힣]/.test(item.title)), locale);
