@@ -35,6 +35,32 @@
   font-size: 16px;
 }
 
+.currentGuidance {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 8px 0;
+  color: var(--blue);
+  font-size: 15px;
+  line-height: 1.6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.currentGuidance svg {
+  flex-shrink: 0;
+}
+
+.currentGuidance:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 .details {
   margin: 28px 0 0;
   border-top: 1px solid var(--line);

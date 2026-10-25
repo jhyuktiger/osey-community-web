@@ -11,8 +11,8 @@ export function ButtonLink({ href, children, secondary = false }: { href: string
 export function PageIntro({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return <div className="page-intro"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="lead">{description}</p></div>;
 }
-export function SourceNote({ pages, children }: { pages: string; children?: ReactNode }) {
-  return <aside className="source-note"><Info size={18} aria-hidden="true" /><div><strong>V5 발표자료 {pages}쪽 기준</strong><p>{children || '자료에 제시된 조건이며 현재 운영·적용 여부는 별도 확인이 필요합니다.'}</p><SourcePdfLink resourceId="odyssey-v5" page={Number(pages.match(/\d+/)?.[0] || '1')} label="원문 확인" /></div></aside>;
+export function SourceNote({ pages, children, sourceLabel = '원문 확인' }: { pages: string; children?: ReactNode; sourceLabel?: string }) {
+  return <aside className="source-note"><Info size={18} aria-hidden="true" /><div><strong>V5 발표자료 {pages}쪽 기준</strong><p>{children || '자료에 제시된 조건이며 현재 운영·적용 여부는 별도 확인이 필요합니다.'}</p><SourcePdfLink resourceId="odyssey-v5" page={Number(pages.match(/\d+/)?.[0] || '1')} label={sourceLabel} /></div></aside>;
 }
 export function GuideLink({ id, label }: { id: string; label?: string }) {
   const guide = guides.find(item => item.id === id);

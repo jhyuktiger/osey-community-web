@@ -23,7 +23,7 @@
 .global-search-result:hover, .global-search-result[aria-selected=true] { background: var(--soft); }
 .global-search-result[aria-selected=true] { border-color: var(--line); }
 .global-search-result[aria-selected=true] > svg { color: var(--blue); }
-.global-search-empty { padding: 30px 26px 46px; text-align: center; color: var(--muted); }
+.global-search-empty { overflow-y: auto; min-height: 0; padding: 30px 26px 46px; text-align: center; color: var(--muted); }
 .global-search-empty p { color: var(--ink); font-size: 16px; margin: 12px 0 6px; }
 .global-search-empty span { font-size: 14px; }
 .global-search-empty [data-search-empty-actions] { justify-content: center; }

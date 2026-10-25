@@ -7,8 +7,9 @@ import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from '@/components/search-empty-actions';
+import { SearchRelatedTopics } from '@/components/search-related-topics';
 import { ResultCount } from '@/i18n/search-count-components';
-import { createSearchIndex, searchContent } from '@/lib/global-search';
+import { createSearchIndex, searchContent, relatedSearches } from '@/lib/global-search';
 import styles from './search.module.css';
 
 const index = createSearchIndex({ guides, lessons, faqs });
@@ -16,6 +17,7 @@ const icons = { '페이지': Compass, '가이드': BookOpen, Academy: Graduation
 
 export function SearchPageContent({ query, ready }: { query: string; ready: boolean }) {
   const results = searchContent(index, query);
+  const related = results.length ? [] : relatedSearches(index, query);
   const input = useRef<HTMLInputElement>(null);
   const previousQuery = useRef(query);
   const initialized = useRef(false);
@@ -40,7 +42,7 @@ export function SearchPageContent({ query, ready }: { query: string; ready: bool
         const Icon = icons[item.kind];
         return <li key={item.id}><Link href={item.href} prefetch={ready ? null : false} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{item.kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></Link></li>;
       })}</ul>}
-      {!results.length && <div className={styles.empty}><BookOpen size={24} aria-hidden="true" /><h2>일치하는 내용을 찾지 못했어요</h2><p>짧은 단어로 다시 검색해 보세요.</p><Link href="/search" className="text-link">검색 초기화<ArrowUpRight size={18} aria-hidden="true" /></Link><SearchEmptyActions /></div>}
+      {!results.length && <div className={styles.empty}><BookOpen size={24} aria-hidden="true" /><h2>일치하는 내용을 찾지 못했어요</h2><p>짧은 단어로 다시 검색해 보세요.</p><SearchRelatedTopics choices={related} /><Link href="/search" className="text-link">검색 초기화<ArrowUpRight size={18} aria-hidden="true" /></Link><SearchEmptyActions /></div>}
     </div>
   </>;
 }

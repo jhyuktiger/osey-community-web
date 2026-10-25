@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { test } from 'node:test';
+import { lessons } from '../src/data/academy.ts';
+import { beginnerLearningSummaries } from '../src/data/beginner-learning-summary.ts';
+import { nodeLearningSummary } from '../src/data/node-learning-summary.ts';
+import { glossary } from '../src/data/glossary.ts';
+import * as search from '../src/lib/global-search.ts';
+import { parseSearchReturn } from '../src/lib/global-search-return.ts';
+import { translateData, translateSource } from '../scripts/localize-source.mjs';
+
+const guides = JSON.parse(readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
+const faqs = JSON.parse(readFileSync(new URL('../src/data/faqs.json', import.meta.url), 'utf8'));
+const index = search.createSearchIndex({ guides, lessons, faqs });
+
+// Deleting bounded complete-question recognition must fail these assertions.
+test('plain Korean questions reach explanatory sources and keep subscription and node costs separate', () => {
+  const nodes = search.searchContent(index, '노드가 뭐야');
+  assert.ok(nodes.some(item => item.id === 'lesson-05'));
+  assert.ok(nodes.some(item => item.id === 'guide-node-basics'));
+  const costs = search.searchContent(index, '가입 비용');
+  for (const id of ['guide-signup-guide', 'guide-oneai-overview', 'guide-node-basics']) assert.ok(costs.some(item => item.id === id), id);
+  assert.ok(search.searchContent(index, 'OneAI로 뭘 할 수 있어').some(item => item.id === 'lesson-02'));
+  assert.ok(search.searchContent(index, 'DAO가 뭐야').some(item => item.id === 'guide-node-conditions'));
+});
+
+test('short actual summaries, examples, scope and glossary definitions enrich existing IDs only', () => {
+  for (const [id, summary] of [['01', beginnerLearningSummaries['01']!], ['02', beginnerLearningSummaries['02']!], ['05', nodeLearningSummary]] as const) {
+    const result = index.find(item => item.id === `lesson-${id}`)!;
+    for (const text of [summary.title, summary.answer, summary.example, summary.scope]) {
+      assert.ok(result.sources?.includes(text), `${id}: ${text}`);
+      assert.ok(search.searchContent(index, text).some(item => item.id === result.id));
+    }
+    assert.equal(index.filter(item => item.id === result.id).length, 1);
+  }
+  for (const definition of [glossary.dao.definition, glossary.rights.definition]) {
+    for (const id of ['page-nodes', 'lesson-05']) {
+      assert.ok(index.find(item => item.id === id)?.sources?.includes(definition));
+      assert.ok(search.searchContent(index, definition).some(item => item.id === id));
+    }
+  }
+});
+
+test('complete questions never drop unknown, numeric, episode, part or negative qualifiers', () => {
+  for (const query of ['노드가 뭐야 zzzz', '노드가 뭐야 99999', '노드가 뭐야 EP99', '노드가 뭐야 EP05-2', '가입 비용 99999', '노드가 뭐야 아니다', 'what is not a node', 'what is a node 99999', 'qué no es un nodo', '节点不是啥', 'ノードではない']) {
+    assert.deepEqual(search.searchContent(index, query), [], query);
+  }
+  assert.deepEqual(search.searchContent(index, 'EP05-1').map(item => item.id), ['video-06-1']);
+  assert.ok(search.searchContent(index, '').every(item => item.kind === '페이지'));
+  assert.deepEqual(search.searchContent(index, '노드가 뭐야' + ' '.repeat(160) + '99999').map(item => item.id), search.searchContent(index, '노드가 뭐야').map(item => item.id));
+});
+
+test('safe related topics are new searches while the original result and restoration stay empty', () => {
+  assert.equal(typeof search.relatedSearches, 'function');
+  const query = '노드 zzzz';
+  assert.deepEqual(search.searchContent(index, query), []);
+  const choices = search.relatedSearches(index, query);
+  assert.ok(choices.length > 0 && choices.length <= 3);
+  for (const choice of choices) {
+    assert.ok(search.searchContent(index, choice.query).length > 0);
+    assert.equal(parseSearchReturn({ url: '/', query, selectedId: choice.id, scroll: 0 }, '/', []), null);
+  }
+  for (const blocked of ['zzzz', '노드 EP99', '노드 제99편', '노드 EP05-2', '노드 99999', '노드 ９９９９９', '노드 아니다', 'not a node zzzz', '노드']) assert.deepEqual(search.relatedSearches(index, blocked), [], blocked);
+});
+
+test('native plain questions find actual localized sources in all five translated indexes', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'osey-question-search-'));
+  const sources = ['src/lib/global-search.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts', 'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts'];
+  const questions = {
+    en: ['what is a node?', 'how much does it cost to join?', 'what can OneAI do?'],
+    'zh-CN': ['节点是什么？', '加入需要多少钱？', 'OneAI能做什么？'],
+    ja: ['ノードとは何ですか？', '参加費用はいくらですか？', 'OneAIで何ができますか？'],
+    es: ['¿Qué es un nodo?', '¿Cuánto cuesta unirse?', '¿Qué puede hacer OneAI?'],
+    id: ['apa itu node?', 'berapa biaya bergabung?', 'apa yang bisa dilakukan OneAI?'],
+  };
+  try {
+    for (const [locale, queries] of Object.entries(questions)) {
+      const dictionary = JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
+      for (const file of [...sources, 'src/i18n/search-intents.ts']) {
+        const target = join(directory, locale, file);
+        await mkdir(dirname(target), { recursive: true });
+        const source = readFileSync(file, 'utf8');
+        await writeFile(target, file.startsWith('src/i18n/') ? source : translateSource(source, { locale, file, dictionary }));
+      }
+      const model = await import(pathToFileURL(join(directory, locale, 'src/lib/global-search.ts')).href);
+      const localized = model.createSearchIndex(translateData({ guides, lessons, faqs }, locale, dictionary));
+      for (const [position, query] of queries.entries()) {
+        const results = model.searchContent(localized, query);
+        const id = ['lesson-05', 'guide-oneai-overview', 'lesson-02'][position];
+        assert.ok(results.some((item: search.SearchResult) => item.id === id), `${locale}: ${query}`);
+        assert.ok(results.every((item: search.SearchResult) => item.href.startsWith(`/${locale}/`)), locale);
+        assert.ok(results.every((item: search.SearchResult) => !/[가-힣]/.test(item.title)), locale);
+      }
+      assert.deepEqual(model.searchContent(localized, queries[0] + ' 99999'), []);
+    }
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});

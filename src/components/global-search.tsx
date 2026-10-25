@@ -8,8 +8,9 @@ import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from './search-empty-actions';
+import { SearchRelatedTopics } from './search-related-topics';
 import { ResultCount } from '@/i18n/search-count-components';
-import { createSearchIndex, searchContent, type SearchResult } from '@/lib/global-search';
+import { createSearchIndex, searchContent, relatedSearches, type SearchResult } from '@/lib/global-search';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import './global-search.css';
 
@@ -33,6 +34,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const [active, setActive] = useState(0);
   const results = searchContent(index, query);
   const selected = results[active];
+  const related = results.length ? [] : relatedSearches(index, query);
 
   function clearReturn() {
     generation.current++;
@@ -179,7 +181,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{item.kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
-      {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span><SearchEmptyActions onNavigate={prepareEmptyNavigation} /></div>}
+      {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span><SearchRelatedTopics choices={related} onChoose={nextQuery => { clearReturn(); setQuery(nextQuery); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); input.current?.focus(); }} /><SearchEmptyActions onNavigate={prepareEmptyNavigation} /></div>}
       <div className="global-search-footer" id="global-search-help"><span>↑ ↓ 선택 · Enter 이동 · Esc 닫기</span><span>가이드 · Academy · FAQ</span></div>
     </dialog>
   </>;

@@ -1,4 +1,6 @@
 import type { BeginnerLearningSummaryCopy } from '@/data/beginner-learning-summary';
+import { participation } from '@/data/content';
+import { ExternalResource } from './ui';
 import styles from './beginner-learning-summary.module.css';
 
 export function BeginnerLearningSummary({ id, summary }: { id: string; summary: BeginnerLearningSummaryCopy }) {
@@ -9,5 +11,8 @@ export function BeginnerLearningSummary({ id, summary }: { id: string; summary: 
       <p>{summary.example}</p>
     </section>
     <p className={styles.scope}>{summary.scope}</p>
+    <div data-current-service-guidance>
+      <ExternalResource href={participation.officialSiteUrl} className={styles.currentGuidance}>현재 서비스 안내 보기</ExternalResource>
+    </div>
   </div>;
 }
