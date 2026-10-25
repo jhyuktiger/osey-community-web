@@ -1,6 +1,15 @@
 .checklist { scroll-margin-top: 16px; }
 .checklist:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 
+.items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.items > li { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
+.items > li > svg { margin-top: 6px; color: var(--blue); }
+.items > li:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.itemTitle { margin: 0 0 2px; color: var(--ink); font-size: 17px; font-weight: 500; line-height: 1.7; overflow-wrap: anywhere; }
+.itemLinks { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.itemLinks a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 6px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.itemLinks a:hover { color: var(--ink); }
+
 .intro :global(.page-intro) { padding: 48px 0 28px; margin-bottom: 28px; }
 .orientation { margin-bottom: 32px; }
 .orientation > h2 { margin: 0 0 16px; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.5; }

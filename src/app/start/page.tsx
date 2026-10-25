@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
-import { PageIntro, ExternalResource, GuideLink } from '@/components/ui';
+import { PageIntro, ExternalResource } from '@/components/ui';
+import { participationChecklist } from '@/data/participation-checklist';
+import { checklistGuideHref } from '@/lib/participation-checklist';
 import { participation, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { TopicLearningGuide } from '@/i18n/topic-learning-guide';
@@ -41,6 +43,10 @@ export default function Start(){
       <summary>전체 시작 순서 보기</summary>
       <ol className="start-steps">{steps.map((step,i)=><li key={step.title}><span className="start-number">0{i+1}</span><div><h2>{step.title}</h2><p>{step.text}</p>{i===2&&<SourcePdfLink resourceId="account-guide" label="제공된 등록·활성화 화면 가이드 PDF" className="text-link" />}{i===3&&<Link className="text-link" href="/staking">스테이킹 조건도 읽기<ArrowUpRight size={17} aria-hidden="true" /></Link>}</div><Link className="text-link" href={step.href}>{step.label}<ArrowUpRight size={18} aria-hidden="true" /></Link></li>)}</ol>
     </details>
-    <section className="section split"><div><p className="eyebrow">BEFORE YOU CONTINUE</p><h2 id="participation-checklist" tabIndex={-1} className={styles.checklist}>참여 전 확인 목록</h2><ul className="check-list">{['현재 접속 주소와 운영 주체','지원 네트워크와 결제·수수료 자산','추천인 적용 기준과 변경 가능 여부','구독·교육·유지 조건','출금·수수료·중도 인출 조건'].map(value=><li key={value}><Check size={17} aria-hidden="true" />{value}</li>)}</ul></div><div><ExternalResource href={participation.officialSiteUrl} className="button secondary">ODYSSEY 공식 사이트 열기</ExternalResource><p className="small-note">공식 홈페이지로 이동합니다. 가입 방식과 최신 이용 조건은 해당 서비스에서 확인하세요.</p><GuideLink id="signup-guide" /><GuideLink id="node-purchase" /><GuideLink id="staking-howto" /><p className="small-note">제공된 화면 가이드는 참고자료입니다. 현재 서비스 화면과 적용 조건은 달라질 수 있습니다. 시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section>
+    <section className="section split"><div><p className="eyebrow">BEFORE YOU CONTINUE</p><h2 id="participation-checklist" tabIndex={-1} className={styles.checklist}>참여 전 확인 목록</h2>
+      <ul className={styles.items} data-participation-checklist>{participationChecklist.map(item => <li key={item.id} id={`checklist-${item.id}`} tabIndex={-1} data-checklist-item={item.id}>
+        <Check size={17} aria-hidden="true" /><div><p className={styles.itemTitle}>{item.title}</p><div className={styles.itemLinks}>{item.links.map(link => <Link key={link.guideId} href={checklistGuideHref(item.id, link.guideId)}>{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>)}</div></div>
+      </li>)}</ul>
+    </div><div><ExternalResource href={participation.officialSiteUrl} className="button secondary">ODYSSEY 공식 사이트 열기</ExternalResource><p className="small-note">공식 홈페이지로 이동합니다. 가입 방식과 최신 이용 조건은 해당 서비스에서 확인하세요.</p><p className="small-note">제공된 화면 가이드는 참고자료입니다. 현재 서비스 화면과 적용 조건은 달라질 수 있습니다. 시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section>
   </div>;
 }

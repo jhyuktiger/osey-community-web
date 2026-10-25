@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { participationChecklist } from '@/data/participation-checklist';
 
 export function StartHashFocus() {
   useEffect(() => {
@@ -11,7 +12,7 @@ export function StartHashFocus() {
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
           const id = window.location.hash.slice(1);
-          if (['participation-checklist', 'learning-interests'].includes(id)) {
+          if (['participation-checklist', 'learning-interests', ...participationChecklist.map(item => `checklist-${item.id}`)].includes(id)) {
             document.getElementById(id)?.focus({ preventScroll: true });
           }
         });
