@@ -1432,5 +1432,15 @@
   "V5 발표자료는 OneAI Plus 유지와 월 20달러 요금을 제시합니다. 현재 요금·교육 조건으로 확인된 내용은 아닙니다.": "The V5 presentation states that OneAI Plus must be maintained and lists a monthly fee of $20. These have not been verified as current fees or education requirements.",
   "현행 요금, 필수 교육·자격 유지 기준과 구독 만료 후 처리.": "Current fees, required education, qualification maintenance and what happens when the subscription expires.",
   "누적 보상과 지금 출금할 수 있는 수량은 구분해 읽어야 합니다. 현재 출금·해제 조건은 확인되지 않았습니다.": "Distinguish accumulated rewards from the amount currently available to withdraw. Current withdrawal and release conditions have not been verified.",
-  "출금 가능 시점·수수료와 선택한 기간의 중도 해제·만기 처리.": "Withdrawal timing and fees, early release during the selected term and handling at maturity."
+  "출금 가능 시점·수수료와 선택한 기간의 중도 해제·만기 처리.": "Withdrawal timing and fees, early release during the selected term and handling at maturity.",
+  "오디세이의 AI 사업은 어디까지 확장될까요?": "How far will ODYSSEY expand its AI business?",
+  "OneAI·Token 허브·GPU 클라우드의 역할": "The roles of OneAI, Token Hub, and GPU cloud",
+  "OneAI: 사용자가 접하는 AI 서비스": "OneAI: AI services for users",
+  "Token 허브: AI 모델 API 연결": "Token Hub: connecting AI model APIs",
+  "분산형 GPU 클라우드: 연산 자원 연결": "Decentralized GPU cloud: connecting computing resources",
+  "EP.07은 ODYSSEY가 발표한 세 가지 AI 사업 영역과 연결 구조를 설명합니다. OneAI는 사용자가 이용하는 AI 애플리케이션, Token 허브는 다양한 AI 모델의 API와 호출 자원을 연결하는 플랫폼, 분산형 GPU 클라우드는 GPU·데이터센터의 연산 자원을 연결하는 사업 구상입니다. Token 허브는 ODS 코인 거래소를 뜻하지 않습니다. 구독·API 서비스·컴퓨팅 자원 임대는 자료상 수익 모델이며, 세 사업의 완성·현재 운영·매출·투자 수익을 보장하지 않습니다. 실제 제공 범위와 진행 상황은 최신 공식 안내를 확인하세요.": "EP.07 explains the three AI business areas announced by ODYSSEY and how they connect. OneAI is an AI application for users; Token Hub is a platform that connects APIs and request capacity across different AI models; and the decentralized GPU cloud is a business concept for connecting computing resources from GPUs and data centers. Token Hub does not mean an exchange for ODS coins. Subscriptions, API services, and computing resource rentals are revenue models described in the materials. They do not guarantee that the three businesses are complete or currently operating, or that they generate sales or investment returns. Check the latest official guidance for the actual service scope and progress.",
+  "오디세이의 AI 사업은 어디까지 확장될까요? | EP.07": "How far will ODYSSEY expand its AI business? | EP.07",
+  "AI 사업 확장": "AI business expansion",
+  "ODYSSEY·BOT Chain·CaryPact·OneAI를 알아보는 공개 영상 8편과 학습 가이드 8편. 한국어 영상과 6개 언어의 학습 요약을 OSEY Academy에서 만나보세요.": "Explore ODYSSEY, BOT Chain, CaryPact, and OneAI through 8 published videos and 8 learning guides. Find Korean videos and learning summaries in 6 languages at OSEY Academy.",
+  "프로젝트 소개부터 노드·ODS·OneAI와 AI 사업 구상까지, 공개 영상 목록에서 궁금한 내용을 골라보세요.": "Browse the published video list and choose what interests you, from the project introduction to nodes, ODS, OneAI, and AI business plans."
 }

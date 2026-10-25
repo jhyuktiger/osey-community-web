@@ -23,7 +23,7 @@
 <!-- academy-inventory:start -->
 ### Academy 발행 목록
 
-학습 가이드 8개 · 공개 영상 7개 · 최근 공개 EP.06
+학습 가이드 8개 · 공개 영상 8개 · 최근 공개 EP.07
 
 | 회차 | 제목 | 학습 가이드 | 영상 길이 |
 | --- | --- | --- | --- |
@@ -34,6 +34,7 @@
 | EP.05 | [추천 보상과 VIP 보상은 어떻게 이루어질까요?](https://www.youtube.com/shorts/lq0XpqfWpg4) | [06](https://osey.app/academy/06#video-05) | 2:37 |
 | EP.05-1 | [VIP 등급은 어떻게 달성할까요?](https://www.youtube.com/shorts/DM4ZV21jXyM) | [06](https://osey.app/academy/06#video-05-1) | 2:50 |
 | EP.06 | [OneAI, 어떤 서비스를 이용할 수 있을까요?](https://www.youtube.com/shorts/W0BkfjaXuj8) | [02](https://osey.app/academy/02#video-06) | 2:21 |
+| EP.07 | [오디세이의 AI 사업은 어디까지 확장될까요?](https://www.youtube.com/shorts/j_dO-7a8OSY) | [07](https://osey.app/academy/07#video-07) | 2:48 |
 
 이 목록은 `src/data/academy.ts`에서 생성합니다. 변경 후 `npm run test:content -- --write`로 갱신하고 기본 검사로 재확인하세요.
 <!-- academy-inventory:end -->

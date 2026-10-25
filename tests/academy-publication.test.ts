@@ -76,7 +76,7 @@ test('missing translations, guide references and source-language metadata fail w
 
 test('README inventory drift is detected without writing and explicit replacement preserves surrounding content', () => {
   const input=fixture(); const inventory=renderAcademyInventory(input.lessons);
-  assert.match(inventory,/공개 영상 7개/); assert.match(inventory,/EP\.06/); assert.match(inventory,/EP\.05-1/);
+  assert.match(inventory,/공개 영상 8개 · 최근 공개 EP\.07/); assert.match(inventory,/EP\.06/); assert.match(inventory,/EP\.05-1/);
   const original='Before\n<!-- academy-inventory:start -->\nStale count 6\n<!-- academy-inventory:end -->\nAfter\n';
   assert.match(checkAcademyInventory(original,inventory) || '',/stale/);
   const next=replaceAcademyInventory(original,inventory);
@@ -87,16 +87,16 @@ test('README inventory drift is detected without writing and explicit replacemen
 });
 
 test('a newly verified video on an existing guide extends inventory without changing a hardcoded video count', () => {
-  const data=fixture(), lesson=data.lessons.find(item => item.id==='07')!;
-  lesson.youtubeUrl='https://www.youtube.com/shorts/NewVideo007'; lesson.videoEpisode=7; lesson.videoDurationSeconds=120;
-  lesson.videoTitle=`${lesson.title} | EP.07`; lesson.videoOriginalLanguage='ko';
-  data.usageVideoIds.push('NewVideo007');
-  data.ga4VideoCatalog.NewVideo007={lesson_id:'07',video_episode:'07',video_provider:'youtube',video_title:'OSEY Academy EP07'};
-  data.inquiries['07']={id:'video-07',title:lesson.videoTitle,sourceHref:'/academy/07',videoUrl:lesson.youtubeUrl};
-  data.durationSources.items.push({videoId:'NewVideo007',sourceUrl:'https://www.youtube.com/watch?v=NewVideo007',title:lesson.videoTitle,channelId:data.durationSources.expectedChannelId,durationSeconds:120,metadataField:'ytInitialPlayerResponse.videoDetails.lengthSeconds',sourceHtmlSha256:'0'.repeat(64)});
-  for(const dictionary of Object.values(data.dictionaries))dictionary[lesson.videoTitle]='A fixture-only translated video title | EP.07';
+  const data=fixture(), lesson=data.lessons.find(item => item.id==='08')!;
+  lesson.youtubeUrl='https://www.youtube.com/shorts/NewVideo008'; lesson.videoEpisode=8; lesson.videoDurationSeconds=120;
+  lesson.videoTitle=`${lesson.title} | EP.08`; lesson.videoOriginalLanguage='ko';
+  data.usageVideoIds.push('NewVideo008');
+  data.ga4VideoCatalog.NewVideo008={lesson_id:'08',video_episode:'08',video_provider:'youtube',video_title:'OSEY Academy EP08'};
+  data.inquiries['08']={id:'video-08',title:lesson.videoTitle,sourceHref:'/academy/08',videoUrl:lesson.youtubeUrl};
+  data.durationSources.items.push({videoId:'NewVideo008',sourceUrl:'https://www.youtube.com/watch?v=NewVideo008',title:lesson.videoTitle,channelId:data.durationSources.expectedChannelId,durationSeconds:120,metadataField:'ytInitialPlayerResponse.videoDetails.lengthSeconds',sourceHtmlSha256:'0'.repeat(64)});
+  for(const dictionary of Object.values(data.dictionaries))dictionary[lesson.videoTitle]='A fixture-only translated video title | EP.08';
   assert.deepEqual(validateAcademyPublication(data),[]);
-  assert.match(renderAcademyInventory(data.lessons),/학습 가이드 8개 · 공개 영상 8개/);
+  assert.match(renderAcademyInventory(data.lessons),/학습 가이드 8개 · 공개 영상 9개/);
 });
 
 test('a malformed supplementary entry cannot be silently omitted from publication', () => {

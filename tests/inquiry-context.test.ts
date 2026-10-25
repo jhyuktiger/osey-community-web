@@ -20,6 +20,7 @@ test('published video context uses the actual episode title and its stable learn
     ['04', 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '스테이킹', '6fuUSlkWnpc'],
     ['06', '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', '계정·도움', 'lq0XpqfWpg4'],
     ['02', 'OneAI, 어떤 서비스를 이용할 수 있을까요? | EP.06', '프로젝트', 'W0BkfjaXuj8'],
+    ['07', '오디세이의 AI 사업은 어디까지 확장될까요? | EP.07', '프로젝트', 'j_dO-7a8OSY'],
   ]) {
     assert.deepEqual(resolveInquiryContext(`video-${id}`), { id: `video-${id}`, title, topic, sourceHref: `/academy/${id}`, videoUrl: `https://www.youtube.com/shorts/${videoId}` });
   }
@@ -27,7 +28,7 @@ test('published video context uses the actual episode title and its stable learn
 });
 
 test('pending videos and nonliteral video identifiers fail closed', () => {
-  for (const value of ['video-07', 'video-08', 'video-00', 'video-09', 'video-5', 'video-005', 'video-05\n', ' video-05', 'VIDEO-05', 'video-%30%35', '%76ideo-05', 'video-05?title=private', 'video-05#inquiry', 'https://evil.example/video-05']) {
+  for (const value of ['video-08', 'video-00', 'video-09', 'video-5', 'video-005', 'video-05\n', ' video-05', 'VIDEO-05', 'video-%30%35', '%76ideo-05', 'video-05?title=private', 'video-05#inquiry', 'https://evil.example/video-05']) {
     assert.equal(resolveInquiryContext(value), null, value);
     assert.equal(inquiryContextHref(value), '/support#inquiry', value);
   }
@@ -147,7 +148,7 @@ test('video query handoff transfers only trusted metadata alongside the authored
   const situation = '확인한 화면';
   assert.equal(composeInquiryBody(body, situation, context), `${body}\n\n상세 상황:\n${situation}\n\n참고 영상: 노드, 도대체 뭘 사는 걸까요? | EP.02\n학습 페이지: https://osey.app/academy/05\nYouTube: https://www.youtube.com/shorts/ZnJChR1Oc10`);
   assert.equal(composeInquiryBody(body, situation, null), `${body}\n\n상세 상황:\n${situation}`);
-  for (const search of ['?inquiry=video-%30%35', '?inquiry=%76ideo-05', '?inquiry=video-05&inquiry=video-01', '?inquiry=video-05&inquir%79=video-01', '?inquir%79=video-05', '?inquiry=video-05%26email%3Dprivate', '?inquiry=video-07']) {
+  for (const search of ['?inquiry=video-%30%35', '?inquiry=%76ideo-05', '?inquiry=video-05&inquiry=video-01', '?inquiry=video-05&inquir%79=video-01', '?inquir%79=video-05', '?inquiry=video-05%26email%3Dprivate', '?inquiry=video-08']) {
     assert.equal(inquiryContextFromSearch(search), null, search);
   }
 });
@@ -192,6 +193,7 @@ test('the real locale compiler resolves translated context and prefixes only tru
         ['04', 'ODS 스테이킹, 어떻게 작동할까요? | EP.04', '스테이킹', 'https://www.youtube.com/shorts/6fuUSlkWnpc'],
         ['06', '추천 보상과 VIP 보상은 어떻게 이루어질까요? | EP.05', '계정·도움', 'https://www.youtube.com/shorts/lq0XpqfWpg4'],
         ['02', 'OneAI, 어떤 서비스를 이용할 수 있을까요? | EP.06', '프로젝트', 'https://www.youtube.com/shorts/W0BkfjaXuj8'],
+        ['07', '오디세이의 AI 사업은 어디까지 확장될까요? | EP.07', '프로젝트', 'https://www.youtube.com/shorts/j_dO-7a8OSY'],
       ]) {
         const video = compiled.resolveInquiryContext(`video-${id}`);
         assert.deepEqual(video, { id: `video-${id}`, title: dictionary[title], topic: dictionary[topic], sourceHref: `/${locale}/academy/${id}`, videoUrl: url });
@@ -199,7 +201,7 @@ test('the real locale compiler resolves translated context and prefixes only tru
         const message = compiled.composeInquiryBody('Question', '', video);
         assert.equal(message, `Question\n\n${dictionary['참고 영상:']} ${dictionary[title]}\n${dictionary['학습 페이지:']} https://osey.app/${locale}/academy/${id}\nYouTube: ${url}`);
       }
-      assert.equal(compiled.resolveInquiryContext('video-07'), null);
+      assert.equal(compiled.resolveInquiryContext('video-08'), null);
       const selectedNodes = compiled.resolveInquiryContext('nodes-explorer-warrior');
       assert.equal(selectedNodes.title, `${dictionary['노드 비교 ·']} ${dictionary['탐험가']} · ${dictionary['전사']}`);
       assert.equal(selectedNodes.topic, dictionary['노드']);
