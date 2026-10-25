@@ -1,0 +1,146 @@
+.check {
+  min-width: 0;
+  margin: 28px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.check > summary,
+.answer > summary {
+  min-height: 48px;
+  padding: 12px 2px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.check summary::marker {
+  color: var(--blue);
+}
+
+.content {
+  padding: 4px 0 20px;
+}
+
+.check .optional {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend,
+.check .question {
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 15px;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option + .option {
+  margin-top: 8px;
+}
+
+.option[data-selected='true'] {
+  border-color: var(--blue);
+  background: var(--soft);
+}
+
+.option input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 4px 0 0;
+  accent-color: var(--blue);
+}
+
+.option:has(input:focus-visible),
+.check summary:focus-visible,
+.actions :focus-visible,
+.summaryLink:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.check .result {
+  margin: 18px 0 6px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.check .explanation {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 10px;
+}
+
+.actions a,
+.summaryLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.actions button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.actions button:hover {
+  background: var(--soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check :is(a, button, summary) {
+    transition: none;
+  }
+}

@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { nodeLearningSummary as summary } from '@/data/node-learning-summary';
 import { nodeBenefitPolicy as policy } from '@/data/node-policy';
 import { BeginnerLearningSummary } from './beginner-learning-summary';
+import { TermHelp } from './term-help';
 import beginnerStyles from './beginner-learning-summary.module.css';
 import styles from './node-learning-summary.module.css';
 
@@ -26,6 +27,7 @@ export function NodeLearningSummary() {
       <ul className={styles.conditions}>
         {summary.conditions.map(condition => <li key={condition}>{condition}</li>)}
       </ul>
+      <TermHelp terms={['dao', 'rights']} />
     </section>
     <details className={beginnerStyles.details} data-technical-details>
       <summary>자료의 상세 설명</summary>
