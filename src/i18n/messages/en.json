@@ -1340,5 +1340,22 @@
   "가입 준비와 참여금액, 구독·유지·출금 조건을 확인하세요. 실제 가입은 별도 공식 사이트에서 진행합니다.": "Check signup preparation, participation costs, and subscription, maintenance and withdrawal conditions. Actual signup takes place on a separate official website.",
   "첫 설명부터 읽기": "Read the first explanation",
   "궁금한 주제로 바로 찾기": "Find a topic of interest",
-  "관련 상세 가이드": "Related detailed guides"
+  "관련 상세 가이드": "Related detailed guides",
+  "ODYSSEY는 무엇을 하려는 프로젝트인가요?": "What does ODYSSEY aim to do?",
+  "ODYSSEY는 사람들이 AI 서비스를 배우고 이용하도록 교육·커뮤니티와 AI 서비스를 연결하려는 사업 구상입니다. OSEY는 이 사이트에서 그 자료를 풀어 설명하는 안내자이고, OneAI는 자료에 제시된 AI 서비스 구상입니다.": "ODYSSEY is a business concept for connecting education, communities and AI services to help people learn about and use AI. OSEY explains those materials on this site; OneAI is the AI service proposed in them.",
+  "예를 들어": "For example",
+  "문서를 번역하거나 발표 자료를 만들고 싶은 사람이, 작업에 맞는 AI 도구를 찾아 쓰도록 연결한다는 구상입니다. 이런 작업을 맡는 서비스로 OneAI가 제시됩니다.": "The idea is to connect someone who wants to translate a document or make a presentation with AI tools suited to the task. OneAI is proposed as the service for this kind of work.",
+  "이 설명은 V5 발표자료의 사업 구상입니다. 현재 제공되는 서비스와 프로젝트 간 정확한 관계는 최신 공식 안내로 확인하세요.": "This explanation covers the business concept in the V5 presentation. Check the latest official guidance for currently available services and the precise relationships between projects.",
+  "OneAI로 어떤 일을 할 수 있나요?": "What tasks is OneAI intended for?",
+  "OneAI는 문서를 번역하거나 발표 자료와 이미지를 만들 때, 작업에 맞는 여러 AI 도구를 한곳에서 연결한다는 구상입니다.": "OneAI is a concept for connecting several AI tools in one place, matching them to tasks such as translating documents or creating presentations and images.",
+  "외국어 문서를 번역하고 그 내용을 발표 자료로 정리하는 작업이 한 예입니다. 자료는 질문에 답하기, 글·이미지·음성·동영상 만들기, 파일 분석과 작업 수행을 기능 구상으로 소개합니다.": "One example is translating a foreign-language document, then turning its content into a presentation. The materials propose features for answering questions, creating text, images, audio and video, analysing files, and carrying out tasks.",
+  "발표된 기능·요금·일정의 계획을 설명하는 페이지입니다. 영상 속 화면도 개념 예시이며, 실제 이용 가능한 기능과 출시 여부는 공식 안내에서 확인하세요.": "This page explains the announced plans for features, prices and timing. Screens shown in the video are conceptual examples. Check official guidance for features actually available and whether the service has launched.",
+  "자료의 상세 설명": "Details from the materials",
+  "노드는 어떤 조건을 비교하나요?": "Which node conditions should I compare?",
+  "자료에서 노드는 참여금액과 혜택 조건이 다른 네 가지 참여 유형으로 제시됩니다. 유형에 따라 OneAI 구독 기간과 배분·권리 관련 항목을 비교해야 합니다.": "The materials present nodes as four participation types with different participation costs and benefit conditions. Compare the OneAI subscription duration and allocation and rights provisions for each type.",
+  "예를 들어 V5 자료에서 탐험가 Explorer는 1,000 U·OneAI 1개월, 전사 Warrior는 5,000 U·OneAI 6개월로 제시됩니다. U는 자료의 원문 단위이며, 실제 결제 자산·금액과 구독 시작·유지 조건은 별도로 확인해야 합니다.": "For example, the V5 materials list Explorer at 1,000 U with 1 month of OneAI, and Warrior at 5,000 U with 6 months of OneAI. U is the unit used in the original materials. The actual payment asset and amount, and the conditions for starting and maintaining the subscription, require separate verification.",
+  "노드 참여는 실물 컴퓨터를 산다는 뜻이나 ODS·주식·수익을 확정해서 받는다는 뜻으로 읽지 마세요. 혜택의 실제 제공 방식과 계약상 권리는 별도로 확인해야 합니다.": "Do not read node participation as buying a physical computer or as a guarantee that you will receive ODS, shares or returns. How benefits are actually provided and the contractual rights require separate verification.",
+  "노드 유형·조건 자세히 보기": "View node types and conditions",
+  "처음 알아보기 3편 읽음": "All 3 introductory guides read",
+  "선택한 학습 순서 이어가기": "Continue your chosen learning path"
 }

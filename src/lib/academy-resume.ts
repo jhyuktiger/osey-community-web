@@ -1,14 +1,45 @@
 import { isReadingLessonId, normalizeReadingProgress, READING_LESSON_IDS, type ReadingLessonId } from './reading-progress.ts';
+import { academyResultHref } from './academy-return.ts';
+import { getLearningPathContext, getLearningTopicForContent, getTopicLearningPath, type LearningTopic } from './learning-path-context.ts';
 
 export const ACADEMY_RESUME_KEY = 'odyssey-osey-academy-resume-v1';
+export const ACADEMY_RESUME_CONTEXT_KEY = 'odyssey-osey-academy-resume-context-v1';
+export type AcademyResumeContext = { id: ReadingLessonId; topic: LearningTopic };
 export type AcademyResumeSelection = {
-  mode: 'start' | 'resume' | 'next' | 'complete';
+  mode: 'start' | 'resume' | 'next' | 'complete' | 'path-complete';
   primaryId: ReadingLessonId | null;
   sequentialId: ReadingLessonId | null;
+  topic?: LearningTopic;
+  href?: string;
 };
 
 export function parseAcademyResume(raw: string | null): ReadingLessonId | null {
   return isReadingLessonId(raw) ? raw : null;
+}
+
+function matchingContext(value: unknown, lastId: unknown): AcademyResumeContext | null {
+  if (!isReadingLessonId(lastId) || !value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const keys = Object.keys(value);
+  if (keys.length !== 2 || !keys.includes('id') || !keys.includes('topic')) return null;
+  const { id, topic } = value as Record<string, unknown>;
+  if (id !== lastId || typeof topic !== 'string') return null;
+  const known = getLearningTopicForContent(topic, 'lesson', lastId);
+  return known ? { id: lastId, topic: known } : null;
+}
+
+export function parseAcademyResumeContext(raw: string | null, lastId: unknown): AcademyResumeContext | null {
+  if (!raw || raw.length > 128) return null;
+  // Only two explicit fields are supported; duplicate JSON keys must not silently
+  // override an earlier ID or topic when JSON.parse resolves them.
+  if (raw.match(/"id"\s*:/g)?.length !== 1 || raw.match(/"topic"\s*:/g)?.length !== 1) return null;
+  try { return matchingContext(JSON.parse(raw), lastId); }
+  catch { return null; }
+}
+
+export function academyVisitContext(id: string, current: string): AcademyResumeContext | null {
+  if (!isReadingLessonId(id)) return null;
+  const context = getLearningPathContext(current, 'lesson', id);
+  return context ? { id, topic: context.topic } : null;
 }
 
 export function selectNextUnreadLesson(currentId: string, readIds: readonly string[]): ReadingLessonId | null {
@@ -19,8 +50,25 @@ export function selectNextUnreadLesson(currentId: string, readIds: readonly stri
   return remaining.find(id => !read.includes(id)) ?? null;
 }
 
-export function selectAcademyResume(lastVisitedId: unknown, readIds: readonly string[]): AcademyResumeSelection {
+export function selectAcademyResume(lastVisitedId: unknown, readIds: readonly string[], savedContext?: unknown): AcademyResumeSelection {
   const read = normalizeReadingProgress(readIds);
+  const context = matchingContext(savedContext, lastVisitedId);
+  if (context) {
+    const href = academyResultHref(context.id, null, 'reading', context.topic);
+    const pathContext = getLearningPathContext(href, 'lesson', context.id);
+    if (pathContext) {
+      const selected = { sequentialId: null, topic: context.topic };
+      if (!read.includes(context.id)) return { ...selected, mode: 'resume', primaryId: context.id, href };
+      const path = getTopicLearningPath(context.topic);
+      const remaining = [...path.slice(pathContext.index + 1), ...path.slice(0, pathContext.index)];
+      const next = remaining.find(step => step.kind === 'guide' || !read.includes(step.id as ReadingLessonId));
+      if (!next) return { ...selected, mode: 'path-complete', primaryId: null, href: pathContext.finishHref };
+      if (next.kind === 'lesson' && isReadingLessonId(next.id)) {
+        return { ...selected, mode: 'next', primaryId: next.id, href: academyResultHref(next.id, null, 'reading', context.topic) };
+      }
+      if (pathContext.next?.kind === 'guide') return { ...selected, mode: 'next', primaryId: null, href: pathContext.next.href };
+    }
+  }
   const firstUnread = READING_LESSON_IDS.find(id => !read.includes(id));
   if (!firstUnread) return { mode: 'complete', primaryId: null, sequentialId: null };
   if (isReadingLessonId(lastVisitedId) && !read.includes(lastVisitedId)) {

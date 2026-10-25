@@ -1340,5 +1340,22 @@
   "가입 준비와 참여금액, 구독·유지·출금 조건을 확인하세요. 실제 가입은 별도 공식 사이트에서 진행합니다.": "Revisa los preparativos de registro, el importe de participación y las condiciones de suscripción, mantenimiento y retiro. El registro se realiza en un sitio oficial aparte.",
   "첫 설명부터 읽기": "Leer la primera explicación",
   "궁금한 주제로 바로 찾기": "Buscar por tema",
-  "관련 상세 가이드": "Guías detalladas relacionadas"
+  "관련 상세 가이드": "Guías detalladas relacionadas",
+  "ODYSSEY는 무엇을 하려는 프로젝트인가요?": "¿Qué busca hacer ODYSSEY?",
+  "ODYSSEY는 사람들이 AI 서비스를 배우고 이용하도록 교육·커뮤니티와 AI 서비스를 연결하려는 사업 구상입니다. OSEY는 이 사이트에서 그 자료를 풀어 설명하는 안내자이고, OneAI는 자료에 제시된 AI 서비스 구상입니다.": "ODYSSEY es una propuesta de negocio que busca conectar educación, comunidades y servicios de IA para ayudar a las personas a conocer y usar la IA. OSEY explica esos materiales en este sitio; OneAI es el servicio de IA propuesto en ellos.",
+  "예를 들어": "Por ejemplo",
+  "문서를 번역하거나 발표 자료를 만들고 싶은 사람이, 작업에 맞는 AI 도구를 찾아 쓰도록 연결한다는 구상입니다. 이런 작업을 맡는 서비스로 OneAI가 제시됩니다.": "La idea es conectar a quien quiera traducir un documento o crear una presentación con herramientas de IA adecuadas para la tarea. OneAI se propone como servicio para realizar este tipo de trabajo.",
+  "이 설명은 V5 발표자료의 사업 구상입니다. 현재 제공되는 서비스와 프로젝트 간 정확한 관계는 최신 공식 안내로 확인하세요.": "Esta explicación trata la propuesta de negocio de la presentación V5. Consulta la información oficial más reciente para comprobar los servicios disponibles y la relación exacta entre los proyectos.",
+  "OneAI로 어떤 일을 할 수 있나요?": "¿Para qué tareas se propone OneAI?",
+  "OneAI는 문서를 번역하거나 발표 자료와 이미지를 만들 때, 작업에 맞는 여러 AI 도구를 한곳에서 연결한다는 구상입니다.": "OneAI es una propuesta para reunir en un solo lugar herramientas de IA adecuadas para tareas como traducir documentos o crear presentaciones e imágenes.",
+  "외국어 문서를 번역하고 그 내용을 발표 자료로 정리하는 작업이 한 예입니다. 자료는 질문에 답하기, 글·이미지·음성·동영상 만들기, 파일 분석과 작업 수행을 기능 구상으로 소개합니다.": "Un ejemplo es traducir un documento en otro idioma y organizar su contenido en una presentación. Los materiales proponen funciones para responder preguntas, crear textos, imágenes, audio y vídeos, analizar archivos y realizar tareas.",
+  "발표된 기능·요금·일정의 계획을 설명하는 페이지입니다. 영상 속 화면도 개념 예시이며, 실제 이용 가능한 기능과 출시 여부는 공식 안내에서 확인하세요.": "Esta página explica los planes anunciados de funciones, precios y fechas. Las pantallas del vídeo también son ejemplos conceptuales. Consulta la información oficial para comprobar qué funciones están disponibles y si el servicio se ha lanzado.",
+  "자료의 상세 설명": "Explicación detallada de los materiales",
+  "노드는 어떤 조건을 비교하나요?": "¿Qué condiciones de los nodos conviene comparar?",
+  "자료에서 노드는 참여금액과 혜택 조건이 다른 네 가지 참여 유형으로 제시됩니다. 유형에 따라 OneAI 구독 기간과 배분·권리 관련 항목을 비교해야 합니다.": "Los materiales presentan cuatro tipos de participación en nodos con distintos importes y condiciones de beneficios. Compara la duración de la suscripción a OneAI y las disposiciones sobre asignaciones y derechos de cada tipo.",
+  "예를 들어 V5 자료에서 탐험가 Explorer는 1,000 U·OneAI 1개월, 전사 Warrior는 5,000 U·OneAI 6개월로 제시됩니다. U는 자료의 원문 단위이며, 실제 결제 자산·금액과 구독 시작·유지 조건은 별도로 확인해야 합니다.": "Por ejemplo, los materiales V5 indican 1,000 U y 1 mes de OneAI para Explorer, y 5,000 U y 6 meses de OneAI para Warrior. U es la unidad del material original. Deben comprobarse por separado el activo y el importe reales del pago, así como las condiciones de inicio y mantenimiento de la suscripción.",
+  "노드 참여는 실물 컴퓨터를 산다는 뜻이나 ODS·주식·수익을 확정해서 받는다는 뜻으로 읽지 마세요. 혜택의 실제 제공 방식과 계약상 권리는 별도로 확인해야 합니다.": "No interpretes la participación en nodos como la compra de un ordenador físico ni como una garantía de recibir ODS, acciones o rendimientos. La forma de ofrecer los beneficios y los derechos contractuales deben comprobarse por separado.",
+  "노드 유형·조건 자세히 보기": "Ver tipos de nodos y condiciones",
+  "처음 알아보기 3편 읽음": "Las 3 guías básicas leídas",
+  "선택한 학습 순서 이어가기": "Continuar el recorrido elegido"
 }

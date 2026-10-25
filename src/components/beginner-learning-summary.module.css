@@ -1,0 +1,70 @@
+.summary {
+  min-width: 0;
+}
+
+.summary p {
+  margin: 0 0 20px;
+  font-size: 17px;
+  line-height: 1.85;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.summary .answer {
+  color: var(--ink);
+}
+
+.example {
+  margin: 24px 0;
+}
+
+.example h3 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.example p {
+  margin-bottom: 0;
+}
+
+.summary .scope {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.details {
+  margin: 28px 0 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.details > summary {
+  min-height: 52px;
+  padding: 14px 2px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.details > summary::marker {
+  color: var(--blue);
+}
+
+.details > summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.details > div {
+  padding: 10px 0 24px;
+}
+
+.details > div > :last-child {
+  margin-bottom: 0;
+}

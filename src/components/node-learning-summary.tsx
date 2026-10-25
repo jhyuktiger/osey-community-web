@@ -1,13 +1,14 @@
-import { ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { nodeLearningSummary as summary } from '@/data/node-learning-summary';
 import { nodeBenefitPolicy as policy } from '@/data/node-policy';
+import { BeginnerLearningSummary } from './beginner-learning-summary';
+import beginnerStyles from './beginner-learning-summary.module.css';
 import styles from './node-learning-summary.module.css';
 
 export function NodeLearningSummary() {
   return <div className={styles.summary} data-node-learning-summary>
-    <div className={styles.overview}>
-      {summary.overview.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-    </div>
+    <BeginnerLearningSummary id="05" summary={summary} />
     <section className={styles.section} aria-labelledby="node-learning-policy-title" data-node-policy-change>
       <h3 className={styles.heading} id="node-learning-policy-title">{summary.policyTitle}</h3>
       <p className={styles.scope}><strong><time dateTime={policy.effectiveFrom}>{policy.effectiveLabel}</time></strong><br />{summary.policyScope}</p>
@@ -26,5 +27,12 @@ export function NodeLearningSummary() {
         {summary.conditions.map(condition => <li key={condition}>{condition}</li>)}
       </ul>
     </section>
+    <details className={beginnerStyles.details} data-technical-details>
+      <summary>자료의 상세 설명</summary>
+      <div className={styles.overview}>
+        {summary.overview.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        <Link href="/guides/node-basics" className="text-link">노드 유형·조건 자세히 보기<ArrowRight size={17} aria-hidden="true" /></Link>
+      </div>
+    </details>
   </div>;
 }

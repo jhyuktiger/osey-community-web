@@ -15,13 +15,17 @@ import { VideoPlayer } from '@/components/video-player';
 import { AcademyMediaJumps } from '@/components/academy-media-jumps';
 import { AcademyVideoNavigation } from '@/components/academy-video-navigation';
 import { NodeLearningSummary } from '@/components/node-learning-summary';
+import { BeginnerLearningSummary } from '@/components/beginner-learning-summary';
+import { beginnerLearningSummaries } from '@/data/beginner-learning-summary';
+import { nodeLearningSummary } from '@/data/node-learning-summary';
+import { LessonReadingHeading } from '@/i18n/lesson-reading-heading';
 import { inquiryContextHref, resolveInquiryContext } from '@/lib/inquiry-context';
 import { getPublishedVideos } from '@/lib/academy-videos';
 import { ShareButton } from '@/components/share-button';
 import { AcademyReturnLink } from '@/components/academy-return-link';
 import { AcademyLessonIdentity } from '@/components/academy-lesson-identity';
 import { AcademyLessonLink } from '@/components/academy-lesson-link';
-import summaryStyles from '@/i18n/summary-jump.module.css';
+import beginnerStyles from '@/components/beginner-learning-summary.module.css';
 import pathStyles from '@/i18n/learning-path-navigation.module.css';
 import supplementalStyles from './supplemental-video.module.css';
 import introductionStyles from './introduction-questions.module.css';
@@ -37,6 +41,8 @@ export default async function LessonPage({params}:{params:Promise<{id:string}>})
   const {id}=await params;
   const index=lessons.findIndex(value=>value.id===id);
   const lesson=lessons[index]; if(!lesson)notFound();
+  const beginnerSummary = beginnerLearningSummaries[id];
+  const readingTitle = beginnerSummary?.title ?? (id === '05' ? nodeLearningSummary.title : lesson.title);
   const videoInquiry = resolveInquiryContext(`video-${id}`);
   const lessonVideos = getPublishedVideos(lessons).filter(video => video.lessonId === id);
   const primaryVideo = lessonVideos.find(video => video.key === id);
@@ -63,7 +69,7 @@ export default async function LessonPage({params}:{params:Promise<{id:string}>})
       {video.summary && <p className={supplementalStyles.summary}>{video.summary}</p>}
       <DefaultLearningSequence kind="lesson" id={id} topic="overview"><AcademyVideoNavigation id={video.key} /></DefaultLearningSequence>
     </section>;
-  })}<div className="lesson-body"><article className={`reading ${summaryStyles.target}`} id="lesson-summary" tabIndex={-1}><p className="eyebrow">LEARNING SUMMARY</p><h2>이번 이야기의 핵심</h2><>{id==='05' ? <NodeLearningSummary /> : <><ol className="key-points">{lesson.points.map((point,i)=><li key={point}><span>0{i+1}</span>{point}</li>)}</ol><p>{lesson.summary}</p></>}</>{id==='01' && <section className={introductionStyles.questions} aria-labelledby="introduction-questions-title" data-academy-introduction-questions>
+  })}<div className="lesson-body"><article className="reading"><LessonReadingHeading id={id} title={readingTitle} locale="ko" />{id==='05' ? <NodeLearningSummary /> : beginnerSummary ? <><BeginnerLearningSummary id={id} summary={beginnerSummary} /><details className={beginnerStyles.details} data-technical-details><summary>자료의 상세 설명</summary><div><ol className="key-points">{lesson.points.map((point,i)=><li key={point}><span>0{i+1}</span>{point}</li>)}</ol><p>{lesson.summary}</p>{id==='01' && <section className={introductionStyles.questions} aria-labelledby="introduction-questions-title" data-academy-introduction-questions>
       <h2 id="introduction-questions-title">EP.01을 이해하는 세 가지 질문</h2>
       <p className="small-note">아래 답변은 공개 자료와 V5 발표자료를 바탕으로 정리한 설명이며, 영상 대본은 아닙니다.</p>
       <h3>BOT Chain은 무엇인가요?</h3>
@@ -74,5 +80,5 @@ export default async function LessonPage({params}:{params:Promise<{id:string}>})
       <h3>OneAI는 어떤 서비스로 소개되나요?</h3>
       <p>OneAI는 질문·문서 작업·창작에 맞는 여러 AI 모델과 도구, AI 에이전트를 연결하는 서비스로 제시됩니다. EP.01은 이 구상을 소개하며, 현재 이용할 수 있는 기능과 출시 일정은 별도로 확인해야 합니다.</p>
       <Link href="/guides/project-overview" className="text-link">ODYSSEY·OneAI 역할과 출처 확인<ArrowRight size={17} aria-hidden="true" /></Link>
-    </section>}<SourceNote pages={lesson.pages} /><LessonProgress key={id} id={id} /><ShareButton /></article><aside className="lesson-related"><details className={pathStyles.relatedDetails} data-lesson-details><summary>관련 상세 가이드</summary><div>{lesson.guides.map(guide=><GuideLink key={guide} id={guide} />)}</div></details><p className="small-note">{lesson.youtubeUrl ? '학습 요약은 제공된 자료를 바탕으로 정리했으며, 공개 영상의 대본과는 다를 수 있습니다.' : '이 페이지는 제공된 8편 구성안을 바탕으로 작성한 학습 요약입니다. 영상은 공개되면 연결합니다.'}</p></aside></div><LearningPathNavigation kind="lesson" id={id} locale="ko" lessons={lessonTitles} guides={guideTitles} /><DefaultLearningSequence kind="lesson" id={id}><nav className="lesson-pagination" aria-label="학습 가이드 순서">{index>0?<AcademyLessonLink id={lessons[index-1].id} intent="reading"><ArrowLeft size={20} aria-hidden="true" /><div><span>이전 학습 가이드</span><strong>{lessons[index-1].title}</strong></div></AcademyLessonLink>:<Link href="/start"><ArrowLeft size={20} /><div><span>시작 가이드</span><strong>처음이라면 여기부터</strong></div></Link>}{index<lessons.length-1?<AcademyLessonLink id={lessons[index+1].id} intent="reading"><div><span>다음 학습 가이드 · {lessons[index+1].id}</span><strong>{lessons[index+1].title}</strong></div><ArrowRight size={20} aria-hidden="true" /></AcademyLessonLink>:<Link href="/start#participation-checklist" className="text-link"><div><span>다음으로 확인할 것</span><strong>참여 전 확인 목록</strong></div><ArrowRight size={20} aria-hidden="true" /></Link>}</nav>{index===lessons.length-1&&<p className="small-note"><Link href="/support#official-links" className="text-link">공식 자료·링크 확인<ArrowRight size={17} aria-hidden="true" /></Link></p>}</DefaultLearningSequence></div>;
+    </section>}</div></details></> : <><ol className="key-points">{lesson.points.map((point,i)=><li key={point}><span>0{i+1}</span>{point}</li>)}</ol><p>{lesson.summary}</p></>}<SourceNote pages={lesson.pages} /><LessonProgress key={id} id={id} /><ShareButton /></article><aside className="lesson-related"><details className={pathStyles.relatedDetails} data-lesson-details><summary>관련 상세 가이드</summary><div>{lesson.guides.map(guide=><GuideLink key={guide} id={guide} />)}</div></details><p className="small-note">{lesson.youtubeUrl ? '학습 요약은 제공된 자료를 바탕으로 정리했으며, 공개 영상의 대본과는 다를 수 있습니다.' : '이 페이지는 제공된 8편 구성안을 바탕으로 작성한 학습 요약입니다. 영상은 공개되면 연결합니다.'}</p></aside></div><LearningPathNavigation kind="lesson" id={id} locale="ko" lessons={lessonTitles} guides={guideTitles} /><DefaultLearningSequence kind="lesson" id={id}><nav className="lesson-pagination" aria-label="학습 가이드 순서">{index>0?<AcademyLessonLink id={lessons[index-1].id} intent="reading"><ArrowLeft size={20} aria-hidden="true" /><div><span>이전 학습 가이드</span><strong>{lessons[index-1].title}</strong></div></AcademyLessonLink>:<Link href="/start"><ArrowLeft size={20} /><div><span>시작 가이드</span><strong>처음이라면 여기부터</strong></div></Link>}{index<lessons.length-1?<AcademyLessonLink id={lessons[index+1].id} intent="reading"><div><span>다음 학습 가이드 · {lessons[index+1].id}</span><strong>{lessons[index+1].title}</strong></div><ArrowRight size={20} aria-hidden="true" /></AcademyLessonLink>:<Link href="/start#participation-checklist" className="text-link"><div><span>다음으로 확인할 것</span><strong>참여 전 확인 목록</strong></div><ArrowRight size={20} aria-hidden="true" /></Link>}</nav>{index===lessons.length-1&&<p className="small-note"><Link href="/support#official-links" className="text-link">공식 자료·링크 확인<ArrowRight size={17} aria-hidden="true" /></Link></p>}</DefaultLearningSequence></div>;
 }
