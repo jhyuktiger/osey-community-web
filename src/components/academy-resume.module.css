@@ -6,6 +6,17 @@
   margin-top: 0;
 }
 
+.actions :global(.button):has(:global([data-resume-context])) {
+  max-width: 100%;
+  text-align: left;
+}
+
+.actions :global([data-resume-context]) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .title {
   margin: 8px 0 0;
   font-size: 14px;

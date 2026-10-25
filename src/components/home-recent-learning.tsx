@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { lessons } from '@/data/academy';
 import { academyResultHref } from '@/lib/academy-return';
 import { selectAcademyResume } from '@/lib/academy-resume';
+import { AcademyResumeLabel } from '@/i18n/academy-resume-label';
 import { useAcademyResume } from './use-academy-resume';
 import { useReadingProgress } from './use-reading-progress';
 import styles from './home-recent-learning.module.css';
@@ -22,7 +23,7 @@ export function HomeRecentLearning() {
   const href = selectedPath ? selection.href! : academyResultHref(lesson!.id, null, 'reading');
 
   return <Link className={`home-recent-learning ${styles.link}`} href={href} data-learning-resume={selection.topic}>
-    <span className={styles.label}>{label}</span>
+    <span className={styles.label}><AcademyResumeLabel locale="ko" selection={selection}>{label}</AcademyResumeLabel></span>
     {complete ? <span className={styles.title}>참여 전 확인 목록 읽기</span> : lesson && <span className={styles.title}>{lesson.title}</span>}
   </Link>;
 }

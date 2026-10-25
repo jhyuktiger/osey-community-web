@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { selectAcademyResume } from '@/lib/academy-resume';
 import { academyResultHref } from '@/lib/academy-return';
+import { AcademyResumeLabel } from '@/i18n/academy-resume-label';
 import { useReadingProgress } from './use-reading-progress';
 import { useAcademyResume } from './use-academy-resume';
 import styles from './academy-resume.module.css';
@@ -27,7 +28,7 @@ export function AcademyResume() {
       <Link className="button" href="/start#participation-checklist">참여 전 확인 목록 읽기<ArrowRight size={18} aria-hidden="true" /></Link>
       <Link className={`text-link ${styles.secondary}`} href={academyResultHref('01', null, 'reading')}>첫 이야기 다시 읽기<ArrowRight size={15} aria-hidden="true" /></Link>
     </> : <>
-      <Link className="button" href={selection.href ?? academyResultHref(selection.primaryId ?? '01', null, 'reading', selection.mode === 'start' ? 'overview' : null)}>{label}<ArrowRight size={18} aria-hidden="true" /></Link>
+      <Link className="button" href={selection.href ?? academyResultHref(selection.primaryId ?? '01', null, 'reading', selection.mode === 'start' ? 'overview' : null)}><AcademyResumeLabel locale="ko" selection={selection}>{label}</AcademyResumeLabel><ArrowRight size={18} aria-hidden="true" /></Link>
       {selection.mode !== 'start' && lesson && <p className={`academy-resume-title ${styles.title}`} aria-live="polite" aria-atomic="true">{lesson.title}</p>}
       {selection.sequentialId && <Link className={`text-link ${styles.secondary}`} href={academyResultHref(selection.sequentialId, null, 'reading')}>순서대로 읽기 · {selection.sequentialId}<ArrowRight size={15} aria-hidden="true" /></Link>}
     </>}

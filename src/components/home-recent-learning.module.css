@@ -16,6 +16,16 @@
   white-space: nowrap;
 }
 
+.link:has(:global([data-resume-context])) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.label:has(:global([data-resume-context])) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .title {
   color: var(--muted);
   font-size: 13px;
