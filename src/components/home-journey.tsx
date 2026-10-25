@@ -11,8 +11,8 @@ export function HomeJourney() {
       </div>
       <ol className={styles.steps}>
         <li><IntentLink href="/about">프로젝트 이해</IntentLink></li>
-        <li><Link href="/academy">순서별 학습</Link></li>
-        <li><Link href="/start">참여 조건 안내</Link></li>
+        <li><Link href="/academy/01?learning=overview#lesson-summary">입문 3편 읽기</Link></li>
+        <li><Link href="/start#participation-checklist">참여 조건 안내</Link></li>
       </ol>
     </nav>
   );

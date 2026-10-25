@@ -16,7 +16,7 @@ export function AcademyResume() {
   const lesson = lessons.find(value => value.id === selection.primaryId);
   const label = selection.topic && !lesson ? '선택한 학습 순서 이어가기'
     : selection.mode === 'resume' ? `최근 학습 열기 · ${lesson?.id}`
-    : selection.mode === 'next' ? `다음 이야기 읽기 · ${lesson?.id}` : '첫 번째 이야기 읽기';
+    : selection.mode === 'next' ? `다음 이야기 읽기 · ${lesson?.id}` : '입문 3편 시작하기';
 
   return <div className={`academy-resume ${styles.actions}`} data-learning-resume={selection.topic}>
     {selection.mode === 'path-complete' ? <>

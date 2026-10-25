@@ -11,6 +11,21 @@ function publishedChecklistLink(itemId: string, guideId: string) {
     : null;
 }
 
+function isReachableChecklistGuide(itemId: string, guideId: string): boolean {
+  if (!guideById.has(guideId)) return false;
+  const item = participationChecklist.find(item => item.id === itemId);
+  const visited = new Set<string>();
+  for (const link of item?.links ?? []) {
+    let guide = publishedChecklistLink(itemId, link.guideId) ? guideById.get(link.guideId) : undefined;
+    while (guide && !visited.has(guide.id)) {
+      if (guide.id === guideId) return true;
+      visited.add(guide.id);
+      guide = guideById.get(guide.related);
+    }
+  }
+  return false;
+}
+
 export function checklistGuideHref(itemId: string, guideId: string): string {
   const link = publishedChecklistLink(itemId, guideId);
   return link ? `/guides/${link.guideId}?checklist=${itemId}#section-${link.section}` : '/start#participation-checklist';
@@ -19,7 +34,15 @@ export function checklistGuideHref(itemId: string, guideId: string): string {
 /** Compare the complete literal query so encoded, duplicate and competing origins cannot acquire a checklist return. */
 export function getChecklistReturnTarget(guideId: string, search: string): { id: string; href: string } | null {
   const item = participationChecklist.find(item => search === `?checklist=${item.id}` || search === `checklist=${item.id}`);
-  return item && publishedChecklistLink(item.id, guideId)
+  return item && isReachableChecklistGuide(item.id, guideId)
     ? { id: item.id, href: `/start#checklist-${item.id}` }
+    : null;
+}
+
+/** Carry the fixed checklist row only over the current guide's published related edge. */
+export function checklistRelatedHref(id: string, currentId: string, search: string): string | null {
+  const origin = getChecklistReturnTarget(currentId, search);
+  return origin && guideById.has(id) && guideById.get(currentId)?.related === id
+    ? `/guides/${id}?checklist=${origin.id}`
     : null;
 }

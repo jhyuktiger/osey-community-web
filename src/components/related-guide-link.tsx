@@ -6,6 +6,7 @@ import { Suspense, type ReactNode } from 'react';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { guides } from '@/data/content';
 import { continueGuideListRestore, guideRelatedHref } from '@/lib/guide-return';
+import { checklistRelatedHref } from '@/lib/participation-checklist';
 
 export function RelatedGuideLink({ id, currentId }: { id: string; currentId: string }) {
   const guide = guides.find(item => item.id === id);
@@ -17,7 +18,10 @@ export function RelatedGuideLink({ id, currentId }: { id: string; currentId: str
 }
 
 function RelatedGuideTarget({ id, currentId, children }: { id: string; currentId: string; children: ReactNode }) {
-  const from = useSearchParams().get('from');
+  const search = useSearchParams();
+  const checklist = checklistRelatedHref(id, currentId, search.toString());
+  if (checklist) return <Link href={checklist} className="resource-link">{children}</Link>;
+  const from = search.get('from');
   return <Link href={guideRelatedHref(id, currentId, from)} className="resource-link" onNavigate={() => {
     continueGuideListRestore(id, currentId, from);
   }}>{children}</Link>;

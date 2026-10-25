@@ -21,7 +21,7 @@ export default function Academy() {
       <div>
         <p className="eyebrow">OSEY / 오세이</p>
         <h1>쉽게 이해하는<br />오디세이 이야기</h1>
-        <p className="lead">처음 만나는 프로젝트도 어렵지 않도록.<br />오세이가 안내하는 8편의 학습 여정을 만나보세요.</p>
+        <p className="lead">입문 3편으로 핵심부터 알아보세요.<br />더 궁금한 내용은 전체 8편에서 이어서 읽으세요.</p>
         <AcademyResume />
         <AcademyBrowse locale="ko" videos={getPublishedVideos(lessons).length} guides={lessons.length} />
         <LatestAcademyVideoLink />

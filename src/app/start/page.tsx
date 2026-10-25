@@ -22,21 +22,21 @@ export default function Start(){
   ];
   const steps=[
     {title:'먼저 프로젝트를 이해해요',text:'ODYSSEY·OSEY의 역할과 BOT Chain·CaryPact의 관계를 읽어보세요.',href:'/about',label:'프로젝트 소개'},
-    {title:'오세이와 핵심 내용을 배워요',text:'8편의 학습 요약을 순서대로 읽고 관련 가이드에서 조건을 확인하세요.',href:'/academy/01',label:'첫 번째 이야기'},
+    {title:'오세이와 핵심 내용을 배워요',text:'입문 3편을 먼저 읽고, 더 궁금하면 전체 8편과 관련 가이드를 살펴보세요.',href:'/academy/01?learning=overview#lesson-summary',label:'입문 3편 읽기'},
     {title:'가입 전에 준비할 항목을 확인해요',text:'운영자가 확인한 접속 주소와 가입 방식, 지원 지갑·네트워크·추천인 조건을 각각 확인하세요.',href:'/guides/wallet-check',label:'지갑·접속 주소 확인'},
     {title:'노드와 스테이킹 조건을 살펴봐요',text:'참여금액, 교육·유지 조건, 기간·출금·수수료를 이해한 뒤 판단하세요.',href:'/nodes',label:'노드 유형 비교'},
     {title:'공식 사이트와 문의 방법을 확인해요',text:'ODYSSEY 공식 사이트에서 현재 가입 방식과 적용 조건을 확인하세요. 이 사이트의 안내·콘텐츠는 사이트 운영 이메일로 문의할 수 있습니다.',href:'/support#inquiry',label:'이메일 문의 안내'},
   ];
   return <div className="container">
     <StartHashFocus />
-    <div className={styles.intro}><PageIntro eyebrow="GETTING STARTED" title="첫걸음부터 차근차근" description="프로젝트의 목적, AI 서비스 구상, 참여 조건을 순서대로 알아보세요." /></div>
+    <div className={styles.intro}><PageIntro eyebrow="GETTING STARTED" title="처음 알아보기 3편" description="프로젝트·OneAI·참여 조건을 세 편으로 먼저 살펴보세요." /></div>
     <section className={styles.orientation} aria-labelledby="start-overview-title" data-beginner-intro>
+      <Link href="/academy/01?learning=overview#lesson-summary" className={`button ${styles.begin}`} data-beginner-start>입문 3편 시작하기<ArrowRight size={18} aria-hidden="true" /></Link>
       <h2 id="start-overview-title">먼저 이 세 가지를 알아보세요</h2>
       <ol className={styles.takeaways}>{introduction.map(item => <li key={item.title}>
         <h3>{item.title}</h3>
         <p>{item.text}</p>
       </li>)}</ol>
-      <Link href="/academy/01?learning=overview#lesson-summary" className={`button ${styles.begin}`} data-beginner-start>첫 설명부터 읽기<ArrowRight size={18} aria-hidden="true" /></Link>
     </section>
     <div id="learning-interests" tabIndex={-1} className={styles.checklist}><TopicLearningGuide locale="ko" lessons={lessonTitles} guides={guideTitles} disclosureLabel="궁금한 주제로 바로 찾기" /></div>
     <details className={styles.sequence}>

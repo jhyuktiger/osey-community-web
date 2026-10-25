@@ -20,6 +20,7 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
   const bar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const startOver = useRef<(() => void) | null>(null);
+  const fragmentNavigation = useRef<((id: string) => void) | null>(null);
   const [active, setActive] = useState('section-1');
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
@@ -39,6 +40,7 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
     const targets = [...nodes, ...article.querySelectorAll<HTMLElement>('#guide-source, #guide-related')];
     let frame = 0;
     let restoreFrame = 0;
+    let fragmentFrame = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let disposed = false;
     let interacted = false;
@@ -47,6 +49,8 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
     let latest: ReadingPosition | undefined;
     let headerHeight = header?.getBoundingClientRect().height || 0;
     let barHeight = 48;
+    let observedHash = location.hash;
+    let fragment: { search: string; hash: string; explicit: boolean; focus: Element | null; started: number } | null = null;
     const isTraversal = traversal === location.href;
     traversal = null;
     const saved = readReadingPosition(guideId);
@@ -59,15 +63,17 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       article.style.setProperty('--reading-header', `${headerHeight}px`);
       // html already supplies scroll-padding-top; add only the missing clearance.
       const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      article.style.setProperty('--reading-clearance', `${Math.max(20, headerHeight + barHeight + 16 - padding)}px`);
+      article.style.setProperty('--reading-clearance', `${Math.max(0, headerHeight + barHeight + 16 - padding)}px`);
     };
     const update = (record = false) => {
       if (!sameRoute()) return;
       const line = headerHeight + barHeight + 16;
       const geometry = nodes.map(node => ({ id: node.id, top: node.getBoundingClientRect().top, height: node.getBoundingClientRect().height }));
-      const position = locateReadingPosition(geometry, line);
-      const current = targets.findLast(node => node.getBoundingClientRect().top <= line);
-      if (current) setActive(current.id);
+      // Native scroll offsets round to CSS pixels, while section geometry may
+      // remain fractional. Do not leave an aligned destination on its previous label.
+      const current = targets.findLast(node => node.getBoundingClientRect().top <= line + 1);
+      const position = locateReadingPosition(geometry, line + 1);
+      setActive(current?.id ?? 'section-1');
       const last = targets.at(-1);
       setVisible((toc.current?.getBoundingClientRect().bottom ?? Infinity) < headerHeight && (last?.getBoundingClientRect().bottom ?? 0) > line);
       const firstTop = geometry[0]?.top || 0;
@@ -80,9 +86,68 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       }
     };
     const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => update(true)); };
-    const cancelRestore = () => { interacted = true; };
+    const cancelFragment = () => { cancelAnimationFrame(fragmentFrame); fragment = null; };
+    const cancelRestore = () => { interacted = true; cancelFragment(); };
     const onInput = () => { cancelRestore(); awaitingReadingInput = false; };
-    const onHistory = () => { cancelRestore(); latest = undefined; clearTimeout(timer); };
+    const settleFragment = () => {
+      const entry = fragment;
+      if (!entry || !sameRoute()) return;
+      if (location.search !== entry.search || location.hash !== entry.hash) {
+        // A same-guide search link may commit after its click event. Only that
+        // explicit intent waits; subsequent input cancels this frame sequence.
+        if (entry.explicit && performance.now() - entry.started < 2000) fragmentFrame = requestAnimationFrame(settleFragment);
+        else cancelFragment();
+        return;
+      }
+      const target = targets.find(node => `#${node.id}` === entry.hash);
+      if (!target) return;
+      const active = document.activeElement;
+      if (!entry.explicit && ((active?.matches('input, select, textarea, button, summary, [contenteditable="true"], [role="textbox"]') && active !== target) || (active !== entry.focus && active !== target && active !== document.body && active?.id !== 'main-content'))) {
+        cancelFragment();
+        return;
+      }
+      measure();
+      // The native hash may have used the pre-hydration fallback margin. Use
+      // the same measured line as current-section selection and TOC navigation.
+      window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - headerHeight - barHeight - 16, behavior: 'instant' });
+      target.focus({ preventScroll: true });
+      entry.explicit = false;
+      entry.focus = target;
+      update();
+    };
+    const scheduleFragment = () => {
+      cancelAnimationFrame(fragmentFrame);
+      // Native scrolling and the header's route focus must settle first.
+      fragmentFrame = requestAnimationFrame(() => { fragmentFrame = requestAnimationFrame(settleFragment); });
+    };
+    const enterFragment = (search = location.search, hash = location.hash, explicit = false) => {
+      cancelFragment();
+      if (!targets.some(node => `#${node.id}` === hash)) return;
+      if (explicit) interacted = true;
+      fragment = { search, hash, explicit, focus: document.activeElement, started: performance.now() };
+      setOpen(false);
+      scheduleFragment();
+    };
+    const onLocationChange = (event: Event) => {
+      const changed = observedHash !== location.hash;
+      // A hash traversal emits popstate followed by hashchange. The second
+      // event must not cancel the destination queued by the first one.
+      if (!changed && event.type === 'hashchange') return;
+      observedHash = location.hash;
+      cancelRestore();
+      latest = undefined;
+      clearTimeout(timer);
+      // Same-hash traversal keeps the browser's saved manual reading offset.
+      if (changed) enterFragment();
+    };
+    const onFragmentClick = (event: globalThis.MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+      const url = new URL(link.href);
+      if (url.origin === location.origin && url.pathname === path) enterFragment(url.search, url.hash, true);
+    };
+    fragmentNavigation.current = id => { observedHash = location.hash; enterFragment(location.search, `#${id}`, true); };
     startOver.current = () => {
       if (!sameRoute()) return;
       cancelRestore();
@@ -98,6 +163,7 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       setPersistent(clearReadingPosition(guideId));
       if (location.hash) {
         history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+        observedHash = location.hash;
         window.dispatchEvent(new Event('odyssey:guide-fragment-change'));
       }
       const heading = article.querySelector<HTMLElement>('.guide-heading h1');
@@ -108,19 +174,23 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       window.scrollTo({ top: window.scrollY + heading.getBoundingClientRect().top - headerHeight - 16, behavior: 'instant' });
       update();
     };
-    const observer = new ResizeObserver(() => { measure(); update(); });
+    const observer = new ResizeObserver(() => { measure(); update(); if (fragment) scheduleFragment(); });
     if (header) observer.observe(header);
     observer.observe(bar.current);
+    observer.observe(body);
     measure();
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('wheel', onInput, { passive: true });
     window.addEventListener('touchstart', onInput, { passive: true });
     window.addEventListener('pointerdown', onInput, { passive: true });
-    window.addEventListener('keydown', onInput);
-    window.addEventListener('popstate', onHistory);
-    window.addEventListener('hashchange', cancelRestore);
+    window.addEventListener('keydown', onInput, true);
+    window.addEventListener('popstate', onLocationChange);
+    window.addEventListener('hashchange', onLocationChange);
+    document.addEventListener('click', onFragmentClick);
     window.addEventListener('pagehide', flush);
+    if (!isTraversal) enterFragment();
+    document.fonts?.ready.then(() => { if (sameRoute() && fragment) scheduleFragment(); });
     // The mount offset may still belong to the previous list. Check the actual
     // offset after Next's route scroll reset; input, hash and history still win.
     restoreFrame = requestAnimationFrame(() => {
@@ -148,15 +218,18 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       flush();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(restoreFrame);
+      cancelFragment();
       observer.disconnect();
       startOver.current = null;
+      fragmentNavigation.current = null;
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', onInput);
       window.removeEventListener('touchstart', onInput);
       window.removeEventListener('pointerdown', onInput);
-      window.removeEventListener('keydown', onInput);
-      window.removeEventListener('popstate', onHistory);
-      window.removeEventListener('hashchange', cancelRestore);
+      window.removeEventListener('keydown', onInput, true);
+      window.removeEventListener('popstate', onLocationChange);
+      window.removeEventListener('hashchange', onLocationChange);
+      document.removeEventListener('click', onFragmentClick);
       window.removeEventListener('pagehide', flush);
       article.style.removeProperty('--reading-header');
       article.style.removeProperty('--reading-clearance');
@@ -175,13 +248,7 @@ export function GuideReadingNav({ guideId, updatedAt, sections, related }: Props
       // pushState does not emit hashchange; invalidate URL-bound share feedback.
       window.dispatchEvent(new Event('odyssey:guide-fragment-change'));
     }
-    requestAnimationFrame(() => {
-      if (!target.isConnected) return;
-      const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height || 0;
-      const height = bar.current?.getBoundingClientRect().height || 48;
-      window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - headerHeight - height - 16, behavior: 'instant' });
-      target.focus({ preventScroll: true });
-    });
+    fragmentNavigation.current?.(id);
   }
 
   return <>
