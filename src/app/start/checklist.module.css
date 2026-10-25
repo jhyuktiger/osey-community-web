@@ -6,6 +6,9 @@
 .items > li > svg { margin-top: 6px; color: var(--blue); }
 .items > li:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .itemTitle { margin: 0 0 2px; color: var(--ink); font-size: 17px; font-weight: 500; line-height: 1.7; overflow-wrap: anywhere; }
+.itemAnswer { margin-top: 6px; font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+.itemCheck { margin-top: 6px; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.itemCheck strong { color: var(--ink); font-weight: 500; }
 .itemLinks { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .itemLinks a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 6px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .itemLinks a:hover { color: var(--ink); }

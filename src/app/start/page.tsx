@@ -45,8 +45,8 @@ export default function Start(){
     </details>
     <section className="section split"><div><p className="eyebrow">BEFORE YOU CONTINUE</p><h2 id="participation-checklist" tabIndex={-1} className={styles.checklist}>참여 전 확인 목록</h2>
       <ul className={styles.items} data-participation-checklist>{participationChecklist.map(item => <li key={item.id} id={`checklist-${item.id}`} tabIndex={-1} data-checklist-item={item.id}>
-        <Check size={17} aria-hidden="true" /><div><p className={styles.itemTitle}>{item.title}</p><div className={styles.itemLinks}>{item.links.map(link => <Link key={link.guideId} href={checklistGuideHref(item.id, link.guideId)}>{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>)}</div></div>
+        <Check size={17} aria-hidden="true" /><div><p className={styles.itemTitle}>{item.title}</p><div className={styles.itemAnswer} data-checklist-answer={item.id}>{item.answer}</div><div className={styles.itemCheck} data-checklist-current-check={item.id}><strong>공식 확인 필요:</strong> {item.currentCheck}</div><div className={styles.itemLinks}>{item.links.map(link => <Link key={link.guideId} href={checklistGuideHref(item.id, link.guideId)}>{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>)}</div></div>
       </li>)}</ul>
-    </div><div><ExternalResource href={participation.officialSiteUrl} className="button secondary">ODYSSEY 공식 사이트 열기</ExternalResource><p className="small-note">공식 홈페이지로 이동합니다. 가입 방식과 최신 이용 조건은 해당 서비스에서 확인하세요.</p><p className="small-note">제공된 화면 가이드는 참고자료입니다. 현재 서비스 화면과 적용 조건은 달라질 수 있습니다. 시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section>
+    </div><div><ExternalResource href={participation.officialSiteUrl} className="button secondary">ODYSSEY 공식 사이트 열기</ExternalResource><p className="small-note">연결된 주소는 공식 홈페이지입니다. 현재 가입·결제·출금 창구로 확인된 링크는 아니므로, 실제 참여 주소와 적용 조건은 해당 프로젝트의 공식 안내에서 확인하세요.</p><p className="small-note">제공된 화면 가이드는 참고자료입니다. 현재 서비스 화면과 적용 조건은 달라질 수 있습니다. 시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section>
   </div>;
 }
