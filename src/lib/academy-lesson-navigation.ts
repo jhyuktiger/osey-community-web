@@ -2,6 +2,7 @@ import { lessons } from '../data/academy.ts';
 import { getPublishedVideos } from './academy-videos.ts';
 
 export type AcademyLessonNavigation = { mode: 'video' | 'reading'; videoKey: string | null };
+export const ACADEMY_FRAGMENT_EVENT = 'odyssey:academy-fragment';
 
 /** Fragments select only this guide's videos; reading keeps its own sequence. */
 export function getAcademyLessonNavigation(
