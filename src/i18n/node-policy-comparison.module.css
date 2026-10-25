@@ -36,6 +36,7 @@
 }
 @media (max-width: 760px) {
   .comparison { grid-template-columns: 1fr; gap: 24px; padding: 24px 0; margin-bottom: 32px; }
+  .rates { table-layout: auto; }
   .rateColumn { width: 4rem; }
   .rates tbody th { font-size: 14px; }
 }
