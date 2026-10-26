@@ -40,5 +40,5 @@ if (errors.length) {
     console.error(`FAIL publication: ${mismatch}`);
     process.exitCode = 1;
   }
-  if (!process.exitCode) console.log(`PASS publication: ${lessons.length} stable reading guides, ${published.length} public videos, five dictionaries, inquiry/usage/GA4 references, retained duration sources and current README inventory. No network or deployment performed.`);
+  if (!process.exitCode) console.log(`PASS publication: ${lessons.length} stable reading guides, ${published.length} public videos, ${Object.keys(dictionaries).length} dictionaries, inquiry/usage/GA4 references, retained duration sources and current README inventory. No network or deployment performed.`);
 }

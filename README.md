@@ -1,6 +1,6 @@
 # ODYSSEY × OSEY 교육·안내 플랫폼
 
-2026-10-24 소스 기준. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. [홈](https://osey.app), [OSEY Academy](https://osey.app/academy), [공유 진입](https://osey.app/share/osey)을 Cloudflare에서 제공합니다. 페이지·검색·학습 자료는 정적 자산이며 익명 활동 표시와 이용 행동 집계만 별도 Worker·SQLite-backed Durable Object를 사용합니다.
+2026-10-26 소스 기준. ODYSSEY는 플랫폼, OSEY는 교육·미디어 브랜드입니다. [홈](https://osey.app), [OSEY Academy](https://osey.app/academy), [공유 진입](https://osey.app/share/osey)을 Cloudflare에서 제공합니다. 페이지·검색·학습 자료는 정적 자산이며 익명 활동 표시와 이용 행동 집계만 별도 Worker·SQLite-backed Durable Object를 사용합니다.
 
 서비스·배포·도메인·복구·토큰 관리는 [현재 운영 가이드](docs/current-operations.md), 익명 집계 조회와 수치의 의미는 [이용 집계 운영 문서](docs/usage-analytics-operator.md)를 참조하세요. 이전 Mac 서버·터널 문서는 도입 당시의 역사 기록입니다.
 
@@ -15,7 +15,7 @@
 | 자료실 | 가이드 19개, 본문·표·출처·개정일, 검색·단계·주제·정렬, 북마크·읽던 위치·목록 복귀 | 읽기 기록은 이 브라우저에 저장 |
 | 노드·스테이킹 | 노드 4종 비교, 기간·M 배수 안내, 2026-10-16 공고의 2026-11-01 신규 노드 혜택 변경과 원문 비교 | 구매·예치·출금 실행 없음 |
 | 도움말·문의·자료 | FAQ 20개, 관련 가이드, 내용·영상·선택 조건을 담은 문의 문구, 복사·이메일 앱 연결, PDF 첫 페이지 확대·원문 | 사이트가 문의를 접수하거나 이메일을 전송하지 않음 |
-| 6개 언어 | 한국어·영어·중국어 간체·일본어·스페인어·인도네시아어, 언어별 검색·안내·메타데이터 | 영상·PDF·이미지 속 문구는 원문 언어 유지 |
+| 7개 언어 | 한국어·영어·중국어 간체·일본어·스페인어·인도네시아어·베트남어, 언어별 검색·안내·메타데이터 | 영상·PDF·이미지 속 문구는 원문 언어 유지 |
 | 공통 | 통합 검색(⌘/Ctrl+K), 모바일 메뉴, 공유, 라이트/다크, 키보드 포커스·움직임 줄이기 대응 | 자동 브라우저 검증과 실기기 검증은 구분 |
 | 익명 집계 | 최근 5분 활동 브라우저 표시, 날짜·행동·고정 콘텐츠 ID·언어별 이용 횟수 | 고유 인원·개인 여정·영상 시청 완료·문의 전송 성공을 측정하지 않음 |
 | 대시보드 | 계정·노드·ODS·추천·팀·활동 화면 구조 | DEMO, 실제 계정·자산 미연결 |
@@ -54,20 +54,20 @@ npm ci
 npm run dev
 ```
 
-[로컬 개발 화면](http://127.0.0.1:3000)은 한국어 소스용입니다. 6개 언어의 실제 배포 결과를 확인하려면 정적 릴리스를 사용합니다.
+[로컬 개발 화면](http://127.0.0.1:3000)은 한국어 소스용입니다. 7개 언어의 실제 배포 결과를 확인하려면 정적 릴리스를 사용합니다.
 
 ```sh
 npm run build:release
 npm run preview:static
 ```
 
-`build:release`는 발행 정합성 검사→단위 검사→타입 검사→번역 누락·수치·승인 이미지 검사→격리된 6개 언어 정적 빌드·출력 검증을 수행합니다. 실패하면 중단하고 배포는 실행하지 않습니다. [정적 미리보기](http://127.0.0.1:3001)와 `/en`, `/zh-CN`, `/ja`, `/es`, `/id`에서 결과를 확인합니다. JavaScript가 없을 때도 기본 자료·원문·언어 링크를 제공하고 검색에는 사용 조건을 안내합니다.
+`build:release`는 발행 정합성 검사→단위 검사→타입 검사→번역 누락·수치·승인 이미지 검사→격리된 7개 언어 정적 빌드·출력 검증을 수행합니다. 실패하면 중단하고 배포는 실행하지 않습니다. [정적 미리보기](http://127.0.0.1:3001)와 `/en`, `/zh-CN`, `/ja`, `/es`, `/id`, `/vi`에서 결과를 확인합니다. JavaScript가 없을 때도 기본 자료·원문·언어 링크를 제공하고 검색에는 사용 조건을 안내합니다.
 
 ### 새 영상 게시 순서
 
 1. 실제 공개된 YouTube 제목·채널·영상 길이를 확인한 뒤 `src/data/academy.ts`의 기존 학습 ID에 영상 정보를 추가합니다. 보충편은 `supplementaryVideos`를 사용하고 읽음 ID를 새로 만들지 않습니다.
 2. 공식 watch 페이지의 `videoDetails`에서 확인한 원문 제목·초 단위 길이·채널·확인일·원문 해시를 `assets/content/academy-video-duration-sources.json`에 보존합니다. 원문 제목의 단순 공백 차이는 무시하지만 내용·회차·길이 차이는 검사 실패입니다. 이 기록은 확인 당시의 근거이며 오프라인 검사가 현재 YouTube 공개 상태를 보증하지는 않습니다.
-3. 새 콘텐츠 문구의 다섯 언어 사전과 `src/i18n/usage-events.ts`의 영상 ID, `src/i18n/ga4-config.ts`의 고정 영상 메타데이터를 함께 갱신합니다. 계정·태그 ID·동의·수집 권한 설정은 영상 게시 작업에서 바꾸지 않습니다.
+3. 새 콘텐츠 문구의 여섯 언어 사전과 `src/i18n/usage-events.ts`의 영상 ID, `src/i18n/ga4-config.ts`의 고정 영상 메타데이터를 함께 갱신합니다. 계정·태그 ID·동의·수집 권한 설정은 영상 게시 작업에서 바꾸지 않습니다.
 4. `npm run test:content`의 오류를 먼저 해결하고, `npm run test:content -- --write`로 위 README 발행 목록만 갱신합니다. 기본 명령은 읽기 전용이며 네트워크 요청·소스 자동 수정·배포를 실행하지 않습니다.
 5. `npm run build:release`와 로컬 PC·모바일 확인을 마친 뒤 기존 배포 절차를 따릅니다. 실제 영상 재생 확인은 카탈로그 정합성·iframe 주소 검사와 구분합니다.
 
@@ -108,7 +108,8 @@ TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=publ
 - [학습 주제 복귀·이어 읽기·현재 Academy 사진](docs/verification-2026-10-22-learning-path-continuity.md)
 - [보충편 EP.05-1의 출처·연결 검증](docs/verification-2026-10-22-ep05-1.md)
 - [학습 길잡이·공고 비교·익명 이용 집계](docs/verification-learning-content-usage-2026-10-22.md)
-- [6개 언어 구조와 번역 검증 범위](docs/55-six-language-localization.md)
+- [기존 다국어 구조와 번역 검증 범위](docs/55-six-language-localization.md)
+- [베트남어 확장과 검증](docs/2026-10-26-vietnamese.md)
 
 영상 전송을 fixture로 대체한 배치·이동 검사는 실제 YouTube 재생 완료·시청 시간 검증을 의미하지 않습니다. Chrome/WebKit 모바일 viewport·tap 검사는 물리적 iPhone/Android·출시 Safari·VoiceOver 검사와 구분합니다. 공개 QA는 DNT/GPC를 먼저 적용하고 이용/접속 집계와 RUM 전송을 차단하며 테스트 문의·읽음 기록을 운영에 넣지 않습니다.
 
@@ -118,10 +119,10 @@ TEST_BASE_URL=http://127.0.0.1:3001 TEST_STATIC_EXPORT=1 TEST_SITE_INDEXING=publ
 
 두 앱 집계는 DNT/GPC를 존중하고 실패 시 탐색을 유지합니다. Cloudflare의 일반 네트워크 처리와 기존 Web Analytics/RUM은 별도이며, 해당 서비스 전체가 앱의 제외 규칙을 따름을 보장하지 않습니다. 집계 한도와 누락·보관·운영자 조회는 [이용 집계 문서](docs/usage-analytics-operator.md)를 확인하세요.
 
-검색 노출은 `SITE_INDEXING=public-guides`와 `SITE_URL=https://osey.app`(끝 슬래시도 허용)이 함께 맞을 때만 활성화합니다. 허용된 원본 경로는 `/`, `/about`, `/start`, `/guides`, `/guides/project-overview`, `/guides/botchain-carypact`, `/guides/wallet-check`, `/guides/reading-sources`입니다. 6개 언어 대응 경로 **48개**를 사이트맵·canonical·hreflang으로 연결합니다. 노드·스테이킹·Academy·도움말·DEMO·검색 등 나머지는 `noindex, nofollow`입니다. 개발·설정 누락 빌드는 전부 noindex이며 검색엔진의 실제 등록·색인·순위를 보장하지 않습니다.
+검색 노출은 `SITE_INDEXING=public-guides`와 `SITE_URL=https://osey.app`(끝 슬래시도 허용)이 함께 맞을 때만 활성화합니다. 허용된 원본 경로는 `/`, `/about`, `/start`, `/guides`, `/guides/project-overview`, `/guides/botchain-carypact`, `/guides/wallet-check`, `/guides/reading-sources`, `/academy`, `/academy/01`입니다. 기존 허용 목록을 유지하며 7개 언어 대응 경로 **70개**를 사이트맵·canonical·hreflang으로 연결합니다. 노드·스테이킹·그 밖의 Academy 상세·도움말·DEMO·검색 등 나머지는 `noindex, nofollow`입니다. 개발·설정 누락 빌드는 전부 noindex이며 검색엔진의 실제 등록·색인·순위를 보장하지 않습니다.
 
 ## 소스와 이력
 
-`src/app/`은 한국어 페이지, `src/components/`는 공통 UI, `src/data/`는 가이드·FAQ·노드·영상 자료, `src/i18n/`은 5개 번역 사전과 언어 기능, `worker/`는 두 집계 API입니다. 언어별 페이지는 `scripts/localize-source.mjs`가 격리된 빌드 복사본에서 생성합니다. 원문 수정 시 번역 사전도 함께 갱신하며 별도의 현지인 인증·검수 완료를 주장하지 않습니다.
+`src/app/`은 한국어 페이지, `src/components/`는 공통 UI, `src/data/`는 가이드·FAQ·노드·영상 자료, `src/i18n/`은 6개 번역 사전과 언어 기능, `worker/`는 두 집계 API입니다. 언어별 페이지는 `scripts/localize-source.mjs`가 격리된 빌드 복사본에서 생성합니다. 원문 수정 시 번역 사전도 함께 갱신하며 별도의 현지인 인증·검수 완료를 주장하지 않습니다.
 
 원본 HTML·기획서·V5 PDF와 `backups/2026-10-11/SHA256SUMS`를 보존했습니다. 이는 원본 자료 백업이며 운영 SQLite 백업과 다릅니다. [원본 감사](docs/01-source-audit.md), [최초 공개 배포](docs/30-public-release-preparation.md), [이전 Mac·터널과 정적 호스팅 전환](docs/26-free-static-hosting.md)은 당시 상태의 역사 기록으로 유지합니다. 현재 운영 판단은 소스와 [현재 운영 가이드](docs/current-operations.md)를 우선합니다.

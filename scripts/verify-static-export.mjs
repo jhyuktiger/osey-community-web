@@ -50,7 +50,7 @@ assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
 const approved = indexablePaths(process.env.SITE_URL, process.env.SITE_INDEXING);
 const sitemap = await fs.readFile(path.join(output, 'sitemap.xml'), 'utf8');
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-assert.equal(sitemapUrls.length, approved.length ? 60 : 0, 'Ten approved paths in six languages, or no preview sitemap URLs');
+assert.equal(sitemapUrls.length, approved.length * LOCALES.length, 'Every approved path in every supported language, or no preview sitemap URLs');
 const headerText = await fs.readFile(path.join(output, '_headers'), 'utf8');
 const headerRules = new Map(headerText.split(/\n\s*\n/).map(block => [block.split('\n')[0], block]));
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {

@@ -191,6 +191,11 @@ html:not([lang='ko']) .participation-definition-list dd {
 }
 
 @media (max-width: 360px) {
+  /* Keep "Một hành trình mới" together at the narrowest supported width. */
+  html:lang(vi) .home-hero h1 {
+    font-size: 32px;
+  }
+
   html:not([lang='ko']) .mobile-navigation {
     grid-template-columns: minmax(0, 1fr);
     max-height: calc(100svh - 73px);
