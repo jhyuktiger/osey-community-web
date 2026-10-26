@@ -41,7 +41,8 @@
     "test:focus-pdf-prefetch": "node scripts/test-guide-focus-browser.mjs && node scripts/verify-intent-prefetch.mjs && node --experimental-strip-types scripts/verify-focus-pdf-layout.mjs",
     "test:theme-control": "node scripts/verify-theme-control.mjs",
     "test:learning-library-inquiry": "node scripts/verify-learning-library-inquiry.mjs",
-    "test:video-continuation": "node scripts/verify-video-continuation.mjs"
+    "test:video-continuation": "node scripts/verify-video-continuation.mjs",
+    "test:video-discovery": "node scripts/verify-video-discovery.mjs"
   },
   "engines": {
     "node": ">=22.18.0"
