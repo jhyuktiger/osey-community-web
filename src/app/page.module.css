@@ -11,7 +11,7 @@
 }
 
 .publishedVideos a {
-  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  grid-template-columns: minmax(0, 1fr) 18px;
 }
 
 .publishedVideos a > span > span {
