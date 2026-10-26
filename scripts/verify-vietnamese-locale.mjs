@@ -119,10 +119,10 @@ async function settle(page, noJS = activeConfig?.noJS) {
 }
 async function go(page, route) {
   const target = new URL(route, base), before = new URL(page.url());
-  const response = await navigateDocument(page, target.href, { waitUntil: 'networkidle' });
+  const response = await navigateDocument(page, target.href, { waitUntil: 'domcontentloaded' });
   if (response) await assertDocumentResponse(response, route);
   else assert.equal(before.pathname + before.search, target.pathname + target.search, 'A response-less navigation only changes the existing document fragment');
-  await page.waitForURL(url => url.pathname === target.pathname && url.search === target.search && url.hash === target.hash);
+  await page.waitForURL(url => url.pathname === target.pathname && url.search === target.search && url.hash === target.hash, { waitUntil: 'commit' });
   await settle(page);
 }
 async function fit(page, label) {
@@ -193,7 +193,7 @@ async function nativeVideoChain(page, config) {
   await go(page, '/vi/academy');
   const first = page.locator('[data-first-video-shortcut] a'); await usable(first); await first.click();
   for (const [index, video] of videos.entries()) {
-    await page.waitForURL(url => url.pathname === `/vi/academy/${video.lessonId}` && url.hash === `#video-${video.episodeLabel}`);
+    await page.waitForURL(url => url.pathname === `/vi/academy/${video.lessonId}` && url.hash === `#video-${video.episodeLabel}`, { waitUntil: 'commit' });
     const frame = page.locator(`#video-${video.episodeLabel} iframe`); await frame.waitFor({ state: 'attached' });
     const nav = page.locator(`#video-${video.episodeLabel} [data-video-navigation="${video.key}"]`); await nav.waitFor(); await settle(page);
     if (!publicMode) await page.waitForFunction(({ key, recentKey }) => localStorage.getItem(recentKey) === key, { key: video.key, recentKey });
