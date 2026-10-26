@@ -1,4 +1,4 @@
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { getPublishedVideos } from '@/lib/academy-videos';
 import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
@@ -20,9 +20,11 @@ export function PublishedVideoList({ id, className = '', showLatest = false, cha
     <ul className={styles.list}>
       {published.map(video => <li key={video.key} data-video-key={video.key} data-video-episode={video.episodeLabel.includes('-') ? video.episodeLabel : video.videoEpisode} data-video-guide-id={video.lessonId}>
         <AcademyLessonLink prefetchPolicy="intent" id={video.lessonId} videoKey={video.key} className={styles.link}>
-          <Play className={styles.play} size={18} aria-hidden="true" />
           <div className={styles.copy}>
-            <h3 className={styles.title}>{video.title}</h3>
+            <h3 className={styles.title}>
+              <span className={styles.scanTitle} aria-hidden="true"><span className={styles.episode}>EP.{video.episodeLabel}</span><span data-published-short-title>{video.shortTitle || video.title}</span></span>
+              <span className="sr-only">{video.title}</span>
+            </h3>
             <div className={styles.metadata}>
               {video.key === latestKey && <span className={styles.latest} data-latest-published>최근 공개</span>}
               {video.originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={video.originalLanguage} kind="video" />}

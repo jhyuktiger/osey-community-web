@@ -8,6 +8,7 @@ import { academyResultHref } from '@/lib/academy-return';
 import { AcademyResumeLabel } from '@/i18n/academy-resume-label';
 import { useReadingProgress } from './use-reading-progress';
 import { useAcademyResume } from './use-academy-resume';
+import { AcademyFirstVideoLink, AcademyRecentVideoLink } from './academy-video-shortcuts';
 import styles from './academy-resume.module.css';
 
 export function AcademyResume() {
@@ -32,6 +33,10 @@ export function AcademyResume() {
       {selection.mode !== 'start' && lesson && <p className={`academy-resume-title ${styles.title}`} aria-live="polite" aria-atomic="true">{lesson.title}</p>}
       {selection.sequentialId && <Link className={`text-link ${styles.secondary}`} href={academyResultHref(selection.sequentialId, null, 'reading')}>순서대로 읽기 · {selection.sequentialId}<ArrowRight size={15} aria-hidden="true" /></Link>}
     </>}
+    <div className={styles.videoAlternatives}>
+      <AcademyFirstVideoLink />
+      <AcademyRecentVideoLink />
+    </div>
     {!storageAvailable && <p className={styles.storageNote} role="status">최근 학습 기록은 현재 탭에서만 유지됩니다.</p>}
   </div>;
 }

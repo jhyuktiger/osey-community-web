@@ -51,22 +51,16 @@
 
 .link {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   min-height: 44px;
-  padding: 20px 0;
+  padding: 16px 0;
   color: var(--ink);
 }
 
-.play,
 .cue {
   color: var(--blue);
-}
-
-.play {
-  align-self: start;
-  margin-top: 5px;
 }
 
 .copy {
@@ -84,6 +78,21 @@
 
 .list .title:lang(ko) {
   word-break: keep-all;
+}
+
+.scanTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.episode {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .metadata {
@@ -134,9 +143,9 @@
   }
 
   .link {
-    grid-template-columns: 18px minmax(0, 1fr) 18px;
+    grid-template-columns: minmax(0, 1fr) 18px;
     column-gap: 12px;
-    padding-block: 18px;
+    padding-block: 16px;
   }
 
   .list .title {

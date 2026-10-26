@@ -48,6 +48,9 @@ async function renderAction(name: 'AcademyResume' | 'HomeRecentLearning', state:
       // Storage behavior is exercised by the real hook in academy-resume-storage.
       if (id === './use-academy-resume') return { useAcademyResume: () => ({ ...state, storageAvailable: true }) };
       if (id === './use-reading-progress') return { useReadingProgress: () => ({ readIds: state.readIds }) };
+      // These independent video children have their own store and browser
+      // checks; this harness keeps exercising the real reading action above.
+      if (id === './academy-video-shortcuts') return { AcademyFirstVideoLink: () => null, AcademyRecentVideoLink: () => null };
       return require(id);
     } });
     return module.exports;
