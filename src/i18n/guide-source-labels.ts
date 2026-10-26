@@ -10,6 +10,7 @@ const wholeDocumentLabels: Record<SiteLocale, string> = {
   ja: 'V5発表資料の全文を見る',
   es: 'Ver presentación V5 completa',
   id: 'Lihat presentasi V5 lengkap',
+  vi: 'Xem toàn bộ bản trình bày V5',
 };
 
 export function guideSourcePdfLinkProps(id: string, locale: SiteLocale): SourcePdfLinkProps {
@@ -26,6 +27,7 @@ export function guideSourcePdfLinkProps(id: string, locale: SiteLocale): SourceP
     case 'ja': label = `V5発表資料 ${pages}ページを見る`; break;
     case 'es': label = `Ver presentación V5, ${singlePage ? 'p.' : 'pp.'} ${pages}`; break;
     case 'id': label = `Lihat presentasi V5, hlm. ${pages}`; break;
+    case 'vi': label = `Xem bản trình bày V5, trang ${pages}`; break;
   }
   // The visible page caption also helps readers whose PDF viewer ignores fragments.
   return { resourceId: 'odyssey-v5', label, page: citation.ranges[0].viewerFrom };

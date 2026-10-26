@@ -5,7 +5,7 @@ import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, wait
 
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3001').replace(/\/$/, '');
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/media-languages');
-const allLocales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'];
+const allLocales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
 const locales = (process.env.TEST_LOCALES || allLocales.join(',')).split(',').map(value => value.trim());
 const widths = (process.env.TEST_WIDTHS || '320,390,1440').split(',').map(Number);
 assert.ok(locales.length && locales.every(locale => allLocales.includes(locale)), 'TEST_LOCALES contains supported editions');
@@ -24,6 +24,7 @@ const wording = {
   ja: { video: '動画：韓国語', ko: '原文：韓国語', 'ko-en': '原文：韓国語 · 一部英語' },
   es: { video: 'Vídeo: coreano', ko: 'Original: coreano', 'ko-en': 'Original: coreano · partes en inglés' },
   id: { video: 'Video: Korea', ko: 'Asli: Korea', 'ko-en': 'Asli: Korea · sebagian Inggris' },
+  vi: { video: 'Video: tiếng Hàn', ko: 'Bản gốc: tiếng Hàn', 'ko-en': 'Bản gốc: tiếng Hàn · một phần tiếng Anh' },
 };
 const videoUrl = 'https://www.youtube.com/watch?v=lgdE_U85d4I';
 const embedUrl = 'https://www.youtube-nocookie.com/embed/lgdE_U85d4I';

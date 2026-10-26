@@ -10,6 +10,7 @@ function browseLabels(locale: SiteLocale, videos: number, guides: number) {
     case 'ja': return { nav: '動画と学習ガイドを見る', videos: `公開動画 ${videos} 本`, guides: `学習ガイド ${guides} 編` };
     case 'es': return { nav: 'Explorar vídeos y guías de aprendizaje', videos: `${videos} vídeo${videos === 1 ? ' publicado' : 's publicados'}`, guides: `${guides} guía${guides === 1 ? '' : 's'} de aprendizaje` };
     case 'id': return { nav: 'Jelajahi video dan panduan belajar', videos: `${videos} video tersedia`, guides: `${guides} panduan belajar` };
+    case 'vi': return { nav: 'Xem video và bài hướng dẫn', videos: `${videos} video đã công bố`, guides: `${guides} bài hướng dẫn học tập` };
   }
 }
 

@@ -93,4 +93,18 @@ export const topicLearningLabels: Record<SiteLocale, TopicLearningLabels> = {
       oneai: { label: 'OneAI', description: 'Bedakan rencana layanan AI dari syarat langganan biasa dan langganan node.', checks: ['Sudahkah Anda memisahkan rencana layanan dari fitur yang tersedia saat ini?', 'Sudahkah Anda memeriksa tingkat, durasi, dan syarat mempertahankan Plus?'] },
     },
   },
+  vi: {
+    eyebrow: 'Lộ trình học dành cho bạn', title: 'Bắt đầu từ chủ đề bạn quan tâm',
+    introduction: 'Chọn một chủ đề để đọc các bài tóm tắt và bài hướng dẫn liên quan theo thứ tự.',
+    choose: 'Chọn chủ đề học', recommendations: 'Đọc theo thứ tự này', checklist: 'Các điểm cần kiểm tra khi đọc',
+    lesson: 'Bài tóm tắt', guide: 'Bài hướng dẫn chi tiết', empty: 'Tìm thêm nội dung trong thư viện học tập đầy đủ.',
+    topics: {
+      overview: { label: 'Tìm hiểu dự án', description: 'Đọc bức tranh tổng thể trước, rồi kết nối vai trò của ODYSSEY và OneAI.', checks: ['Bạn đã phân biệt vai trò của BOT Chain, CaryPact và ODYSSEY chưa?', 'Bạn đã phân biệt kế hoạch kinh doanh với dịch vụ hiện có chưa?'] },
+      nodes: { label: 'Node', description: 'So sánh điều kiện từng loại và kiểm tra quyền lợi theo thời điểm tham gia.', checks: ['Bạn đã kiểm tra số tiền, yêu cầu đăng ký, đào tạo và duy trì chưa?', 'Bạn đã đọc điều kiện cho node mới từ ngày 1 tháng 11 và thông báo gốc chưa?', 'Bạn đã phân biệt quyền lợi nêu trong tài liệu với quyền thực tế theo hợp đồng chưa?'] },
+      ods: { label: 'ODS', description: 'Đọc lần lượt cơ cấu phát hành, phân bổ và tiêu chí năng lực tính toán.', checks: ['Bạn đã phân biệt tổng lượng phát hành, lượng dự kiến phân bổ và lượng thực tế lưu hành chưa?', 'Bạn đã phân biệt tiêu chí phân bổ năng lực tính toán với tỷ lệ quyền lợi node chưa?'] },
+      staking: { label: 'Staking', description: 'Xem các kỳ hạn, rồi đọc cả tỷ lệ tham chiếu và điều kiện rút.', checks: ['Bạn đã phân biệt kỳ hạn với tỷ lệ tham chiếu M có thể điều chỉnh chưa?', 'Bạn đã kiểm tra điều kiện rút sớm, rút tiền và phí chưa?', 'Bạn đã phân biệt cơ sở tính trong tài liệu với điều kiện chi trả thực tế chưa?'] },
+      rewards: { label: 'Giới thiệu · VIP', description: 'Phân biệt kết quả cá nhân, đội nhóm với tiêu chí phân bổ theo từng cấp.', checks: ['Bạn đã kiểm tra cách công nhận kết quả cá nhân, đội nhóm và cộng đồng chưa?', 'Bạn đã đọc cả điều kiện cấp VIP và cách quyết toán chưa?', 'Bạn đã phân biệt tỷ lệ phân bổ trong tài liệu với điều kiện áp dụng thực tế chưa?'] },
+      oneai: { label: 'OneAI', description: 'Phân biệt kế hoạch dịch vụ AI với điều kiện đăng ký thông thường và đăng ký dành cho node.', checks: ['Bạn đã phân biệt kế hoạch dịch vụ với tính năng hiện có chưa?', 'Bạn đã kiểm tra cấp đăng ký, thời hạn và điều kiện duy trì Plus chưa?'] },
+    },
+  },
 };

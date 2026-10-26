@@ -8,6 +8,7 @@ const labels = {
   ja: { reading: (n: number) => `約${n}分で読む`, video: '動画' },
   es: { reading: (n: number) => `Lectura: ~${n} min`, video: 'Vídeo' },
   id: { reading: (n: number) => `Baca ±${n} mnt`, video: 'Video' },
+  vi: { reading: (n: number) => `Đọc khoảng ${n} phút`, video: 'Video' },
 } satisfies Record<SiteLocale, { reading: (minutes: number) => string; video: string }>;
 
 export function AcademyReadingTime({ locale, minutes, id, className }: { locale: SiteLocale; minutes: number | null; id?: string; className?: string }) {

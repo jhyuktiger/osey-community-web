@@ -1,3 +1,5 @@
+import { foldLatinSearchText } from './search-normalization.ts';
+
 /** Shared language recognition, deliberately outside the source translation compiler.
  * Only complete known questions expand results. Added qualifiers stay strict.
  */
@@ -10,20 +12,22 @@ export const searchTopicIds = {
   staking: ['lesson-04', 'guide-staking-terms', 'page-staking'],
   dao: ['page-nodes', 'lesson-05', 'guide-node-conditions'],
   rights: ['page-nodes', 'lesson-05', 'guide-node-conditions'],
+  ods: ['lesson-03', 'guide-issuance-supply', 'guide-computing-power'],
 } as const;
 export type SearchTopic = keyof typeof searchTopicIds;
 const questions: Record<SearchTopic, readonly string[]> = {
-  node: ['노드가 뭐야', '노드가 뭐예요', '노드가 뭔가요', '노드가 무엇인가요', '노드는 무엇인가요', '노드란 무엇인가요', '노드란', '노드 뜻', 'what is a node', "what's a node", 'what are nodes', 'node meaning', '节点是什么', '请问节点是什么', '什么是节点', 'ノードとは何ですか', 'ノードとは何でしょうか', 'ノードとは', 'qué es un nodo', 'qué significa nodo', 'qué son los nodos', 'apa itu node', 'apa yang dimaksud dengan node', 'apa itu simpul'],
-  cost: ['가입 비용', '가입비', '가입하려면 얼마', '가입 비용은 얼마인가요', '가입 비용은 얼마예요', '가입비가 얼마인가요', '가입하려면 얼마가 필요한가요', 'how much does it cost to join', 'how much to join', 'joining cost', '加入需要多少钱', '加入费用', '参加費用はいくらですか', '参加費用', 'cuánto cuesta unirse', 'cuánto cuesta participar', 'berapa biaya bergabung', 'biaya bergabung'],
-  project: ['오디세이가 뭐야', '오디세이가 뭐예요', '오디세이가 뭔가요', '오디세이가 무엇인가요', '오디세이는 무엇인가요', '오디세이란 무엇인가요', 'ODYSSEY가 뭐야', 'ODYSSEY가 뭐예요', 'what is odyssey', "what's odyssey", 'ODYSSEY是什么', '请问ODYSSEY是什么', '什么是ODYSSEY', 'ODYSSEYとは何ですか', 'ODYSSEYとは何でしょうか', 'qué es odyssey', 'qué es el proyecto odyssey', 'apa itu odyssey', 'apa yang dimaksud dengan odyssey'],
-  oneai: ['OneAI로 뭘 할 수 있어', 'OneAI로 뭘 할 수 있나요', 'OneAI는 뭐야', 'OneAI는 뭐예요', 'OneAI가 뭔가요', 'OneAI는 무엇인가요', 'what can OneAI do', 'what is OneAI', 'OneAI能做什么', 'OneAI是什么', 'OneAIで何ができますか', 'OneAIとは何ですか', 'qué puede hacer OneAI', 'qué es OneAI', 'apa yang bisa dilakukan OneAI', 'apa itu OneAI'],
-  wallet: ['가입 준비', '가입하려면 무엇을 준비하나요', '지갑이 뭐야', '지갑이 뭐예요', '지갑이 뭔가요', 'what do I need to join', 'what is a wallet', '加入前需要准备什么', '钱包是什么', '参加前に何を準備しますか', 'ウォレットとは何ですか', 'qué necesito para unirme', 'qué es una billetera', 'apa yang perlu disiapkan untuk bergabung', 'apa itu dompet'],
-  staking: ['스테이킹이 뭐야', '스테이킹이 뭐예요', '스테이킹이 뭔가요', '스테이킹이란', 'what is staking', '质押是什么', '什么是质押', 'ステーキングとは何ですか', 'qué es staking', 'apa itu staking'],
-  dao: ['DAO가 뭐야', 'DAO가 뭐예요', 'DAO가 뭔가요', 'DAO란', 'DAO 뜻', 'what is a DAO', 'DAO是什么', '什么是DAO', 'DAOとは何ですか', 'qué es una DAO', 'apa itu DAO'],
-  rights: ['권익이 뭐야', '권익이 뭐예요', '권익이 뭔가요', '권익 뜻', '권리가 뭐야', '권리가 뭐예요', '권리가 뭔가요', 'what are node rights', '节点权益是什么', 'ノードの権益とは何ですか', 'qué son los derechos de nodo', 'apa itu hak node'],
+  ods: ['ODS là gì', 'ODS có nghĩa là gì'],
+  node: ['노드가 뭐야', '노드가 뭐예요', '노드가 뭔가요', '노드가 무엇인가요', '노드는 무엇인가요', '노드란 무엇인가요', '노드란', '노드 뜻', 'what is a node', "what's a node", 'what are nodes', 'node meaning', '节点是什么', '请问节点是什么', '什么是节点', 'ノードとは何ですか', 'ノードとは何でしょうか', 'ノードとは', 'qué es un nodo', 'qué significa nodo', 'qué son los nodos', 'apa itu node', 'apa yang dimaksud dengan node', 'apa itu simpul', 'node là gì', 'nút mạng là gì', 'node có nghĩa là gì'],
+  cost: ['가입 비용', '가입비', '가입하려면 얼마', '가입 비용은 얼마인가요', '가입 비용은 얼마예요', '가입비가 얼마인가요', '가입하려면 얼마가 필요한가요', 'how much does it cost to join', 'how much to join', 'joining cost', '加入需要多少钱', '加入费用', '参加費用はいくらですか', '参加費用', 'cuánto cuesta unirse', 'cuánto cuesta participar', 'berapa biaya bergabung', 'biaya bergabung', 'chi phí tham gia', 'chi phí tham gia là bao nhiêu', 'tham gia tốn bao nhiêu', 'phí đăng ký là bao nhiêu'],
+  project: ['오디세이가 뭐야', '오디세이가 뭐예요', '오디세이가 뭔가요', '오디세이가 무엇인가요', '오디세이는 무엇인가요', '오디세이란 무엇인가요', 'ODYSSEY가 뭐야', 'ODYSSEY가 뭐예요', 'what is odyssey', "what's odyssey", 'ODYSSEY是什么', '请问ODYSSEY是什么', '什么是ODYSSEY', 'ODYSSEYとは何ですか', 'ODYSSEYとは何でしょうか', 'qué es odyssey', 'qué es el proyecto odyssey', 'apa itu odyssey', 'apa yang dimaksud dengan odyssey', 'odyssey là gì', 'dự án odyssey là gì'],
+  oneai: ['OneAI로 뭘 할 수 있어', 'OneAI로 뭘 할 수 있나요', 'OneAI는 뭐야', 'OneAI는 뭐예요', 'OneAI가 뭔가요', 'OneAI는 무엇인가요', 'what can OneAI do', 'what is OneAI', 'OneAI能做什么', 'OneAI是什么', 'OneAIで何ができますか', 'OneAIとは何ですか', 'qué puede hacer OneAI', 'qué es OneAI', 'apa yang bisa dilakukan OneAI', 'apa itu OneAI', 'oneai là gì', 'oneai làm được gì'],
+  wallet: ['가입 준비', '가입하려면 무엇을 준비하나요', '지갑이 뭐야', '지갑이 뭐예요', '지갑이 뭔가요', 'what do I need to join', 'what is a wallet', '加入前需要准备什么', '钱包是什么', '参加前に何を準備しますか', 'ウォレットとは何ですか', 'qué necesito para unirme', 'qué es una billetera', 'apa yang perlu disiapkan untuk bergabung', 'apa itu dompet', 'cần chuẩn bị gì để tham gia', 'ví là gì', 'ví điện tử là gì'],
+  staking: ['스테이킹이 뭐야', '스테이킹이 뭐예요', '스테이킹이 뭔가요', '스테이킹이란', 'what is staking', '质押是什么', '什么是质押', 'ステーキングとは何ですか', 'qué es staking', 'apa itu staking', 'staking là gì'],
+  dao: ['DAO가 뭐야', 'DAO가 뭐예요', 'DAO가 뭔가요', 'DAO란', 'DAO 뜻', 'what is a DAO', 'DAO是什么', '什么是DAO', 'DAOとは何ですか', 'qué es una DAO', 'apa itu DAO', 'dao là gì'],
+  rights: ['권익이 뭐야', '권익이 뭐예요', '권익이 뭔가요', '권익 뜻', '권리가 뭐야', '권리가 뭐예요', '권리가 뭔가요', 'what are node rights', '节点权益是什么', 'ノードの権益とは何ですか', 'qué son los derechos de nodo', 'apa itu hak node', 'quyền lợi node là gì', 'quyền của node là gì'],
 };
 function completeQuestion(raw: string): string {
-  return raw.normalize('NFKC').toLowerCase().replace(/[?？!！¿¡。.,，]/gu, '').trim().replace(/\s+/gu, ' ');
+  return foldLatinSearchText(raw).replace(/[?？!！¿¡。.,，]/gu, '').trim().replace(/\s+/gu, ' ');
 }
 const completeIntents = new Map(Object.entries(questions).flatMap(([topic, values]) => values.map(value => [completeQuestion(value), topic as SearchTopic] as const)));
 export function questionSearchTopic(query: string): SearchTopic | undefined {
@@ -32,16 +36,17 @@ export function questionSearchTopic(query: string): SearchTopic | undefined {
 
 /** Recovery suggestions never discard an explicit numeric or negative condition. */
 export function relatedSearchTopics(query: string): SearchTopic[] {
-  const text = query.slice(0, 160).normalize('NFKC').toLowerCase();
-  if (/\p{N}/u.test(text) || /(?:아니|아닌|아님|않|없|말고|제외|不是|不|没有|ではない|じゃない|ない|なく|除外)|\b(?:not|no|without|except|non|sin|ni|tidak|bukan|tanpa|jangan)\b/u.test(text)) return [];
+  const text = foldLatinSearchText(query.slice(0, 160));
+  if (/\p{N}/u.test(text) || /(?:아니|아닌|아님|않|없|말고|제외|不是|不|没有|ではない|じゃない|ない|なく|除外)|\b(?:not|no|without|except|non|sin|ni|tidak|bukan|tanpa|jangan|khong|chang|chua|ngoai tru)\b/u.test(text)) return [];
   const topics: SearchTopic[] = [];
-  if (/(?:노드|节点|ノード)|\b(?:nodes?|nodos?|simpul)\b/u.test(text)) topics.push('node');
-  if (/(?:가입|구독|费用|費用)|\b(?:cost|join|subscription|costo|cuesta|biaya|bergabung)\b/u.test(text)) topics.push('cost');
+  if (/(?:노드|节点|ノード)|\b(?:nodes?|nodos?|simpul|nut mang)\b/u.test(text)) topics.push('node');
+  if (/(?:가입|구독|费用|費用)|\b(?:cost|join|subscription|costo|cuesta|biaya|bergabung|chi phi|tham gia|dang ky)\b/u.test(text)) topics.push('cost');
   if (/(?:one\s*ai|원에이아이)/u.test(text)) topics.push('oneai');
   if (/(?:스테이킹|质押|ステーキング)|\bstaking\b/u.test(text)) topics.push('staking');
-  if (/(?:지갑|钱包|ウォレット)|\b(?:wallet|billetera|cartera|dompet)\b/u.test(text)) topics.push('wallet');
+  if (/(?:지갑|钱包|ウォレット)|\b(?:wallet|billetera|cartera|dompet|vi)\b/u.test(text)) topics.push('wallet');
   if (/\bdao\b/u.test(text)) topics.push('dao');
-  if (/(?:권익|권리|权益|権益)|\b(?:rights|derechos|hak)\b/u.test(text)) topics.push('rights');
+  if (/\bods\b/u.test(text)) topics.push('ods');
+  if (/(?:권익|권리|权益|権益)|\b(?:rights|derechos|hak|quyen loi|quyen)\b/u.test(text)) topics.push('rights');
   if (/(?:오디세이|오딧세이)|\bodyssey\b/u.test(text)) topics.push('project');
   return topics;
 }

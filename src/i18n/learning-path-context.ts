@@ -38,8 +38,8 @@ function localUrl(current: string): URL | null {
 }
 
 function route(url: URL): { prefix: string; locale: SiteLocale; path: string } {
-  // Locale prefixes are deliberately fixed, like the six supported static exports.
-  const match = url.pathname.match(/^\/(en|zh-CN|ja|es|id)(?=\/|$)/);
+  // Locale prefixes are deliberately fixed, like the seven supported static exports.
+  const match = url.pathname.match(/^\/(en|zh-CN|ja|es|id|vi)(?=\/|$)/);
   const prefix = match?.[0] ?? '';
   const path = (url.pathname.slice(prefix.length) || '/').replace(/\/$/, '') || '/';
   return { prefix, locale: (match?.[1] ?? 'ko') as SiteLocale, path };
@@ -74,7 +74,7 @@ function stepHref(reference: LearningReference, topic: LearningTopic, prefix: st
 
 export function topicLearningContentHref(topic: string, reference: LearningReference, locale: SiteLocale): string | null {
   const known = getLearningTopicForContent(topic, reference.kind, reference.id);
-  if (!known || !['ko', 'en', 'zh-CN', 'ja', 'es', 'id'].includes(locale)) return null;
+  if (!known || !['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'].includes(locale)) return null;
   return stepHref(reference, known, locale === 'ko' ? '' : `/${locale}`);
 }
 

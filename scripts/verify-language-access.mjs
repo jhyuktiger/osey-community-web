@@ -7,7 +7,7 @@ import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, wait
 // Keep the normal 5-second browser/request contract. TEST_CASE selects one exact
 // registered case; it changes scope only, never an assertion or timeout.
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3002').replace(/\/$/, '');
-const allLocales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'];
+const allLocales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
 const locales = (process.env.TEST_LOCALES || allLocales.join(',')).split(',').map(value => value.trim()).filter(Boolean);
 assert.ok(locales.length && locales.every(locale => allLocales.includes(locale)), 'TEST_LOCALES must contain supported editions');
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/language-access/browser');
@@ -136,7 +136,7 @@ async function openLanguages(page, mobile = page.viewportSize().width <= 760) {
 
 async function assertLanguageLinks(region, mobile) {
   const links = region.locator('a[hreflang]');
-  assert.equal(await links.count(), allLocales.length, 'All six native language links exist');
+  assert.equal(await links.count(), allLocales.length, 'All seven native language links exist');
   assert.deepEqual(await links.evaluateAll(elements => elements.map(element => element.hreflang)), allLocales);
   for (const link of await links.all()) {
     assert.equal(await link.isVisible(), true, 'Native language link is visible');

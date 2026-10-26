@@ -44,4 +44,10 @@ export const learningPathLabels: Record<SiteLocale, LearningPathLabels> = {
     step: (index, total) => `Langkah ${index} dari ${total}`,
     overview: { path: 'Mulai dari dasar', previous: 'Penjelasan sebelumnya', next: 'Penjelasan berikutnya', terminal: 'Anda telah mencapai akhir ringkasan proyek, rencana OneAI, dan syarat node. Jika sedang mempertimbangkan untuk berpartisipasi, baca daftar periksa.', finish: 'Lihat daftar periksa sebelum berpartisipasi' },
   },
+  vi: {
+    navigation: 'Thứ tự đọc theo chủ đề đã chọn', path: 'Lộ trình đã chọn', returnToPath: 'Quay lại lộ trình đọc',
+    previous: 'Bài đọc trước', next: 'Bài đọc tiếp theo', terminal: 'Đây là bài đọc cuối của chủ đề này.', finish: 'Quay lại các điểm cần kiểm tra của chủ đề',
+    step: (index, total) => `Bước ${index}/${total}`,
+    overview: { path: 'Bắt đầu từ cơ bản', previous: 'Giải thích trước', next: 'Giải thích tiếp theo', terminal: 'Phần tổng quan về dự án, kế hoạch OneAI và điều kiện node kết thúc tại đây. Nếu đang cân nhắc tham gia, hãy đọc danh sách kiểm tra.', finish: 'Xem danh sách kiểm tra trước khi tham gia' },
+  },
 };

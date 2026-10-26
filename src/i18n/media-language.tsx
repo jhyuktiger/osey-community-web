@@ -11,6 +11,7 @@ const labels: Record<SiteLocale, { video: string; document: string; languages: R
   ja: { video: '動画：', document: '原文：', languages: { ko: '韓国語', 'ko-en': '韓国語 · 一部英語' } },
   es: { video: 'Vídeo: ', document: 'Original: ', languages: { ko: 'coreano', 'ko-en': 'coreano · partes en inglés' } },
   id: { video: 'Video: ', document: 'Asli: ', languages: { ko: 'Korea', 'ko-en': 'Korea · sebagian Inggris' } },
+  vi: { video: 'Video: ', document: 'Bản gốc: ', languages: { ko: 'tiếng Hàn', 'ko-en': 'tiếng Hàn · một phần tiếng Anh' } },
 };
 
 export function MediaLanguageLabel({ locale, sourceLanguage, kind = 'document', id, className = '' }: {

@@ -17,7 +17,7 @@ if (args.includes('--help')) {
 if (args.some(arg => arg !== '--write') || args.length > 1) throw new Error('Only an optional --write argument is supported.');
 const root = new URL('../', import.meta.url);
 const published = getPublishedVideos(lessons);
-const dictionaries = Object.fromEntries(await Promise.all(['en', 'zh-CN', 'ja', 'es', 'id'].map(async locale => [locale, JSON.parse(await fs.readFile(new URL(`src/i18n/messages/${locale}.json`, root), 'utf8'))])));
+const dictionaries = Object.fromEntries(await Promise.all(['en', 'zh-CN', 'ja', 'es', 'id', 'vi'].map(async locale => [locale, JSON.parse(await fs.readFile(new URL(`src/i18n/messages/${locale}.json`, root), 'utf8'))])));
 const errors = validateAcademyPublication({
   lessons, guideIds: guides.map(guide => guide.id), usageVideoIds: [...usageVideoIds], ga4VideoCatalog,
   inquiries: Object.fromEntries(published.map(video => [video.key, resolveInquiryContext(`video-${video.key}`)])),

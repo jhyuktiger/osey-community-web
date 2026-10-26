@@ -9,7 +9,7 @@ import { launchBrowser, navigateDocument, assertDocumentResponse, waitForDocumen
 // three composed views most affected by translations. It never changes zoom,
 // font sizes, source HTML, or the shared request-settling contract.
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3001').replace(/\/$/, '');
-const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',').map(value => value.trim()).filter(Boolean);
+const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id,vi').split(',').map(value => value.trim()).filter(Boolean);
 const smoke = process.env.READABILITY_SMOKE === '1';
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/locale-readability');
 const routes = ['', '/academy', '/academy/01', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/about', '/start', '/search?q=node', '/dashboard'];
@@ -219,7 +219,7 @@ async function capture(page, locale, route, width, theme = 'light') {
 
 try {
   for (const locale of locales) {
-    assert.ok(['ko', 'en', 'zh-CN', 'ja', 'es', 'id'].includes(locale), `Unsupported locale: ${locale}`);
+    assert.ok(['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'].includes(locale), `Unsupported locale: ${locale}`);
     const widths = smoke ? [1440] : scopedWidths || [320, 390, 768, 1440];
     for (const width of widths) {
       const fixtureValue = await fixture(locale, width);

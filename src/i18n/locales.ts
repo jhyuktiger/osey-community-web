@@ -1,16 +1,17 @@
 import { getLearningTopicFromUrl, hasLearningPathContext } from '../lib/learning-path-context.ts';
 
-export const LOCALES = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'] as const;
+export const LOCALES = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const;
 export type SiteLocale = typeof LOCALES[number];
-export const localeNames: Record<SiteLocale, string> = {ko:'한국어',en:'English','zh-CN':'简体中文',ja:'日本語',es:'Español',id:'Bahasa Indonesia'};
-export const localeShort: Record<SiteLocale, string> = {ko:'KO',en:'EN','zh-CN':'简',ja:'JA',es:'ES',id:'ID'};
-export const languageLabels: Record<SiteLocale, string> = {ko:'언어 선택',en:'Choose language','zh-CN':'选择语言',ja:'言語を選択',es:'Elegir idioma',id:'Pilih bahasa'};
+export const localeNames: Record<SiteLocale, string> = {ko:'한국어',en:'English','zh-CN':'简体中文',ja:'日本語',es:'Español',id:'Bahasa Indonesia',vi:'Tiếng Việt'};
+export const localeShort: Record<SiteLocale, string> = {ko:'KO',en:'EN','zh-CN':'简',ja:'JA',es:'ES',id:'ID',vi:'VI'};
+export const languageLabels: Record<SiteLocale, string> = {ko:'언어 선택',en:'Choose language','zh-CN':'选择语言',ja:'言語を選択',es:'Elegir idioma',id:'Pilih bahasa',vi:'Chọn ngôn ngữ'};
 export const originalLanguageNotes: Record<SiteLocale, string> = {
  ko:'',en:'The learning text is translated from Korean. Videos and source documents remain in their original language.',
  'zh-CN':'学习内容译自韩语。视频和原始资料保留其原文语言。',
  ja:'学習テキストは韓国語からの翻訳です。動画と原資料は元の言語で提供しています。',
  es:'El contenido de aprendizaje está traducido del coreano. Los vídeos y documentos conservan su idioma original.',
  id:'Materi pembelajaran diterjemahkan dari bahasa Korea. Video dan dokumen sumber tetap dalam bahasa aslinya.',
+ vi:'Nội dung học được dịch từ tiếng Hàn. Video và tài liệu nguồn giữ nguyên ngôn ngữ gốc.',
 };
 export function stripLocale(pathname: string): string {
  const parts=pathname.split('/');

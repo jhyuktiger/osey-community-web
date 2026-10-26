@@ -6,6 +6,7 @@ export const presenceLabels: Record<SiteLocale, { together: string; group: (valu
   ja: { together: 'ほかの方もこのサイトを閲覧中', group: n => `${n}人以上が閲覧中`, count: n => `${n}人が閲覧中` },
   es: { together: 'Más personas están viendo el sitio', group: n => `${n}+ personas explorando`, count: n => `${n} personas explorando` },
   id: { together: 'Pengunjung lain juga menjelajah', group: n => `${n}+ sedang menjelajah`, count: n => `${n} sedang menjelajah` },
+  vi: { together: 'Các khách khác cũng đang xem trang này', group: n => `${n}+ người đang xem`, count: n => `${n} người đang xem` },
 };
 export function presenceMessage(locale: SiteLocale, active: number) {
   const labels = presenceLabels[locale];

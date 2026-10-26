@@ -167,23 +167,23 @@ html:not([lang='ko']) .participation-definition-list dd {
   }
 
   /* Latin labels need wider columns; the existing scroll region remains usable. */
-  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table {
+  html:is(:lang(en), :lang(es), :lang(id), :lang(vi)) .node-comparison-table {
     min-width: calc(160px + var(--node-count) * 136px);
   }
 
-  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table caption {
+  html:is(:lang(en), :lang(es), :lang(id), :lang(vi)) .node-comparison-table caption {
     position: sticky;
     left: 0;
     width: min(100%, calc(100vw - 44px));
   }
 
-  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table :is(th, td) {
+  html:is(:lang(en), :lang(es), :lang(id), :lang(vi)) .node-comparison-table :is(th, td) {
     min-width: 136px;
     word-break: normal;
     overflow-wrap: break-word;
   }
 
-  html:is(:lang(en), :lang(es), :lang(id)) .node-comparison-table th:first-child {
+  html:is(:lang(en), :lang(es), :lang(id), :lang(vi)) .node-comparison-table th:first-child {
     width: 160px;
     min-width: 160px;
     max-width: 160px;

@@ -27,7 +27,7 @@ test('episode and existing Unicode aliases retain complete original grapheme off
   const source = '👩‍💻 ＥＰ．０２ · 지갑 Cafe\u0301';
   const mapped = normalizeQueryWithOffsets(source);
   assert.ok(mapped);
-  assert.equal(mapped.text, 'episode2 wallet café');
+  assert.equal(mapped.text, 'episode2 wallet cafe');
   assert.equal(mapped.text, normalizeQuery(source));
   const episode = mapped.offsets.slice(0, 'episode2'.length);
   assert.ok(episode.every(range => source.slice(range.start, range.end) === 'ＥＰ．０２'));

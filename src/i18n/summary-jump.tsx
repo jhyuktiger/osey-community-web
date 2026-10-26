@@ -9,6 +9,7 @@ const labels: Record<SiteLocale, string> = {
   ja: '翻訳された学習要約を読む',
   es: 'Leer el resumen traducido',
   id: 'Baca ringkasan terjemahan',
+  vi: 'Đọc bản tóm tắt đã dịch',
 };
 
 export function SummaryJump({ locale }: { locale: SiteLocale }) {

@@ -19,10 +19,10 @@ test('language switch preserves guide topic filters directly and in detail retur
   assert.equal(detail.pathname, '/ja/guides/node-basics');
   assert.equal(detail.searchParams.get('from'), '/ja/guides?q=node&topic=nodes&sort=title&view=grid');
 });
-test('alternate URLs have Korean default and five explicit locales', () => {
+test('alternate URLs have Korean default and six explicit locales', () => {
   const links = languageAlternates('/zh-CN/guides/node-basics');
   assert.equal(links.ko, 'https://osey.app/guides/node-basics');assert.equal(links.en, 'https://osey.app/en/guides/node-basics');
-  assert.equal(links['x-default'], links.ko); assert.equal(Object.keys(links).length, 7);
+  assert.equal(links['x-default'], links.ko); assert.equal(Object.keys(links).length, 8);
 });
 test('compiler translates text/attributes/templates without modifying IDs, assets or external links', () => {
   const source = 'const id="01"; const href=`/academy/${id}`; const back=/^\\/academy\\/(\\d{2})$/; const a=<a href="/" aria-label="홈">안내<span>{`${id}편`}</span></a>; const image="/brand/logo.png"; const official="https://www.odyssey.site/";';

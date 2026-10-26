@@ -50,7 +50,7 @@ test('recent-video storage accepts only the eight real video keys, preserving th
 });
 
 test('explicit selection requires the actual current guide and exact published video fragment in every locale', () => {
-  for (const locale of ['', '/en', '/zh-CN', '/ja', '/es', '/id']) {
+  for (const locale of ['', '/en', '/zh-CN', '/ja', '/es', '/id', '/vi']) {
     for (const video of getPublishedVideos(lessons)) {
       assert.equal(getExplicitAcademyVideoKey(video.lessonId, `${locale}/academy/${video.lessonId}`, `#video-${video.episodeLabel}`), video.key);
     }

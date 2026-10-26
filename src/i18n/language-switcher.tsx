@@ -8,7 +8,7 @@ import styles from './language-switcher.module.css';
 
 const closeLabels: Record<SiteLocale, string> = {
   ko: '언어 선택 닫기', en: 'Close language selection', 'zh-CN': '关闭语言选择',
-  ja: '言語選択を閉じる', es: 'Cerrar selección de idioma', id: 'Tutup pilihan bahasa',
+  ja: '言語選択を閉じる', es: 'Cerrar selección de idioma', id: 'Tutup pilihan bahasa', vi: 'Đóng lựa chọn ngôn ngữ',
 };
 
 export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpen?: () => void }) {

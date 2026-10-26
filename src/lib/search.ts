@@ -1,10 +1,12 @@
+import { foldLatinSearchText } from '../i18n/search-normalization.ts';
+
 // Preserve the bilingual aliases from the 2026-10-08 prototype.
 const aliases: [RegExp, string][] = [
   [/odyssey|오디세이|오딧세이|\bods\b|\bodys\b/gi, ' odyssey '],
   [/one\s*ai|원에이아이/gi, ' oneai '],
   [/스테이킹|质押|ステーキング|staking/gi, ' staking '],
-  [/지갑|钱包|ウォレット|billetera|cartera|dompet|wallet/gi, ' wallet '],
-  [/노드|节点|ノード|\bnodos?\b|\bsimpul\b|\bnodes?\b/gi, ' node '],
+  [/지갑|钱包|ウォレット|billetera|cartera|dompet|wallet|\bvi\b/gi, ' wallet '],
+  [/노드|节点|ノード|\bnodos?\b|\bsimpul\b|\bnodes?\b|\bnut mang\b/gi, ' node '],
   [/봇\s*체인|bot\s*chain/gi, ' botchain '],
   [/컴퓨팅\s*파워|해시(?:값)?|hash/gi, ' computing '],
   [/스왑|swap/gi, ' swap '],
@@ -22,7 +24,7 @@ function canonicalEpisode(label: string): string {
   return ` episode${label.match(/\d+/g)!.map(part => part.replace(/^0+(?=\d)/, '')).join('part')} `;
 }
 export function normalizeQuery(raw: string): string {
-  let text = raw.normalize('NFKC').toLowerCase().replace(/(\d),(?=\d{3}\b)/g, '$1');
+  let text = foldLatinSearchText(raw).replace(/(\d),(?=\d{3}\b)/g, '$1');
   for (const pattern of episodeLabels) text = text.replace(pattern, canonicalEpisode);
   for (const [pattern, replacement] of aliases) text = text.replace(pattern, replacement);
   return text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
@@ -57,7 +59,7 @@ export function normalizeQueryWithOffsets(raw: string): { text: string; offsets:
   let text = '';
   let offsets: SearchOffset[] = [];
   for (const part of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(raw)) {
-    const normalized = part.segment.normalize('NFKC').toLowerCase();
+    const normalized = foldLatinSearchText(part.segment);
     text += normalized;
     for (let i = 0; i < normalized.length; i++) offsets.push({ start: part.index, end: part.index + part.segment.length });
   }

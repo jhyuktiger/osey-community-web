@@ -58,7 +58,7 @@ if (publicIndexing) {
     const allowed = indexingMetadata(stripLocale(route), siteUrl, process.env.SITE_INDEXING).robots.index;
     // Collapse the identical localized route rules using Cloudflare's single-segment
     // placeholder, while keeping locale roots explicit. This stays below100 rules.
-    const rule = route.replace(/^\/(?:en|zh-CN|ja|es|id)(?=\/)/, '/:language');
+    const rule = route.replace(/^\/(?:en|zh-CN|ja|es|id|vi)(?=\/)/, '/:language');
     if (rules.has(rule) && rules.get(rule) !== allowed) throw new Error(`Conflicting locale headers: ${rule}`);
     rules.set(rule, allowed);
   }

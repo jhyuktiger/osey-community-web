@@ -8,6 +8,7 @@ export function viewResultsLabel(locale: SiteLocale, count: number): string {
     case 'ja': return `${count}件の結果を見る`;
     case 'es': return `Ver ${count} ${count === 1 ? 'resultado' : 'resultados'}`;
     case 'id': return `Lihat ${count} hasil`;
+    case 'vi': return `Xem ${count} kết quả`;
   }
 }
 
@@ -19,6 +20,7 @@ export function resultCountLabel(locale: SiteLocale, count: number, top = false)
     case 'ja': return top ? `関連度の高い上位${count}件の結果` : `${count}件の結果`;
     case 'es': return top ? count === 1 ? 'El resultado más relevante' : `Los ${count} resultados más relevantes` : `${count} ${count === 1 ? 'resultado' : 'resultados'}`;
     case 'id': return top ? `${count} hasil paling relevan` : `${count} hasil`;
+    case 'vi': return top ? `${count} kết quả phù hợp nhất` : `${count} kết quả`;
   }
 }
 
@@ -30,6 +32,7 @@ export function faqCountLabel(locale: SiteLocale, count: number): string {
     case 'ja': return `${count}件の質問`;
     case 'es': return `${count} ${count === 1 ? 'pregunta' : 'preguntas'}`;
     case 'id': return `${count} pertanyaan`;
+    case 'vi': return `${count} câu hỏi`;
   }
 }
 
@@ -43,6 +46,7 @@ export function guideCountSummaryParts(locale: SiteLocale, count: number, total:
     case 'ja': return { before: 'ガイド', count: String(count), after: '件 ', total: `/ 全${total}件` };
     case 'es': return { before: 'Guías: ', count: String(count), after: ' ', total: `de ${total}` };
     case 'id': return { before: 'Panduan: ', count: String(count), after: ' ', total: `dari ${total}` };
+    case 'vi': return { before: 'Bài hướng dẫn: ', count: String(count), after: ' ', total: `/ ${total}` };
   }
 }
 
@@ -59,6 +63,7 @@ export function selectedFilterCountLabel(locale: SiteLocale, count: number): str
     case 'ja': return `フィルター、${count}件選択中`;
     case 'es': return `Filtros, ${count} ${count === 1 ? 'filtro seleccionado' : 'filtros seleccionados'}`;
     case 'id': return `Filter, ${count} dipilih`;
+    case 'vi': return `Bộ lọc, đã chọn ${count}`;
   }
 }
 
@@ -70,6 +75,7 @@ export function guideRecoveryCountLabel(locale: SiteLocale, count: number): stri
     case 'ja': return `ガイド${count}件`;
     case 'es': return `${count} ${count === 1 ? 'guía' : 'guías'}`;
     case 'id': return `${count} panduan`;
+    case 'vi': return `${count} bài hướng dẫn`;
   }
 }
 
@@ -81,5 +87,6 @@ export function guideFilterNote(locale: SiteLocale, total: number): string {
     case 'ja': return `同じ参考資料に基づく${total}件のガイドです。段階とテーマを組み合わせて選択してください。`;
     case 'es': return `Hay ${total} ${total === 1 ? 'guía basada' : 'guías basadas'} en las mismas fuentes. Selecciona una etapa y un tema.`;
     case 'id': return `${total} panduan ini disusun dari sumber referensi yang sama. Pilih tahap dan topik bersamaan.`;
+    case 'vi': return `${total} bài hướng dẫn được biên soạn từ cùng nguồn tham khảo. Hãy chọn cả giai đoạn và chủ đề.`;
   }
 }

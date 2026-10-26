@@ -11,6 +11,7 @@ const actions = {
   ja: { resume: '最近の学習を開く', next: '次の話を読む' },
   es: { resume: 'Última lección', next: 'Leer siguiente lección' },
   id: { resume: 'Pelajaran terakhir', next: 'Baca pelajaran berikutnya' },
+  vi: { resume: 'Mở bài học gần đây', next: 'Đọc bài tiếp theo' },
 } satisfies Record<SiteLocale, Record<'resume' | 'next', string>>;
 
 /** Display only: the validated selected destination supplies the path position. */

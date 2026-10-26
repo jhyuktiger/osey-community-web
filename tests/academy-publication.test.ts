@@ -15,11 +15,11 @@ function fixture(): PublicationInput {
     lessons, guideIds: guides.map(guide => guide.id), usageVideoIds: [...usageVideoIds], ga4VideoCatalog,
     inquiries: Object.fromEntries(getPublishedVideos(lessons).map(video => [video.key, resolveInquiryContext(`video-${video.key}`)])),
     durationSources: sources,
-    dictionaries: Object.fromEntries(['en','zh-CN','ja','es','id'].map(locale => [locale, JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'))])),
+    dictionaries: Object.fromEntries(['en','zh-CN','ja','es','id','vi'].map(locale => [locale, JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'))])),
   });
 }
 
-test('current source metadata, references and all five translation dictionaries agree', () => {
+test('current source metadata, references and all six translation dictionaries agree', () => {
   assert.deepEqual(validateAcademyPublication(fixture()), []);
 });
 

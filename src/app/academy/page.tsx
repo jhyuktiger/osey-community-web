@@ -13,7 +13,7 @@ import { getPublishedVideos } from '@/lib/academy-videos';
 import { participation } from '@/data/content';
 import styles from './page.module.css';
 const title = '오디세이 프로젝트 영상·학습 가이드 | OSEY Academy';
-const description = 'ODYSSEY·BOT Chain·CaryPact·OneAI를 알아보는 공개 영상 8편과 학습 가이드 8편. 한국어 영상과 6개 언어의 학습 요약을 OSEY Academy에서 만나보세요.';
+const description = 'ODYSSEY·BOT Chain·CaryPact·OneAI를 알아보는 공개 영상 8편과 학습 가이드 8편. 한국어 영상과 7개 언어의 학습 요약을 OSEY Academy에서 만나보세요.';
 export const metadata: Metadata = { ...indexingMetadata('/academy'), title, description, openGraph: { ...sharedOpenGraph, title, description } };
 export default function Academy() {
   return <div className={`container ${styles.page}`}>

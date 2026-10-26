@@ -7,6 +7,7 @@ const labels: Record<SiteLocale, { before: string; after: string }> = {
   ja: { before: '関連動画 ', after: '' },
   es: { before: 'Vídeo relacionado ', after: '' },
   id: { before: 'Video terkait ', after: '' },
+  vi: { before: 'Video liên quan ', after: '' },
 };
 
 export function AcademyVideoConnection({ locale, episode, episodeLabels, id, className }: {

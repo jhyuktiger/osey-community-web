@@ -135,8 +135,8 @@ test('inactive and preview robots preserve sharing bots without advertising any 
 test('production sitemap contains exactly the approved canonical URLs without invented modification dates', () => {
   withIndexingEnvironment('https://osey.app', 'public-guides', () => {
     const result = sitemap();
-    assert.equal(result.length, 60);
-    const locales = ['', '/en', '/zh-CN', '/ja', '/es', '/id'];
+    assert.equal(result.length, 70);
+    const locales = ['', '/en', '/zh-CN', '/ja', '/es', '/id', '/vi'];
     for (const pathname of approvedPaths) for (const locale of locales) {
       const url = `https://osey.app${locale}${pathname === '/' && locale ? '' : pathname}`;
       const entry = result.find(item => item.url === url);

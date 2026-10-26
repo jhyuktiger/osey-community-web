@@ -112,7 +112,7 @@ test('safe related topics are new searches while the original result and restora
   for (const blocked of ['zzzz', '노드 EP99', '노드 제99편', '노드 EP05-2', '노드 99999', '노드 ９９９９９', '노드 아니다', 'not a node zzzz', '노드']) assert.deepEqual(search.relatedSearches(index, blocked), [], blocked);
 });
 
-test('native plain questions find actual localized sources in all five translated indexes', async () => {
+test('native plain questions find actual localized sources in all six translated indexes', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'osey-question-search-'));
   const sources = ['src/lib/global-search.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts', 'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts'];
   const questions = {
@@ -121,11 +121,12 @@ test('native plain questions find actual localized sources in all five translate
     ja: ['ノードとは何ですか？', '参加費用はいくらですか？', 'OneAIで何ができますか？', 'ODYSSEYとは何でしょうか？', 'ノードとは何でしょうか？'],
     es: ['¿Qué es un nodo?', '¿Cuánto cuesta unirse?', '¿Qué puede hacer OneAI?', '¿Qué es el proyecto Odyssey?', '¿Qué significa nodo?'],
     id: ['apa itu node?', 'berapa biaya bergabung?', 'apa yang bisa dilakukan OneAI?', 'apa yang dimaksud dengan Odyssey?', 'apa yang dimaksud dengan node?'],
+    vi: ['node là gì?', 'chi phí tham gia là bao nhiêu?', 'OneAI làm được gì?', 'dự án Odyssey là gì?', 'node la gi?'],
   };
   try {
     for (const [locale, queries] of Object.entries(questions)) {
       const dictionary = JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
-      for (const file of [...sources, 'src/i18n/search-intents.ts']) {
+      for (const file of [...sources, 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts']) {
         const target = join(directory, locale, file);
         await mkdir(dirname(target), { recursive: true });
         const source = readFileSync(file, 'utf8');
@@ -141,6 +142,10 @@ test('native plain questions find actual localized sources in all five translate
         assert.ok(results.every((item: search.SearchResult) => !/[가-힣]/.test(item.title)), locale);
       }
       assert.deepEqual(model.searchContent(localized, queries[0] + ' 99999'), []);
+      if (locale === 'vi') {
+        for (const query of ['ODS là gì?', 'ODS la gi?']) assert.ok(model.searchContent(localized, query).some((item: search.SearchResult) => item.id === 'lesson-03'), query);
+        for (const query of ['staking là gì?', 'staking la gi?']) assert.ok(model.searchContent(localized, query).some((item: search.SearchResult) => item.id === 'lesson-04'), query);
+      }
     }
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

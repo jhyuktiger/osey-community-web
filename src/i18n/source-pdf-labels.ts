@@ -1,7 +1,7 @@
 import type { SiteLocale } from './locales';
 
 const numberLocales: Record<SiteLocale, string> = {
-  ko: 'ko-KR', en: 'en-US', 'zh-CN': 'zh-CN', ja: 'ja-JP', es: 'es-ES', id: 'id-ID',
+  ko: 'ko-KR', en: 'en-US', 'zh-CN': 'zh-CN', ja: 'ja-JP', es: 'es-ES', id: 'id-ID', vi: 'vi-VN',
 };
 
 /** Decimal megabytes describe the original PDF, never its preview image. */

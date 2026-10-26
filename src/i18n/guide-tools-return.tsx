@@ -8,6 +8,7 @@ const labels: Record<SiteLocale, string> = {
   ja: '検索・絞り込みに戻る',
   es: 'Volver a búsqueda y filtros',
   id: 'Kembali ke pencarian dan filter',
+  vi: 'Quay lại tìm kiếm và bộ lọc',
 };
 
 /** A normal-flow native jump keeps the library query and every filter intact. */

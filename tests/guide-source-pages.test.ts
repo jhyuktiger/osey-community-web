@@ -62,6 +62,7 @@ test('each locale provides a usable page caption and a complete-document fallbac
     ja: ['V5発表資料 39ページを見る', 'V5発表資料の全文を見る'],
     es: ['Ver presentación V5, p. 39', 'Ver presentación V5 completa'],
     id: ['Lihat presentasi V5, hlm. 39', 'Lihat presentasi V5 lengkap'],
+    vi: ['Xem bản trình bày V5, trang 39', 'Xem toàn bộ bản trình bày V5'],
   };
   for (const locale of LOCALES) {
     assert.equal(guideSourcePdfLinkProps('node-basics', locale).label, expected[locale][0]);

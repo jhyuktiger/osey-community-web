@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const {parse}=require('next/dist/compiled/babel/parser');
-export const foreignLocales=['en','zh-CN','ja','es','id'];
+export const foreignLocales=['en','zh-CN','ja','es','id','vi'];
 const routes=/^\/(?:about|start|academy|nodes|staking|guides|support|dashboard|search|analytics|share\/osey)(?=[/?#]|$)/;
 function prefix(value,locale){return value==='/'?'/'+locale:routes.test(value)?'/'+locale+value:value;}
 function translated(value,dictionary,file){
@@ -41,7 +41,7 @@ export function translateSource(source,{locale,file,dictionary={},resolveImports
     value=convert(value);if(!protectedRoute)value=prefix(value,locale);
     if(file==='src/app/layout.tsx'&&parent?.type==='JSXAttribute'&&parent.name.name==='lang')value=locale;
     if(parent?.type==='JSXAttribute'&&parent.name.name==='locale'&&value==='ko')value=locale;
-    if(value==='ko_KR')value=({'en':'en_US','zh-CN':'zh_CN','ja':'ja_JP','es':'es_ES','id':'id_ID'})[locale];
+    if(value==='ko_KR')value=({'en':'en_US','zh-CN':'zh_CN','ja':'ja_JP','es':'es_ES','id':'id_ID','vi':'vi_VN'})[locale];
     if((file==='src/lib/guide-filters.ts')&&value==='ko')value=locale;
     if(file==='src/lib/guide-reading-position.ts'&&value==='odyssey-osey-guide-position-v1')value+='-'+locale;
    }

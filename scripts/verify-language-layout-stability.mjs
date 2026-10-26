@@ -9,7 +9,7 @@ import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, wait
 // native dialogs/details and scrolling, without replacing application logic.
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3003').replace(/\/$/, '');
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/language-layout-stability');
-const supported = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'];
+const supported = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
 const locales = (process.env.TEST_LOCALES || supported.join(',')).split(',');
 const modes = (process.env.TEST_SCROLLBAR_MODES || 'native,classic').split(',');
 const widths = (process.env.TEST_WIDTHS || '390,1440').split(',').map(Number);
@@ -103,7 +103,7 @@ async function open(page, width, { nativePointer = false } = {}) {
   await frames(page);
   const region = page.locator(mobile ? dialog : details);
   const links = region.locator('a[hreflang]');
-  assert.equal(await links.count(), 6);
+  assert.equal(await links.count(), supported.length);
   assert.deepEqual(await links.evaluateAll(elements => elements.map(element => element.hreflang)), supported);
   for (const link of await links.all()) {
     assert.ok(await link.isVisible());

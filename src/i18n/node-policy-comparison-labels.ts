@@ -73,4 +73,15 @@ export const nodePolicyComparisonLabels: Record<SiteLocale, PolicyComparisonLabe
     source: 'Pengumuman asli yang diberikan', openSource: 'Lihat pengumuman asli', sourceFormat: 'Gambar PNG', newTab: 'Dibuka di tab baru',
     items: ['Insentif daya komputasi ODYSSEY', 'Manfaat daya komputasi cloud BOT'],
   },
+  vi: {
+    eyebrow: 'Thay đổi quyền lợi node', title: 'Quyền lợi node thay đổi thế nào?', announced: 'Ngày thông báo',
+    targetPrefix: 'Áp dụng cho node mới tham gia từ ', targetSuffix: '',
+    benefit: 'Quyền lợi', before: 'Trước thay đổi', after: 'Sau thay đổi',
+    retained: 'Các quyền lợi node khác và quy tắc liên quan vẫn giữ nguyên.',
+    rateNote: 'Các tỷ lệ này là tiêu chí về năng lực tính toán, không phải tỷ suất sinh lời bằng tiền mặt.',
+    context: 'Đọc chi tiết phạm vi áp dụng',
+    applicability: 'Thông báo được cung cấp điều chỉnh hai quyền lợi về năng lực tính toán cho node mới. Bảng so sánh này không xác định một cá nhân có đủ điều kiện hay không. Hãy xem hướng dẫn vận hành mới nhất để biết phạm vi áp dụng và thời điểm được công nhận tham gia.',
+    source: 'Thông báo gốc được cung cấp', openSource: 'Xem thông báo gốc', sourceFormat: 'Ảnh PNG', newTab: 'Mở trong thẻ mới',
+    items: ['Khuyến khích năng lực tính toán ODYSSEY', 'Quyền lợi năng lực tính toán đám mây BOT'],
+  },
 };

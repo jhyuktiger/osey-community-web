@@ -67,6 +67,16 @@ const fixtures: Record<SiteLocale, {
     recovery: ['0 panduan', '1 panduan', '4 panduan'],
     note: ['0 panduan ini disusun dari sumber referensi yang sama. Pilih tahap dan topik bersamaan.', '1 panduan ini disusun dari sumber referensi yang sama. Pilih tahap dan topik bersamaan.', '4 panduan ini disusun dari sumber referensi yang sama. Pilih tahap dan topik bersamaan.'],
   },
+  vi: {
+    view: ['Xem 0 kết quả', 'Xem 1 kết quả', 'Xem 4 kết quả'],
+    results: ['0 kết quả', '1 kết quả', '4 kết quả'],
+    top: ['0 kết quả phù hợp nhất', '1 kết quả phù hợp nhất', '4 kết quả phù hợp nhất'],
+    faq: ['0 câu hỏi', '1 câu hỏi', '4 câu hỏi'],
+    guides: ['Bài hướng dẫn: 0 / 19', 'Bài hướng dẫn: 1 / 19', 'Bài hướng dẫn: 4 / 19'],
+    selected: ['Bộ lọc, đã chọn 0', 'Bộ lọc, đã chọn 1', 'Bộ lọc, đã chọn 4'],
+    recovery: ['0 bài hướng dẫn', '1 bài hướng dẫn', '4 bài hướng dẫn'],
+    note: ['0 bài hướng dẫn được biên soạn từ cùng nguồn tham khảo. Hãy chọn cả giai đoạn và chủ đề.', '1 bài hướng dẫn được biên soạn từ cùng nguồn tham khảo. Hãy chọn cả giai đoạn và chủ đề.', '4 bài hướng dẫn được biên soạn từ cùng nguồn tham khảo. Hãy chọn cả giai đoạn và chủ đề.'],
+  },
 };
 
 for (const locale of Object.keys(fixtures) as SiteLocale[]) {

@@ -95,4 +95,18 @@ export const analyticsCopy: Record<SiteLocale, AnalyticsCopy> = {
     footerSummary: 'Kami menggunakan hitungan anonim situs dan Google Analytics 4.',
     privacyLink: 'Kebijakan Privasi Google', footerLink: 'Pemberitahuan dan pengaturan analitik', footerNote: 'Kami menggunakan hitungan harian anonim situs (hingga 90 hari) dan Google Analytics 4. GA4 menggunakan cookie dan pengenal perangkat untuk mengukur kunjungan halaman belajar publik serta pemutaran video; Anda dapat mematikannya di pengaturan. DNT dan GPC pada browser dihormati.',
   },
+  vi: {
+    title: 'Cài đặt phân tích', intro: 'Chúng tôi đo nguồn truy cập và tín hiệu phát video để cải thiện các trang học công khai và video Academy.',
+    preferenceTitle: 'Google Analytics trong trình duyệt này', preferenceNote: 'Lựa chọn được lưu trong trình duyệt này và có thể thay đổi bất cứ lúc nào. Cài đặt không theo dõi DNT và GPC của trình duyệt được ưu tiên.',
+    enable: 'Bật Google Analytics', disable: 'Tắt Google Analytics', enabled: 'Đang bật', disabled: 'Đã tắt', loading: 'Đang kiểm tra cài đặt…',
+    signal: 'Cài đặt từ chối theo dõi của trình duyệt đang có hiệu lực.', unavailable: 'Google Analytics vẫn tắt vì không thể đọc hoặc lưu lựa chọn của bạn.', saveFailed: 'Không thể lưu lựa chọn. Google Analytics vẫn tắt.',
+    noScript: 'Cần JavaScript để thay đổi lựa chọn này. Bạn cũng có thể dùng DNT hoặc GPC của trình duyệt để chặn phân tích tùy chọn.',
+    measurementTitle: 'Nguồn truy cập và phát video', measurement: 'Google Analytics 4 (GA4) đo nguồn truy cập và lượt xem trên các trang công khai được cho phép, cùng tín hiệu bắt đầu và kết thúc phát video Academy thực tế.',
+    google: 'Google có thể xử lý cookie, mã nhận dạng thiết bị, thông tin trình duyệt và khu vực gần đúng. Cookie phân tích hết hạn trong tối đa một năm. Chúng tôi tắt cá nhân hóa quảng cáo và Google signals.',
+    completion: 'Video kết thúc nghĩa là trình phát đã đến cuối video. Tua video cũng có thể kích hoạt tín hiệu này, nên đây không phải bằng chứng đã xem toàn bộ video.',
+    exclusionsTitle: 'Thông tin không gửi đến hệ thống phân tích', exclusions: 'Chúng tôi không gửi tên, email, nội dung liên hệ, dữ liệu tài chính đã nhập hoặc từ khóa tìm kiếm. Địa chỉ trang không bao gồm tham số truy vấn và phần sau dấu #; chỉ dùng các giá trị chiến dịch đã xác thực. GA4 không thu thập trên các trang node, staking, hỗ trợ, bảng điều khiển, tìm kiếm hoặc cài đặt phân tích.',
+    anonymousTitle: 'Thống kê ẩn danh riêng của trang', anonymous: 'Trang còn lưu riêng số lượt ẩn danh hằng ngày về truy cập, lựa chọn học và liên kết video, bắt đầu/kết thúc phát video, đánh dấu đã đọc và nhấp liên kết liên hệ/tài liệu nguồn trong tối đa 90 ngày. Thống kê không chứa nội dung liên hệ hay mã nhận dạng cá nhân. Lựa chọn bên trên chỉ áp dụng cho GA4; DNT và GPC của trình duyệt dừng cả hai loại đo lường.',
+    footerSummary: 'Chúng tôi dùng thống kê ẩn danh của trang và Google Analytics 4.',
+    privacyLink: 'Chính sách quyền riêng tư của Google', footerLink: 'Thông tin và cài đặt phân tích', footerNote: 'Chúng tôi dùng thống kê ẩn danh hằng ngày của trang (tối đa 90 ngày) và Google Analytics 4. GA4 dùng cookie và mã nhận dạng thiết bị để đo truy cập trang học công khai và phát video; bạn có thể tắt trong cài đặt. Chúng tôi tôn trọng DNT và GPC của trình duyệt.',
+  },
 };

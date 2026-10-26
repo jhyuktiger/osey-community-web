@@ -69,7 +69,7 @@ for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
       assert.equal(new URL(alternates.get(locale)).href, new URL(href).href, `Language alternate URL ${locale}: ${route}`);
     }
   }
-  const headerRoute = route.replace(/^\/(?:en|zh-CN|ja|es|id)(?=\/)/, '/:language');
+  const headerRoute = route.replace(/^\/(?:en|zh-CN|ja|es|id|vi)(?=\/)/, '/:language');
   assert.ok((headerRules.get(approved.length ? headerRoute : '/*') || '').includes(`X-Robots-Tag: ${expectedRobots}`), `Matching indexing header: ${route}`);
 }
 for (const locale of LOCALES) for (const guide of ['project-overview', 'botchain-carypact']) {

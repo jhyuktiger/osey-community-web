@@ -12,6 +12,7 @@ const copy:Record<SiteLocale,{title:string;description:string;stay:string;leave:
  ja:{title:'書きかけのお問い合わせがあります',description:'このページを離れると、入力した内容は失われます。続けて書きますか？',stay:'入力を続ける',leave:'入力内容を破棄して移動'},
  es:{title:'Su consulta aún está en preparación',description:'Si sale de esta página, se perderá lo que ha escrito. ¿Desea seguir escribiendo?',stay:'Seguir escribiendo',leave:'Descartar y salir'},
  id:{title:'Pertanyaan Anda belum selesai',description:'Jika meninggalkan halaman ini, tulisan Anda akan hilang. Ingin melanjutkan menulis?',stay:'Lanjut menulis',leave:'Hapus tulisan dan keluar'},
+ vi:{title:'Bạn đang viết dở câu hỏi',description:'Nếu rời trang này, nội dung đã viết sẽ bị mất. Bạn có muốn viết tiếp không?',stay:'Viết tiếp',leave:'Xóa bản nháp và rời trang'},
 };
 
 // Navigation API is an enhancement only. WebKit and noncancelable history

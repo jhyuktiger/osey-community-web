@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {launchBrowser,navigateDocument,assertDocumentResponse,waitForDocumentRequests} from './browser-engine.mjs';
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3001';
-const locales=(process.env.TEST_LOCALES||'en,zh-CN,ja,es,id').split(',');
+const locales=(process.env.TEST_LOCALES||'en,zh-CN,ja,es,id,vi').split(',');
 const output=process.env.TEST_REPORT_DIR||'test-results/localization/browser';await fs.mkdir(output,{recursive:true});
 const browser=await launchBrowser();const results=[],errors=[];
 async function check(name,fn){try{await fn();results.push({name,status:'PASS'});console.log('PASS '+name);}catch(error){results.push({name,status:'FAIL',message:error.stack});console.error('FAIL '+name+': '+error.message);process.exitCode=1;}}
@@ -19,7 +19,7 @@ try{
      await go(page,prefix+route);assert.equal(await page.locator('html').getAttribute('lang'),locale);
      await fit(page);const body=await page.locator('main').innerText();assert.doesNotMatch(body,/[가-힣]/,'No unlocalized Korean main text');
      assert.ok(await page.locator('main h1').count()>0);assert.ok((await page.locator('main h1').innerText()).trim());
-     if(!route){assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),`https://osey.app${prefix}`);assert.equal(await page.locator('link[rel=alternate][hreflang]').count(),7);assert.equal(await page.locator('img[src*="osey-academy-guide-seal-v2"]').count(),1);}
+     if(!route){assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),`https://osey.app${prefix}`);assert.equal(await page.locator('link[rel=alternate][hreflang]').count(),8);assert.equal(await page.locator('img[src*="osey-academy-guide-seal-v2"]').count(),1);}
     }
     await go(page,prefix);await page.screenshot({path:path.join(output,`${locale}-home-${width}.png`)});
     await go(page,prefix+'/academy');await page.screenshot({path:path.join(output,`${locale}-academy-${width}.png`)});
@@ -58,7 +58,7 @@ try{
     await go(page,prefix+'/support#inquiry');await page.waitForFunction(()=>document.activeElement?.id==='inquiry-title');await fit(page);
     const mail=page.locator('.inquiry-template a[href^="mailto:"]').first();assert.equal(await mail.count(),1);
     const url=new URL(await mail.getAttribute('href'));assert.equal(url.pathname,'0sey7ya@gmail.com');assert.ok(url.searchParams.get('subject'));assert.ok(url.searchParams.get('body'));assert.doesNotMatch(url.searchParams.get('subject')+url.searchParams.get('body'),/[가-힣]/);
-    await page.locator('header [data-language-switcher] > summary').click();const sheet=page.locator('dialog[data-language-dialog]');await sheet.waitFor({state:'visible'});const languages=sheet.locator('a[hreflang]');assert.equal(await languages.count(),6);assert.ok(await languages.last().isVisible());await fit(page);
+    await page.locator('header [data-language-switcher] > summary').click();const sheet=page.locator('dialog[data-language-dialog]');await sheet.waitFor({state:'visible'});const languages=sheet.locator('a[hreflang]');assert.equal(await languages.count(),7);assert.ok(await languages.last().isVisible());await fit(page);
     await page.screenshot({path:path.join(output,`${locale}-menu-320.png`)});
    }finally{await waitForDocumentRequests(page);await context.close();}
   });

@@ -17,7 +17,7 @@ export type PublicationInput = {
   dictionaries: Record<string, Record<string, string>>;
 };
 
-const foreignLocales = ['en', 'zh-CN', 'ja', 'es', 'id'];
+const foreignLocales = ['en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
 const normalizedTitle = (value: string) => value.trim().replace(/\s+/g, ' ');
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;

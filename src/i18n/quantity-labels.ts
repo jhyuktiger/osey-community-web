@@ -8,6 +8,7 @@ export function sourceResourceCountLabel(locale: SiteLocale, count: number): str
     case 'ja': return `原文資料 ${count} 件`;
     case 'es': return `${count} documento${count === 1 ? '' : 's'} original${count === 1 ? '' : 'es'}`;
     case 'id': return `${count} dokumen sumber`;
+    case 'vi': return `${count} tài liệu gốc`;
   }
 }
 
@@ -22,6 +23,7 @@ export function quantityText(locale: SiteLocale, kind: QuantityKind, count: numb
       case 'ja': return `${count}か月`;
       case 'es': return `${count} ${count === 1 ? 'mes' : 'meses'}`;
       case 'id': return `${count} bulan`;
+    case 'vi': return `${count} tháng`;
     }
   }
   switch (locale) {
@@ -31,11 +33,12 @@ export function quantityText(locale: SiteLocale, kind: QuantityKind, count: numb
     case 'ja': return `${count}分`;
     case 'es': return `${count} minuto${count === 1 ? '' : 's'}`;
     case 'id': return `${count} menit`;
+    case 'vi': return `${count} phút`;
   }
 }
 
 export function readingTimeText(locale: SiteLocale, count: number): string {
-  const prefixes = { ko: '약 ', en: 'About ', 'zh-CN': '约', ja: '約', es: 'Aprox. ', id: 'Sekitar ' };
+  const prefixes = { ko: '약 ', en: 'About ', 'zh-CN': '约', ja: '約', es: 'Aprox. ', id: 'Sekitar ', vi: 'Khoảng ' };
   return prefixes[locale] + quantityText(locale, 'minutes', count);
 }
 
