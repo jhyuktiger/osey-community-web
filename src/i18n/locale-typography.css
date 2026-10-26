@@ -1,4 +1,13 @@
 /* Keep one layout system; translated text needs its own reading rhythm. */
+html:lang(ko) :is(
+  [data-checklist-answer], [data-checklist-current-check],
+  [data-search-preview], .participation-definition-list dd
+) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
 html:not([lang='ko']) body :is(h1, h2, h3, p, li, dt, dd, label, summary) {
   word-break: normal;
   overflow-wrap: break-word;

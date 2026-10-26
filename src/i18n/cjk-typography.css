@@ -12,6 +12,11 @@ html:is(:lang(ja), :lang(zh-CN)) body {
   line-break: strict;
 }
 
+html:is(:lang(ja), :lang(zh-CN)) [data-node-note] {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
 html:is(:lang(ja), :lang(zh-CN)) body :is(
   h1, h2, h3, p, li, dt, dd, th, td, summary,
   .lead, .large-statement, .lesson-pagination strong,

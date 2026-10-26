@@ -87,8 +87,12 @@
 }
 
 @media (min-width: 600px) and (max-width: 760px) {
-  .page :global(.academy-hero) {
+  :global(html:lang(ko)) .page :global(.academy-hero) {
     grid-template-columns: 1.1fr 1fr;
     gap: 28px;
+  }
+
+  :global(html:not([lang='ko'])) .page :global(.academy-brand-visual) {
+    max-width: 620px;
   }
 }

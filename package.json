@@ -43,7 +43,8 @@
     "test:learning-library-inquiry": "node scripts/verify-learning-library-inquiry.mjs",
     "test:video-continuation": "node scripts/verify-video-continuation.mjs",
     "test:video-discovery": "node scripts/verify-video-discovery.mjs",
-    "test:vietnamese": "node scripts/verify-vietnamese-locale.mjs"
+    "test:vietnamese": "node scripts/verify-vietnamese-locale.mjs",
+    "test:multilingual-layout": "node scripts/verify-multilingual-layout.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

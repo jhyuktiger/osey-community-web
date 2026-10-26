@@ -89,6 +89,13 @@
   word-break: keep-all;
 }
 
+.steps a:lang(ja),
+.steps a:lang(zh-CN) {
+  word-break: normal;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
 .steps li:nth-child(2) a {
   justify-content: center;
   text-align: center;

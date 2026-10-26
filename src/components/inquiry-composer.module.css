@@ -71,6 +71,11 @@
   .steps li > span { margin-bottom: 4px; }
   .composer .fields select { margin-bottom: 16px; }
   .subject { margin-bottom: 16px; }
+  .subject summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; }
+  .subjectSummary { display: contents; }
+  .subjectPreview { grid-column: 1 / -1; }
+  .autoSubject { grid-column: 1; grid-row: 2; }
+  .subjectEdit { grid-column: 2; grid-row: 2; max-width: none; }
 }
 
 .reference { display: flex; align-items: start; gap: 8px; min-width: 0; margin: 0 0 20px; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); }

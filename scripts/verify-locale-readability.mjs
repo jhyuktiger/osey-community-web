@@ -3,24 +3,33 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { launchBrowser, navigateDocument, assertDocumentResponse, waitForDocumentRequests } from './browser-engine.mjs';
+import { assertLocalThemeFixture, protectThemeFixture } from './theme-qa-safety.mjs';
+import { lessons } from '../src/data/academy.ts';
 
 // READABILITY_SMOKE=1 runs only the desktop home regression probes. The full
 // matrix uses endpoint widths for every route and intermediate widths for the
 // three composed views most affected by translations. It never changes zoom,
 // font sizes, source HTML, or the shared request-settling contract.
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3001').replace(/\/$/, '');
+assertLocalThemeFixture(base);
+const origin = new URL(base).origin;
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id,vi').split(',').map(value => value.trim()).filter(Boolean);
 const smoke = process.env.READABILITY_SMOKE === '1';
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/locale-readability');
-const routes = ['', '/academy', '/academy/01', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/about', '/start', '/search?q=node', '/dashboard'];
+const allContent = process.env.TEST_ALL_CONTENT === '1';
+const guides = JSON.parse(await fs.readFile('src/data/guides.json', 'utf8'));
+const detailRoutes = allContent ? [...lessons.map(lesson => `/academy/${lesson.id}`), ...guides.map(guide => `/guides/${guide.id}`)] : [];
+const routes = [...new Set(['', '/academy', '/academy/01', '/nodes', '/staking', '/guides', '/guides/node-basics', '/support', '/about', '/start', '/search?q=node', '/dashboard', ...detailRoutes])];
 const intermediateRoutes = ['', '/academy', '/support'];
 const scopedRoutes = process.env.TEST_ROUTES?.split(',');
 const scopedWidths = process.env.TEST_WIDTHS?.split(',').map(Number);
+const latinTableLocales = ['en', 'es', 'id', 'vi'];
 if (scopedRoutes) assert.ok(scopedRoutes.every(route => routes.includes(route)), 'Scoped routes must be in the normal matrix');
 if (scopedWidths) assert.ok(scopedWidths.every(width => Number.isInteger(width) && width >= 320 && width <= 1920), 'Valid scoped viewport widths');
 const portrait = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
 const checkedAssets = new Map();
 const results = [], measurements = [], runtimeErrors = [], transportErrors = [], requestFailures = [], requestDiagnostics = [];
+const blocked = [], apiAttempts = [], mutationAttempts = [], blockedRequests = new WeakSet();
 const browser = await launchBrowser();
 await fs.mkdir(output, { recursive: true });
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : `/${locale}`}${route}` || '/';
@@ -42,12 +51,21 @@ async function check(name, run) {
 async function fixture(locale, width, theme = 'light') {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' });
   context.setDefaultTimeout(5000);
+  await protectThemeFixture(context);
   await context.addInitScript(value => localStorage.setItem('odyssey-concept-theme', value), theme);
-  // Match verify-localization: isolate the existing third-party video transport,
-  // leaving every document, script, font, public image and internal fetch real.
-  await context.route('https://www.youtube-nocookie.com/embed/*', route => route.fulfill({
-    contentType: 'text/html', body: '<html lang="en"><title>Player transport fixture</title><body>Player</body></html>',
-  }));
+  await context.route('**/*', route => {
+    const request = route.request(), url = new URL(request.url()), method = request.method();
+    const record = { locale, width, theme, url: url.href, method, resource: request.resourceType() };
+    const api = /\/api(?:\/|$)/i.test(url.pathname);
+    if (api) apiAttempts.push(record);
+    if (!['GET', 'HEAD'].includes(method)) mutationAttempts.push(record);
+    const inertVideo = method === 'GET' && request.isNavigationRequest() && url.origin === 'https://www.youtube-nocookie.com' && /^\/embed\/[A-Za-z0-9_-]+$/.test(url.pathname);
+    if (inertVideo) return route.fulfill({ contentType: 'text/html', body: '<html lang="en"><title>Inert player transport</title><body></body></html>' });
+    if (api || !['GET', 'HEAD'].includes(method) || url.origin !== origin || request.resourceType() === 'media' || /^\/cdn-cgi\/rum(?:\/|$)/i.test(url.pathname)) {
+      blockedRequests.add(request); blocked.push(record); return route.abort('blockedbyclient');
+    }
+    return route.continue();
+  });
   const page = await context.newPage();
   page.on('pageerror', error => runtimeErrors.push({ locale, width, theme, url: page.url(), message: error.message }));
   page.on('response', response => {
@@ -56,8 +74,11 @@ async function fixture(locale, width, theme = 'light') {
     }
   });
   page.on('requestfailed', request => {
+    if (blockedRequests.has(request)) return;
     if (new URL(request.url()).origin === new URL(base).origin) {
       const record = { locale, width, theme, url: request.url(), method: request.method(), resource: request.resourceType(), failure: request.failure()?.errorText };
+      record.rsc = request.headers().rsc === '1';
+      record.prefetch = request.headers()['next-router-prefetch'] === '1';
       requestFailures.push(record);
       requestDiagnostics.push(request.response().then(response => {
         record.status = response?.status() || null;
@@ -66,7 +87,10 @@ async function fixture(locale, width, theme = 'light') {
         // Preserve that evidence rather than hiding the event or calling the
         // completed probe a broken document. Every other failure stays fatal.
         record.successfulHeadProbe = record.method === 'HEAD' && record.status === 200 && record.failure === 'net::ERR_ABORTED';
-        if (!record.successfulHeadProbe) transportErrors.push(record);
+        // Preserve intentional cancellation of successful Next prefetch payloads
+        // separately from failed documents, assets and ordinary fetches.
+        record.cancelledPrefetch = record.method === 'GET' && record.resource === 'fetch' && record.rsc && record.prefetch && /\/__next\.[^/]+\.txt$/.test(new URL(record.url).pathname) && record.status === 200 && record.failure === 'net::ERR_ABORTED';
+        if (!record.successfulHeadProbe && !record.cancelledPrefetch) transportErrors.push(record);
       }));
     }
   });
@@ -91,7 +115,12 @@ async function layoutMetrics(page, locale, route, width, theme) {
   const values = await page.evaluate(() => {
     const visible = element => {
       const style = getComputedStyle(element);
-      return element.getClientRects().length > 0 && style.visibility !== 'hidden' && style.display !== 'none' && !element.closest('.sr-only, [aria-hidden="true"]');
+      if (!element.getClientRects().length || style.visibility === 'hidden' || style.display === 'none' || element.closest('.sr-only')) return false;
+      for (let current = element; current && current !== document.body; current = current.parentElement) {
+        const value = getComputedStyle(current), rect = current.getBoundingClientRect();
+        if (rect.width <= 1 && rect.height <= 1 && /hidden|clip/.test(value.overflow) && (value.clip !== 'auto' || value.clipPath !== 'none')) return false;
+      }
+      return true;
     };
     const describe = element => {
       if (element.id) return `#${element.id}`;
@@ -120,7 +149,7 @@ async function layoutMetrics(page, locale, route, width, theme) {
       const region = element.closest('.node-comparison-scroll, .guide-table-scroll, .filter-pills, .library-categories, .faq-categories');
       return region && /auto|scroll/.test(getComputedStyle(region).overflowX) ? region : null;
     };
-    const textSelectors = 'main h1, main h2, main h3, main p, main label, main button, main .button, main .text-link, main .resource-link, main .lesson-availability, header a, header button, header summary, footer a';
+    const textSelectors = 'main h1, main h2, main h3, main h4, main p, main li, main dt, main dd, main summary, main label, main button, main .button, main .text-link, main .resource-link, main .lesson-availability, main .lesson-meta, main .guide-meta, main [data-search-preview], main [data-checklist-answer], main [data-checklist-current-check], main [data-node-note], main [data-academy-reading-minutes], main [data-video-duration-seconds], main [data-published-short-title], main [data-inquiry-subject-preview], main [data-inquiry-auto-subject], header a, header button, header summary, footer a';
     const text = [...document.querySelectorAll(textSelectors)].filter(visible);
     const textOverflow = [], clippedText = [], headings = [];
     for (const element of text) {
@@ -132,7 +161,7 @@ async function layoutMetrics(page, locale, route, width, theme) {
       if (!scroll && lines.some(line => line.left < -1 || line.right > innerWidth + 1)) {
         textOverflow.push({ ...summary(element), left: Math.min(...lines.map(line => line.left)), right: Math.max(...lines.map(line => line.right)) });
       }
-      if (lines.some(line => line.left < rect.left - 2 || line.right > rect.right + 2)) {
+      if (!['inline', 'contents'].includes(style.display) && lines.some(line => line.left < rect.left - 2 || line.right > rect.right + 2)) {
         textOverflow.push({ ...summary(element), reason: 'text escapes its own label or block', width: rect.width });
       }
       // Inspect real clipping ancestors, rather than treating all scrollWidth
@@ -158,7 +187,8 @@ async function layoutMetrics(page, locale, route, width, theme) {
     const containerOverflow = [...document.querySelectorAll(containers)].filter(visible).flatMap(element => {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
-      const outsideViewport = !scrollRegion(element) && (rect.left < -1 || rect.right > innerWidth + 1);
+      const scroll = scrollRegion(element);
+      const outsideViewport = (!scroll || scroll === element) && (rect.left < -1 || rect.right > innerWidth + 1);
       const uncontainedContent = element.scrollWidth > element.clientWidth + 2 && !/auto|scroll/.test(style.overflowX);
       return outsideViewport || uncontainedContent ? [{ ...summary(element), clientWidth: element.clientWidth, scrollWidth: element.scrollWidth, left: rect.left, right: rect.right }] : [];
     });
@@ -179,7 +209,8 @@ async function layoutMetrics(page, locale, route, width, theme) {
   assert.equal(values.containerOverflow.length, 0, `Card/form overflow: ${JSON.stringify(values.containerOverflow)}`);
   assert.ok(values.inputs.every(input => input.left >= -1 && input.right <= width + 1 && input.width > 0), `Form fields fit: ${JSON.stringify(values.inputs)}`);
   assert.ok(values.headings.length > 0, 'Page exposes visible headings');
-  if (['en', 'es', 'id'].includes(locale) && width <= 760 && values.tableCaption) {
+  assert.ok(values.headings.every(heading => heading.lines > 0), 'Visible headings expose real display text, including aria-hidden scan titles');
+  if (latinTableLocales.includes(locale) && width <= 760 && values.tableCaption) {
     assert.ok(values.tableCaption.width <= values.tableCaption.regionWidth + 1, 'Node source/condition caption wraps within the visible scroll region');
   }
   if (locale === 'id' && route === '' && width === 1440) {
@@ -236,7 +267,7 @@ try {
             }
             if (route === '' || route === '/academy') await approvedPortrait(page);
             await layoutMetrics(page, locale, route, width, 'light');
-            if (route === '/nodes' && ['en', 'es', 'id'].includes(locale) && width <= 760) {
+            if (route === '/nodes' && latinTableLocales.includes(locale) && width <= 760) {
               const region = page.locator('.node-comparison-scroll');
               await region.evaluate(element => { element.scrollLeft = element.scrollWidth - element.clientWidth; });
               const caption = await region.locator('caption').evaluate(element => ({
@@ -288,10 +319,11 @@ try {
     }
   }
   await Promise.all(requestDiagnostics);
+  await check('layout fixtures do not call APIs or mutate services', () => { assert.deepEqual(apiAttempts, []); assert.deepEqual(mutationAttempts, []); });
   await check('no browser JavaScript errors', () => assert.deepEqual(runtimeErrors, []));
   await check('no failed internal documents, assets or fetches', () => assert.deepEqual(transportErrors, []));
 } finally {
   await browser.close();
   await Promise.all(requestDiagnostics);
-  await fs.writeFile(path.join(output, 'results.json'), `${JSON.stringify({ base, locales, smoke, scopedRoutes, scopedWidths, browser: process.env.TEST_BROWSER_ENGINE || 'chromium', results, measurements, approvedAssets: Object.fromEntries(checkedAssets), runtimeErrors, transportErrors, requestFailures }, null, 2)}\n`);
+  await fs.writeFile(path.join(output, 'results.json'), `${JSON.stringify({ base, locales, smoke, allContent, scopedRoutes, scopedWidths, browser: process.env.TEST_BROWSER_ENGINE || 'chromium', results, measurements, approvedAssets: Object.fromEntries(checkedAssets), runtimeErrors, transportErrors, requestFailures, blocked, apiAttempts, mutationAttempts }, null, 2)}\n`);
 }
