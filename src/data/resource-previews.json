@@ -40,5 +40,26 @@
       "bytes": 26246,
       "sha256": "df0fab0635aba6af8b2bcfd89352c95c5b5a5b2f524257180437188ce2e99014"
     }
+  },
+  {
+    "id": "headquarters-qa",
+    "source": {
+      "href": "/sources/odyssey-headquarters-qa-2026-10.pdf",
+      "sha256": "f9dd88a4a356dd38359b38412d8ae7d7b66691a45167c22f9eac0071627b3df2",
+      "pageCount": 20,
+      "firstPageSizePoints": [
+        595.276,
+        841.89
+      ],
+      "bytes": 2974535
+    },
+    "preview": {
+      "src": "/previews/odyssey-headquarters-qa-2026-10-cover.webp",
+      "page": 1,
+      "width": 679,
+      "height": 960,
+      "bytes": 72288,
+      "sha256": "60c9e26b91e15a35a345a8bf855fd8f4fab59c9d43bead5d18f09169c35630cd"
+    }
   }
 ]

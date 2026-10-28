@@ -5,7 +5,7 @@ import { MediaLanguageLabel } from '@/i18n/media-language';
 import styles from './source-pdf-link.module.css';
 
 export function SourcePdfLink({ resourceId, label, page, className = '' }: {
-  resourceId: 'odyssey-v5' | 'account-guide'; label: string; page?: number; className?: string;
+  resourceId: 'odyssey-v5' | 'account-guide' | 'headquarters-qa'; label: string; page?: number; className?: string;
 }) {
   const resource = sourceResources.find(item => item.id === resourceId)!;
   const href = resource.source.href + (page ? `#page=${page}` : '');

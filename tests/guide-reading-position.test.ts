@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as api from '../src/lib/guide-reading-position.ts';
 import guides from '../src/data/guides.json' with { type: 'json' };
-const valid = { guideId: 'project-overview', updatedAt: '2026-10-08', section: 'section-2', ratio: 0.4 };
+const guideRevision = (id: string) => guides.find(guide => guide.id === id)!.updatedAt;
+const valid = { guideId: 'project-overview', updatedAt: guideRevision('project-overview'), section: 'section-2', ratio: 0.4 };
 test('saved location accepts only published, current guide sections and finite bounded offsets', () => {
   assert.equal(typeof api.parseReadingPositions, 'function', 'reading position validation is implemented');
   const parse = (value: unknown) => api.parseReadingPositions(JSON.stringify(value));
@@ -37,7 +38,7 @@ test('storage denial retains only a valid position in same-tab memory and writes
 
 test('starting over clears only the current guide from persistent and same-tab positions', () => {
   assert.equal(typeof api.clearReadingPosition, 'function', 'current-guide clearing is implemented');
-  const other = { guideId: 'node-basics', updatedAt: '2026-10-17', section: 'section-2', ratio: 0.2 };
+  const other = { guideId: 'node-basics', updatedAt: guideRevision('node-basics'), section: 'section-2', ratio: 0.2 };
   const values = new Map([
     [api.GUIDE_READING_POSITION_KEY, JSON.stringify([valid, other])],
     ['odyssey-osey-reading-progress-v1', '["01","03"]'],
@@ -100,7 +101,7 @@ test('clearing malformed storage is safe and never revives a previous guide revi
 
 test('library resume chooses the last valid saved guide, including a repeated guide at the end', () => {
   assert.equal(typeof api.latestReadingPosition, 'function', 'library can discover a validated recent guide');
-  const other = { guideId: 'node-basics', updatedAt: '2026-10-17', section: 'section-2', ratio: 0.2 };
+  const other = { guideId: 'node-basics', updatedAt: guideRevision('node-basics'), section: 'section-2', ratio: 0.2 };
   assert.deepEqual(api.latestReadingPosition(JSON.stringify([valid, other, { ...valid, ratio: 0.8 }, { ...other, updatedAt: 'stale' }])), { ...valid, ratio: 0.8 });
   assert.equal(api.latestReadingPosition(JSON.stringify([{ ...valid, section: 'removed' }, { ...valid, updatedAt: 'stale' }])), undefined);
   assert.equal(api.latestReadingPosition('{broken'), undefined);
@@ -108,7 +109,7 @@ test('library resume chooses the last valid saved guide, including a repeated gu
 
 test('library reading snapshot reconciles external removal instead of reviving successful same-tab saves', () => {
   assert.equal(typeof api.readReadingPositions, 'function', 'library can read all valid positions');
-  const other = { guideId: 'node-basics', updatedAt: '2026-10-17', section: 'section-2', ratio: 0.2 };
+  const other = { guideId: 'node-basics', updatedAt: guideRevision('node-basics'), section: 'section-2', ratio: 0.2 };
   const values = new Map([[api.GUIDE_READING_POSITION_KEY, JSON.stringify([other])]]);
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
     getItem: (key: string) => values.get(key) ?? null,
@@ -127,7 +128,7 @@ test('library reading snapshot reconciles external removal instead of reviving s
 
 test('denied writes stay available until a genuinely changed external record replaces the baseline', () => {
   assert.equal(typeof api.readReadingPositions, 'function');
-  const other = { guideId: 'node-basics', updatedAt: '2026-10-17', section: 'section-2', ratio: 0.2 };
+  const other = { guideId: 'node-basics', updatedAt: guideRevision('node-basics'), section: 'section-2', ratio: 0.2 };
   let raw = JSON.stringify([valid]);
   let denied = true;
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {

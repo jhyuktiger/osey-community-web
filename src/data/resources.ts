@@ -12,6 +12,11 @@ const labels: Record<string, { title: string; sourceLabel: string; originalLangu
     sourceLabel: '제공된 ODYSSEY 계정 안내',
     originalLanguage: 'ko',
   },
+  'headquarters-qa': {
+    title: 'ODYSSEY 본사 시장 백문백답 · 2026년 10월 기준',
+    sourceLabel: '제공된 ODYSSEY 본사 Q&A · 20쪽',
+    originalLanguage: 'ko',
+  },
 };
 
 export const sourceResources = previews.map(resource => ({
@@ -20,3 +25,17 @@ export const sourceResources = previews.map(resource => ({
   type: 'PDF',
   status: '제공된 원문',
 }));
+
+// PDF positions in the supplied October 2026 headquarters Q&A. V5 citations
+// remain separate because they document the earlier publication.
+export const headquartersGuidePages: Record<string, number> = {
+  'botchain-carypact': 1, 'project-overview': 1,
+  'wallet-check': 6, 'signup-guide': 6,
+  'node-basics': 15, 'node-purchase': 15, 'node-conditions': 16,
+  'staking-terms': 12, 'staking-howto': 12,
+  'rewards-and-withdrawals': 13, 'update-check': 15, 'reading-sources': 1,
+};
+
+export const headquartersLessonPages: Record<string, number> = {
+  '01': 1, '02': 7, '03': 9, '04': 12, '05': 15, '06': 14, '07': 7, '08': 17,
+};

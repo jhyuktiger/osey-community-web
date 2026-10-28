@@ -4,18 +4,20 @@ import { foldLatinSearchText } from './search-normalization.ts';
  * Only complete known questions expand results. Added qualifiers stay strict.
  */
 export const searchTopicIds = {
-  node: ['lesson-05', 'guide-node-basics', 'page-nodes'],
-  cost: ['guide-signup-guide', 'guide-oneai-overview', 'guide-node-basics', 'faq-6', 'faq-7', 'faq-9'],
-  project: ['lesson-01', 'guide-project-overview', 'page-about'],
-  oneai: ['lesson-02', 'guide-oneai-overview', 'page-about'],
+  node: ['lesson-05', 'guide-node-basics', 'page-nodes', 'qa-node-benefit-comparison'],
+  cost: ['guide-signup-guide', 'guide-oneai-overview', 'guide-node-basics', 'faq-6', 'faq-7', 'faq-9', 'qa-faq-03-01'],
+  project: ['lesson-01', 'guide-project-overview', 'page-about', 'qa-project-structure'],
+  oneai: ['lesson-02', 'guide-oneai-overview', 'page-about', 'qa-faq-04-02'],
   wallet: ['guide-wallet-check', 'guide-signup-guide', 'page-start'],
-  staking: ['lesson-04', 'guide-staking-terms', 'page-staking'],
-  dao: ['page-nodes', 'lesson-05', 'guide-node-conditions'],
-  rights: ['page-nodes', 'lesson-05', 'guide-node-conditions'],
-  ods: ['lesson-03', 'guide-issuance-supply', 'guide-computing-power'],
+  staking: ['lesson-04', 'guide-staking-terms', 'page-staking', 'qa-faq-07-01'],
+  dao: ['page-nodes', 'lesson-05', 'guide-node-conditions', 'qa-dao-distribution'],
+  rights: ['page-nodes', 'lesson-05', 'guide-node-conditions', 'qa-node-benefit-comparison'],
+  ods: ['lesson-03', 'guide-issuance-supply', 'guide-computing-power', 'qa-ods-supply-schedule'],
+  withdrawal: ['guide-staking-howto', 'guide-rewards-and-withdrawals', 'qa-staking-principal-release', 'qa-reward-withdrawal'],
 } as const;
 export type SearchTopic = keyof typeof searchTopicIds;
 const questions: Record<SearchTopic, readonly string[]> = {
+  withdrawal: ['돈 언제 뺄 수 있어요', '돈 언제 뺄 수 있나요', '돈은 언제 찾을 수 있나요', '원금 언제 찾아요', '출금은 언제 되나요', 'when can I withdraw', 'when can I withdraw my money', 'when can I get my principal back', '什么时候可以提现', '本金什么时候可以取出', 'いつ出金できますか', '元本はいつ引き出せますか', 'cuándo puedo retirar', 'cuándo puedo retirar mi dinero', 'kapan saya bisa menarik dana', 'kapan pokok bisa ditarik', 'khi nào có thể rút tiền', 'khi nào tôi có thể rút tiền gốc'],
   ods: ['ODS là gì', 'ODS có nghĩa là gì'],
   node: ['노드가 뭐야', '노드가 뭐예요', '노드가 뭔가요', '노드가 무엇인가요', '노드는 무엇인가요', '노드란 무엇인가요', '노드란', '노드 뜻', 'what is a node', "what's a node", 'what are nodes', 'node meaning', '节点是什么', '请问节点是什么', '什么是节点', 'ノードとは何ですか', 'ノードとは何でしょうか', 'ノードとは', 'qué es un nodo', 'qué significa nodo', 'qué son los nodos', 'apa itu node', 'apa yang dimaksud dengan node', 'apa itu simpul', 'node là gì', 'nút mạng là gì', 'node có nghĩa là gì'],
   cost: ['가입 비용', '가입비', '가입하려면 얼마', '가입 비용은 얼마인가요', '가입 비용은 얼마예요', '가입비가 얼마인가요', '가입하려면 얼마가 필요한가요', 'how much does it cost to join', 'how much to join', 'joining cost', '加入需要多少钱', '加入费用', '参加費用はいくらですか', '参加費用', 'cuánto cuesta unirse', 'cuánto cuesta participar', 'berapa biaya bergabung', 'biaya bergabung', 'chi phí tham gia', 'chi phí tham gia là bao nhiêu', 'tham gia tốn bao nhiêu', 'phí đăng ký là bao nhiêu'],

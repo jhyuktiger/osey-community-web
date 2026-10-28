@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { faqs, resolveFaq } from '../src/data/faq-catalog.ts';
+import { matchesQuery } from '../src/lib/search.ts';
+const nodeCount = faqs.filter(faq => faq.group === '노드' && matchesQuery([faq.q,faq.a,faq.detail||'',faq.caution||'',...faq.aliases].join(' '),'노드')).length;
+const featuredCount = faqs.filter(faq=>faq.featured).length;
 import { assertDocumentResponse, launchBrowser, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
@@ -19,15 +23,15 @@ async function goto(page, route) {
 async function filtered(page) {
   await page.locator('#faq-search').fill('노드');
   await page.getByRole('group', { name: 'FAQ 카테고리' }).getByRole('button', { name: '노드', exact: true }).click();
-  await page.waitForFunction(() => document.querySelector('.faq-count')?.textContent === '4개 질문');
+  await page.waitForFunction(count => document.querySelector('.faq-count')?.textContent === `${count}개 질문`, nodeCount);
 }
 async function assertReturned(page) {
   await page.waitForFunction(() => document.querySelector('#faq-search')?.value === '노드', null, { timeout: 4000 });
   assert.equal(await page.getByRole('group', { name: 'FAQ 카테고리' }).getByRole('button', { name: '노드', exact: true }).getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.locator('.faq-count').innerText(), '4개 질문');
-  assert.deepEqual(await page.locator('.faq-item[open]').evaluateAll(items => items.map(item => item.id)), ['faq-9', 'faq-10']);
+  assert.equal(await page.locator('.faq-count').innerText(), `${nodeCount}개 질문`);
+  assert.deepEqual(await page.locator('.faq-item[open]').evaluateAll(items => items.map(item => item.id)), ['qa-node-price-supply', 'qa-node-benefit-comparison']);
   await page.waitForFunction(() => {
-    const summary = document.querySelector('#faq-9 summary');
+    const summary = document.querySelector('#qa-node-price-supply summary');
     const box = summary?.getBoundingClientRect();
     const header = document.querySelector('.site-header')?.getBoundingClientRect();
     return document.activeElement === summary && box && box.top >= (header?.bottom || 0) && box.top < innerHeight - 50;
@@ -38,11 +42,11 @@ async function browseAndReturn(page, fragment = '#faq') {
   await goto(page, '/support' + fragment);
   const initialUrl = page.url(), initialLength = await page.evaluate(() => history.length);
   await filtered(page);
-  if (!await page.locator('#faq-9').evaluate(item => item.open)) await page.locator('#faq-9 summary').click();
-  await page.locator('#faq-10 summary').click();
+  if (!await page.locator('#qa-node-price-supply').evaluate(item => item.open)) await page.locator('#qa-node-price-supply summary').click();
+  await page.locator('#qa-node-benefit-comparison summary').click();
   assert.equal(page.url(), initialUrl);
   assert.equal(await page.evaluate(() => history.length), initialLength, 'editing FAQ does not add history entries');
-  await page.locator('#faq-9 a[href="/guides/node-basics"]').click();
+  await page.locator('#qa-node-price-supply a[href="/guides/node-basics"]').click();
   await page.waitForURL(base + '/guides/node-basics');
   await page.goBack(); await page.waitForURL(initialUrl);
   try { await assertReturned(page); }
@@ -69,18 +73,18 @@ try {
       const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
       const assertBrowse = async () => {
         assert.equal(await page.locator('#faq-search').inputValue(), '노드', 'section anchors keep the current FAQ query');
-        assert.equal(await page.locator('.faq-count').innerText(), '4개 질문');
+        assert.equal(await page.locator('.faq-count').innerText(), `${nodeCount}개 질문`);
         assert.equal(await page.getByRole('group', { name: 'FAQ 카테고리' }).getByRole('button', { name: '노드', exact: true }).getAttribute('aria-pressed'), 'true');
-        assert.deepEqual(await page.locator('.faq-item[open]').evaluateAll(items => items.map(item => item.id)), ['faq-9', 'faq-10']);
+        assert.deepEqual(await page.locator('.faq-item[open]').evaluateAll(items => items.map(item => item.id)), ['qa-node-price-supply', 'qa-node-benefit-comparison']);
       };
       try {
         await goto(page, '/support#faq'); await filtered(page);
-        await page.locator('#faq-9 summary').click(); await page.locator('#faq-10 summary').click();
+        await page.locator('#qa-node-price-supply summary').click(); await page.locator('#qa-node-benefit-comparison summary').click();
         const nav = page.getByRole('navigation', { name: '도움말 바로가기' });
         for (const [label, hash] of [['이메일 문의', '#inquiry'], ['원문·공개 링크', '#resources-title'], ['질문 검색', '#faq']]) {
           await nav.getByRole('link', { name: label, exact: true }).click();
           await page.waitForURL(base + '/support' + hash);
-          await page.waitForFunction(id => document.activeElement?.id === id, hash.slice(1));
+          await page.waitForFunction(id => document.activeElement?.id === id, hash === '#inquiry' ? 'inquiry-title' : hash.slice(1));
           await assertBrowse();
         }
         await page.locator('#faq-search').fill('노드 종류');
@@ -97,21 +101,21 @@ try {
       const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
       try {
         await goto(page, '/support#faq-9');
-        await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-9 summary'));
-        assert.equal(await page.locator('#faq-9').evaluate(item => item.open), true);
+        await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-node-price-supply summary'));
+        assert.equal(await page.locator('#qa-node-price-supply').evaluate(item => item.open), true);
         await filtered(page);
         await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
         await page.locator('#global-search-input').fill('오디세이와 OneAI는 어떤 관계인가요?');
-        await page.getByRole('option').filter({ hasText: '오디세이와 OneAI는 어떤 관계인가요?' }).click();
-        await page.waitForURL(base + '/support#faq-1');
-        await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
+        await page.getByRole('option').filter({ hasText: resolveFaq('faq-1').q }).click();
+        await page.waitForURL(base + '/support#qa-project-structure');
+        await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-project-structure summary'));
         assert.equal(await page.locator('#faq-search').inputValue(), '');
         assert.equal(await page.getByRole('group', { name: 'FAQ 카테고리' }).getByRole('button', { name: '전체', exact: true }).getAttribute('aria-pressed'), 'true');
-        assert.equal(await page.locator('.faq-count').innerText(), '20개 질문');
-        assert.equal(await page.locator('#faq-1').evaluate(item => item.open), true);
+        assert.equal(await page.locator('.faq-count').innerText(), `${faqs.length}개 질문`);
+        assert.equal(await page.locator('#qa-project-structure').evaluate(item => item.open), true);
         await waitForDocumentRequests(page);
         await page.reload({ waitUntil: 'networkidle' });
-        await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
+        await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-project-structure summary'));
       } finally { await context.close(); }
     });
     await check(`${width}: empty result reset and query clear keep their existing focus and category behavior`, async () => {
@@ -122,11 +126,11 @@ try {
         await page.locator('#faq-search').fill('no-match-zzzz');
         await page.getByRole('button', { name: '질문 검색어 지우기', exact: true }).click();
         assert.equal(await page.locator('#faq-search').inputValue(), '');
-        assert.equal(await page.locator('.faq-count').innerText(), '4개 질문');
+        assert.equal(await page.locator('.faq-count').innerText(), `${nodeCount}개 질문`);
         assert.equal(await page.locator('#faq-search').evaluate(item => item === document.activeElement), true);
         await page.locator('#faq-search').fill('no-match-zzzz');
         await page.getByRole('button', { name: '전체 질문 보기', exact: true }).click();
-        assert.equal(await page.locator('.faq-count').innerText(), '20개 질문');
+        assert.equal(await page.locator('.faq-count').innerText(), `${faqs.length}개 질문`);
         assert.equal(await page.locator('#faq-search').evaluate(item => item === document.activeElement), true);
         assert.equal(await page.getByRole('group', { name: 'FAQ 카테고리' }).getByRole('button', { name: '전체', exact: true }).getAttribute('aria-pressed'), 'true');
       } finally { await context.close(); }
@@ -144,15 +148,15 @@ try {
       const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
       try {
         await goto(page, '/support#faq'); await filtered(page);
-        await page.locator('#faq-9 summary').click(); await page.locator('#faq-9 a').click();
+        await page.locator('#qa-node-price-supply summary').click(); await page.locator('#qa-node-price-supply a[href="/guides/node-basics"]').click();
         await page.waitForURL(base + '/guides/node-basics');
         await goto(page, '/support#faq');
         assert.equal(await page.locator('#faq-search').inputValue(), '');
-        assert.equal(await page.locator('.faq-count').innerText(), '20개 질문');
+        assert.equal(await page.locator('.faq-count').innerText(), `${featuredCount}개 질문`);
         await page.evaluate(() => history.replaceState({ ...history.state, odysseyFaqBrowseV1: { query: 12, category: 'private', openIds: 'faq-9', inquiry: 'discard' } }, ''));
         await waitForDocumentRequests(page); await page.reload({ waitUntil: 'networkidle' });
         assert.equal(await page.locator('#faq-search').inputValue(), '');
-        assert.equal(await page.locator('.faq-count').innerText(), '20개 질문');
+        assert.equal(await page.locator('.faq-count').innerText(), `${featuredCount}개 질문`);
       } finally { await context.close(); }
     });
   }
@@ -161,10 +165,11 @@ try {
     const page = await context.newPage();
     try {
       await goto(page, '/support#faq');
-      assert.equal(await page.locator('.faq-item').count(), 20);
-      await page.locator('#faq-9 summary').click();
-      assert.equal(await page.locator('#faq-9').evaluate(item => item.open), true);
-      await page.locator('#faq-9 a').click(); await page.waitForURL(base + '/guides/node-basics');
+      assert.equal(await page.locator('.faq-item').count(), faqs.length);
+      await page.locator('[data-faq-fallback] > summary').click();
+      await page.locator('#qa-node-price-supply summary').click();
+      assert.equal(await page.locator('#qa-node-price-supply').evaluate(item => item.open), true);
+      await page.locator('#qa-node-price-supply a[href="/guides/node-basics"]').click(); await page.waitForURL(base + '/guides/node-basics');
     } finally { await context.close(); }
   });
   await check('FAQ return has no browser runtime errors', async () => assert.deepEqual(errors, []));

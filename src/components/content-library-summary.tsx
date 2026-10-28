@@ -8,6 +8,7 @@ import styles from './content-library-summary.module.css';
 const summaryPreviews: Record<string, { src: string; width: number; height: number }> = {
   'odyssey-v5': { src: '/previews/odyssey-v5-summary.webp', width: 128, height: 72 },
   'account-guide': { src: '/previews/account-guide-summary.webp', width: 99, height: 128 },
+  'headquarters-qa': { src: '/previews/headquarters-qa-summary.webp', width: 91, height: 128 },
 };
 
 export function ContentLibrarySummary() {

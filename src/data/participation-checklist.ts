@@ -17,7 +17,7 @@ export const participationChecklist = [
   {
     id: 'network',
     title: '결제와 수수료에는 어떤 지갑·네트워크·코인을 쓰나요?',
-    answer: '결제 자산과 수수료용 자산은 각각 확인할 항목입니다. 현재 지원 지갑·네트워크·자산 목록은 확인되지 않았습니다.',
+    answer: '본사 Q&A(2026년 10월 기준, 제3장 2번·PDF 6쪽)는 BOT Chain·BSC 입금을 지원하며 가스용 BNB 보유를 권장한다고 설명합니다. 지원 지갑과 이용 시점의 자산·네트워크는 다시 대조하세요.',
     currentCheck: '이용할 서비스의 지원 지갑·네트워크와 결제·수수료 자산.',
     links: [{ guideId: 'wallet-check', section: 2, label: '지갑·네트워크 확인' }],
   },
@@ -31,14 +31,14 @@ export const participationChecklist = [
   {
     id: 'subscription',
     title: '구독·교육을 계속 이용하려면 무엇을 유지해야 하나요?',
-    answer: 'V5 발표자료는 OneAI Plus 유지와 월 20달러 요금을 제시합니다. 현재 요금·교육 조건으로 확인된 내용은 아닙니다.',
+    answer: 'V5는 OneAI Plus 유지와 월 20달러를 제시합니다. 본사 Q&A(2026년 10월 기준, 제9장 7번·PDF 16쪽)는 노드 보유자의 교육·트레이닝·커뮤니티 참여 의무와 장기 미활동 시 자격 회수 가능성도 설명합니다.',
     currentCheck: '현행 요금, 필수 교육·자격 유지 기준과 구독 만료 후 처리.',
     links: [{ guideId: 'signup-guide', section: 5, label: '구독·교육 조건 확인' }],
   },
   {
     id: 'withdrawal',
     title: '출금 시점·수수료·중도 해제 조건은 무엇인가요?',
-    answer: '누적 보상과 지금 출금할 수 있는 수량은 구분해 읽어야 합니다. 현재 출금·해제 조건은 확인되지 않았습니다.',
+    answer: '본사 Q&A(2026년 10월 기준, 제7장 3–6번·PDF 12–13쪽)는 원금의 기간별 선형 해제와 중도 해지 불가를 구분합니다. 리워드는 출금 시점별 수수료가 다르고 USDT 동적 리워드는 T+1만 가능하므로 보상 종류별로 확인하세요.',
     currentCheck: '출금 가능 시점·수수료와 선택한 기간의 중도 해제·만기 처리.',
     links: [
       { guideId: 'rewards-and-withdrawals', section: 2, label: '출금·수수료 확인' },

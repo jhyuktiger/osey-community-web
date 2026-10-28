@@ -22,6 +22,8 @@ APPROVED_SOURCES = (
      "066279b84102c8a54f03a60a18e3de86bd64a2cb8725f65a6a7c205847c9a7a2"),
     ("account-guide", "account-guide.pdf", (680, 880),
      "d3343e65d364aeecb6a040961d888dfcfa5f9cebca9131af3f46fdc3a1c5f5c3"),
+    ("headquarters-qa", "odyssey-headquarters-qa-2026-10.pdf", (679, 960),
+     "f9dd88a4a356dd38359b38412d8ae7d7b66691a45167c22f9eac0071627b3df2"),
 )
 
 
@@ -50,7 +52,8 @@ def main() -> None:
                 r"^Page\s+1 size:\s+([\d.]+) x ([\d.]+) pts", info, re.MULTILINE
             )
             size_points = [float(value) for value in page_size.groups()]
-            if abs(dimensions[0] / dimensions[1] - size_points[0] / size_points[1]) > 0.0001:
+            # Raster dimensions round to whole pixels, including the A4 cover.
+            if abs(dimensions[0] / dimensions[1] - size_points[0] / size_points[1]) > max(0.0001, 1 / dimensions[1]):
                 raise ValueError(f"Cover dimensions must preserve the PDF ratio: {filename}")
             prefix = Path(temporary) / resource_id
             subprocess.run(
@@ -58,7 +61,7 @@ def main() -> None:
                  "-scale-to-x", str(dimensions[0]), "-scale-to-y", str(dimensions[1]),
                  str(source), str(prefix)], check=True
             )
-            preview = output / f"{resource_id}-cover.webp"
+            preview = output / f"{source.stem}-cover.webp"
             with Image.open(prefix.with_suffix(".png")) as image:
                 image.convert("RGB").save(preview, "WEBP", quality=88, method=6)
             with Image.open(preview) as image:

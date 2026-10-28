@@ -17,6 +17,7 @@ const dialog = page.getByRole('dialog', { name: /첫 페이지 미리보기/ });
 const sources = [
   { title: 'ODYSSEY 사업 발표자료 V5', href: '/sources/odyssey-v5.pdf', pages: 55, width: 960, height: 540 },
   { title: '계정 등록·활성화 가이드', href: '/sources/account-guide.pdf', pages: 13, width: 680, height: 880 },
+  { title: 'ODYSSEY 본사 시장 백문백답 · 2026년 10월 기준', href: '/sources/odyssey-headquarters-qa-2026-10.pdf', pages: 20, width: 679, height: 960 },
 ];
 await fs.mkdir(output, { recursive: true });
 async function check(name, run) {

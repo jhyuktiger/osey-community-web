@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
+import guides from '../src/data/guides.json' with { type: 'json' };
 import * as positions from '../src/lib/guide-reading-position.ts';
+
+const guideRevision = (id: string) => guides.find(guide => guide.id === id)!.updatedAt;
 
 // Run the actual component effect. Only React's rendering boundary and browser
 // layout/event I/O are substituted; the navigation and persistence code is real.
@@ -20,7 +23,7 @@ function readingPage({ width = 390, hash = '#section-2', saved = false, traversa
   let effect: (() => (() => void)) | undefined;
   const location = new URL(`https://osey.app/guides/project-overview?checklist=network${hash}`);
   const storage = new Map<string, string>();
-  if (saved) storage.set(positions.GUIDE_READING_POSITION_KEY, JSON.stringify([{ guideId: 'project-overview', updatedAt: '2026-10-08', section: 'section-2', ratio: 0.4 }]));
+  if (saved) storage.set(positions.GUIDE_READING_POSITION_KEY, JSON.stringify([{ guideId: 'project-overview', updatedAt: guideRevision('project-overview'), section: 'section-2', ratio: 0.4 }]));
   const body = { id: '', matches: () => false };
   const document = {
     activeElement: body as unknown,
@@ -76,7 +79,7 @@ function readingPage({ width = 390, hash = '#section-2', saved = false, traversa
     (callback: FrameRequestCallback) => { frames.set(++nextFrame, callback); return nextFrame; }, (id: number) => frames.delete(id), () => ({ scrollPaddingTop: '110px' }),
     (callback: () => () => void) => { effect = callback; }, () => references[refIndex++], (value: unknown) => { const index = stateIndex++; state[index] = value; return [value, (next: unknown) => { state[index] = typeof next === 'function' ? next(state[index]) : next; }]; },
     (callback: () => void) => callback(), (...args: unknown[]) => args, Symbol('fragment'), () => null, () => null, ...Object.values(positions));
-  const handlers = render({ guideId: 'project-overview', updatedAt: '2026-10-08', sections: nodes.map((node) => ({ title: node.id })), related: true });
+  const handlers = render({ guideId: 'project-overview', updatedAt: guideRevision('project-overview'), sections: nodes.map((node) => ({ title: node.id })), related: true });
   const cleanup = effect!();
   const flush = () => { for (let count = 0; frames.size && count < 12; count++) { now += 16; const batch = [...frames.values()]; frames.clear(); batch.forEach(callback => callback(now)); } };
   return {

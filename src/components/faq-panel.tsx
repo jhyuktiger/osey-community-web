@@ -3,27 +3,33 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Search, X } from 'lucide-react';
-import { faqs, participation } from '@/data/content';
+import { participation } from '@/data/content';
+import { faqs, faqGroupOrder, resolveFaq, type SiteFaq } from '@/data/faq-catalog';
 import { matchesQuery } from '@/lib/search';
 import { inquiryContextHref } from '@/lib/inquiry-context';
 import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '@/lib/faq-browse-state';
 import { GuideLink } from '@/components/ui';
 import { InquiryComposer } from './inquiry-composer';
 import { FaqCount } from '@/i18n/search-count-components';
+import { questionSearchTopic, searchTopicIds } from '@/i18n/search-intents';
+import { FaqPolicyLine } from '@/i18n/faq-policy-line';
+import { nodeBenefitPolicy } from '@/data/node-policy';
 import './action-feedback.css';
+import styles from './headquarters-questions.module.css';
 
-const categories = ['전체', ...new Set(faqs.map(faq => faq.group))];
+const categories = ['전체', ...faqGroupOrder.filter(group => faqs.some(faq => faq.group === group))];
 
-const defaults: FaqBrowseState = { query: '', category: '전체', openIds: [], originId: null, hashId: null };
+const defaults: FaqBrowseState = { query: '', category: '전체', openIds: [], originId: null, hashId: null, view: 'featured' };
 
 export function FaqPanel() {
   const [browse, setBrowse] = useState<FaqBrowseState>(defaults);
+  const [enhanced, setEnhanced] = useState(false);
   const browseRef = useRef(browse);
   const initialized = useRef(false);
   const historyEnvelope = useRef<Record<string, unknown> | null>(null);
   const [focusedFaq, setFocusedFaq] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
-  const { query, category, openIds } = browse;
+  const { query, category, openIds, view = 'featured' } = browse;
 
   function remember(next: FaqBrowseState) {
     if (!initialized.current || window.location.pathname.replace(/\/$/, '') !== '/support') return;
@@ -49,15 +55,17 @@ export function FaqPanel() {
   }
 
   useEffect(() => {
+    setEnhanced(true);
     const path = window.location.pathname;
     const focus = (event?: Event) => {
       if (window.location.pathname !== path) return;
       const id: unknown = event instanceof CustomEvent ? event.detail : window.location.hash.slice(1);
-      if (typeof id !== 'string' || !/^faq-[1-9]\d*$/.test(id) || Number(id.slice(4)) > faqs.length) return false;
-      const next = { ...defaults, openIds: [id], hashId: id };
+      const faq = resolveFaq(id);
+      if (typeof id !== 'string' || !faq) return false;
+      const next: FaqBrowseState = { ...defaults, view: 'all', openIds: [faq.id], hashId: id };
       browseRef.current = next;
       setBrowse(next);
-      setFocusedFaq(id);
+      setFocusedFaq(faq.id);
       // Explicit FAQ destinations always clear filters before taking focus.
       initialized.current = true;
       // Global search fires before pushing its destination. Keep the old
@@ -77,10 +85,10 @@ export function FaqPanel() {
         ['faq', 'inquiry', 'resources-title', 'official-links'].includes(hash);
       // A new native section anchor keeps the live browse context. Once
       // attached to that entry, later Back/Forward restores its own edits.
-      const next = saved || (nativeSection ? { ...browseRef.current, originId: null, hashId: null } : defaults);
+      const next = saved ? { ...saved, view: saved.view || 'all' as const } : (nativeSection ? { ...browseRef.current, originId: null, hashId: null } : defaults);
       browseRef.current = next;
       setBrowse(next);
-      setFocusedFaq(saved?.originId || (saved?.hashId && saved.openIds.includes(saved.hashId) ? saved.hashId : null));
+      setFocusedFaq(resolveFaq(saved?.originId)?.id || (saved?.hashId && saved.openIds.some(id => resolveFaq(id)?.id === resolveFaq(saved.hashId)?.id) ? resolveFaq(saved.hashId)?.id || null : null));
       initialized.current = true;
       remember(next);
     };
@@ -110,8 +118,56 @@ export function FaqPanel() {
     });
     return () => cancelAnimationFrame(frame);
   }, [focusedFaq]);
-  const results = useMemo(() => faqs.filter(faq => (category === '전체' || faq.group === category) && matchesQuery(`${faq.q} ${faq.a} ${faq.group}`, query)), [query, category]);
+  const results = useMemo(() => {
+    const topic = questionSearchTopic(query);
+    const intended: readonly string[] = topic ? searchTopicIds[topic] : [];
+    return faqs.filter(faq =>
+    (category === '전체' || faq.group === category) &&
+    (query.trim() || category !== '전체' || view === 'all' || faq.featured) &&
+    (matchesQuery([faq.q, faq.a, faq.detail || '', faq.caution || '', faq.group, ...faq.aliases].join(' '), query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id))));
+  }, [query, category, view]);
 
+  function renderQuestion(faq: SiteFaq) {
+    const isOpen = openIds.some(id => resolveFaq(id)?.id === faq.id);
+    const nodePolicy = ['qa-node-benefit-comparison', 'qa-node-benefit-start', 'qa-faq-09-10'].includes(faq.id);
+    return <div className={styles.entry} key={faq.id}>
+      {(faq.legacyIds || []).map(id => <span key={id} id={id} className={styles.alias} aria-hidden="true" />)}
+      <details className={`faq-item ${styles.question}`} id={faq.id} open={isOpen} onToggle={event => {
+        const { open } = event.currentTarget;
+        const current = browseRef.current.openIds;
+        const sameAnswer = current.some(id => resolveFaq(id)?.id === faq.id);
+        if (open !== sameAnswer) change({ openIds: open ? [...current, faq.id] : current.filter(id => resolveFaq(id)?.id !== faq.id) });
+      }}>
+        <summary>
+          <span className={styles.summary}>
+            <small>{faq.group}{faq.status === 'planned' && <span className={styles.status}>계획·예정</span>}{faq.status === 'check' && <span className={styles.status}>기준 확인 필요</span>}</small>
+            <span className={styles.title}>{faq.q}</span>
+            <span className={styles.answer}>{faq.a}</span>
+            {nodePolicy && <FaqPolicyLine locale="ko" className={styles.caution} />}
+            {faq.caution && <span className={styles.caution}>{faq.caution}</span>}
+            <span className={styles.more}>설명·근거 보기</span>
+          </span>
+          <ChevronDown size={19} aria-hidden="true" />
+        </summary>
+        <div className={`faq-answer ${styles.detail}`}>
+          {faq.detail && <p>{faq.detail}</p>}
+          {!!faq.sources.length && <div className={styles.sources}>
+            <p>본사 자료 · 2026.10 기준</p>
+            <ul>{faq.sources.map(source => <li key={`${source.chapter}-${source.number}-${source.page}`}>
+              <a href={`/sources/odyssey-headquarters-qa-2026-10.pdf#page=${source.page}`} target="_blank" rel="noopener noreferrer" data-source-ref={`hq-${source.chapter}-${source.number}`}>
+                본사 문항 <span>{source.chapter}.{source.number}</span> · PDF <span>{source.page}</span><span className="sr-only"> · 한국어 원문 · 새 탭에서 열림</span>
+              </a>
+            </li>)}</ul>
+            {nodePolicy && <a href={nodeBenefitPolicy.sourceHref} target="_blank" rel="noopener noreferrer">ODYSSEY No.002 · 2026.10.16<span className="sr-only"> · 한국어 원문 · 새 탭에서 열림</span></a>}
+          </div>}
+          <div className={styles.links}>
+            {faq.inquiry ? <Link className="text-link" href={inquiryContextHref(faq.id)}>이메일 문의 안내 보기</Link> : <GuideLink id={faq.related} label="관련 가이드에서 자세히 읽기" />}
+            <a className="text-link" href={`#${faq.id}`}>이 질문 주소</a>
+          </div>
+        </div>
+      </details>
+    </div>;
+  }
 
   return <>
     <section className="faq-section section faq-feedback" id="faq" tabIndex={-1} aria-labelledby="faq-title" onClickCapture={event => {
@@ -121,11 +177,22 @@ export function FaqPanel() {
       const link = href?.startsWith('/guides/') || href?.startsWith('/support?inquiry=') ? anchor : null;
       const item = link?.closest<HTMLDetailsElement>('.faq-item');
       if (item) change({ originId: item.id });
-    }}><div className="faq-heading"><div><p className="eyebrow">QUICK ANSWERS</p><h2 id="faq-title">자주 묻는 질문</h2></div><p>설명은 짧게, 확인할 자료는 가까이.</p></div><div className="faq-search"><label htmlFor="faq-search">질문 검색</label><div className="library-search-field"><Search size={20} aria-hidden="true" /><input ref={search} id="faq-search" type="search" maxLength={160} value={query} onChange={event => change({ query: event.target.value.slice(0, 160), originId: null })} placeholder="구독, 노드, 출금…" autoComplete="off" />{query && <button type="button" aria-label="질문 검색어 지우기" onClick={clearSearch}><X size={18} aria-hidden="true" /></button>}</div></div><div className="faq-categories" role="group" aria-label="FAQ 카테고리">{categories.map(group => <button type="button" key={group} aria-pressed={category === group} onClick={() => change({ category: group, originId: null })}>{group}</button>)}</div><p className="faq-count" role="status" aria-live="polite"><FaqCount locale="ko" count={results.length} /></p><div className="faq-results">{results.map(faq => <details className="faq-item" id={`faq-${faqs.indexOf(faq) + 1}`} key={faq.q} open={openIds.includes(`faq-${faqs.indexOf(faq) + 1}`)} onToggle={event => {
-      const { id, open } = event.currentTarget;
-      const current = browseRef.current.openIds;
-      if (open !== current.includes(id)) change({ openIds: open ? [...current, id] : current.filter(value => value !== id) });
-    }}><summary><span><small>{faq.group}</small>{faq.q}</span><ChevronDown size={19} aria-hidden="true" /></summary><div className="faq-answer"><p>{faq.a}</p>{faq.inquiry ? <Link className="text-link" href={inquiryContextHref(`faq-${faqs.indexOf(faq) + 1}`)}>이메일 문의 안내 보기</Link> : <GuideLink id={faq.related} label="관련 가이드에서 자세히 읽기" />}</div></details>)}</div>{results.length === 0 && <div className="library-empty"><h3>일치하는 질문이 없어요.</h3><p>짧은 단어로 다시 검색하거나 전체 카테고리로 넓혀보세요.</p><button type="button" className="button secondary" onClick={() => { clearSearch(); change({ category: '전체' }); }}>전체 질문 보기</button></div>}</section>
+    }}>
+      <div className="faq-heading"><div><p className="eyebrow">QUICK ANSWERS</p><h2 id="faq-title">자주 묻는 질문</h2></div><p>핵심 답을 먼저, 자세한 근거는 이어서.</p></div>
+      <p className={styles.intro}>본사 백문백답을 주제별로 풀어 설명합니다. 2026년 10월 자료의 설명·예정 사항과 이후 변경 공고를 함께 확인하세요.</p>
+      <div className="faq-search"><label htmlFor="faq-search">질문 검색</label><div className="library-search-field"><Search size={20} aria-hidden="true" /><input ref={search} id="faq-search" type="search" maxLength={160} value={query} disabled={!enhanced} onChange={event => change({ query: event.target.value.slice(0, 160), originId: null })} placeholder="100 USDT, 원금, 출금, 구독…" autoComplete="off" />{query && <button type="button" aria-label="질문 검색어 지우기" onClick={clearSearch}><X size={18} aria-hidden="true" /></button>}</div></div>
+      <div className={styles.views} role="group" aria-label="질문 보기">
+        <button type="button" disabled={!enhanced} aria-pressed={view === 'featured' && !query && category === '전체'} onClick={() => change({ view: 'featured', query: '', category: '전체', originId: null })}>핵심 질문</button>
+        <button type="button" disabled={!enhanced} aria-pressed={view === 'all' && !query && category === '전체'} onClick={() => change({ view: 'all', query: '', category: '전체', originId: null })}>전체 질문</button>
+      </div>
+      <div className="faq-categories" role="group" aria-label="FAQ 카테고리">{categories.map(group => <button type="button" key={group} disabled={!enhanced} aria-pressed={category === group} onClick={() => change({ category: group, originId: null })}>{group}</button>)}</div>
+      <p className="faq-count" role="status" aria-live="polite"><FaqCount locale="ko" count={results.length} /></p>
+      <div className="faq-results">{results.map(renderQuestion)}</div>
+      {/* A direct fragment can natively open this disclosure before hydration.
+          Its browser-owned open attribute is intentional; the fallback retires after enhancement. */}
+      {!enhanced && <details className={styles.fallback} data-faq-fallback="" suppressHydrationWarning><summary>전체 질문 읽기</summary><p>검색은 JavaScript를 켜면 사용할 수 있습니다. 아래에서 모든 질문과 원문을 읽을 수 있습니다.</p>{faqs.filter(faq => !faq.featured).map(renderQuestion)}</details>}
+      {results.length === 0 && <div className="library-empty"><h3>일치하는 질문이 없어요.</h3><p>짧은 단어로 다시 검색하거나 전체 카테고리로 넓혀보세요.</p><button type="button" className="button secondary" onClick={() => { clearSearch(); change({ category: '전체', view: 'all' }); }}>전체 질문 보기</button></div>}
+    </section>
     <InquiryComposer email={participation.supportEmail} topics={categories.filter(group => group !== '전체')} />
   </>;
 }

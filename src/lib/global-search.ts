@@ -8,8 +8,8 @@ import { glossary } from '../data/glossary.ts';
 import { questionSearchTopic, relatedSearchTopics, searchTopicIds } from '../i18n/search-intents.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
-export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; videoEpisode?: number; videoEpisodeLabel?: string };
-type Faq = { q: string; a: string; group: string };
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; videoEpisode?: number; videoEpisodeLabel?: string };
+type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string };
 
 const pages: SearchResult[] = [
   { id: 'page-start', kind: '페이지', title: '처음 시작하기', description: '프로젝트 이해부터 참여 조건 확인까지, 순서별 시작 가이드', href: '/start', text: '처음 시작하기 신규 가입 참여 준비 시작 가이드' },
@@ -55,7 +55,11 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
         sources: [video.title, video.summary || ''],
       };
     }),
-    ...content.faqs.map((faq, index) => ({ id: `faq-${index + 1}`, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#faq-${index + 1}`, text: `${faq.q} ${faq.a} ${faq.group}`, sources: [faq.a] })),
+    ...content.faqs.map((faq, index) => {
+      const id = faq.id || `faq-${index + 1}`;
+      const sources = [faq.a, faq.detail || '', faq.caution || ''].filter(Boolean);
+      return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#${id}`, text: [faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), sources };
+    }),
   ];
 }
 
@@ -71,7 +75,7 @@ export function searchContent(index: SearchResult[], query: string): SearchResul
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
       + normalized.split(' ').filter(token => findQueryToken(title, token) !== -1).length;
   };
-  return index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id))).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
+  return index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id)))).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
 }
 
 export type RelatedSearch = { id: string; title: string; query: string };

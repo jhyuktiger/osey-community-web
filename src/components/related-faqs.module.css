@@ -1,0 +1,49 @@
+.related {
+  margin-block: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.related h2 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related li + li {
+  margin-top: 8px;
+}
+
+.related a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding-block: 8px;
+  color: var(--blue);
+  font-size: 16px;
+  line-height: 1.7;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.related svg { flex-shrink: 0; }
+
+.related a:hover { color: var(--ink); }
+
+.related a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 2px;
+}

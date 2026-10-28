@@ -13,12 +13,12 @@ const result = (source: string, extra = {}): SearchResult => ({ id: 'test', kind
 function marked(preview: NonNullable<ReturnType<typeof createSearchPreview>>) { return preview.ranges.map(range => preview.text.slice(range.start, range.end)); }
 
 test('body-only actual catalog query shows its matching original sentence and keeps result order', () => {
-  assert.deepEqual(searchContent(index, '중도').map(item => item.id), ['guide-staking-howto', 'faq-15']);
+  assert.deepEqual(searchContent(index, '중도').map(item => item.id), ['guide-staking-terms', 'guide-staking-howto', 'lesson-04', 'faq-15']);
   const preview = createSearchPreview(index.find(item => item.id === 'guide-staking-howto')!, '중도');
   assert.ok(preview);
-  assert.equal(preview.text, '중도 해제, 만기 처리, 출금 조건은 선택한 기간과 함께 확인할 항목입니다.');
+  assert.equal(preview.text, '제7장 6번은 만기 전 중도 해지가 불가능하다고 명시합니다.');
   assert.equal(preview.leading, true);
-  assert.equal(preview.trailing, false);
+  assert.equal(preview.trailing, true);
   assert.ok(guides.find((guide: { id: string }) => guide.id === 'staking-howto').sections.some((section: { text?: string }) => section.text?.includes(preview.text)));
   assert.deepEqual(marked(preview), ['중도']);
 });

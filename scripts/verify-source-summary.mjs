@@ -82,8 +82,8 @@ try {
           }));
           assert.equal(geometry.overflow, false);
           assert.ok(geometry.box.x >= 0 && geometry.box.right <= width + 1);
-          assert.equal(geometry.covers.length, 2);
-          assert.ok(geometry.covers[0].right < geometry.covers[1].left, 'Both document covers remain separately visible');
+          assert.equal(geometry.covers.length, sources.length);
+          assert.ok(geometry.covers.every((box, index) => index === 0 || geometry.covers[index - 1].right < box.left), 'All document covers remain separately visible');
           assert.ok(geometry.links.every(box => box.width >= 44 && box.height >= 44), 'Every summary destination keeps a touch target');
           coverGeometry.set(`${width}-${theme}`, geometry.covers.map(({ width, height }) => ({ width, height })));
           await summary.screenshot({ path: path.join(output, `source-summary-${width}-${theme}.png`) });
@@ -115,9 +115,9 @@ try {
   });
   await check('failed tiny images keep document geometry, visible count and working link', async () => {
     await withPage({ width: 320, height: 844 }, 'dark', async (page, summary) => {
-      await page.waitForFunction(() => document.querySelectorAll('[aria-label="학습 자료 둘러보기"] .source-preview-fallback').length === 2);
+      await page.waitForFunction(count => document.querySelectorAll('[aria-label="학습 자료 둘러보기"] .source-preview-fallback').length === count, sources.length);
       assert.equal(await summary.locator('img').count(), 0);
-      assert.equal(await summary.locator('.source-preview-fallback svg').count(), 2);
+      assert.equal(await summary.locator('.source-preview-fallback svg').count(), sources.length);
       assert.equal(await summary.getByRole('link', { name: `제공된 원문 자료 ${sources.length}개 보기`, exact: true }).getAttribute('href'), '/support#resources-title');
       const boxes = await summary.locator('span[data-orientation]').evaluateAll(elements => elements.map(element => {
         const { width, height } = element.getBoundingClientRect();

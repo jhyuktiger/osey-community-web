@@ -1,0 +1,2 @@
+# Preserve supplied source documents byte-for-byte, including PDF metadata.
+*.pdf binary

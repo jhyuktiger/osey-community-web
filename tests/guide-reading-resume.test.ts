@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
+import guides from '../src/data/guides.json' with { type: 'json' };
 import type { ReadingPosition } from '../src/lib/guide-reading-position.ts';
 
-const first = { guideId: 'project-overview', updatedAt: '2026-10-08', section: 'section-2', ratio: 0.4 };
-const second = { guideId: 'node-basics', updatedAt: '2026-10-17', section: 'section-2', ratio: 0.2 };
+const guideRevision = (id: string) => guides.find(guide => guide.id === id)!.updatedAt;
+const first = { guideId: 'project-overview', updatedAt: guideRevision('project-overview'), section: 'section-2', ratio: 0.4 };
+const second = { guideId: 'node-basics', updatedAt: guideRevision('node-basics'), section: 'section-2', ratio: 0.2 };
 type Subscription = (listener: () => void) => () => void;
 let sequence = 0;
 

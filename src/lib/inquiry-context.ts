@@ -3,6 +3,7 @@ import faqs from '../data/faqs.json' with { type: 'json' };
 import nodes from '../data/nodes.json' with { type: 'json' };
 import { lessons } from '../data/academy.ts';
 import { getPublishedVideos } from './academy-videos.ts';
+import { resolveFaq } from '../data/faq-catalog.ts';
 
 export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string; selection?: boolean };
 
@@ -13,7 +14,7 @@ const stakingPeriods = [
 
 /** Only published identifiers are accepted. Titles, topics and paths are never URL input. */
 export function resolveInquiryContext(value: unknown): InquiryContext | null {
-  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|guide-[a-z]+(?:-[a-z]+)*|video-\d{2}(?:-[1-9]\d*)?|nodes-[a-z]+(?:-[a-z]+)*|staking-\d{1,3})$/.test(value)) return null;
+  if (typeof value !== 'string' || value.length > 80 || !/^(?:faq-[1-9]\d?|qa-[a-z0-9]+(?:-[a-z0-9]+)*|guide-[a-z]+(?:-[a-z]+)*|video-\d{2}(?:-[1-9]\d*)?|nodes-[a-z]+(?:-[a-z]+)*|staking-\d{1,3})$/.test(value)) return null;
   if (value.startsWith('nodes-')) {
     const ids = value.slice(6).split('-');
     const selected = nodes.filter(node => ids.includes(node.id));
@@ -32,9 +33,12 @@ export function resolveInquiryContext(value: unknown): InquiryContext | null {
     return { id: value, title: video.title, topic, sourceHref: video.href, videoUrl: video.youtubeUrl };
   }
   if (value.startsWith('faq-')) {
-    const index = Number(value.slice(4)) - 1;
-    const faq = faqs[index];
-    return faq ? { id: value, title: faq.q, topic: faq.group, sourceHref: `/support#faq-${index + 1}` } : null;
+    const faq = faqs.find(item => item.id === value);
+    return faq ? { id: value, title: faq.q, topic: faq.group, sourceHref: `/support#${value}` } : null;
+  }
+  if (value.startsWith('qa-')) {
+    const faq = resolveFaq(value);
+    return faq ? { id: value, title: faq.q, topic: faq.group, sourceHref: `/support#${faq.id}` } : null;
   }
   const guide = guides.find(item => item.id === value.slice(6));
   if (!guide) return null;
