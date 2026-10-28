@@ -40,11 +40,11 @@ function harness(initial: string | null = null) {
   };
 }
 
-test('recent-video storage accepts only the eight real video keys, preserving the supplement separately', () => {
+test('recent-video storage accepts only the nine real video keys, preserving the supplement separately', () => {
   const keys = getPublishedVideos(lessons).map(video => video.key);
-  assert.deepEqual(keys, ['01', '05', '03', '04', '06', '06-1', '02', '07']);
+  assert.deepEqual(keys, ['01', '05', '03', '04', '06', '06-1', '02', '07', '08']);
   for (const key of keys) assert.equal(parseAcademyRecentVideo(key), key);
-  for (const raw of [null, '', '08', '05-1', '6', '06-2', ' 06-1', '06-1 ', '{"key":"06-1"}', '/academy/06#video-05-1']) {
+  for (const raw of [null, '', '09', '05-1', '6', '06-2', ' 06-1', '06-1 ', '{"key":"06-1"}', '/academy/06#video-05-1']) {
     assert.equal(parseAcademyRecentVideo(raw), null);
   }
 });
@@ -101,7 +101,7 @@ test('corrupt storage has no shortcut and unrelated storage events cannot replac
   page.store.recordCurrentVideo('01', '/academy/01', '#video-01');
   page.external('03', 'odyssey-osey-academy-resume-v1');
   assert.equal(page.store.getSnapshot().videoKey, '01');
-  page.external('08');
+  page.external('09');
   assert.equal(page.store.getSnapshot().videoKey, null);
 });
 

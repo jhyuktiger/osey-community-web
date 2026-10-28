@@ -16,6 +16,7 @@ export const ga4VideoCatalog: Readonly<Record<string, VideoMetadata>> = {
   DM4ZV21jXyM: { lesson_id: '06', video_episode: '05-1', video_provider: 'youtube', video_title: 'OSEY Academy EP05-1' },
   W0BkfjaXuj8: { lesson_id: '02', video_episode: '06', video_provider: 'youtube', video_title: 'OSEY Academy EP06' },
   'j_dO-7a8OSY': { lesson_id: '07', video_episode: '07', video_provider: 'youtube', video_title: 'OSEY Academy EP07' },
+  XwOawZVuo9o: { lesson_id: '08', video_episode: '08', video_provider: 'youtube', video_title: 'OSEY Academy EP08' },
 };
 
 const publicTitles: Readonly<Record<string, string>> = {

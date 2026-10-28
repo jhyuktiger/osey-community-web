@@ -5,7 +5,7 @@ import * as academyVideos from '../src/lib/academy-videos.ts';
 import { getPublishedLessons, getVideoNeighbors } from '../src/lib/academy-videos.ts';
 
 test('publication episode numbers are separate from stable reading guide IDs', () => {
-  assert.deepEqual(getPublishedLessons(lessons).map(lesson => [lesson.id, lesson.videoEpisode]), [['01',1],['05',2],['03',3],['04',4],['06',5],['02',6],['07',7]]);
+  assert.deepEqual(getPublishedLessons(lessons).map(lesson => [lesson.id, lesson.videoEpisode]), [['01',1],['05',2],['03',3],['04',4],['06',5],['02',6],['07',7],['08',8]]);
   assert.equal(lessons.find(lesson => lesson.id === '02')?.youtubeUrl, 'https://www.youtube.com/shorts/W0BkfjaXuj8');
   assert.deepEqual(lessons.map(lesson => lesson.id), ['01','02','03','04','05','06','07','08']);
 });
@@ -25,6 +25,19 @@ test('EP07 opens the verified AI business video on guide07 with its duration and
   assert.equal(video?.aspect, 'portrait');
   assert.equal(video?.originalLanguage, 'ko');
   assert.equal(video?.href, '/academy/07');
+});
+
+test('EP08 publishes global vision on the existing guide08 and extends video navigation', () => {
+  const video = academyVideos.getPublishedVideos(lessons).find(video => video.key === '08');
+  assert.equal(video?.title, '오디세이가 바라보는 글로벌 비전 | EP.08');
+  assert.equal(video?.youtubeUrl, 'https://www.youtube.com/shorts/XwOawZVuo9o');
+  assert.equal(video?.durationSeconds, 168);
+  assert.equal(video?.aspect, 'portrait');
+  assert.equal(video?.originalLanguage, 'ko');
+  assert.equal(video?.href, '/academy/08');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '07').next?.key, '08');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '08').previous?.key, '07');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '08').next, null);
 });
 
 test('unpublished, invalid and unnumbered video entries never get promoted', () => {
@@ -52,12 +65,14 @@ test('published video navigation is independent from adjacent reading guides', (
   assert.equal(getVideoNeighbors(lessons, '02').previous?.id, '06');
   assert.equal(getVideoNeighbors(lessons, '02').next?.id, '07');
   assert.equal(getVideoNeighbors(lessons, '07').previous?.id, '02');
-  assert.equal(getVideoNeighbors(lessons, '07').next, null);
-  for (const id of ['08','unknown']) assert.deepEqual(getVideoNeighbors(lessons,id), {previous:null,next:null});
+  assert.equal(getVideoNeighbors(lessons, '07').next?.id, '08');
+  assert.equal(getVideoNeighbors(lessons, '08').previous?.id, '07');
+  assert.equal(getVideoNeighbors(lessons, '08').next, null);
+  assert.deepEqual(getVideoNeighbors(lessons,'unknown'), {previous:null,next:null});
   assert.deepEqual(getVideoNeighbors([], '01'), {previous:null,next:null});
 });
 
-test('the supplementary episode remains distinct before EP06 and EP07 on eight stable reading guides', () => {
+test('the supplementary episode remains distinct before EP06 through EP08 on eight stable reading guides', () => {
   assert.equal(typeof academyVideos.getPublishedVideos, 'function');
   const videos = academyVideos.getPublishedVideos(lessons);
   assert.deepEqual(videos.map(video => [video.key, video.lessonId, video.episodeLabel, video.href]), [
@@ -69,6 +84,7 @@ test('the supplementary episode remains distinct before EP06 and EP07 on eight s
     ['06-1', '06', '05-1', '/academy/06#video-05-1'],
     ['02', '02', '06', '/academy/02'],
     ['07', '07', '07', '/academy/07'],
+    ['08', '08', '08', '/academy/08'],
   ]);
   const { summary: _summary, ...supplement } = videos.find(video => video.key === '06-1')!;
   assert.deepEqual(supplement, {
@@ -78,9 +94,9 @@ test('the supplementary episode remains distinct before EP06 and EP07 on eight s
     aspect: 'portrait', originalLanguage: 'ko', href: '/academy/06#video-05-1',
   });
   assert.equal(videos.find(video => video.key === '06')?.youtubeUrl, 'https://www.youtube.com/shorts/lq0XpqfWpg4');
-  assert.equal(videos.at(-1)?.youtubeUrl, 'https://www.youtube.com/shorts/j_dO-7a8OSY');
-  assert.equal(getPublishedLessons(lessons).length, 7);
-  assert.equal(videos.length, 8);
+  assert.equal(videos.at(-1)?.youtubeUrl, 'https://www.youtube.com/shorts/XwOawZVuo9o');
+  assert.equal(getPublishedLessons(lessons).length, 8);
+  assert.equal(videos.length, 9);
   assert.deepEqual(lessons.map(lesson => lesson.id), ['01','02','03','04','05','06','07','08']);
 });
 
@@ -92,7 +108,9 @@ test('supplement navigation follows the primary episode without inventing a new 
   assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '02').previous?.key, '06-1');
   assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '02').next?.key, '07');
   assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '07').previous?.key, '02');
-  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '07').next, null);
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '07').next?.key, '08');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '08').previous?.key, '07');
+  assert.equal(academyVideos.getPublishedVideoNeighbors(lessons, '08').next, null);
   assert.deepEqual(academyVideos.getPublishedVideoNeighbors(lessons, 'unknown'), { previous: null, next: null });
 });
 

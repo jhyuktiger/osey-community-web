@@ -15,6 +15,7 @@ test('the active video fragment keeps the footer in publication order through th
     ['06', '#video-05', '06', '/academy/06#video-05-1'],
     ['06', '#video-05-1', '06-1', '/academy/02#video-06'],
     ['02', '#video-06', '02', '/academy/07#video-07'],
+    ['07', '#video-07', '07', '/academy/08#video-08'],
   ];
   for (const [id, fragment, key, nextHref] of journey) {
     const state = getAcademyLessonNavigation(id, fragment, false);
@@ -23,8 +24,8 @@ test('the active video fragment keeps the footer in publication order through th
     assert.ok(next);
     assert.equal(academyResultHref(next.lessonId, null, 'page', null, next.key), nextHref);
   }
-  const terminal = getAcademyLessonNavigation('07', '#video-07', false);
-  assert.deepEqual(terminal, { mode: 'video', videoKey: '07' });
+  const terminal = getAcademyLessonNavigation('08', '#video-08', false);
+  assert.deepEqual(terminal, { mode: 'video', videoKey: '08' });
   assert.equal(getPublishedVideoNeighbors(lessons, terminal.videoKey!).next, null);
 });
 
@@ -55,8 +56,7 @@ test('history can select both same-page video fragments without retaining the la
   assert.deepEqual(getAcademyLessonNavigation('06', '#video-05-1', false, primary.videoKey), supplement);
 });
 
-test('guide08 and unknown guides never acquire a published video from a fragment', () => {
-  for (const id of ['08', 'unknown']) {
-    assert.deepEqual(getAcademyLessonNavigation(id, '#video-07', false, '07'), { mode: 'reading', videoKey: null });
-  }
+test('unrelated fragments keep guide08 on its own video and unknown guides remain reading-only', () => {
+  assert.deepEqual(getAcademyLessonNavigation('08', '#video-07', false, '07'), { mode: 'video', videoKey: '08' });
+  assert.deepEqual(getAcademyLessonNavigation('unknown', '#video-08', false, '08'), { mode: 'reading', videoKey: null });
 });

@@ -5,22 +5,22 @@ import { getPublishedVideos } from '../src/lib/academy-videos.ts';
 import { youtubeVideoId } from '../src/lib/safety.ts';
 import { ga4Campaign, ga4Referrer, ga4Route, ga4VideoCatalog } from '../src/i18n/ga4-config.ts';
 
-test('GA4 only recognizes exact public learning routes in all six locales', () => {
-  for (const prefix of ['', '/en', '/zh-CN', '/ja', '/es', '/id']) {
-    for (const path of ['/', '/about', '/start', '/guides', '/guides/oneai-overview', '/academy', '/academy/02', '/academy/06', '/academy/07']) {
+test('GA4 only recognizes exact public learning routes in all seven locales', () => {
+  for (const prefix of ['', '/en', '/zh-CN', '/ja', '/es', '/id', '/vi']) {
+    for (const path of ['/', '/about', '/start', '/guides', '/guides/oneai-overview', '/academy', '/academy/02', '/academy/06', '/academy/07', '/academy/08']) {
       const value = ga4Route(prefix + (path === '/' && prefix ? '' : path));
       assert.equal(value?.target, path);
       assert.equal(value?.locale, prefix.slice(1) || 'ko');
       assert.ok(value?.title);
     }
-    for (const path of ['/nodes', '/staking', '/support', '/dashboard', '/search', '/analytics', '/account', '/academy/08', '/academy/99', '/guides/private', '/academy/02/', '/academy/02?email=private', '/academy/02#secret']) assert.equal(ga4Route(prefix + path), null, prefix + path);
+    for (const path of ['/nodes', '/staking', '/support', '/dashboard', '/search', '/analytics', '/account', '/academy/99', '/guides/private', '/academy/02/', '/academy/02?email=private', '/academy/02#secret']) assert.equal(ga4Route(prefix + path), null, prefix + path);
   }
   for (const path of ['/ko', '//academy/01', '/fr/academy/01', '/academy/%30%31', '/resources', '/glossary']) assert.equal(ga4Route(path), null);
 });
 
-test('every real published video, including AI business EP07 and the supplement, has fixed GA4 metadata', () => {
+test('every real published video, including global vision EP08 and the supplement, has fixed GA4 metadata', () => {
   const catalog = getPublishedVideos(lessons);
-  assert.equal(catalog.length, 8);
+  assert.equal(catalog.length, 9);
   assert.deepEqual(Object.keys(ga4VideoCatalog).sort(), catalog.map(video => youtubeVideoId(video.youtubeUrl)).sort());
   for (const video of catalog) {
     const metadata = ga4VideoCatalog[youtubeVideoId(video.youtubeUrl)!];

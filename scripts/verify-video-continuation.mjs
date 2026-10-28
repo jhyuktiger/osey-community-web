@@ -29,12 +29,13 @@ assert.ok(['all', 'chromium', 'webkit'].includes(requestedBrowser), 'BROWSER mus
 const engines = requestedBrowser === 'all' ? ['chromium', 'webkit'] : [requestedBrowser];
 const output = path.resolve(process.env.OUTPUT_DIR || `test-results/video-continuation/${guardOnly ? 'request-guard-self-check' : baseline ? 'baseline' : publicMode ? 'public' : 'local'}`);
 const casePattern = process.env.CASE_PATTERN ? new RegExp(process.env.CASE_PATTERN, 'i') : null;
-const locales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'];
+const locales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
 const episodes = [
   { episode: '01', guide: '01', key: '01' }, { episode: '02', guide: '05', key: '05' },
   { episode: '03', guide: '03', key: '03' }, { episode: '04', guide: '04', key: '04' },
   { episode: '05', guide: '06', key: '06' }, { episode: '05-1', guide: '06', key: '06-1' },
   { episode: '06', guide: '02', key: '02' }, { episode: '07', guide: '07', key: '07' },
+  { episode: '08', guide: '08', key: '08' },
 ];
 const readingKey = 'odyssey-osey-reading-progress-v1', savedKey = 'odyssey-osey-saved-guides-v1';
 // Seed bookmarks in their stable library order so a real toggle/undo preserves bytes.
@@ -292,7 +293,7 @@ async function nativeChain(page, config) {
     const video = episodes[index], next = episodes[index + 1];
     await integrated(page, video);
     if (!config.noJS) assert.equal(await footerFor(page).getAttribute('data-active-video'), video.key, 'Footer follows native active episode');
-    const target = next ? routeFor(next) : '/academy/07#lesson-summary';
+    const target = next ? routeFor(next) : `/academy/${video.guide}#lesson-summary`;
     const link = navFor(page, video).locator(next ? `a[href$="#video-${next.episode}"]` : 'a[href$="#lesson-summary"]');
     const before = page.url();
     await clickTo(page, link, target);
@@ -343,19 +344,20 @@ async function overviewAndTopics(page) {
   await retainedState(page);
 }
 async function terminal(page, config) {
-  await go(page, localized(config.locale, '/academy/07#video-07'));
-  const nav = navFor(page, episodes[7]);
-  assert.ok((await nav.innerText()).includes(translated(config.locale, '현재 마지막 공개 영상입니다')), 'EP07 explicitly says it is the last published video');
+  await go(page, localized(config.locale, '/academy/08#video-08'));
+  const nav = navFor(page, episodes[8]);
+  assert.ok((await nav.innerText()).includes(translated(config.locale, '현재 마지막 공개 영상입니다')), 'EP08 explicitly says it is the last published video');
   const wholeList = nav.locator(`a[href="${localized(config.locale, '/academy#academy-published-videos-title')}"]`);
   assert.equal((await wholeList.innerText()).trim(), translated(config.locale, '전체 영상 보기'));
   await clickTo(page, wholeList, localized(config.locale, '/academy#academy-published-videos-title'));
-  assert.equal(await page.locator('[data-published-videos] li[data-video-key]').count(), 8);
-  await go(page, localized(config.locale, '/academy/07#video-07'));
-  await clickTo(page, navFor(page, episodes[7]).locator('a[href$="#lesson-summary"]'), localized(config.locale, '/academy/07#lesson-summary'));
+  assert.equal(await page.locator('[data-published-videos] li[data-video-key]').count(), 9);
+  await go(page, localized(config.locale, '/academy/08#video-08'));
+  await clickTo(page, navFor(page, episodes[8]).locator('a[href$="#lesson-summary"]'), localized(config.locale, '/academy/08#lesson-summary'));
   await page.waitForFunction(() => document.querySelector('[data-academy-lesson-footer]')?.getAttribute('data-continuation-mode') === 'reading');
   await usable(page.locator('[data-summary-video-return]'), { initialViewport: true });
   await go(page, localized(config.locale, '/academy/08'));
-  assert.equal(await page.locator('[data-video-player], [data-video-navigation], [data-summary-video-return]').count(), 0, 'Guide08 does not invent a published EP08');
+  assert.equal(await page.locator('[data-video-player]').count(), 1, 'Guide08 exposes the published EP08');
+  assert.equal(await page.locator('[data-video-navigation]').count(), 1);
   assert.ok(await page.locator('.lesson-pagination a').count() > 0, 'Guide08 retains reading continuation');
   await retainedState(page);
 }
@@ -515,10 +517,10 @@ try {
         else {
           const configs = [...locales.map(locale => ({ locale, width: 320, theme: 'light' })), ...[390, 1440].flatMap(width => ['light', 'dark'].map(theme => ({ locale: 'ko', width, theme }))), { locale: 'ko', width: 320, theme: 'light', noJS: true }];
           for (const config of configs) await check(`layout ${config.locale} ${config.width} ${config.theme}${config.noJS ? ' no-JS' : ''}: player, next, summary return, supplement`, () => withPage(config, (page, actual) => layoutCase(page, actual)));
-          await check('eight-step native player continuation chain', () => withPage({}, nativeChain));
+          await check('nine-step native player continuation chain', () => withPage({}, nativeChain));
           await check('footer episode order and same-page native history', () => withPage({}, footerAndHistory));
           await check('all overview players retain navigation; reading topics stay usable', () => withPage({}, overviewAndTopics));
-          for (const locale of locales) await check(`terminal ${locale}: EP07 last, whole list, summary and guide08`, () => withPage({ locale, width: 320 }, terminal));
+          for (const locale of locales) await check(`terminal ${locale}: EP08 last, whole list, summary and guide08`, () => withPage({ locale, width: 320 }, terminal));
           await check('approved portrait bytes and fit', () => withPage({}, (page, config, context) => portrait(page, context, config.locale)));
           if (!publicMode) {
             await check('filtered Academy list return survives video continuation', () => withPage({}, filteredReturn));

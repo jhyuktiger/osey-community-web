@@ -1,5 +1,5 @@
 {
-  "checkedDate": "2026-10-25",
+  "checkedDate": "2026-10-29",
   "source": "Official YouTube public watch-page HTML; parsed balanced ytInitialPlayerResponse JSON, never related-video duration snippets",
   "expectedChannelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
   "items": [
@@ -82,6 +82,16 @@
       "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
       "sourceHtmlSha256": "9f7987a560688bd76feb17ef9c4bb472eceaf9afee1f50e3fefd108fb37b8c22",
       "checkedDate": "2026-10-25"
+    },
+    {
+      "videoId": "XwOawZVuo9o",
+      "sourceUrl": "https://www.youtube.com/watch?v=XwOawZVuo9o",
+      "title": "오디세이가 바라보는 글로벌 비전 | EP.08",
+      "channelId": "UCJJLwe0HspZLyAvL_Dnmyjg",
+      "durationSeconds": 168,
+      "metadataField": "ytInitialPlayerResponse.videoDetails.lengthSeconds",
+      "sourceHtmlSha256": "d6b0ff3f9013792a32689e88625d7ae29f729c000873cf2a62ac25fc9d5d71bb",
+      "checkedDate": "2026-10-29"
     }
   ]
 }
