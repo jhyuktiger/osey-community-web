@@ -1,9 +1,14 @@
-.supportPage :global(.page-intro) { margin-bottom: 12px; }
+.supportPage :global(.page-intro) { padding-block: 36px 20px; margin-bottom: 8px; }
+.supportPage :global(.page-intro h1) { margin-bottom: 0; }
 .taskNav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .taskNav a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; color: var(--blue); font-size: .875rem; font-weight: 650; }
 .taskNav a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.supportPage :global(#faq) { margin-top: 40px; }
+.supportPage :global(#faq) { margin-top: 24px; }
 .supportPage :global(#faq), .supportPage :global(#inquiry), .destination { scroll-margin-top: 16px; }
 .supportPage :global(#faq):focus-visible, .destination:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .officialLinks { scroll-margin-top: 120px; }
 .officialLinks:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+@media (max-width: 600px) {
+  .supportPage :global(.page-intro) { padding-block: 28px 18px; }
+}

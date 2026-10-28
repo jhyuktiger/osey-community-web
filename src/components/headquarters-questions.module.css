@@ -1,9 +1,18 @@
-.intro { max-width: 760px; color: var(--muted); font-size: .95rem; line-height: 1.85; margin: -4px 0 26px; }
-.views { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.heading:global(.faq-heading) { margin-bottom: 12px; }
+.intro { max-width: 760px; color: var(--muted); font-size: .95rem; line-height: 1.85; margin: 0 0 18px; }
+.toolbar { margin-top: 16px; }
+.views { display: flex; flex-wrap: wrap; gap: 8px; }
 .views button { min-height: 44px; padding: 9px 17px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: .875rem; cursor: pointer; }
 .views button[aria-pressed='true'] { background: var(--soft); border-color: var(--blue); color: var(--blue); font-weight: 650; }
 .views button:disabled { cursor: default; }
-.views button:focus-visible, .question summary:focus-visible, .sources a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.views button:focus-visible, .topics > summary:focus-visible, .topics button:focus-visible, .question summary:focus-visible, .sources a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.topics { margin-top: 8px; border-block: 1px solid var(--line); }
+.topics > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-block: 8px; color: var(--muted); cursor: pointer; list-style: none; }
+.topics > summary::-webkit-details-marker { display: none; }
+.topics > summary strong { flex: 1; min-width: 0; color: var(--blue); font-weight: 650; overflow-wrap: anywhere; }
+.topics > summary svg { flex-shrink: 0; }
+.topics[open] > summary svg { transform: rotate(180deg); }
+.topics :global(.faq-categories) { margin: 8px 0 16px; }
 .entry { position: relative; }
 .alias { position: absolute; top: 0; scroll-margin-top: 104px; }
 .question { scroll-margin-top: 104px; }
@@ -27,7 +36,6 @@
 .fallback > summary { min-height: 44px; cursor: pointer; color: var(--blue); }
 .fallback > p { color: var(--muted); line-height: 1.8; }
 @media (max-width: 600px) {
-  .intro { margin-bottom: 22px; }
   .title { font-size: 1rem; }
   .answer { font-size: .95rem; line-height: 1.85; }
   .caution { font-size: .875rem; }

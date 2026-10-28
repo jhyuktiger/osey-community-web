@@ -20,6 +20,7 @@ export function AcademyVideoNavigation({ id, placement = 'player' }: { id: strin
     </AcademyLessonLink>}
     {!next && <div className={styles.terminal} data-video-terminal>
       <p>현재 마지막 공개 영상입니다</p>
+      <Link href="/start#participation-checklist" className={styles.checklist}><span>참여 전 확인 목록</span><ArrowRight size={16} aria-hidden="true" /></Link>
       <Link href="/academy#academy-published-videos-title">전체 영상 보기<ArrowRight size={16} aria-hidden="true" /></Link>
       <a href="#lesson-summary">학습 요약 읽기<ArrowDown size={16} aria-hidden="true" /></a>
     </div>}

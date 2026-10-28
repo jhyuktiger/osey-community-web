@@ -44,7 +44,8 @@
     "test:video-continuation": "node scripts/verify-video-continuation.mjs",
     "test:video-discovery": "node scripts/verify-video-discovery.mjs",
     "test:vietnamese": "node scripts/verify-vietnamese-locale.mjs",
-    "test:multilingual-layout": "node scripts/verify-multilingual-layout.mjs"
+    "test:multilingual-layout": "node scripts/verify-multilingual-layout.mjs",
+    "test:support-learning": "node scripts/verify-support-learning-refinement.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

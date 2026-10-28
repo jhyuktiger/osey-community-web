@@ -138,6 +138,7 @@ try {
       const ids = await page.locator('[id]').evaluateAll(nodes => nodes.map(node => node.id));
       assert.equal(ids.length, new Set(ids).size, 'Every DOM identity is unique');
       const nodeLabel = label(locale, '노드');
+      await page.locator('[data-faq-topics] > summary').click();
       await page.getByRole('group', { name: label(locale, 'FAQ 카테고리') }).getByRole('button', { name: nodeLabel, exact: true }).click();
       assert.equal(await page.locator('.faq-item').count(), faqs.filter(item => item.group === '노드').length);
       await page.getByRole('group', { name: label(locale, 'FAQ 카테고리') }).getByRole('button', { name: label(locale, '전체'), exact: true }).click();
@@ -188,6 +189,7 @@ try {
     try {
       await go(page, route('ko', '/support#faq'));
       await page.locator('#faq-search').fill('노드');
+      await page.locator('[data-faq-topics] > summary').click();
       await page.getByRole('group', { name: 'FAQ 카테고리' }).getByRole('button', { name: '노드', exact: true }).click();
       await page.locator('#qa-node-price-supply > summary').click();
       await page.locator('#qa-node-price-supply a[href="/guides/node-basics"]').click();
@@ -197,6 +199,7 @@ try {
       await page.waitForURL(route('ko', '/support#faq'));
       await focusedQuestion(page, 'qa-node-price-supply');
       assert.equal(await page.locator('#faq-search').inputValue(), '노드');
+      if (!await page.locator('[data-faq-topics]').evaluate(node => node.open)) await page.locator('[data-faq-topics] > summary').click();
       assert.equal(await page.getByRole('group', { name: 'FAQ 카테고리' }).getByRole('button', { name: '노드', exact: true }).getAttribute('aria-pressed'), 'true');
     } finally { await context.close(); }
   });

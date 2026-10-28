@@ -42,6 +42,9 @@
 .terminal p { margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .terminal a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.6; }
 .terminal a:hover, .terminal a:active { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.terminal a.checklist { margin-block: 8px 4px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--soft); }
+.checklist span { min-width: 0; overflow-wrap: anywhere; }
+.terminal a > svg { flex-shrink: 0; }
 .link:focus-visible, .terminal a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 @media (max-width: 760px) {
   .navigation { gap: 8px; }

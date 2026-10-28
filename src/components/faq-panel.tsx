@@ -6,6 +6,7 @@ import { ChevronDown, Search, X } from 'lucide-react';
 import { participation } from '@/data/content';
 import { faqs, faqGroupOrder, resolveFaq, type SiteFaq } from '@/data/faq-catalog';
 import { matchesQuery } from '@/lib/search';
+import { prioritizeFaqSearchResults } from '@/lib/faq-search-order';
 import { inquiryContextHref } from '@/lib/inquiry-context';
 import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '@/lib/faq-browse-state';
 import { GuideLink } from '@/components/ui';
@@ -121,10 +122,11 @@ export function FaqPanel() {
   const results = useMemo(() => {
     const topic = questionSearchTopic(query);
     const intended: readonly string[] = topic ? searchTopicIds[topic] : [];
-    return faqs.filter(faq =>
+    const eligible = faqs.filter(faq =>
     (category === '전체' || faq.group === category) &&
     (query.trim() || category !== '전체' || view === 'all' || faq.featured) &&
     (matchesQuery([faq.q, faq.a, faq.detail || '', faq.caution || '', faq.group, ...faq.aliases].join(' '), query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id))));
+    return prioritizeFaqSearchResults(eligible, query);
   }, [query, category, view]);
 
   function renderQuestion(faq: SiteFaq) {
@@ -178,14 +180,14 @@ export function FaqPanel() {
       const item = link?.closest<HTMLDetailsElement>('.faq-item');
       if (item) change({ originId: item.id });
     }}>
-      <div className="faq-heading"><div><p className="eyebrow">QUICK ANSWERS</p><h2 id="faq-title">자주 묻는 질문</h2></div><p>핵심 답을 먼저, 자세한 근거는 이어서.</p></div>
-      <p className={styles.intro}>본사 백문백답을 주제별로 풀어 설명합니다. 2026년 10월 자료의 설명·예정 사항과 이후 변경 공고를 함께 확인하세요.</p>
+      <div className={`faq-heading ${styles.heading}`}><h2 id="faq-title">자주 묻는 질문</h2></div>
+      <p className={styles.intro}>본사 자료 · 2026.10 기준. 설명·예정 사항은 이후 변경 공고와 함께 확인하세요.</p>
       <div className="faq-search"><label htmlFor="faq-search">질문 검색</label><div className="library-search-field"><Search size={20} aria-hidden="true" /><input ref={search} id="faq-search" type="search" maxLength={160} value={query} disabled={!enhanced} onChange={event => change({ query: event.target.value.slice(0, 160), originId: null })} placeholder="100 USDT, 원금, 출금, 구독…" autoComplete="off" />{query && <button type="button" aria-label="질문 검색어 지우기" onClick={clearSearch}><X size={18} aria-hidden="true" /></button>}</div></div>
-      <div className={styles.views} role="group" aria-label="질문 보기">
+      <div className={styles.toolbar}><div className={styles.views} role="group" aria-label="질문 보기">
         <button type="button" disabled={!enhanced} aria-pressed={view === 'featured' && !query && category === '전체'} onClick={() => change({ view: 'featured', query: '', category: '전체', originId: null })}>핵심 질문</button>
         <button type="button" disabled={!enhanced} aria-pressed={view === 'all' && !query && category === '전체'} onClick={() => change({ view: 'all', query: '', category: '전체', originId: null })}>전체 질문</button>
       </div>
-      <div className="faq-categories" role="group" aria-label="FAQ 카테고리">{categories.map(group => <button type="button" key={group} disabled={!enhanced} aria-pressed={category === group} onClick={() => change({ category: group, originId: null })}>{group}</button>)}</div>
+      <details className={styles.topics} data-faq-topics=""><summary><span>주제</span><strong>{category}</strong><ChevronDown size={18} aria-hidden="true" /></summary><div className="faq-categories" role="group" aria-label="FAQ 카테고리">{categories.map(group => <button type="button" key={group} disabled={!enhanced} aria-pressed={category === group} onClick={() => change({ category: group, originId: null })}>{group}</button>)}</div></details></div>
       <p className="faq-count" role="status" aria-live="polite"><FaqCount locale="ko" count={results.length} /></p>
       <div className="faq-results">{results.map(renderQuestion)}</div>
       {/* A direct fragment can natively open this disclosure before hydration.

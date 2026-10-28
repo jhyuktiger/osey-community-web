@@ -74,7 +74,8 @@ test('inflected Korean negatives suppress recovery without changing the failed i
 });
 
 test('short actual summaries, examples, scope and glossary definitions enrich existing IDs only', () => {
-  for (const [id, summary] of [['01', beginnerLearningSummaries['01']!], ['02', beginnerLearningSummaries['02']!], ['05', nodeLearningSummary]] as const) {
+  for (const [id, summary] of [['01', beginnerLearningSummaries['01']!], ['02', beginnerLearningSummaries['02']!], ['05', nodeLearningSummary], ['07', beginnerLearningSummaries['07']!], ['08', beginnerLearningSummaries['08']!]] as const) {
+    assert.ok(summary, `${id}: a plain summary is available to search`);
     const result = index.find(item => item.id === `lesson-${id}`)!;
     for (const text of [summary.title, summary.answer, summary.example, summary.scope]) {
       assert.ok(result.sources?.includes(text), `${id}: ${text}`);

@@ -20,6 +20,8 @@ Git 연결과 토큰의 기존 설정 근거는 [최초 공개 배포 기록](30
 
 7개 언어의 배치·문단은 [2026-10-26 정리 기록](2026-10-26-multilingual-layout.md)을 참고한다. 루프백 미리보기에서 `TEST_ALL_CONTENT=1` 가독성 검사와 `npm run test:multilingual-layout`을 사용하면 전체 상세 글과 펼친 학습·문의 상태, 좁은 태블릿 경계를 확인할 수 있다. 두 배치 검사는 공개 주소에서 적극적 fixture를 실행하지 못하도록 제한한다.
 
+FAQ 정렬·접힌 주제 도구와 마지막 영상의 참여 전 확인 연결,07/08 쉬운 요약은 [2026-10-29 정리 기록](2026-10-29-support-learning-refinement.md)을 참고한다. 루프백7603에서 `npm run test:support-learning`을 실행하고,기존 `verify-headquarters-qa.mjs`로 질문 필터·별칭·복귀를 함께 확인한다. 새 검사는 공개주소의 적극적 fixture를 실행 전에 거부하며,실제 공개배포 검증은 별도의 보호된읽기전용 절차로 한다.
+
 가이드의 원문 쪽수는 [명시적 출처 메타데이터](../src/data/guide-source-pages.ts)와 [PDF 대조 근거](../assets/content/guide-source-page-provenance.json)를 함께 관리한다. V5 자료는 별도 인쇄 쪽번호가 없는55페이지 PDF이며, 인용 쪽수는1부터 시작하는 PDF 위치다. 여러 범위는 첫 위치로 열고 전체 인용 범위를 링크 문구에 남긴다. 뷰어가 페이지 fragment를 무시해도 표시된 쪽수로 찾을 수 있다. 문서 전체를 인용한 두 안내에는 임의의 쪽수를 붙이지 않는다.
 
 관련 글의 복귀는 원래 검색·필터·보기와 행 위치를 같은 탭에서 이어간다. 새 목록 선택은 이전 연속 이동 상태를 초기화한다. 새 탭·재로드는 필터 URL을 유지하지만 같은 탭의 추가 행 복귀 권한을 새로 만들지 않는다. 로컬 미리보기를7575포트에서 실행한 뒤 `npm run test:guide-source-footer`로 관련 글·PDF·하단 안내의 회귀를 확인한다. 운영 URL은 `TEST_PASSIVE=1` 읽기 전용 모드만 허용한다.
