@@ -27,6 +27,7 @@ function ReadingStage({ id, locale }: HeadingProps) {
   const context = getLearningPathContext(`${pathname}?${search.toString()}`, 'lesson', id, locale);
   if (!context) return topicLearningLabels[locale].lesson;
   const labels = learningPathLabels[locale];
-  const topic = context.topic === 'overview' ? labels.overview.path : topicLearningLabels[locale].topics[context.topic].label;
+  if (context.topic === 'overview') return <span data-reading-stage="overview" data-reading-step={context.index + 1} data-reading-total={context.total}>{labels.overview.step(context.index + 1, context.total)}</span>;
+  const topic = topicLearningLabels[locale].topics[context.topic].label;
   return <span data-reading-stage={context.topic} data-reading-step={context.index + 1} data-reading-total={context.total}>{topic}<span aria-hidden="true"> · </span>{labels.step(context.index + 1, context.total)}</span>;
 }

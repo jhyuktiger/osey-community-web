@@ -64,7 +64,7 @@ function ContextNavigation(props: NavigationProps) {
   return <nav className={`${styles.navigation}${context.topic === 'overview' ? ` ${styles.beginner}` : ''}`} aria-label={labels.navigation} data-learning-path={context.topic}>
     <div className={styles.heading}>
       <p>{context.topic !== 'overview' && <>{topicLabels.topics[context.topic].label}<span aria-hidden="true"> · </span></>}{sequenceLabels.path}</p>
-      <span className={styles.progress}>{labels.step(context.index + 1, context.total)}</span>
+      <span className={styles.progress}>{sequenceLabels.step(context.index + 1, context.total)}</span>
     </div>
     <div className={styles.steps}>
       {context.previous && <Link href={context.previous.href} className={styles.step} data-learning-path-previous>

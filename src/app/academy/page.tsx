@@ -28,8 +28,8 @@ export default function Academy() {
       </div>
       <div className="academy-brand-visual"><OseyPortraitImage sizes="(max-width: 760px) 100vw, 510px" /></div>
     </section>
-    <PublishedVideoList id="academy-published-videos" className={styles.publishedVideos} showLatest channelUrl={participation.youtubeChannelUrl} />
     <AcademyLibrary />
+    <PublishedVideoList id="academy-published-videos" className={styles.publishedVideos} showLatest channelUrl={participation.youtubeChannelUrl} />
     <section className="academy-channel section">
       <div>
         <p className="eyebrow">STAY CONNECTED</p>

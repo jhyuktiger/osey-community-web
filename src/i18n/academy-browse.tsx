@@ -2,6 +2,16 @@ import { ArrowDown } from 'lucide-react';
 import type { SiteLocale } from './locales';
 import styles from './academy-browse.module.css';
 
+const actionLabels = {
+  ko: { guides: '글로 배우기', videos: '영상 보기' },
+  en: { guides: 'Learn by reading', videos: 'Watch videos' },
+  'zh-CN': { guides: '阅读学习', videos: '观看视频' },
+  ja: { guides: '文章で学ぶ', videos: '動画を見る' },
+  es: { guides: 'Aprender leyendo', videos: 'Ver vídeos' },
+  id: { guides: 'Belajar lewat bacaan', videos: 'Tonton video' },
+  vi: { guides: 'Học qua bài viết', videos: 'Xem video' },
+} satisfies Record<SiteLocale, { guides: string; videos: string }>;
+
 function browseLabels(locale: SiteLocale, videos: number, guides: number) {
   switch (locale) {
     case 'ko': return { nav: '영상·학습 가이드 둘러보기', videos: `공개 영상 ${videos}편`, guides: `학습 가이드 ${guides}편` };
@@ -16,8 +26,9 @@ function browseLabels(locale: SiteLocale, videos: number, guides: number) {
 
 export function AcademyBrowse({ locale, videos, guides }: { locale: SiteLocale; videos: number; guides: number }) {
   const text = browseLabels(locale, videos, guides);
+  const actions = actionLabels[locale];
   return <nav className={styles.browse} aria-label={text.nav} lang={locale} data-academy-browse>
-    <a className={`text-link ${styles.link}`} href="#academy-published-videos-title">{text.videos}<ArrowDown size={15} aria-hidden="true" /></a>
-    <a className={`text-link ${styles.link}`} href="#curriculum-title">{text.guides}<ArrowDown size={15} aria-hidden="true" /></a>
+    <a className={styles.link} href="#curriculum-title"><span className={styles.copy}><span className={styles.label}>{actions.guides}</span><span className={styles.count}>{text.guides}</span></span><ArrowDown size={17} aria-hidden="true" /></a>
+    <a className={styles.link} href="#academy-published-videos-title"><span className={styles.copy}><span className={styles.label}>{actions.videos}</span><span className={styles.count}>{text.videos}</span></span><ArrowDown size={17} aria-hidden="true" /></a>
   </nav>;
 }

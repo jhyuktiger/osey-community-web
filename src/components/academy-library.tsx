@@ -122,6 +122,6 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
       {query.trim() && <button type="button" className="button secondary" data-academy-clear-query onClick={()=>{setQuery('');search.current?.focus({preventScroll:true});}}>검색어만 지우기</button>}
       <button type="button" className={emptyStyles.reset} data-academy-reset-all onClick={()=>{setQuery('');setCategory('전체');search.current?.focus({preventScroll:true});}}>전체 조건 초기화</button>
     </div></div>}
-    <AcademyListRestore ready={initialized} />
+    <AcademyListRestore ready={initialized} alignInitialFragment={!readyOnMount} />
   </section>;
 }
