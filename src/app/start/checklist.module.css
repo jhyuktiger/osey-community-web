@@ -35,3 +35,9 @@
   .takeaways li { padding: 16px 0; border-bottom: 1px solid var(--line); }
   .takeaways h3 { margin-bottom: 4px; }
 }
+
+.itemDetail { margin-top: 8px; border-top: 1px solid var(--line); }
+.itemDetail > summary { min-height: 44px; padding: 10px 0; color: var(--blue); font-size: 14px; line-height: 1.7; cursor: pointer; overflow-wrap: anywhere; }
+.itemDetail > summary:hover { color: var(--ink); }
+.itemDetail > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.itemDetail > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }

@@ -160,15 +160,17 @@
   .node-issued { margin-top: 4px; font-size: 14px; line-height: 1.5; word-break: keep-all; }
   .node-comparison-jump { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-top: 16px; padding: 10px 2px; border-bottom: 1px solid var(--line); color: var(--blue); font-size: 15px; font-weight: 600; }
   .node-comparison-jump:hover { color: var(--ink); }
-  .node-comparison #node-comparison-title { scroll-margin-top: 120px; }
+  .node-comparison #node-comparison-title { scroll-margin-top: 12px; }
   .node-comparison #node-comparison-title:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-  .node-comparison .comparison-toolbar { flex-direction: row; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .node-comparison .comparison-toolbar { flex-direction: row; align-items: end; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .node-comparison .comparison-actions { gap: 8px; }
+  .node-comparison-enhanced .node-comparison-summary { padding-block: 8px; margin-bottom: 8px; }
   .node-comparison-mobile-hint { display: block; }
   .node-comparison-desktop-hint { display: none; }
   .node-comparison .comparison-scroll-hint { margin-bottom: 12px; line-height: 1.7; }
   .node-comparison-scroll { max-height: min(66svh, 540px); overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
   .node-comparison-table { min-width: calc(104px + var(--node-count) * 88px); table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 14px; }
-  .node-comparison-table caption { padding: 14px 12px; line-height: 1.6; }
+  .node-comparison-table caption { padding: 10px 12px; line-height: 1.6; }
   .node-comparison-table th, .node-comparison-table td { min-width: 88px; padding: 14px 8px; line-height: 1.6; overflow-wrap: anywhere; word-break: keep-all; }
   .node-comparison-table th:first-child { position: sticky; left: 0; z-index: 2; width: 104px; min-width: 104px; max-width: 104px; background: var(--paper); border-right: 1px solid var(--line); }
   .node-comparison-table thead th { position: sticky; top: 0; z-index: 3; background: var(--surface); font-size: 16px; }

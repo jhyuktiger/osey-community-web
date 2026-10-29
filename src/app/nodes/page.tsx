@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function NodesPage() {
   return <div className={`container participation-page ${styles.page}`}>
     <NodesHashFocus />
-    <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="가격과 구독 기간, 컴퓨팅 파워와 유형별 혜택을 한 표에서 살펴봅니다." />
+    <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="자료에서 노드는 참여금액과 혜택 조건이 다른 네 가지 참여 유형으로 제시됩니다." />
     <nav className={styles.taskNav} aria-label="노드 안내 바로가기">
       <a href="#node-selection-title">노드 선택</a>
       <a href="#node-comparison-title">선택한 노드 비교</a>
