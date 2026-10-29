@@ -12,7 +12,7 @@ import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '
 import { GuideLink } from '@/components/ui';
 import { InquiryComposer } from './inquiry-composer';
 import { FaqCount } from '@/i18n/search-count-components';
-import { questionSearchTopic, searchTopicIds } from '@/i18n/search-intents';
+import { questionSearchTopic, searchTopicIds, withLegacySearchKeywords } from '@/i18n/search-intents';
 import { FaqPolicyLine } from '@/i18n/faq-policy-line';
 import { nodeBenefitPolicy } from '@/data/node-policy';
 import './action-feedback.css';
@@ -125,7 +125,7 @@ export function FaqPanel() {
     const eligible = faqs.filter(faq =>
     (category === '전체' || faq.group === category) &&
     (query.trim() || category !== '전체' || view === 'all' || faq.featured) &&
-    (matchesQuery([faq.q, faq.a, faq.detail || '', faq.caution || '', faq.group, ...faq.aliases].join(' '), query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id))));
+    (matchesQuery(withLegacySearchKeywords([faq.q, faq.a, faq.detail || '', faq.caution || '', faq.group, ...faq.aliases].join(' '), faq.id), query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id))));
     return prioritizeFaqSearchResults(eligible, query);
   }, [query, category, view]);
 

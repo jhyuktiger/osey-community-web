@@ -64,6 +64,19 @@ test('polite question expansion keeps every additional qualifier strict', () => 
   }
 });
 
+test('plain benefit questions retain legacy rights search and reject added conditions', () => {
+  const questions = ['혜택과 권리가 뭐예요', '혜택과 권리는 뭔가요', '혜택과 권리 뜻', '노드 혜택이 뭐예요', '노드 혜택이 뭔가요', '노드 혜택 뜻'];
+  for (const question of [...questions, '권익이 뭐예요', '권익 뜻']) {
+    assert.ok(search.searchContent(index, question).some(item => item.id === 'guide-node-conditions'), question);
+  }
+  for (const question of questions) {
+    for (const suffix of [' 99999', ' zzzz', ' 아닌가요', ' EP99']) {
+      assert.deepEqual(search.searchContent(index, question + suffix), [], question + suffix);
+      if (suffix !== ' zzzz') assert.deepEqual(search.relatedSearches(index, question + suffix), []);
+    }
+  }
+});
+
 test('inflected Korean negatives suppress recovery without changing the failed input', () => {
   for (const query of ['오디세이가 아닌가요', '노드가 아닌가요', '노드 아님 zzzz']) {
     const results = search.searchContent(index, query);

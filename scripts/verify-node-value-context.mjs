@@ -15,8 +15,8 @@ await fs.mkdir(output, { recursive: true });
 const qualifier = {
   '자료상 가격': /원문.*U.*환산.*확인/,
   '한정 발행 수량': /현재.*잔량.*아님/,
-  'Odyssey 컴퓨팅 파워 인센티브': /컴퓨팅.*권익.*현금.*수익률.*아님/,
-  'BOT 클라우드 컴퓨팅 파워 권익': /컴퓨팅.*권익.*현금.*수익률.*아님/,
+  'Odyssey 컴퓨팅 파워 인센티브': /컴퓨팅.*혜택.*현금.*수익률.*아님/,
+  'BOT 클라우드 컴퓨팅 파워 혜택': /컴퓨팅.*혜택.*현금.*수익률.*아님/,
   '거래 수수료 배당 가중치': /상대.*가중치.*현금.*수익률.*아님/,
   'Odyssey DAO 생태계 분배': /실제.*분배.*조건.*확인/,
   '자료상 주식 인센티브': /실제.*부여.*조건.*확인/,
@@ -79,7 +79,7 @@ try {
     await page.goBack();
     await page.waitForFunction(() => document.querySelectorAll('.node-choice input:checked').length === 4);
     assert.deepEqual(await tableSnapshot(), full);
-    const region = page.getByRole('region', { name: '선택한 노드 권익 비교표', exact: true });
+    const region = page.getByRole('region', { name: '선택한 노드 혜택 비교표', exact: true });
     await region.focus();
     await scrollHorizontally(page, region);
     await page.waitForFunction(() => document.querySelector('.node-comparison-scroll').scrollLeft > 0);

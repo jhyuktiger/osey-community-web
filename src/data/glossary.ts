@@ -21,7 +21,7 @@ export const glossary = {
     definition: '발표자료 원문에 사용된 표시 단위입니다. 실제 결제 자산과 환산 기준은 별도 확인이 필요합니다.',
   },
   rights: {
-    term: '권익',
+    term: '혜택과 권리',
     definition: '자료에 나온 혜택과 권리 관련 항목을 묶어 부르는 말입니다. 실제 적용 조건과 지급 여부는 별도 확인이 필요합니다.',
   },
 } as const;

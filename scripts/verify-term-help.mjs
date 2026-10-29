@@ -47,7 +47,7 @@ try {
   await check('all six terms have named connected help with honest source boundaries', async () => {
     const { context, page } = await fixture();
     try {
-      for (const [route, terms] of [['/about', ['EVM', 'DApp', 'API']], ['/nodes', ['U', '권익', 'DAO']]]) {
+      for (const [route, terms] of [['/about', ['EVM', 'DApp', 'API']], ['/nodes', ['U', '혜택과 권리', 'DAO']]]) {
         await visit(page, route);
         for (const term of terms) {
           const button = trigger(page, term);
@@ -65,7 +65,7 @@ try {
           if (term === 'API') assert.match(text, /프로그램.*기능.*데이터/s);
           if (term === 'U') { assert.match(text, /원문.*표시 단위/s); assert.match(text, /별도 확인/); assert.doesNotMatch(text, /USD|USDT|달러/); }
           if (term === 'DAO') assert.match(text, /현재 투표권.*보장하지/s);
-          if (term === '권익') assert.match(text, /실제 적용 조건.*지급 여부.*별도 확인/s);
+          if (term === '혜택과 권리') assert.match(text, /실제 적용 조건.*지급 여부.*별도 확인/s);
         }
         assert.equal(await page.locator('a [data-term-help-group], label [data-term-help-group], summary [data-term-help-group]').count(), 0, 'help never nests in another interactive choice');
       }
@@ -117,7 +117,7 @@ try {
   await check('native fallback exposes truthful definitions with JavaScript disabled', async () => {
     const { context, page } = await fixture(320, 'light', false);
     try {
-      for (const [route, terms] of [['/about', ['EVM', 'DApp', 'API']], ['/nodes', ['U', '권익', 'DAO']]]) {
+      for (const [route, terms] of [['/about', ['EVM', 'DApp', 'API']], ['/nodes', ['U', '혜택과 권리', 'DAO']]]) {
         await visit(page, route);
         assert.equal(await page.locator('[data-term-help-group] button:visible').count(), 0, 'no inert help buttons');
         const fallbacks = page.locator('[data-term-help-group] details');

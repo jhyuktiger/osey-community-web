@@ -9,24 +9,24 @@ import styles from './nodes.module.css';
 
 export const metadata: Metadata = {
   title: '노드 비교',
-  description: '2026년 11월 1일부터 신규 가입하는 노드의 두 컴퓨팅 혜택이 각각 25%에서 20%로 조정됩니다. 네 가지 노드의 가격과 구독·권익을 함께 비교합니다.',
+  description: '2026년 11월 1일부터 신규 가입하는 노드의 두 컴퓨팅 혜택이 각각 25%에서 20%로 조정됩니다. 네 가지 노드의 가격과 구독·혜택을 함께 비교합니다.',
 };
 
 export default function NodesPage() {
   return <div className={`container participation-page ${styles.page}`}>
     <NodesHashFocus />
-    <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="가격과 구독 기간, 컴퓨팅 파워와 유형별 권익을 한 표에서 살펴봅니다." />
+    <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="가격과 구독 기간, 컴퓨팅 파워와 유형별 혜택을 한 표에서 살펴봅니다." />
     <nav className={styles.taskNav} aria-label="노드 안내 바로가기">
       <a href="#node-selection-title">노드 선택</a>
       <a href="#node-comparison-title">선택한 노드 비교</a>
     </nav>
     <NodePolicyNotice />
     <TermHelp terms={['u', 'rights', 'dao']} />
-    <SourceNote pages="39">가격·구독·유형별 권익의 기본 자료입니다. 두 컴퓨팅 혜택의 가입 시점별 변경은 위 공고와 함께 읽으세요. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
+    <SourceNote pages="39">가격·구독·유형별 혜택의 기본 자료입니다. 두 컴퓨팅 혜택의 가입 시점별 변경은 위 공고와 함께 읽으세요. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
     <NodesPanel />
 
     <section className="section participation-explainer" aria-labelledby="node-rights-title">
-      <div><p className="eyebrow">권익을 읽는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>가입 시점별 25%·20% 컴퓨팅 파워 권익과 거래 수수료 배당 가중치는 서로 다른 항목입니다. 주식 인센티브도 별도 조건을 확인해야 하는 권익입니다.</p></div>
+      <div><p className="eyebrow">혜택을 확인하는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>가입 시점별 25%·20% 컴퓨팅 파워 혜택과 거래 수수료 배당 가중치는 서로 다른 항목입니다. 주식 인센티브도 별도 조건을 확인해야 하는 항목입니다.</p></div>
       <dl className="participation-definition-list">
         <div><dt>컴퓨팅 파워</dt><dd>Odyssey와 BOT의 파워 관련 항목입니다. 참여 금액에 대한 현금 지급률로 합산하지 않습니다.</dd></div>
         <div><dt>배당 가중치</dt><dd>100%·150%·200%는 배분에 적용하는 상대 가중치입니다. 노드 가격에 곱한 현금이 지급된다는 뜻이 아닙니다.</dd></div>
@@ -38,7 +38,7 @@ export default function NodesPage() {
       <div className="participation-section-head"><div><p className="eyebrow">이용 전 확인</p><h2 id="node-preparation-title">배우고 조건을 확인하고 주소를 대조하세요</h2></div></div>
       <ol className="participation-step-list">
         <li><span>01</span><div><h3>기초 안내 읽기</h3><p>노드와 보상 구조를 먼저 이해하고, 학습 자료에서 궁금한 항목을 찾아보세요.</p><ButtonLink href="/academy" secondary>OSEY와 학습하기</ButtonLink></div></li>
-        <li><span>02</span><div><h3>구독과 권익 조건 확인</h3><p>V5는 OneAI Plus 자격 동시 유지를 설명합니다. 포함 구독의 등급·시작일·만료 후 조건을 함께 확인하세요.</p><GuideLink id="oneai-overview" /></div></li>
+        <li><span>02</span><div><h3>구독과 혜택 조건 확인</h3><p>V5는 OneAI Plus 자격 동시 유지를 설명합니다. 포함 구독의 등급·시작일·만료 후 조건을 함께 확인하세요.</p><GuideLink id="oneai-overview" /></div></li>
         <li><span>03</span><div><h3>공식 서비스와 운영 안내 대조</h3><p>실제 결제 자산, 네트워크, 구매 반영 절차와 문의 창구를 최신 안내에서 확인하세요.</p><GuideLink id="node-purchase" /></div></li>
       </ol>
       <SourceNote pages="21·39·48–51">구독 유지와 주식 관련 설명은 발표자료 기준입니다. 실제 적용·교부 조건과 의무 교육 여부는 운영 안내에서 확인합니다.</SourceNote>

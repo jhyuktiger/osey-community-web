@@ -16,6 +16,26 @@ export const searchTopicIds = {
   withdrawal: ['guide-staking-howto', 'guide-rewards-and-withdrawals', 'qa-staking-principal-release', 'qa-reward-withdrawal'],
 } as const;
 export type SearchTopic = keyof typeof searchTopicIds;
+// Exact legacy tokens from these documents' searchable copy before 2026-10-29.
+// Append only to search corpora, never titles, answers or preview sources.
+// Other query tokens must still match the current document; no global synonym rewrite.
+const legacyRightsTokens: Readonly<Record<string, string>> = {
+  'guide-signup-guide': '권익은',
+  'guide-node-basics': '권익 권익을',
+  'guide-node-purchase': '권익과 권익을',
+  'guide-market-connection': '권익은 권익의',
+  'guide-computing-power': '권익 권익은 권익의',
+  'guide-reward-weights': '권익',
+  'guide-node-conditions': '권익 권익과 권익의',
+  'faq-9': '권익을',
+  'faq-11': '권익이며',
+  'qa-faq-04-07': '권익',
+  'qa-faq-03-01': '권익은',
+};
+export function withLegacySearchKeywords(text: string, documentId: string): string {
+  const tokens = legacyRightsTokens[documentId];
+  return tokens ? `${text} ${tokens}` : text;
+}
 const questions: Record<SearchTopic, readonly string[]> = {
   withdrawal: ['돈 언제 뺄 수 있어요', '돈 언제 뺄 수 있나요', '돈은 언제 찾을 수 있나요', '원금 언제 찾아요', '출금은 언제 되나요', 'when can I withdraw', 'when can I withdraw my money', 'when can I get my principal back', '什么时候可以提现', '本金什么时候可以取出', 'いつ出金できますか', '元本はいつ引き出せますか', 'cuándo puedo retirar', 'cuándo puedo retirar mi dinero', 'kapan saya bisa menarik dana', 'kapan pokok bisa ditarik', 'khi nào có thể rút tiền', 'khi nào tôi có thể rút tiền gốc'],
   ods: ['ODS là gì', 'ODS có nghĩa là gì'],
@@ -26,7 +46,7 @@ const questions: Record<SearchTopic, readonly string[]> = {
   wallet: ['가입 준비', '가입하려면 무엇을 준비하나요', '지갑이 뭐야', '지갑이 뭐예요', '지갑이 뭔가요', 'what do I need to join', 'what is a wallet', '加入前需要准备什么', '钱包是什么', '参加前に何を準備しますか', 'ウォレットとは何ですか', 'qué necesito para unirme', 'qué es una billetera', 'apa yang perlu disiapkan untuk bergabung', 'apa itu dompet', 'cần chuẩn bị gì để tham gia', 'ví là gì', 'ví điện tử là gì'],
   staking: ['스테이킹이 뭐야', '스테이킹이 뭐예요', '스테이킹이 뭔가요', '스테이킹이란', 'what is staking', '质押是什么', '什么是质押', 'ステーキングとは何ですか', 'qué es staking', 'apa itu staking', 'staking là gì'],
   dao: ['DAO가 뭐야', 'DAO가 뭐예요', 'DAO가 뭔가요', 'DAO란', 'DAO 뜻', 'what is a DAO', 'DAO是什么', '什么是DAO', 'DAOとは何ですか', 'qué es una DAO', 'apa itu DAO', 'dao là gì'],
-  rights: ['권익이 뭐야', '권익이 뭐예요', '권익이 뭔가요', '권익 뜻', '권리가 뭐야', '권리가 뭐예요', '권리가 뭔가요', 'what are node rights', '节点权益是什么', 'ノードの権益とは何ですか', 'qué son los derechos de nodo', 'apa itu hak node', 'quyền lợi node là gì', 'quyền của node là gì'],
+  rights: ['혜택과 권리가 뭐예요', '혜택과 권리는 뭔가요', '혜택과 권리 뜻', '노드 혜택이 뭐예요', '노드 혜택이 뭔가요', '노드 혜택 뜻', '권익이 뭐야', '권익이 뭐예요', '권익이 뭔가요', '권익 뜻', '권리가 뭐야', '권리가 뭐예요', '권리가 뭔가요', 'what are node rights', '节点权益是什么', 'ノードの権益とは何ですか', 'qué son los derechos de nodo', 'apa itu hak node', 'quyền lợi node là gì', 'quyền của node là gì'],
 };
 function completeQuestion(raw: string): string {
   return foldLatinSearchText(raw).replace(/[?？!！¿¡。.,，]/gu, '').trim().replace(/\s+/gu, ' ');
@@ -48,7 +68,7 @@ export function relatedSearchTopics(query: string): SearchTopic[] {
   if (/(?:지갑|钱包|ウォレット)|\b(?:wallet|billetera|cartera|dompet|vi)\b/u.test(text)) topics.push('wallet');
   if (/\bdao\b/u.test(text)) topics.push('dao');
   if (/\bods\b/u.test(text)) topics.push('ods');
-  if (/(?:권익|권리|权益|権益)|\b(?:rights|derechos|hak|quyen loi|quyen)\b/u.test(text)) topics.push('rights');
+  if (/(?:노드\s*혜택|혜택과\s*권리|권익|권리|权益|権益)|\b(?:rights|derechos|hak|quyen loi|quyen)\b/u.test(text)) topics.push('rights');
   if (/(?:오디세이|오딧세이)|\bodyssey\b/u.test(text)) topics.push('project');
   return topics;
 }

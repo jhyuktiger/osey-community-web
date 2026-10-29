@@ -1,3 +1,4 @@
+import { withLegacySearchKeywords } from '../i18n/search-intents.ts';
 import type { Guide } from '../data/content.ts';
 import { matchesQuery, searchableSections } from './search.ts';
 
@@ -22,7 +23,7 @@ export function filterGuides(catalog: readonly Guide[], state: GuideFilters, tod
       const elapsed = today === null ? NaN : today - Date.parse(`${guide.updatedAt}T00:00:00+09:00`);
       if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > 30 * 24 * 60 * 60 * 1000) return false;
     }
-    return matchesQuery([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), state.q);
+    return matchesQuery(withLegacySearchKeywords([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), state.q);
   });
   if (state.sort === 'updated') filtered.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   if (state.sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'ko'));

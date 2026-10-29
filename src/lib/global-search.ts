@@ -5,7 +5,7 @@ import type { Lesson } from '../data/academy';
 import { beginnerLearningSummaries } from '../data/beginner-learning-summary.ts';
 import { nodeLearningSummary } from '../data/node-learning-summary.ts';
 import { glossary } from '../data/glossary.ts';
-import { questionSearchTopic, relatedSearchTopics, searchTopicIds } from '../i18n/search-intents.ts';
+import { questionSearchTopic, relatedSearchTopics, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
 export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; videoEpisode?: number; videoEpisodeLabel?: string };
@@ -33,7 +33,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
   const published = new Set(getPublishedLessons(content.lessons));
   return [
     ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
-    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: [guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
+    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
     ...content.lessons.map(lesson => {
       const videoEpisode = published.has(lesson) ? lesson.videoEpisode : undefined;
       const summary = lesson.id === '05' ? nodeLearningSummary : beginnerLearningSummaries[lesson.id];
@@ -58,7 +58,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
     ...content.faqs.map((faq, index) => {
       const id = faq.id || `faq-${index + 1}`;
       const sources = [faq.a, faq.detail || '', faq.caution || ''].filter(Boolean);
-      return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#${id}`, text: [faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), sources };
+      return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#${id}`, text: withLegacySearchKeywords([faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), id), sources };
     }),
   ];
 }

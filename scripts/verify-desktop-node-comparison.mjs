@@ -20,7 +20,7 @@ const expected = [
   ['한정 발행 수량', '10,000개', '1,000개', '300개', '100개'],
   ['Odyssey 기본 컴퓨팅 파워', '제공 표기', '제공 표기', '제공 표기', '제공 표기'],
   ['Odyssey 컴퓨팅 파워 인센티브', '25% → 20%', '25% → 20%', '25% → 20%', '25% → 20%'],
-  ['BOT 클라우드 컴퓨팅 파워 권익', '25% → 20%', '25% → 20%', '25% → 20%', '25% → 20%'],
+  ['BOT 클라우드 컴퓨팅 파워 혜택', '25% → 20%', '25% → 20%', '25% → 20%', '25% → 20%'],
   ['거래 수수료 배당 가중치', '100%', '100%', '150%', '200%'],
   ['Odyssey DAO 생태계 분배', '항목 미기재', '항목 미기재', '제공 표기', '제공 표기'],
   ['OneAI 구독 제공 기간', '1개월', '6개월', '12개월', '36개월'],
@@ -73,7 +73,7 @@ try {
         await page.getByRole('button', { name: '전체 비교', exact: true }).click();
         assert.deepEqual(await sourceCells(), expected);
         const notes = await page.locator('.node-comparison-table [data-node-note="condition"]:visible').allTextContents();
-        assert.deepEqual(notes, ['원문 U 단위 · 환산 별도 확인', '현재 잔량 아님', '컴퓨팅 권익 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', '컴퓨팅 권익 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', '상대 가중치 · 현금 수익률 아님', '실제 분배 조건 확인 필요', '실제 부여 조건 확인 필요']);
+        assert.deepEqual(notes, ['원문 U 단위 · 환산 별도 확인', '현재 잔량 아님', '컴퓨팅 혜택 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', '컴퓨팅 혜택 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', '상대 가중치 · 현금 수익률 아님', '실제 분배 조건 확인 필요', '실제 부여 조건 확인 필요']);
         await toggle().click(); assert.equal(await rows().count(), 6);
         assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 3항목/);
         assert.match(await page.locator('.node-comparison-table caption').innerText(), /차이가 있는 6항목 표시/);

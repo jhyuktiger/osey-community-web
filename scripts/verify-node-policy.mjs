@@ -55,7 +55,7 @@ try {
       await policy.screenshot({ path: `${output}/policy-${width}-${theme}.png` });
       const full = page.getByRole('button', { name: '전체 9항목 보기', exact: true });
       if (await full.count()) await full.click();
-      for (const label of ['Odyssey 컴퓨팅 파워 인센티브', 'BOT 클라우드 컴퓨팅 파워 권익']) {
+      for (const label of ['Odyssey 컴퓨팅 파워 인센티브', 'BOT 클라우드 컴퓨팅 파워 혜택']) {
         const row = page.locator('.node-comparison-table tbody tr').filter({ has: page.getByRole('rowheader', { name: new RegExp(label) }) });
         assert.deepEqual(await row.locator('td').allTextContents(), ['25% → 20%', '25% → 20%']);
         assert.match(await row.locator('th').innerText(), /2026\.11\.01.*신규/u);

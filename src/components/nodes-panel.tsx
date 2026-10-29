@@ -17,8 +17,8 @@ const rows: { label: string; note?: string; value: (node: NodeTier) => string | 
   { label: '자료상 가격', note: '원문 U 단위 · 환산 별도 확인', value: node => `${format(node.price)} U` },
   { label: '한정 발행 수량', note: '현재 잔량 아님', value: node => `${format(node.quantity)}개` },
   { label: 'Odyssey 기본 컴퓨팅 파워', value: () => '제공 표기' },
-  { label: 'Odyssey 컴퓨팅 파워 인센티브', note: '컴퓨팅 권익 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', value: () => `${nodeBenefitPolicy.oldRate} → ${nodeBenefitPolicy.newRate}` },
-  { label: 'BOT 클라우드 컴퓨팅 파워 권익', note: '컴퓨팅 권익 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', value: () => `${nodeBenefitPolicy.oldRate} → ${nodeBenefitPolicy.newRate}` },
+  { label: 'Odyssey 컴퓨팅 파워 인센티브', note: '컴퓨팅 혜택 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', value: () => `${nodeBenefitPolicy.oldRate} → ${nodeBenefitPolicy.newRate}` },
+  { label: 'BOT 클라우드 컴퓨팅 파워 혜택', note: '컴퓨팅 혜택 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', value: () => `${nodeBenefitPolicy.oldRate} → ${nodeBenefitPolicy.newRate}` },
   { label: '거래 수수료 배당 가중치', note: '상대 가중치 · 현금 수익률 아님', value: node => `${node.feeWeight}%` },
   { label: 'Odyssey DAO 생태계 분배', note: '실제 분배 조건 확인 필요', value: node => node.dao ? '제공 표기' : '항목 미기재' },
   { label: 'OneAI 구독 제공 기간', value: node => node.months, render: node => <QuantityLabel locale="ko" kind="months" count={node.months} /> },
@@ -151,7 +151,7 @@ export function NodesPanel() {
           {canCompareDifferences && <button type="button" aria-controls="node-comparison-data" aria-expanded={!differencesOnly} onClick={() => setDifferencesOnly(!differencesOnly)}>{differencesOnly ? '전체 9항목 보기' : '차이만 보기'}</button>}
         </div>
         <p className="comparison-scroll-hint" id="node-comparison-scroll-help"><span className="node-comparison-desktop-hint">작은 화면에서는 표를 좌우로 움직여 확인하세요.</span><span className="node-comparison-mobile-hint">표가 화면을 넘으면 좌우·위아래로 움직여 확인하세요. 항목과 노드명은 고정됩니다.</span></p>
-        <div className="node-comparison-scroll" role="region" tabIndex={0} aria-label="선택한 노드 권익 비교표" aria-describedby="node-comparison-scroll-help">
+        <div className="node-comparison-scroll" role="region" tabIndex={0} aria-label="선택한 노드 혜택 비교표" aria-describedby="node-comparison-scroll-help">
           <table id="node-comparison-data" className="node-comparison-table" style={{ '--node-count': compared.length } as CSSProperties}>
             <caption>V5 발표자료 39쪽과 2026.10.16 공고의 노드별 조건 · 두 컴퓨팅 혜택은 2026.11.01 신규 가입부터 조정<span className="node-comparison-row-count">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 9항목 보기로 공통 조건도 확인할 수 있습니다.` : '전체 9항목 표시.'}</span></caption>
             <thead><tr><th scope="col">비교 항목</th>{compared.map(node => <th scope="col" key={node.id}>{node.ko}{secondaryDisplayName(node.ko, node.name) && <small>{node.name}</small>}</th>)}</tr></thead>
@@ -159,7 +159,7 @@ export function NodesPanel() {
           </table>
         </div>
         {enhanced && <a className={styles.contextInquiry} href={`/support?inquiry=nodes-${compared.map(node => node.id).join('-')}#inquiry`} data-selection-inquiry="nodes">선택한 조건으로 문의하기<ArrowUpRight size={16} aria-hidden="true" /></a>}
-      </> : <div className="node-comparison-empty"><h3>비교할 노드를 선택해 주세요.</h3><p>위의 유형을 선택하거나 전체 비교를 누르면 가격과 권익을 함께 볼 수 있습니다.</p><button type="button" className="button secondary" onClick={() => updateSelection(defaults)}>탐험가·전사 비교하기</button></div>}
+      </> : <div className="node-comparison-empty"><h3>비교할 노드를 선택해 주세요.</h3><p>위의 유형을 선택하거나 전체 비교를 누르면 가격과 혜택을 함께 볼 수 있습니다.</p><button type="button" className="button secondary" onClick={() => updateSelection(defaults)}>탐험가·전사 비교하기</button></div>}
     </section>
   </>;
 }
