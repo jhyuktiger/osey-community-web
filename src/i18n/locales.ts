@@ -26,6 +26,8 @@ export function languageHref(current: string, locale: SiteLocale, depth=0): stri
  if (!current.startsWith('/') || current.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(current)) return localePath('/',locale);
  const url=new URL(current,'https://osey.app');
  if(url.origin!=='https://osey.app') return localePath('/',locale);
+ // Next's static error shell has no translated detail destination.
+ if(['/404','/_not-found'].includes(stripLocale(url.pathname).replace(/\/$/,''))) return localePath('/',locale);
  // The guide library already uses topic for its independent filter state.
  if(stripLocale(url.pathname).replace(/\/$/,'')==='/start'&&!getLearningTopicFromUrl(current)) url.searchParams.delete('topic');
  if(!hasLearningPathContext(current)) url.searchParams.delete('learning');

@@ -11,6 +11,10 @@ const closeLabels: Record<SiteLocale, string> = {
   ja: '言語選択を閉じる', es: 'Cerrar selección de idioma', id: 'Tutup pilihan bahasa', vi: 'Đóng lựa chọn ngôn ngữ',
 };
 
+function currentLanguageHref() {
+  return document.querySelector('[data-not-found-page]') ? '/' : location.pathname + location.search + location.hash;
+}
+
 export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpen?: () => void }) {
   const pathname = usePathname();
   const [current, setCurrent] = useState(pathname);
@@ -21,7 +25,7 @@ export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpe
   const trigger = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const update = () => setCurrent(location.pathname + location.search + location.hash);
+    const update = () => setCurrent(currentLanguageHref());
     update();
     if (details.current) details.current.open = false;
     setSheetOpen(false);
@@ -67,7 +71,7 @@ export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpe
     };
   }, [sheetOpen]);
 
-  const refresh = () => setCurrent(location.pathname + location.search + location.hash);
+  const refresh = () => setCurrent(currentLanguageHref());
   const closeSheet = () => setSheetOpen(false);
   const restoreTrigger = () => {
     setSheetOpen(false);
@@ -76,16 +80,16 @@ export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpe
   const links = <nav aria-label={languageLabels[locale]} className={styles.options}>{LOCALES.map(language =>
     <a key={language} href={languageHref(current, language)} hrefLang={language} lang={language}
       onClick={event => {
-        event.currentTarget.href = languageHref(location.pathname + location.search + location.hash, language);
+        event.currentTarget.href = languageHref(currentLanguageHref(), language);
         rememberLanguageChoice(language);
-        if (language === locale) {
+        if (language === locale && !document.querySelector('[data-not-found-page]')) {
           event.preventDefault();
           if (details.current) details.current.open = false;
           closeSheet();
           trigger.current?.focus({ preventScroll: true });
         }
       }}
-      onContextMenu={event => { event.currentTarget.href = languageHref(location.pathname + location.search + location.hash, language); }}
+      onContextMenu={event => { event.currentTarget.href = languageHref(currentLanguageHref(), language); }}
       aria-current={language === locale ? 'true' : undefined}>
       <span>{localeNames[language]}</span>{language === locale && <Check size={16} aria-hidden="true" />}
     </a>)}</nav>;

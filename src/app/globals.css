@@ -20,3 +20,7 @@ html { scrollbar-gutter: stable; }
 
 @media(max-width:760px){html:not([lang=ko]) .node-choice-detail{flex-direction:column;align-items:flex-start;gap:4px}html:not([lang=ko]) .node-choice-detail strong{flex-shrink:1;white-space:normal;overflow-wrap:break-word}}
 @media(max-width:760px){html:not([lang=ko]) .academy-band-inner{grid-template-columns:minmax(0,1fr)}html:not([lang=ko]) .academy-band-inner>*{min-width:0}}
+
+/* Keep the sticky menu's final controls reachable on short screens. */
+#mobile-navigation{max-height:calc(100svh - 89px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:760px){#mobile-navigation{max-height:calc(100svh - 74px)}}

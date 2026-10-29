@@ -95,7 +95,9 @@ try {
     assert.equal(draft.searchParams.get('body'), '첫 줄\r\n다음 줄 + %');
     assert.equal(await page.locator('button[type=submit]').count(), 0);
     await goto('/dashboard'); assert.ok(await page.getByText('DEMO / 샘플', { exact: true }).isVisible());
-    for (const value of await page.locator('.demo-balances dd').allTextContents()) assert.equal(value, '--');
+    const values = await page.locator('.demo-balances dd > span').allTextContents();
+    assert.equal(values.length, 8);
+    for (const value of values) assert.equal(value, '--');
     assert.ok(await page.getByRole('heading', {name:'추천·팀 관리 구성',exact:true}).isVisible());
     assert.equal(await page.getByRole('link', {name:'문의 준비 가이드',exact:true}).getAttribute('href'),'/support#inquiry');
   });
