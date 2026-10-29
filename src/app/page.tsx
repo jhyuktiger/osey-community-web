@@ -39,7 +39,7 @@ export default function Home() {
       <ul className={`journey-grid ${styles.nextActions}`}>
         {[
           ['참여 조건 확인', '가입 준비와 노드·스테이킹 조건을 확인해요.', '/start#participation-checklist'],
-          ['공식 사이트·문의', '공식 주소와 자료를 확인하고 궁금한 점을 문의해요.', '/support#official-links'],
+          ['공식 사이트·자료 확인', '자료의 설명과 현재 서비스 적용 조건을 함께 확인하세요.', '/support#official-links'],
         ].map(([title, description, href]) => <li key={href}><Link href={href}><h3>{title}<ArrowUpRight size={18} aria-hidden="true" /></h3><p>{description}</p></Link></li>)}
       </ul>
     </section><section className="section reading-links"><div><p className="eyebrow">GOOD TO KNOW</p><h2>참여 전에 읽어보세요</h2><p>조건을 충분히 이해하는 것이 첫걸음입니다.</p></div><div><GuideLink id="wallet-check" /><GuideLink id="node-conditions" /><GuideLink id="rewards-and-withdrawals" /><IntentLink href="/guides" className="resource-link"><span>19개 가이드 전체 보기</span><ArrowUpRight size={18} aria-hidden="true" /></IntentLink></div></section><CommunityContact /></div>

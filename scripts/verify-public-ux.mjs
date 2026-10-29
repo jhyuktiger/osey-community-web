@@ -73,7 +73,7 @@ try {
     });
     await check(`${width}: official card targets visible focused links and supports inquiry/back`, async () => {
       await goto(page, '/');
-      const card = page.locator('.journey-grid a').filter({ hasText: '공식 사이트·문의' });
+      const card = page.locator('.journey-grid a').filter({ hasText: '공식 사이트·자료 확인' });
       assert.equal(await card.getAttribute('href'), '/support#official-links');
       await card.focus(); await pressKey(page, 'Enter');
       await page.waitForURL(base + '/support#official-links');

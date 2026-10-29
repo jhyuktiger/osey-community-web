@@ -91,3 +91,21 @@
 
 .timeNote { margin: 0 0 12px; font-size: 13px; line-height: 1.7; }
 .readingTime { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .lessonRow .lessonLink :global(.lesson-availability) {
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    gap: 2px 12px;
+  }
+
+  .lessonRow .lessonLink :global(.lesson-availability) > span:not(.readingCue) {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .lessonLink .readingCue {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+}
