@@ -19,7 +19,7 @@ export default function Academy() {
   return <div className={`container ${styles.page}`}>
     <section className="academy-hero">
       <div>
-        <p className="eyebrow">OSEY / 오세이</p>
+
         <h1>쉽게 이해하는<br />오디세이 이야기</h1>
         <p className="lead">입문 3편으로 핵심부터 알아보세요.<br />더 궁금한 내용은 전체 8편에서 이어서 읽으세요.</p>
         <AcademyResume />
@@ -32,7 +32,7 @@ export default function Academy() {
     <PublishedVideoList id="academy-published-videos" className={styles.publishedVideos} showLatest channelUrl={participation.youtubeChannelUrl} />
     <section className="academy-channel section">
       <div>
-        <p className="eyebrow">STAY CONNECTED</p>
+
         <h2>웹에서 이해하고<br />영상으로 다시 만나요</h2>
         <p>OSEY YouTube 채널에서 공개 콘텐츠를 만나보세요.<br />프로젝트 소개부터 노드·ODS·OneAI와 AI 사업 구상까지, 공개 영상 목록에서 궁금한 내용을 골라보세요.</p>
       </div>

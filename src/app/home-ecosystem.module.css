@@ -6,8 +6,14 @@
   background: transparent;
 }
 
+.mobileLayout :global(.ecosystem-flow) { border-top: 0; gap: 32px; }
+.mobileLayout :global(.ecosystem-item),
+.mobileLayout :global(.ecosystem-item + .ecosystem-item) { border: 0; padding-inline: 0; }
+.mobileLayout :global(.ecosystem-number) { justify-content: flex-end; }
+
 /* Keep the desktop flow intact; mobile rows share one readable text edge. */
 @media (max-width: 760px) {
+  .mobileLayout :global(.ecosystem-flow) { gap: 8px; }
   .mobileLayout :global(.ecosystem-flow) > :global(.ecosystem-item) {
     grid-template-columns: minmax(0, 1fr) max-content;
     column-gap: 16px;

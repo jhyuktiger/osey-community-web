@@ -1,7 +1,62 @@
 .featureColumn { position: relative; min-width: 0; }
 
+.home :global(.home-hero) { align-items: start; }
+.home :global(.home-hero h1 span) { color: inherit; }
+.home :global(.home-hero h1 span)::after { content: none; }
+.home :global(.hero-copy h1) { text-wrap: balance; }
+
+.lessonAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  min-height: 44px;
+  color: var(--blue);
+  transition: transform 180ms var(--ease);
+}
+
+.learningFeature:hover .lessonAction,
+.learningFeature:focus-visible .lessonAction { transform: translateX(3px); }
+.learningFeature:hover :global(.feature-caption h2),
+.learningFeature:focus-visible :global(.feature-caption h2) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.home :global(.quick-paths) { border: 0; gap: 32px; }
+.home :global(.quick-paths > a),
+.home :global(.quick-paths > a + a) { border: 0; padding-inline: 0; }
+.home :global(.quick-paths > a > svg:first-child) { flex-shrink: 0; }
+.home :global(.quick-paths > a > div) { min-width: 0; }
+.home :global(.quick-paths span) { text-wrap: pretty; }
+:global(html:lang(ko)) .home :global(.quick-paths span) { word-break: keep-all; }
+.home :global(.quick-paths strong) {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 5px;
+}
+.home :global(.quick-paths a:hover strong),
+.home :global(.quick-paths a:focus-visible strong) { text-decoration-color: currentColor; }
+
+.home :global(.academy-band-inner) {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(48px, 6vw, 88px);
+  align-items: start;
+}
+.home :global(.academy-band-inner > div) { min-width: 0; }
+.home :global(.academy-band-inner > div:first-child > h2) { font-size: clamp(32px, 2.65vw, 40px); text-wrap: balance; }
+.home :global(.academy-preview) { padding-top: 4px; }
+.home :global(.academy-preview) .publishedVideos { margin-top: 24px; }
+.home :global(.reading-links) { border-top: 0; padding-top: 0; }
+
 @media (min-width: 761px) and (max-width: 1000px) {
   :global(html:not([lang="ko"])) .featureColumn { max-width: 620px; }
+  .home :global(.quick-paths) {
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
 }
 
 .learningFeature {
@@ -29,6 +84,7 @@
   grid-area: topline;
   font-size: 12px;
   padding-block: 16px;
+  border-bottom: 0;
 }
 
 .learningFeature :global(.feature-image) {
@@ -41,7 +97,11 @@
 
 .learningFeature :global(.feature-status) {
   grid-area: status;
+  font-size: 13px;
+  flex-wrap: wrap;
 }
+
+.learningFeature :global(.feature-status > span) { max-width: 100%; overflow-wrap: anywhere; }
 
 .learningFeature :global(.feature-caption h2) {
   margin: 0 0 8px;
@@ -54,12 +114,14 @@
 
 .nextActions:global(.journey-grid) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
+  gap: 40px;
+  border-top: 0;
 }
 
 .nextActions:global(.journey-grid) > li {
   min-width: 0;
   padding: 0;
+  border: 0;
 }
 
 .nextActions:global(.journey-grid) > li > a {
@@ -70,7 +132,7 @@
 }
 
 .nextActions:global(.journey-grid) > li + li > a {
-  padding-inline: 30px 0;
+  padding-inline: 0;
 }
 
 .nextActions:global(.journey-grid) h3 {
@@ -82,13 +144,21 @@
 }
 
 @media (max-width: 760px) {
+  .home :global(.home-hero) { padding-top: 32px; }
+  .home :global(.quick-paths) { gap: 0; padding-block: 8px; }
+  .home :global(.quick-paths > a),
+  .home :global(.quick-paths > a + a) { padding-block: 16px; }
+  .home :global(.academy-band-inner) { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .home :global(.academy-band-inner > div:first-child > h2) { font-size: clamp(27px, 7.5vw, 34px); }
+  .home :global(.academy-preview) { padding-top: 0; }
   .nextActions:global(.journey-grid) {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .nextActions:global(.journey-grid) > li + li {
     border-left: 0;
-    border-top: 1px solid var(--line);
+    border-top: 0;
   }
 
   .nextActions:global(.journey-grid) > li > a,
@@ -125,4 +195,10 @@
     border-bottom: 1px solid var(--line);
     padding-top: 0;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lessonAction { transition: none; }
+  .learningFeature:hover .lessonAction,
+  .learningFeature:focus-visible .lessonAction { transform: none; }
 }

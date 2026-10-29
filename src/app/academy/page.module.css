@@ -4,6 +4,10 @@
   min-height: 0;
 }
 
+.page :global(.academy-hero h1) { text-wrap: balance; }
+.page :global(.academy-resume) { margin-top: 24px; }
+.page :global(.academy-channel) { border-top: 0; }
+
 .page :global(#curriculum-title),
 .page :global(#academy-published-videos-title) {
   scroll-margin-top: 16px;
@@ -23,10 +27,6 @@
   .page :global(.academy-hero) {
     gap: 16px;
     padding: 20px 0 16px;
-  }
-
-  .page :global(.academy-hero .eyebrow) {
-    margin-bottom: 10px;
   }
 
   .page :global(.academy-hero h1) {
