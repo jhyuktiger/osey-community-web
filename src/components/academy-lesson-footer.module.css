@@ -12,6 +12,7 @@
 .reading > summary:hover, .reading > summary:active { color: var(--blue); }
 .reading > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .reading :global(.lesson-pagination) { margin-top: 0; padding-top: 20px; padding-bottom: 24px; border-top-color: var(--line); }
+.overviewReading :global([data-learning-path]) { margin-top: 0; }
 .footer :global([data-footer-video-navigation]) { margin-bottom: 20px; }
 @media (max-width: 760px) {
   .footer[data-continuation-mode='video'] { margin-top: 36px; }

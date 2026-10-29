@@ -9,7 +9,8 @@ import { getLearningPathContext } from '@/i18n/topic-learning';
 export function useAcademyLessonNavigation(id: string) {
   const pathname = usePathname();
   const search = useSearchParams();
-  const inLearningPath = Boolean(getLearningPathContext(`${pathname}?${search}`, 'lesson', id));
+  const learningPath = getLearningPathContext(`${pathname}?${search}`, 'lesson', id);
+  const inLearningPath = Boolean(learningPath);
   const [state, setState] = useState(() => getAcademyLessonNavigation(id, '', false));
 
   useEffect(() => {
@@ -25,5 +26,5 @@ export function useAcademyLessonNavigation(id: string) {
     };
   }, [id, pathname, inLearningPath]);
 
-  return state;
+  return { ...state, learningTopic: learningPath?.topic ?? null };
 }

@@ -15,19 +15,21 @@ export function AcademyLessonFooter(props: FooterProps) {
 }
 
 function ActiveFooter(props: FooterProps) {
-  const { videoKey, mode } = useAcademyLessonNavigation(props.id);
-  return <FooterLayout {...props} videoKey={videoKey} mode={mode} />;
+  const { videoKey, mode, learningTopic } = useAcademyLessonNavigation(props.id);
+  return <FooterLayout {...props} videoKey={videoKey} mode={mode} showOverviewReading={learningTopic === 'overview'} />;
 }
 
-function FooterLayout({ videos, readingNavigation, videoKey, mode }: FooterProps & { videoKey: string | null; mode: 'video' | 'reading' }) {
+function FooterLayout({ videos, readingNavigation, videoKey, mode, showOverviewReading = false }: FooterProps & { videoKey: string | null; mode: 'video' | 'reading'; showOverviewReading?: boolean }) {
   const video = videos.find(item => item.key === videoKey);
   return <div className={styles.footer} data-academy-lesson-footer data-continuation-mode={mode} data-active-video={video?.key}>
     {mode === 'video' && video ? <>
       {video.navigation}
-      <details className={styles.reading} data-reading-sequence>
+      {showOverviewReading ? <div className={styles.overviewReading} data-reading-sequence data-reading-continuation="overview">
+        {readingNavigation}
+      </div> : <details className={styles.reading} data-reading-sequence>
         <summary>학습 가이드 순서로 읽기</summary>
         {readingNavigation}
-      </details>
+      </details>}
     </> : readingNavigation}
   </div>;
 }
