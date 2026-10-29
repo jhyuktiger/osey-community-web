@@ -20,9 +20,14 @@ export default function NodesPage() {
       <a href="#node-selection-title">노드 선택</a>
       <a href="#node-comparison-title">선택한 노드 비교</a>
     </nav>
-    <NodePolicyNotice />
-    <TermHelp terms={['u', 'rights', 'dao']} />
-    <SourceNote pages="39">가격·구독·유형별 혜택의 기본 자료입니다. 두 컴퓨팅 혜택의 가입 시점별 변경은 위 공고와 함께 읽으세요. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
+    <NodePolicyNotice foldSource />
+    <details id="node-reference-details" className={styles.reference}>
+      <summary id="node-reference-summary">비교 기준·용어·원문</summary>
+      <div className={styles.referenceContent}>
+        <TermHelp terms={['u', 'rights', 'dao']} />
+        <SourceNote pages="39">가격·구독·유형별 혜택의 기본 자료입니다. 두 컴퓨팅 혜택의 가입 시점별 변경은 위 공고와 함께 읽으세요. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
+      </div>
+    </details>
     <NodesPanel />
 
     <section className="section participation-explainer" aria-labelledby="node-rights-title">

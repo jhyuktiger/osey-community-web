@@ -19,6 +19,12 @@ async function fixture(width = 390, theme = 'light', javaScriptEnabled = true) {
 }
 async function visit(page, route) {
   await assertDocumentResponse(await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' }), route);
+  if (route === '/nodes') {
+    const reference = page.locator('#node-reference-details');
+    assert.equal(await reference.evaluate(element => element.open), false, 'supporting reference starts folded');
+    await page.locator('#node-reference-summary').click();
+    assert.equal(await reference.evaluate(element => element.open), true, 'reference opens before using its vocabulary help');
+  }
 }
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;

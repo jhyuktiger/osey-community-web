@@ -16,6 +16,21 @@
   text-decoration-color: var(--line);
 }
 .taskNav a:hover { text-decoration-color: currentColor; }
+.reference { margin: 0 0 28px; min-width: 0; }
+.reference > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.7;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.reference > summary:hover { color: var(--ink); }
+.reference > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.referenceContent { padding: 0 0 12px; }
+.referenceContent :global(.source-note) { margin: 16px 0 0; }
 .comparisonReturn {
   display: inline-flex;
   align-items: center;

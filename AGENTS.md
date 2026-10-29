@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## 한국어 MCP 검수
+
+2026-10-30 사용자 요청: 사용자가 다시 명시적으로 요청하기 전까지 human-proofreader 등 MCP를 통한 문구 검수를 실행하지 않는다. 이전의 자동 검수 지침보다 이 요청을 우선한다.
