@@ -22,7 +22,7 @@
 .composer .fields textarea { min-height: 190px; resize: vertical; }
 .composer .fields textarea::placeholder { color: var(--muted); opacity: 1; }
 /* WebKit's native menu ignores min-height; retain its arrow with an explicit height. */
-.composer .fields select { height: 3.5rem; }
+.composer .fields select { height: 3.5rem; margin-bottom: 8px; }
 .composer .fields :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .composer .fields [aria-invalid="true"] { border-color: var(--blue); margin-bottom: 8px; }
 .error { color: var(--ink); font-size: .85rem; font-weight: 650; line-height: 1.7; margin: 0 0 24px; }
@@ -69,7 +69,6 @@
   .steps { gap: 12px; margin-top: 16px; padding-top: 12px; }
   .steps li { line-height: 1.5; overflow-wrap: normal; word-break: normal; text-wrap: balance; }
   .steps li > span { margin-bottom: 4px; }
-  .composer .fields select { margin-bottom: 16px; }
   .subject { margin-bottom: 16px; }
   .subject summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; }
   .subjectSummary { display: contents; }

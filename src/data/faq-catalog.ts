@@ -57,8 +57,23 @@ export function resolveFaq(value: unknown): SiteFaq | null {
   return byId.get(value) || null;
 }
 
+// Prioritize the questions raised by each curriculum; answers and source
+// eligibility remain in the catalog. Guide-only recommendations keep their order.
+const lessonQuestionOrder: Readonly<Record<string, readonly string[]>> = {
+  '01': ['qa-project-structure', 'qa-faq-01-02', 'qa-faq-02-01'],
+  '02': ['qa-faq-04-02', 'qa-faq-04-03', 'qa-faq-04-07'],
+  '03': ['qa-ods-supply-schedule', 'qa-faq-05-02', 'qa-faq-06-02'],
+  '04': ['qa-faq-07-01', 'qa-staking-principal-release', 'qa-reward-withdrawal'],
+  '05': ['qa-node-price-supply', 'qa-node-benefit-comparison', 'qa-faq-09-07'],
+  '06': ['qa-faq-08-01', 'qa-faq-08-02', 'qa-faq-05-10'],
+  '07': ['qa-faq-04-01', 'qa-faq-04-02', 'qa-project-structure'],
+  '08': ['qa-faq-10-06', 'qa-faq-10-01', 'qa-faq-10-02'],
+};
+
 export function getRelatedFaqs({ guideId, lessonId }: { guideId?: string; lessonId?: string }, limit = 3): SiteFaq[] {
   if (!guideId && !lessonId) return [];
+  const priority = lessonId ? lessonQuestionOrder[lessonId] || [] : [];
+  const rank = (id: string) => { const position = priority.indexOf(id); return position < 0 ? priority.length : position; };
   return faqs.filter(item => item.sources.length && ((guideId && item.related === guideId) || (lessonId && item.lessons.includes(lessonId))))
-    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, Math.max(0, Math.min(5, limit)));
+    .sort((a, b) => rank(a.id) - rank(b.id) || Number(!!b.featured) - Number(!!a.featured)).slice(0, Math.max(0, Math.min(5, limit)));
 }

@@ -8,7 +8,7 @@ import { createInquiryMailto } from '@/lib/inquiry-email';
 import { externalHistoryData } from '@/lib/history-state';
 import { composeInquiryBody, inquiryContextFromSearch, type InquiryContext } from '@/lib/inquiry-context';
 import { InquiryNavigationGuard } from '@/i18n/inquiry-navigation-guard';
-import { InquiryInputFeedback, InquiryRecipient } from '@/i18n/inquiry-input-assistance';
+import { InquiryInputFeedback, InquiryRecipient, InquiryScopeGuidance } from '@/i18n/inquiry-input-assistance';
 import { INQUIRY_INPUT_LIMITS, inquiryPasteExceedsLimit, type InquiryInputField } from '@/lib/inquiry-input-limits';
 import { useCopyFeedback } from './use-copy-feedback';
 import styles from './inquiry-composer.module.css';
@@ -153,7 +153,8 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
       <fieldset className={styles.fields} disabled={!ready}>
         <legend className={styles.legend}>이메일 문의 작성</legend>
         <label htmlFor="inquiry-topic">문의 주제</label>
-        <select ref={topicInput} id="inquiry-topic" value={topic} onChange={event => changeTopic(event.target.value)}>{topics.map(value => <option key={value}>{value}</option>)}</select>
+        <select ref={topicInput} id="inquiry-topic" value={topic} aria-describedby="inquiry-topic-scope" onChange={event => changeTopic(event.target.value)}>{topics.map(value => <option key={value}>{value}</option>)}</select>
+        <InquiryScopeGuidance locale="ko" official={['OneAI·구독', '가입·구독', '노드', '스테이킹', '계정·도움'].includes(topic)} />
         <details ref={subjectDetails} className={styles.subject} id="inquiry-subject-details">
           <summary>
             <span className={styles.legend}>이메일 제목</span>

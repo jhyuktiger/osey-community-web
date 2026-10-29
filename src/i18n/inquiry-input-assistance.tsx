@@ -27,6 +27,24 @@ export function InquiryInputFeedback({ locale, field, inputId, value, pasteBlock
   </div>;
 }
 
+const scopeLabels: Record<SiteLocale, { notice: string; link: string }> = {
+  ko: { notice: '계정·결제·출금 처리는 해당 서비스의 공식 문의 창구를 이용해 주세요.', link: '공식 안내 확인' },
+  en: { notice: 'For account, payment or withdrawal issues, contact the service’s official support.', link: 'Check official information' },
+  'zh-CN': { notice: '账户、付款或提现问题，请联系相关服务的官方客服。', link: '查看官方说明' },
+  ja: { notice: 'アカウント・決済・出金の手続きは、該当サービスの公式窓口にお問い合わせください。', link: '公式案内を確認' },
+  es: { notice: 'Para gestiones de cuenta, pagos o retiradas, contacte con el soporte oficial del servicio.', link: 'Consultar información oficial' },
+  id: { notice: 'Untuk urusan akun, pembayaran, atau penarikan, hubungi dukungan resmi layanan terkait.', link: 'Lihat informasi resmi' },
+  vi: { notice: 'Với vấn đề tài khoản, thanh toán hoặc rút tiền, hãy liên hệ bộ phận hỗ trợ chính thức của dịch vụ.', link: 'Xem thông tin chính thức' },
+};
+
+export function InquiryScopeGuidance({ locale, official }: { locale: SiteLocale; official: boolean }) {
+  const text = scopeLabels[locale];
+  return <div className={styles.scope} id="inquiry-topic-scope" data-inquiry-scope data-scope-kind={official ? 'official' : 'content'} aria-live="polite" aria-atomic="true">
+    <p>{labels[locale].channel}</p>
+    {official && <><p>{text.notice}</p><a href="#official-links">{text.link}</a></>}
+  </div>;
+}
+
 export function InquiryRecipient({ locale, email, ready }: { locale: SiteLocale; email: string; ready: boolean }) {
   const text = labels[locale];
   const { status, pending, copy } = useCopyFeedback();
@@ -38,7 +56,6 @@ export function InquiryRecipient({ locale, email, ready }: { locale: SiteLocale;
         <LucianIcon name="copy" state={status === 'success' ? 'copied' : 'idle'} size={17} />
       </button>
     </div>
-    <p className={styles.channel}>{text.channel}</p>
     <p className={styles.copyFeedback} id="inquiry-recipient-copy-feedback" data-recipient-copy-feedback role="status" aria-live="polite" aria-atomic="true">{feedback}</p>
   </div>;
 }

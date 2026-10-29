@@ -11,7 +11,10 @@
 .copyAddress:hover { background: var(--soft); }
 .copyAddress:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .copyAddress:disabled { color: var(--muted); opacity: .6; cursor: default; }
-.channel { font-size: inherit; line-height: inherit; margin: 0; overflow-wrap: anywhere; }
+.scope { min-width: 0; margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.scope p { margin: 0; }
+.scope a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.scope a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .copyFeedback { min-height: 1.8em; font-size: 13px; line-height: 1.8; color: var(--muted); margin: 4px 0 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .fieldFeedback, .copyFeedback { font-size: 14px; }

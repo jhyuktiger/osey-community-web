@@ -1,0 +1,20 @@
+# Everyday Search and Contextual Help Verification
+
+Baseline: c3f80e84e95a4b57678d46f91ea359005f3926b3. User approved three recommended improvements and publishing to the existing osey.app service. No resource, account permission, paid-plan or schema changes.
+
+## Product changes
+- Added bounded complete-question variants for node price, subscription price, registration, beginner reading, activity duties and video discovery. Each uses existing published source IDs; the six translated languages recognize native equivalents. Unknown, numeric, episode and negative suffixes remain strict. Registration points to the existing preparation guide, not an unverified signup endpoint.
+- Curated three existing sourced FAQs for each of eight lessons. Eligibility remains tied to guide/lesson association, with the existing featured/catalog fallback and limit. No source answers, PDF references, source dates or policy conditions changed. Guide-only selection is unchanged.
+- Moved the existing content-inquiry scope from the recipient block to the topic selector. OneAI/subscription, registration/subscription, nodes, staking and account/help also show a short official-service handling boundary and the existing same-document official-links handoff. No official-support address was invented. Draft/context, subject, mailto, clipboard and dirty-guard logic remain unchanged.
+
+## Verification
+- Baseline unit tests:474 passed. Final release:480 passed, typecheck passed, seven-locale export passed with1899 public files and approved portrait verification.
+- Focused search/FAQ tests:24 passed, including native-language index compilation, strict additional qualifiers, per-lesson source membership and guide-only stability. Missing intent and prior lesson-selection assertions were observed failing before implementation.
+- Native inquiry: Chromium156.0.8078.48 and WebKit27.2,15/15 cases each across seven locales at390/1440px plus KO dark320px. Context-derived topic/scope, draft retention and context removal/focus:3/3 additional cases per engine (KO/ES/VI). Corrected scope assertion was replayed on the pre-hint build and failed for the expected missing guidance.
+- Independent search/learning acceptance:23/23 cases per engine, seven languages and representative390/1440px plus KO dark320px. Includes exact destinations and source links, unknown/numeric rejection, native Back restoration, all eight lesson IDs in unit tests, browser node/OneAI selections, reading/bookmark/resume persistence, unchanged decoded portrait and source previews. No runtime, first-party HTTP, unclassified transport, API or mutation failures. Successful HEAD and RSC-prefetch cancellations are recorded separately.
+- Visual review: KO/ES mobile search, node related questions and inquiry scope; no visible horizontal clipping or overlapping controls. This is viewport emulation, not a physical-device or human-participant study. Media transport and external services were blocked; actual YouTube playback, support replies and email sending were not claimed.
+- Existing email regression:9/9 cases passed with local privacy fixture and current native-topic/description-ID selectors. Includes custom/optional drafts, UTF-8 mailto and clipboard, blank validation/focus, pending-copy cancellation, responsive/theme fields,320px optional disclosure, long content, reload reset and no-JS honesty. No actual email sent.
+- Independent whole-change review: PASS specification and code quality, no actionable findings. Unchanged source claims were checked for reuse and association, not independently revalidated as current contractual facts.
+- Korean final UI copy: privacy-clear public interface text only. Actual readability call succeeded. Actual conservative/standard proofread returned the free daily quota error100/100. No corrected text was adopted; compare could not run without a correction. No paid fallback.
+
+Evidence: test-results/question-help-refinement-2026-10-29/ (ignored). Public exact-commit deployment and passive PC/mobile verification are recorded in the deployment evidence after publishing.

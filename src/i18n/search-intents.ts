@@ -14,6 +14,12 @@ export const searchTopicIds = {
   rights: ['page-nodes', 'lesson-05', 'guide-node-conditions', 'qa-node-benefit-comparison'],
   ods: ['lesson-03', 'guide-issuance-supply', 'guide-computing-power', 'qa-ods-supply-schedule'],
   withdrawal: ['guide-staking-howto', 'guide-rewards-and-withdrawals', 'qa-staking-principal-release', 'qa-reward-withdrawal'],
+  nodePrice: ['qa-node-price-supply', 'guide-node-basics', 'page-nodes'],
+  subscriptionPrice: ['qa-faq-04-03', 'guide-oneai-overview'],
+  signup: ['guide-signup-guide', 'page-start', 'faq-8'],
+  learningStart: ['page-start', 'lesson-01'],
+  activity: ['qa-faq-09-07', 'guide-node-conditions'],
+  videos: ['page-academy'],
 } as const;
 export type SearchTopic = keyof typeof searchTopicIds;
 // Exact legacy tokens from these documents' searchable copy before 2026-10-29.
@@ -37,6 +43,12 @@ export function withLegacySearchKeywords(text: string, documentId: string): stri
   return tokens ? `${text} ${tokens}` : text;
 }
 const questions: Record<SearchTopic, readonly string[]> = {
+  nodePrice: ['노드 얼마야', '노드 가격 얼마예요', '노드 가격은 얼마인가요', '노드 가격이 얼마예요', 'how much does a node cost', '节点多少钱', 'ノードはいくらですか', 'cuánto cuesta un nodo', 'berapa harga node', 'node giá bao nhiêu'],
+  subscriptionPrice: ['월 구독료 얼마예요', '월 구독료는 얼마인가요', 'OneAI 구독료 얼마예요', 'how much is the monthly subscription', '每月订阅费是多少', '月額料金はいくらですか', 'cuánto cuesta la suscripción mensual', 'berapa biaya langganan bulanan', 'phí đăng ký hàng tháng là bao nhiêu'],
+  signup: ['가입은 어디서 해요', '어디서 가입하나요', '어디서 가입해요', 'where can I sign up', '在哪里注册', 'どこで登録できますか', 'dónde puedo registrarme', 'di mana saya bisa mendaftar', 'tôi có thể đăng ký ở đâu'],
+  learningStart: ['뭘 먼저 보면 돼요', '무엇부터 보면 되나요', '어디서부터 보면 되나요', 'what should I read first', '应该先看什么', '最初に何を読めばいいですか', 'qué debo leer primero', 'apa yang harus saya baca terlebih dahulu', 'tôi nên đọc gì trước'],
+  activity: ['교육 꼭 받아야 하나요', '교육을 꼭 받아야 하나요', '교육 참여는 필수인가요', 'is training required', '必须参加培训吗', '研修への参加は必須ですか', 'es obligatorio participar en la formación', 'apakah pelatihan wajib', 'có bắt buộc tham gia đào tạo không'],
+  videos: ['영상만 보고 싶어요', '영상은 어디서 봐요', 'I just want to watch the videos', '只想看视频', '動画だけ見たいです', 'solo quiero ver los vídeos', 'saya hanya ingin menonton video', 'tôi chỉ muốn xem video'],
   withdrawal: ['돈 언제 뺄 수 있어요', '돈 언제 뺄 수 있나요', '돈은 언제 찾을 수 있나요', '원금 언제 찾아요', '출금은 언제 되나요', 'when can I withdraw', 'when can I withdraw my money', 'when can I get my principal back', '什么时候可以提现', '本金什么时候可以取出', 'いつ出金できますか', '元本はいつ引き出せますか', 'cuándo puedo retirar', 'cuándo puedo retirar mi dinero', 'kapan saya bisa menarik dana', 'kapan pokok bisa ditarik', 'khi nào có thể rút tiền', 'khi nào tôi có thể rút tiền gốc'],
   ods: ['ODS là gì', 'ODS có nghĩa là gì'],
   node: ['노드가 뭐야', '노드가 뭐예요', '노드가 뭔가요', '노드가 무엇인가요', '노드는 무엇인가요', '노드란 무엇인가요', '노드란', '노드 뜻', 'what is a node', "what's a node", 'what are nodes', 'node meaning', '节点是什么', '请问节点是什么', '什么是节点', 'ノードとは何ですか', 'ノードとは何でしょうか', 'ノードとは', 'qué es un nodo', 'qué significa nodo', 'qué son los nodos', 'apa itu node', 'apa yang dimaksud dengan node', 'apa itu simpul', 'node là gì', 'nút mạng là gì', 'node có nghĩa là gì'],
