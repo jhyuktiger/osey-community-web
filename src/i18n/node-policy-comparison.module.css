@@ -18,7 +18,8 @@
 .retained { color: var(--ink); font-size: 15px; line-height: 1.8; margin: 16px 0 8px; }
 .note { font-size: 14px; line-height: 1.85; margin: 0; }
 .context { margin-top: 8px; }
-.context > summary { color: var(--blue); font-size: 14px; font-weight: 550; min-height: 44px; padding: 10px 0; cursor: pointer; }
+.context > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; color: var(--blue); font-size: 14px; font-weight: 550; min-height: 44px; padding: 10px 0; cursor: pointer; }
+.context > summary::-webkit-details-marker { display: none; }
 .context > summary:hover { color: var(--ink); }
 .context > summary:focus-visible, .source a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .context p { font-size: 14px; line-height: 1.85; margin: 0 0 12px; }

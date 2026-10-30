@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { ChevronDown } from 'lucide-react';
 import { NodesPanel } from '@/components/nodes-panel';
 import { NodePolicyNotice } from '@/components/node-policy-notice';
 import { TermHelp } from '@/components/term-help';
 import { PageIntro, SourceNote, GuideLink, ButtonLink } from '@/components/ui';
 import '@/components/participation.css';
+import '@/components/disclosure-motion.css';
 import { NodesHashFocus } from './nodes-hash-focus';
 import styles from './nodes.module.css';
 
@@ -21,9 +23,9 @@ export default function NodesPage() {
       <a href="#node-comparison-title">선택한 노드 비교</a>
     </nav>
     <NodePolicyNotice foldSource />
-    <details id="node-reference-details" className={styles.reference}>
-      <summary id="node-reference-summary">비교 기준·용어·원문</summary>
-      <div className={styles.referenceContent}>
+    <details id="node-reference-details" className={styles.reference} data-disclosure-motion>
+      <summary id="node-reference-summary"><span>비교 기준·용어·원문</span><ChevronDown size={17} aria-hidden="true" data-disclosure-chevron /></summary>
+      <div className={styles.referenceContent} data-disclosure-body>
         <TermHelp terms={['u', 'rights', 'dao']} />
         <SourceNote pages="39">가격·구독·유형별 혜택의 기본 자료입니다. 두 컴퓨팅 혜택의 가입 시점별 변경은 위 공고와 함께 읽으세요. 현재 판매 조건이나 지급 완료를 뜻하지 않습니다.</SourceNote>
       </div>

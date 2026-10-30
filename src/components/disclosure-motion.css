@@ -1,0 +1,19 @@
+/* Native details stay immediately usable, including without JavaScript. */
+details[data-disclosure-motion][open] > [data-disclosure-body] {
+  animation: disclosure-body-entry 180ms var(--ease);
+}
+details[data-disclosure-motion] > summary > [data-disclosure-chevron] {
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+details[data-disclosure-motion][open] > summary > [data-disclosure-chevron] {
+  transform: rotate(180deg);
+}
+@keyframes disclosure-body-entry {
+  from { opacity: .82; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  details[data-disclosure-motion][open] > [data-disclosure-body] { animation: none; }
+  details[data-disclosure-motion] > summary > [data-disclosure-chevron] { transition: none; }
+}

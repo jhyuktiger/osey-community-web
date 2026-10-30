@@ -47,6 +47,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     onOpen();
     setQuery(initialQuery);
     setActive(0);
+    dialog.current.dataset.searchEntry = restore ? 'restored' : 'opened';
     dialog.current?.showModal();
     setOpen(true);
     input.current?.focus();

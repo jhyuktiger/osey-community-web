@@ -11,3 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## 한국어 MCP 검수
 
 2026-10-30 사용자 요청: 사용자가 다시 명시적으로 요청하기 전까지 human-proofreader 등 MCP를 통한 문구 검수를 실행하지 않는다. 이전의 자동 검수 지침보다 이 요청을 우선한다.
+
+## Claude Code 검수 일정
+
+2026-10-30 사용자 요청: Claude Code 독립 검수는 홍콩 방문 후 사용자가 다시 진행을 요청할 때까지 보류한다. 현재 승인한 모션 구현과 필요한 동작 검증은 계속 진행한다.

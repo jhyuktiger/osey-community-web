@@ -16,6 +16,7 @@ import { questionSearchTopic, searchTopicIds, withLegacySearchKeywords } from '@
 import { FaqPolicyLine } from '@/i18n/faq-policy-line';
 import { nodeBenefitPolicy } from '@/data/node-policy';
 import './action-feedback.css';
+import './disclosure-motion.css';
 import styles from './headquarters-questions.module.css';
 
 const categories = ['전체', ...faqGroupOrder.filter(group => faqs.some(faq => faq.group === group))];
@@ -134,7 +135,7 @@ export function FaqPanel() {
     const nodePolicy = ['qa-node-benefit-comparison', 'qa-node-benefit-start', 'qa-faq-09-10'].includes(faq.id);
     return <div className={styles.entry} key={faq.id}>
       {(faq.legacyIds || []).map(id => <span key={id} id={id} className={styles.alias} aria-hidden="true" />)}
-      <details className={`faq-item ${styles.question}`} id={faq.id} open={isOpen} onToggle={event => {
+      <details className={`faq-item ${styles.question}`} data-disclosure-motion id={faq.id} open={isOpen} onToggle={event => {
         const { open } = event.currentTarget;
         const current = browseRef.current.openIds;
         const sameAnswer = current.some(id => resolveFaq(id)?.id === faq.id);
@@ -149,9 +150,9 @@ export function FaqPanel() {
             {faq.caution && <span className={styles.caution}>{faq.caution}</span>}
             <span className={styles.more}>설명·근거 보기</span>
           </span>
-          <ChevronDown size={19} aria-hidden="true" />
+          <ChevronDown size={19} aria-hidden="true" data-disclosure-chevron />
         </summary>
-        <div className={`faq-answer ${styles.detail}`}>
+        <div className={`faq-answer ${styles.detail}`} data-disclosure-body>
           {faq.detail && <p>{faq.detail}</p>}
           {!!faq.sources.length && <div className={styles.sources}>
             <p>본사 자료 · 2026.10 기준</p>

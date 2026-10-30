@@ -55,6 +55,9 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   const [initialized, setInitialized] = useState(readyOnMount);
   const filters = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const resultList = useRef<HTMLDivElement>(null);
+  const pendingTopic = useRef<{ category: string; query: string } | null>(null);
+  const topicAnimation = useRef<Animation | null>(null);
   const lastWrittenUrl = useRef<string | null>(null);
   const { readIds, storageAvailable } = useReadingProgress();
   const { lastVisitedId } = useAcademyResume();
@@ -62,12 +65,24 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   const resumeId = resume.mode === 'resume' ? resume.primaryId : null;
   const readCount = readIds.length;
   const returnTo = academyListReturnTarget({ q: query, category });
+  const cancelTopicTransition = useCallback(() => {
+    pendingTopic.current = null;
+    topicAnimation.current?.cancel();
+    topicAnimation.current = null;
+  }, []);
+  const selectTopic = (value: string) => {
+    if (value === category) return;
+    cancelTopicTransition();
+    pendingTopic.current = { category: value, query };
+    setCategory(value);
+  };
   const restore = useCallback(() => {
+    cancelTopicTransition();
     const target = getAcademyReturnTarget(`${window.location.pathname}${window.location.search}`);
     const params = new URLSearchParams(target.split('?')[1]);
     setQuery(params.get('q') || '');
     setCategory(params.get('category') || '전체');
-  }, []);
+  }, [cancelTopicTransition]);
   const restoreNavigation = useCallback(() => {
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     // Ignore our router echo while a newer local input edit is being committed.
@@ -85,6 +100,32 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
   }, [returnTo, initialized]);
   const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, lesson.videoTitle || '', ...publishedVideos.filter(video => video.lessonId === lesson.id).flatMap(video => [video.title, video.summary || '']), ...lesson.points, lesson.summary].join(' '), query));
+  useEffect(() => {
+    const intent = pendingTopic.current;
+    pendingTopic.current = null;
+    // Only an explicit topic choice may soften this commit. Query edits and
+    // URL restoration keep the same list node without replaying an entrance.
+    if (!intent || intent.category !== category || intent.query !== query || !results.length) return;
+    const list = resultList.current;
+    if (!list || typeof list.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      topicAnimation.current = list.animate([{ opacity: .78 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
+    } catch {
+      // Animation support must never block filtering or leave results hidden.
+      topicAnimation.current = null;
+    }
+  }, [category, query, results.length]);
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cancelForReducedMotion = () => { if (motion.matches) cancelTopicTransition(); };
+    motion.addEventListener('change', cancelForReducedMotion);
+    window.addEventListener('pagehide', cancelTopicTransition);
+    return () => {
+      motion.removeEventListener('change', cancelForReducedMotion);
+      window.removeEventListener('pagehide', cancelTopicTransition);
+      cancelTopicTransition();
+    };
+  }, [cancelTopicTransition]);
   return <section className="academy-curriculum" aria-labelledby="curriculum-title">
     <Suspense fallback={null}><AcademyUrlRestore restore={restoreNavigation} /></Suspense>
     <div className="section-heading"><div><h2 id="curriculum-title" tabIndex={-1}>학습 가이드</h2></div><p>순서대로 읽거나 주제를 골라보세요.</p></div>
@@ -96,9 +137,9 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
       <div className="academy-reading-track" role="progressbar" aria-label="학습 내용 읽기 진행" aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={readCount} aria-valuetext={`${readCount}/${lessons.length}편 읽음`}><span style={{ transform: `scaleX(${readCount / lessons.length})` }} /></div>
     </div>
     <p className={styles.timeNote}>읽기 시간은 요약 분량을 기준으로 한 예상입니다.</p>
-    <div className="academy-tools"><div ref={filters} className="filter-pills selection-group selection-pills" role="group" aria-label="학습 주제"><SelectionHighlight container={filters} value={category} />{['전체','프로젝트','ODS·참여','사업 구상'].map(value=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}</div><div className="search-field"><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="academy-search">학습 내용 검색</label><input ref={search} id="academy-search" type="search" maxLength={160} placeholder="궁금한 학습 내용 검색" value={query} onChange={event=>setQuery(event.target.value)} /></div></div>
+    <div className="academy-tools"><div ref={filters} className="filter-pills selection-group selection-pills" role="group" aria-label="학습 주제"><SelectionHighlight container={filters} value={category} />{['전체','프로젝트','ODS·참여','사업 구상'].map(value=><button key={value} aria-pressed={category===value} onClick={()=>selectTopic(value)}>{value}</button>)}</div><div className="search-field"><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="academy-search">학습 내용 검색</label><input ref={search} id="academy-search" type="search" maxLength={160} placeholder="궁금한 학습 내용 검색" value={query} onChange={event=>{cancelTopicTransition();setQuery(event.target.value);}} /></div></div>
     <p className="result-count" role="status">학습 내용 <strong>{results.length}</strong> / 8편</p>
-    <div className="lesson-list">{results.map(lesson => {
+    <div ref={resultList} className="lesson-list" data-academy-results>{results.map(lesson => {
       const isResume = lesson.id === resumeId;
       const videoEpisode = publishedEpisodes.get(lesson.id);
       return <article key={lesson.id} data-lesson-id={lesson.id} data-resume-lesson={isResume ? lesson.id : undefined} className={`${styles.lessonRow}${isResume ? ` ${styles.resumeRow}` : ''}`}>
@@ -119,8 +160,8 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
       </article>;
     })}</div>
     {!results.length&&<div className="empty-state"><h3>일치하는 학습 내용이 없어요.</h3><p>다른 검색어를 사용하거나 전체 주제로 돌아가 보세요.</p><div className={emptyStyles.actions}>
-      {query.trim() && <button type="button" className="button secondary" data-academy-clear-query onClick={()=>{setQuery('');search.current?.focus({preventScroll:true});}}>검색어만 지우기</button>}
-      <button type="button" className={emptyStyles.reset} data-academy-reset-all onClick={()=>{setQuery('');setCategory('전체');search.current?.focus({preventScroll:true});}}>전체 조건 초기화</button>
+      {query.trim() && <button type="button" className="button secondary" data-academy-clear-query onClick={()=>{cancelTopicTransition();setQuery('');search.current?.focus({preventScroll:true});}}>검색어만 지우기</button>}
+      <button type="button" className={emptyStyles.reset} data-academy-reset-all onClick={()=>{cancelTopicTransition();setQuery('');setCategory('전체');search.current?.focus({preventScroll:true});}}>전체 조건 초기화</button>
     </div></div>}
     <AcademyListRestore ready={initialized} alignInitialFragment={!readyOnMount} />
   </section>;

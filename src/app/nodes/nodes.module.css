@@ -18,6 +18,11 @@
 .taskNav a:hover { text-decoration-color: currentColor; }
 .reference { margin: 0 0 28px; min-width: 0; }
 .reference > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
   min-height: 44px;
   padding: 10px 0;
   color: var(--blue);
@@ -27,6 +32,7 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+.reference > summary::-webkit-details-marker { display: none; }
 .reference > summary:hover { color: var(--ink); }
 .reference > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .referenceContent { padding: 0 0 12px; }

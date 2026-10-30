@@ -12,6 +12,11 @@
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 8px 24px rgb(0 0 0 / .1);
+  animation: theme-popup-enter 140ms var(--ease);
+}
+@keyframes theme-popup-enter {
+  from { opacity: .82; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .option {
   display: grid;
@@ -70,4 +75,8 @@
   .choice input:checked + span { border-color: var(--blue); color: var(--blue); background: var(--soft); }
   .choice input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
   .choice > span:hover { background: var(--soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup { animation: none; }
 }

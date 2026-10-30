@@ -1,8 +1,9 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { nodeBenefitPolicy as policy } from '@/data/node-policy';
 import type { SiteLocale } from './locales';
 import { MediaLanguageLabel } from './media-language';
 import { nodePolicyComparisonLabels } from './node-policy-comparison-labels';
+import '@/components/disclosure-motion.css';
 import styles from './node-policy-comparison.module.css';
 
 export function NodePolicyComparison({ locale, id = 'node-policy-comparison', compact = false, foldSource = false }: { locale: SiteLocale; id?: string; compact?: boolean; foldSource?: boolean }) {
@@ -31,10 +32,12 @@ export function NodePolicyComparison({ locale, id = 'node-policy-comparison', co
       </table>
       <p className={styles.retained}>{labels.retained}</p>
       <p className={styles.note}>{labels.rateNote}</p>
-      <details className={styles.context}>
-        <summary>{foldSource ? labels.contextAndSource : labels.context}</summary>
-        <p>{labels.applicability}</p>
-        {foldSource && source}
+      <details className={styles.context} data-disclosure-motion>
+        <summary><span>{foldSource ? labels.contextAndSource : labels.context}</span><ChevronDown size={17} aria-hidden="true" data-disclosure-chevron /></summary>
+        <div data-disclosure-body>
+          <p>{labels.applicability}</p>
+          {foldSource && source}
+        </div>
       </details>
       {!foldSource && source}
     </div>
