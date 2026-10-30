@@ -1,0 +1,13 @@
+# Introductory paragraph polish — 2026-10-30
+
+Baseline: `9d97e3150f70aaa3cfde3553ca99314a88e57ffd`. The user's mobile screenshot showed short endings stranded on their own lines in the home introduction.
+
+Home and Academy now render their two unchanged introductory sentences as separate paragraphs. The shared `intro-paragraphs` treatment removes child paragraph margins and introduces an 8px sentence gap. `text-wrap: pretty` improves natural wrapping and avoids short isolated final words while preserving existing type size, line height, outer spacing and widths. It also applies specifically to page-intro leads and Academy/Bitcoin hero leads, rather than general article prose.
+
+Both engines reproduced the original home problem. At 390px the first sentence ended with only `구상입니다.`; at 320px the second ended with only `알아보세요.`. A native comparison of `balance` and `pretty` selected `pretty`: it retains the phrase AI services together rather than splitting AI from services. The new meaningful endings contain multiple words. No wording, translations, figures, factual claims or source references change.
+
+Existing Korean word boundaries and Japanese/Chinese punctuation-aware wrapping remain intact. Header/menu, blue and yellow course branding, OSEY image bytes, search and separate learning progress stores are unchanged. No new dependency, hosting setting, animation, Claude Code review or external MCP proofreading.
+
+`npm run build:release` exits 0: 519 tests pass, zero fail; typecheck; all six foreign dictionaries cover the same 1879 source strings; approved portrait hashes; 2362 static public files. A source comparison confirms the four Home/Academy sentences are identical to the baseline. Evidence is in `test-results/paragraph-polish-2026-10-30/`; native acceptance and post-commit publication receipts are recorded there. Browser viewport checks do not certify physical devices or actual novice comprehension.
+
+Chrome 156 and WebKit 27.2 each accept 57 distinct grouped checks: all seven home locales at 320/390/1440px plus Korean 430px, six related page introductions in Korean/Spanish at 320/1440px, dark mode, CTA hover/keyboard, menu/search/read state, 720px reflow, no-JS Korean/English/Japanese, and unchanged portrait hashes. Runtime errors are zero. The first search smoke used a URL selector omitting the existing reading anchor; the corrected stable-result-ID smoke passes in both engines, with the first receipts retained. Home 390px and Academy 320px screenshots were visually reviewed. Public checks and Cloudflare Ready100% identity are recorded only after the release commit.

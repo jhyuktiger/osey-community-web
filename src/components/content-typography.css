@@ -4,3 +4,19 @@
   font-size: 11px;
   line-height: 1.7;
 }
+
+/* Introductory sentences stay distinct without forced, viewport-specific breaks. */
+.intro-paragraphs {
+  display: grid;
+  gap: 8px;
+}
+
+.intro-paragraphs > p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.page-intro .lead,
+.academy-hero .lead {
+  text-wrap: pretty;
+}
