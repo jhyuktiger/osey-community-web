@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Claude Code 검수 일정
 
 2026-10-30 사용자 요청: Claude Code 독립 검수는 홍콩 방문 후 사용자가 다시 진행을 요청할 때까지 보류한다. 현재 승인한 모션 구현과 필요한 동작 검증은 계속 진행한다.
+
+## OSEY 디자인 변경 기준
+
+2026-10-30 사용자 승인: 외부 디자인 스킬의 유용한 기준을 [OSEY 디자인 품질 기준](docs/osey-design-quality.md)에 선별해 반영한다. UI를 수정할 때 이 문서를 함께 확인한다.
+
+기존 레이아웃·승인된 OSEY 사진·파랑/비트코인 노랑·7개 언어·검색·학습 상태를 우선 보존한다. 재현된 문제나 분명한 이용상의 이점이 있는 작은 변경만 수행한다. 외부 스킬의 고정 글꼴·헤더·모션을 일괄 적용하지 않는다. 문구 MCP·Claude Code 검수 보류는 그대로 따른다.

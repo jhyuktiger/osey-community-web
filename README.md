@@ -84,6 +84,8 @@ npm run deploy:static -- --dry-run
 
 ## 검증
 
+UI 변경은 [OSEY 디자인 품질 기준](docs/osey-design-quality.md)을 함께 확인합니다. 기존 브랜드·사진·다국어·검색·학습 흐름을 유지하며, 확인된 문제부터 작은 범위로 수정합니다.
+
 정적 미리보기 서버가 실행 중인 별도 터미널에서 필요한 검사를 선택합니다. Chrome은 설치된 Google Chrome, WebKit은 설치된 Playwright 브라우저를 사용합니다.
 
 ```sh
