@@ -1,0 +1,52 @@
+{
+  "source": "User-requested fresh full-scene Bitcoin/OSEY generation after reporting artifacts, 2026-10-30",
+  "tool": "Built-in image_gen imagegen; new photorealistic scene from an original identity reference",
+  "toolOutput": "/Users/jktiger/.codex/generated_images/01a129bf-b0d0-7660-99da-cd1cab92b5e0/exec-498f131f-d2df-40ea-b011-e558dcd2e6ed.png",
+  "generationMode": "Entire landscape scene generated in one call. Only the original clean user-supplied black-top portrait was passed as identity/wardrobe reference. No previous gesture, Academy seal or Bitcoin composite was passed as an edit target or inserted as a layer.",
+  "reference": {
+    "file": "assets/brand/osey-academy-guide-gesture-v1-reference.png",
+    "width": 1584,
+    "height": 2816,
+    "bytes": 5669686,
+    "sha256": "919e6f2df4578eaa56397281f05f26b7667689757a2c48b1bc5aaaa95d07a0d2"
+  },
+  "prompt": {
+    "file": "assets/brand/osey-academy-bitcoin-v2-prompt.txt",
+    "bytes": 2710,
+    "sha256": "9c9b2960b9cd9140f589cc810ba194964e6c906555dfed770eb3b87d12760861"
+  },
+  "privateOriginal": "assets/brand/osey-academy-bitcoin-v2-generated.png",
+  "requestedCanvas": {
+    "width": 2048,
+    "height": 1280
+  },
+  "width": 1586,
+  "height": 992,
+  "bytes": 1882021,
+  "sha256": "3de53e7d4d09e12f2d12f776c8e1f9cfa4e571d2644b8ac65cc919570b770062",
+  "processing": "Accepted full1586x992 output visually reviewed for clean face/glasses, natural shoulder/elbow/wrist/palm and a simple regular coin. After generation: proportional whole-canvas resize and WebP88 encoding only. No crop, overlay, inpainting, face/hand retouch or recolor. No claim of pixel-identical identity or absence of every possible generation artifact.",
+  "scope": "Bitcoin Academy hub only in seven languages; existing home and ODYSSEY Academy seal imagery remains unchanged. Earlier v1 image and provenance retained as history.",
+  "outputs": [
+    {
+      "file": "public/brand/osey-academy-bitcoin-v2.webp",
+      "width": 1586,
+      "height": 992,
+      "bytes": 86016,
+      "sha256": "7985343d166aec304c0d691b61897a45efd93345524650d8fb6778a297f3951a"
+    },
+    {
+      "file": "public/brand/static/osey-academy-bitcoin-v2-640.webp",
+      "width": 640,
+      "height": 400,
+      "bytes": 18062,
+      "sha256": "c65b575ba9150c95fc578a150c570f7af6783a4778edaaf3b76cdebd7304f543"
+    },
+    {
+      "file": "public/brand/static/osey-academy-bitcoin-v2-1086.webp",
+      "width": 1086,
+      "height": 679,
+      "bytes": 45832,
+      "sha256": "0f44049bc66c237b6adfd4c0a2169d13352073ff14e511aea492f41108392979"
+    }
+  ]
+}
