@@ -1,5 +1,8 @@
 :root{--paper:#f8f7f3;--surface:#fffefa;--ink:#172333;--muted:#59616a;--line:#dcdfdc;--blue:#1755e8;--soft:#edf1f8;--cream:#efede5;--radius:12px;--ease:cubic-bezier(.2,.7,.2,1);--font:'Avenir Next','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;color-scheme:light}
 :root[data-theme=dark]{--paper:#121923;--surface:#1c2633;--ink:#f1f2ef;--muted:#b8c0ca;--line:#354252;--blue:#91b3ff;--soft:#212f46;--cream:#232d39;color-scheme:dark}
+/* Bitcoin uses yellow for fills and a separate readable accent for text. */
+:root{--bitcoin-accent:#edc531;--bitcoin-ink:#292310;--bitcoin-link:#795800;--bitcoin-soft:#f6edcf;--bitcoin-focus:#795800;--bitcoin-border:#8a690d}
+:root[data-theme=dark]{--bitcoin-link:#f0cc60;--bitcoin-soft:#332d1d;--bitcoin-focus:#f0cc60;--bitcoin-border:#b99b42}
 input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 /* Preserve page width when a modal hides a classic scrollbar. */
 html { scrollbar-gutter: stable; }

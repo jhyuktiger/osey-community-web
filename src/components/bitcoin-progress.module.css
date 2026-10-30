@@ -5,8 +5,8 @@
 .count { margin: 0; color: var(--ink); font-size: 15px; }
 .count strong { color: var(--blue); font-variant-numeric: tabular-nums; }
 .note { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
-.track { height: 3px; overflow: hidden; margin-top: 12px; background: var(--line); }
-.track > span { display: block; width: 100%; height: 100%; background: var(--blue); transform-origin: left center; }
+.track { height: 3px; overflow: hidden; margin-top: 12px; background: var(--bitcoin-track); }
+.track > span { display: block; width: 100%; height: 100%; background: var(--bitcoin-accent); transform-origin: left center; }
 .list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .list > li { margin: 0; border-bottom: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 65px minmax(0, 1fr) auto; gap: 25px; align-items: center; min-height: 44px; padding: 25px 0; }

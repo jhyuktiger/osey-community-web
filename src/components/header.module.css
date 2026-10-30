@@ -7,6 +7,26 @@
 
 .mobileNavigationEntry { animation: mobile-navigation-enter 160ms var(--ease); }
 
+.inner :global(.desktop-nav) a.bitcoinLink:hover,
+.inner :global(.desktop-nav) a.bitcoinLink[aria-current="page"] {
+  color: var(--bitcoin-link);
+}
+
+.inner :global(.desktop-nav) a.bitcoinLink[aria-current="page"]::after {
+  background: var(--bitcoin-link);
+}
+
+.mobileNavigationEntry a.bitcoinLink:hover,
+.mobileNavigationEntry a.bitcoinLink[aria-current="page"] {
+  background: var(--bitcoin-soft);
+  color: var(--bitcoin-link);
+}
+
+.inner :global(.desktop-nav) a.bitcoinLink:focus-visible,
+.mobileNavigationEntry a.bitcoinLink:focus-visible {
+  outline-color: var(--bitcoin-focus);
+}
+
 @keyframes mobile-navigation-enter {
   from { opacity: .82; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }

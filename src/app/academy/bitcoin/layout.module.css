@@ -1,0 +1,32 @@
+.brand {
+  --blue: var(--bitcoin-link);
+  --soft: var(--bitcoin-soft);
+  --bitcoin-track: var(--bitcoin-border);
+}
+
+/* Keep the yellow progress fill distinct from its unfilled track in both themes. */
+:global(:root[data-theme='dark']) .brand {
+  --bitcoin-track: #806728;
+}
+
+.brand :global(.button:not(.secondary):not(:disabled)),
+.brand :global([data-bitcoin-read] .button:not(:disabled)) {
+  border-color: var(--bitcoin-border);
+  background: var(--bitcoin-accent);
+  color: var(--bitcoin-ink);
+}
+
+.brand :global(.button:not(.secondary):not(:disabled):hover),
+.brand :global([data-bitcoin-read] .button:not(:disabled):hover) {
+  border-color: var(--bitcoin-ink);
+  background: color-mix(in srgb, var(--bitcoin-accent) 88%, var(--bitcoin-ink));
+  color: var(--bitcoin-ink);
+}
+
+.brand :global([data-bitcoin-read] .button[aria-pressed='true']:not(:disabled)) {
+  border-color: var(--bitcoin-ink);
+}
+
+.brand :global(:is(a, button, input, select, summary, [tabindex='0']):focus-visible) {
+  outline-color: var(--bitcoin-focus);
+}

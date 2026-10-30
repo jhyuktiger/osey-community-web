@@ -206,10 +206,16 @@ html:not([lang='ko']) .participation-definition-list dd {
   }
 
   html:not([lang='ko']) .mobile-navigation {
-    grid-template-columns: minmax(0, 1fr);
     max-height: calc(100svh - 73px);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  html:not([lang='ko']) .mobile-navigation > a {
+    min-width: 0;
+    gap: 8px;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
   }
 
   html:not([lang='ko']) .hero-actions {

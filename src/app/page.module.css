@@ -49,6 +49,33 @@
 .home :global(.academy-band-inner > div:first-child > h2) { font-size: clamp(32px, 2.65vw, 40px); text-wrap: balance; }
 .home :global(.academy-preview) { padding-top: 4px; }
 .home :global(.academy-preview) .publishedVideos { margin-top: 24px; }
+.courseChoices { margin-top: 28px; }
+.courseChoices > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 88px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.courseChoices > a:last-child { border-bottom: 1px solid var(--line); }
+.courseChoices > a > span { min-width: 0; }
+.courseChoices strong { display: block; color: var(--blue); font-size: 18px; line-height: 1.5; }
+.courseChoices span > span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.courseChoices svg { flex-shrink: 0; color: var(--blue); }
+.courseChoices > a:hover strong,
+.courseChoices > a:focus-visible strong { text-decoration: underline; text-underline-offset: 5px; }
+.courseChoices .bitcoinChoice strong { color: var(--bitcoin-link); }
+.courseChoices .bitcoinChoice > svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 50%;
+  color: var(--bitcoin-ink);
+  background: var(--bitcoin-accent);
+}
+.courseChoices .bitcoinChoice:focus-visible { outline-color: var(--bitcoin-focus); }
 .home :global(.reading-links) { border-top: 0; padding-top: 0; }
 
 @media (min-width: 761px) and (max-width: 1000px) {
