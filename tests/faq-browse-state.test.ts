@@ -41,3 +41,11 @@ test('only a validated FAQ hash can identify the entry whose later edits should 
     assert.equal(parse({ query: '', category: '전체', openIds: [], hashId })?.hashId, null);
   }
 });
+
+
+test('a saved FAQ query handoff identifies later edits without retaining unbounded or unsafe markers', () => {
+  const base = { query: 'later draft', category: '전체', openIds: [], originId: null, hashId: null };
+  assert.deepEqual(parse({ ...base, handoffQuery: '  node  ' }), { ...base, handoffQuery: 'node' });
+  assert.deepEqual(parse({ ...base, handoffQuery: 'x'.repeat(200) }), { ...base, handoffQuery: 'x'.repeat(160) });
+  for (const handoffQuery of ['', ' ', 9, {}, 'node\u0000wallet']) assert.deepEqual(parse({ ...base, handoffQuery }), base);
+});

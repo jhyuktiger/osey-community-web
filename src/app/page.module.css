@@ -113,7 +113,12 @@
   font-size: 12px;
   padding-block: 16px;
   border-bottom: 0;
+  min-height: 51px;
+  gap: 12px;
+  align-items: center;
 }
+
+.learningFeature :global(.feature-topline > span:last-child) { text-align: right; }
 
 .learningFeature :global(.feature-image) {
   grid-area: portrait;
@@ -139,6 +144,19 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.featureAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.learningFeature :global(.feature-status) > .featureAction { margin-left: 0; }
+.featureAction > span { min-width: 0; margin-left: 0; }
+.featureAction > :first-child { flex-shrink: 0; }
 
 .nextActions:global(.journey-grid) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -208,6 +226,7 @@
 
   .learningFeature :global(.feature-topline) {
     padding-block: 12px;
+    min-height: 43px;
   }
 
   .learningFeature :global(.feature-caption) {

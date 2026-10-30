@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, BookOpen, Bookmark, LayoutGrid, List, RotateCcw, Search, X } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';
@@ -15,6 +16,8 @@ import { GuideResultLink } from '@/components/guide-result-link';
 import { GuideListRestore } from '@/components/guide-list-restore';
 import { guideListReturnTarget } from '@/lib/guide-return';
 import { externalHistoryData } from '@/lib/history-state';
+import { guideResultsScrollTarget } from '@/lib/guide-results-viewport';
+import { faqSearchHref } from '@/lib/faq-search-query';
 import { GuideToolsReturn } from '@/i18n/guide-tools-return';
 import { ReadingTimeLabel } from '@/i18n/quantity-label-components';
 import { GuideCountSummary, GuideFilterNote, GuideRecoveryCount } from '@/i18n/search-count-components';
@@ -45,6 +48,8 @@ function GuideUrlRestore({ restore }: { restore: () => void }) {
 
 export function GuideLibrary() {
   const [state, setState] = useState<LibraryState>(defaults);
+  const [desktopResultsAction, setDesktopResultsAction] = useState(false);
+  const pendingFilterAction = useRef(false);
   const [initialized, setInitialized] = useState(false);
   const [today, setToday] = useState<number | null>(null);
   const { savedIds, storageAvailable } = useGuideBookmarks();
@@ -105,18 +110,46 @@ export function GuideLibrary() {
   const results = useMemo(() => filterGuides(guides, state, today, savedIds), [state, today, savedIds]);
   const recoveries = useMemo(() => getFilterRecoveries(guides, state, today, savedIds), [state, today, savedIds]);
 
-  const change = (patch: Partial<LibraryState>) => setState(current => ({ ...current, ...patch }));
-  const resetFilters = () => { change(clearedFilter); searchRef.current?.focus({ preventScroll: true }); };
-  const showAllResources = () => { setState({ ...defaults, view: state.view }); searchRef.current?.focus({ preventScroll: true }); };
+  useLayoutEffect(() => {
+    if (!pendingFilterAction.current) return;
+    pendingFilterAction.current = false;
+    const count = resultCountRef.current;
+    if (!count) return;
+    const focused = document.activeElement;
+    const viewport = {
+      desktop: window.matchMedia('(min-width: 901px)').matches,
+      explicitFilter: true,
+      scrollY: window.scrollY,
+      viewportHeight: window.innerHeight,
+      headerBottom: document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0,
+      count: count.getBoundingClientRect(),
+      firstResult: libraryRef.current?.querySelector('.library-guide')?.getBoundingClientRect() || null,
+    };
+    const unobstructedTarget = guideResultsScrollTarget(viewport);
+    const keyboardFocus = focused instanceof HTMLElement && focused.matches(':focus-visible') ? focused.getBoundingClientRect() : null;
+    const target = guideResultsScrollTarget({ ...viewport, keyboardFocus });
+    // If both cannot fit, retain visible keyboard focus and offer the existing
+    // deliberate results action instead of moving focus after a filter change.
+    setDesktopResultsAction(unobstructedTarget !== null && target === null);
+    if (target !== null) window.scrollTo({ top: target, behavior: 'instant' });
+  }, [state, results]);
+
+  const change = (patch: Partial<LibraryState>, explicitFilter = false) => {
+    pendingFilterAction.current = explicitFilter && Object.entries(patch).some(([key, value]) => state[key as keyof LibraryState] !== value);
+    setState(current => ({ ...current, ...patch }));
+  };
+  const resetFilters = () => { change(clearedFilter, true); searchRef.current?.focus({ preventScroll: true }); };
+  const showAllResources = () => { change({ ...defaults, view: state.view }, true); searchRef.current?.focus({ preventScroll: true }); };
   const recover = (filter: RecoverableFilter) => {
     // Keep focus on a stable control when the empty-state button is removed.
     searchRef.current?.focus({ preventScroll: true });
-    change({ [filter]: clearedFilter[filter] });
+    change({ [filter]: clearedFilter[filter] }, true);
   };
   const activeConditions = (Object.keys(clearedFilter) as RecoverableFilter[])
     .filter(filter => state[filter] !== clearedFilter[filter])
     .map(filter => ({ filter, label: filter === 'stage' ? stages[state.stage] : filter === 'topic' ? topics[state.topic] : filter === 'recent' ? '최근 수정 30일' : '저장한 자료' }));
   const activeFilterCount = activeConditions.length;
+  const faqHref = faqSearchHref(state.q);
   const removeCondition = (filter: RecoverableFilter) => {
     const controls = Array.from(activeConditionsRef.current?.querySelectorAll<HTMLButtonElement>('[data-remove-filter]') || []);
     const index = controls.findIndex(control => control.dataset.removeFilter === filter);
@@ -124,7 +157,7 @@ export function GuideLibrary() {
     // The result count remains available when the last condition is removed.
     const target = controls[index + 1] || controls[index - 1] || resultCountRef.current;
     target?.focus({ preventScroll: true });
-    change({ [filter]: clearedFilter[filter] });
+    change({ [filter]: clearedFilter[filter] }, true);
   };
   const focusSavedFilter = () => {
     const target = savedFilterRef.current?.getClientRects().length ? savedFilterRef.current : searchRef.current;
@@ -140,15 +173,15 @@ export function GuideLibrary() {
       }}><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => { searchRef.current?.focus({ preventScroll: true }); change({ q: '' }); }} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
       {resumeGuide ? <GuideResultLink id={resumeGuide.id} returnTo={returnTo} className="library-resume"><BookOpen size={17} aria-hidden="true" /><span><span>읽던 가이드 이어 읽기</span><strong>{resumeGuide.title}</strong></span><ArrowUpRight size={17} aria-hidden="true" /></GuideResultLink> : <p>제목·본문·표를 함께 검색해요.</p>}
     </div>
-    {savedIds.length > 0 && <button ref={mobileSavedRef} type="button" className="library-mobile-saved" aria-label="저장한 가이드 빠르게 보기" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved })}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드</span><strong>{savedIds.length}</strong></button>}
+    {savedIds.length > 0 && <button ref={mobileSavedRef} type="button" className="library-mobile-saved" aria-label="저장한 가이드 빠르게 보기" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved }, true)}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드</span><strong>{savedIds.length}</strong></button>}
     <div className="library-layout">
-      <GuideFiltersPanel locale="ko" activeCount={activeFilterCount} resultCount={results.length}>
+      <GuideFiltersPanel locale="ko" activeCount={activeFilterCount} resultCount={results.length} desktopResultsAction={desktopResultsAction} onShowResults={() => setDesktopResultsAction(false)}>
         <div className="library-filter-head"><h2>자료 좁혀보기</h2><button type="button" className="library-reset" onClick={resetFilters} disabled={activeFilterCount === 0}><RotateCcw size={15} aria-hidden="true" />필터 초기화</button></div>
-        <button ref={savedFilterRef} type="button" className="library-saved" aria-label="저장한 가이드만" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved })}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드만</span><strong>{savedIds.length}</strong></button>
+        <button ref={savedFilterRef} type="button" className="library-saved" aria-label="저장한 가이드만" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved }, true)}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드만</span><strong>{savedIds.length}</strong></button>
         <p className="library-saved-note">{storageAvailable ? '이 기기에만 저장됩니다.' : '브라우저 저장이 제한되어 이번 방문 동안만 유지됩니다.'}</p>
-        <GuideFilterChoice name="stage" label="학습 단계" options={stages} value={state.stage} ready={initialized} onChange={stage => change({ stage })} />
-        <GuideFilterChoice name="topic" label="주제" options={topics} value={state.topic} ready={initialized} onChange={topic => change({ topic })} />
-        <button type="button" className="library-recent" aria-pressed={state.recent} onClick={() => change({ recent: !state.recent })}>최근 수정 30일</button>
+        <GuideFilterChoice name="stage" label="학습 단계" options={stages} value={state.stage} ready={initialized} onChange={stage => change({ stage }, true)} />
+        <GuideFilterChoice name="topic" label="주제" options={topics} value={state.topic} ready={initialized} onChange={topic => change({ topic }, true)} />
+        <button type="button" className="library-recent" aria-pressed={state.recent} onClick={() => change({ recent: !state.recent }, true)}>최근 수정 30일</button>
         <p className="library-filter-note"><GuideFilterNote locale="ko" total={guides.length} /></p>
       </GuideFiltersPanel>
       <div className="library-results-area">
@@ -161,7 +194,7 @@ export function GuideLibrary() {
           {results.map((guide, index) => <Fragment key={guide.id}><article className="library-guide" data-guide-id={guide.id}><div className="library-guide-label"><span className="library-index">{String(index + 1).padStart(2, '0')}</span><span>{topics[guide.topic]}</span><span className="library-guide-stage">{stages[guide.stage]}</span>{guide.id === resumeGuide?.id && <span className="library-guide-resume"><BookOpen size={13} aria-hidden="true" />읽던 가이드</span>}</div><div className="library-guide-body"><p className="library-guide-kind">{guide.kind} · {stages[guide.stage]}</p><h3><GuideResultLink id={guide.id} returnTo={returnTo}>{guide.title}<ArrowUpRight size={19} aria-hidden="true" /></GuideResultLink></h3><p>{guide.desc}</p><div className="library-guide-actions"><div className="library-guide-meta"><span><ReadingTimeLabel locale="ko" count={guide.minutes} /></span><time dateTime={guide.updatedAt}>{guide.updatedAt.replaceAll('-', '.')} 개정</time></div><GuideBookmark id={guide.id} compact onToggle={nextSaved => { if (state.saved && !nextSaved) focusSavedFilter(); }} /></div></div></article>{(index + 1) % 6 === 0 && index + 1 <= 12 && index + 1 < results.length && <GuideToolsReturn locale="ko" />}</Fragment>)}
         </div>
         {results.length > 6 && <GuideToolsReturn locale="ko" />}
-        {results.length === 0 && <div className="library-empty"><Search size={28} aria-hidden="true" /><h3>{state.saved && savedIds.length === 0 ? '아직 저장한 자료가 없어요.' : '찾는 자료가 아직 없어요.'}</h3><p>{state.saved && savedIds.length === 0 ? '가이드의 ‘나중에 읽기’를 눌러 이곳에 모아보세요.' : '검색어를 짧게 바꾸거나 단계·주제 선택을 풀어보세요.'}<br />{recoveries.length ? '조건 하나를 풀면 다음 자료를 찾을 수 있어요.' : '예: 노드, 구독, 스테이킹'}</p>{recoveries.length > 0 && <div className="library-recovery" aria-label="검색 조건 완화">{recoveries.map(item => <button type="button" key={item.filter} data-recover-filter={item.filter} data-recover-count={item.count} onClick={() => recover(item.filter)}>{recoveryLabels[item.filter]}<span><GuideRecoveryCount locale="ko" count={item.count} /><ArrowUpRight size={16} aria-hidden="true" /></span></button>)}</div>}<button type="button" className="button secondary" onClick={showAllResources}>전체 자료 보기</button></div>}
+        {results.length === 0 && <div className="library-empty"><Search size={28} aria-hidden="true" /><h3>{state.saved && savedIds.length === 0 ? '아직 저장한 자료가 없어요.' : '찾는 자료가 아직 없어요.'}</h3><p>{state.saved && savedIds.length === 0 ? '가이드의 ‘나중에 읽기’를 눌러 이곳에 모아보세요.' : '검색어를 짧게 바꾸거나 단계·주제 선택을 풀어보세요.'}<br />{recoveries.length ? '조건 하나를 풀면 다음 자료를 찾을 수 있어요.' : '예: 노드, 구독, 스테이킹'}</p>{recoveries.length > 0 && <div className="library-recovery" aria-label="검색 조건 완화">{recoveries.map(item => <button type="button" key={item.filter} data-recover-filter={item.filter} data-recover-count={item.count} onClick={() => recover(item.filter)}>{recoveryLabels[item.filter]}<span><GuideRecoveryCount locale="ko" count={item.count} /><ArrowUpRight size={16} aria-hidden="true" /></span></button>)}</div>}<div className="library-empty-actions">{faqHref && <Link className="text-link" href={faqHref}>같은 질문으로 도움말 찾기<ArrowUpRight size={17} aria-hidden="true" /></Link>}<button type="button" className="button secondary" onClick={showAllResources}>전체 자료 보기</button></div></div>}
         <div className="library-footer"><p>자료의 설명과 현재 서비스 적용 조건을 함께 확인하세요.</p><ShareButton /></div>
         <GuideListRestore ready={initialized} />
       </div>

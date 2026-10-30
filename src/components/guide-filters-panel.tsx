@@ -12,9 +12,11 @@ type GuideFiltersPanelProps = {
   activeCount: number;
   resultCount: number;
   locale?: SiteLocale;
+  desktopResultsAction?: boolean;
+  onShowResults?: () => void;
 };
 
-export function GuideFiltersPanel({ children, activeCount, resultCount, locale = 'ko' }: GuideFiltersPanelProps) {
+export function GuideFiltersPanel({ children, activeCount, resultCount, locale = 'ko', desktopResultsAction = false, onShowResults }: GuideFiltersPanelProps) {
   const [enhanced, setEnhanced] = useState(false);
   const [open, setOpen] = useState(false);
   const asideRef = useRef<HTMLElement>(null);
@@ -61,20 +63,21 @@ export function GuideFiltersPanel({ children, activeCount, resultCount, locale =
   }, []);
 
   const showResults = () => {
+    onShowResults?.();
     if (disclosureRef.current) disclosureRef.current.open = false;
     const results = document.getElementById('guide-results-count');
     results?.focus({ preventScroll: true });
     results?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
 
-  return <aside ref={asideRef} className={`library-filters ${styles.filters}`} aria-label="자료 좁혀보기" data-enhanced={enhanced} data-open={open}>
+  return <aside ref={asideRef} className={`library-filters ${styles.filters}`} aria-label="자료 좁혀보기" data-enhanced={enhanced} data-open={open} data-desktop-results-action={desktopResultsAction}>
     <details ref={disclosureRef} className={styles.disclosure} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary ref={toggleRef} id="guide-filter-toggle" className={styles.toggle} aria-label={selectedFilterCountLabel(locale, activeCount)} aria-expanded={enhanced ? open : undefined} aria-controls="guide-filter-panel">
       <SlidersHorizontal size={18} aria-hidden="true" /><span>필터</span><span className={styles.count} aria-hidden="true">{activeCount}</span><ChevronDown size={18} aria-hidden="true" />
     </summary>
     <div ref={panelRef} id="guide-filter-panel" className={styles.body}>
       {children}
-      <button ref={resultsRef} type="button" className={styles.resultsAction} onClick={showResults}><ViewResultsLabel locale={locale} count={resultCount} /><ArrowDown size={17} aria-hidden="true" /></button>
+      <button ref={resultsRef} data-guide-results-action type="button" className={styles.resultsAction} onClick={showResults}><ViewResultsLabel locale={locale} count={resultCount} /><ArrowDown size={17} aria-hidden="true" /></button>
     </div>
     </details>
   </aside>;

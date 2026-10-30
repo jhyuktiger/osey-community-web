@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { participation } from '@/data/content';
@@ -8,6 +9,7 @@ import { faqs, faqGroupOrder, resolveFaq, type SiteFaq } from '@/data/faq-catalo
 import { matchesQuery } from '@/lib/search';
 import { prioritizeFaqSearchResults } from '@/lib/faq-search-order';
 import { inquiryContextHref } from '@/lib/inquiry-context';
+import { faqSearchHandoff, faqSearchQuery } from '@/lib/faq-search-query';
 import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '@/lib/faq-browse-state';
 import { GuideLink } from '@/components/ui';
 import { InquiryComposer } from './inquiry-composer';
@@ -23,10 +25,18 @@ const categories = ['전체', ...faqGroupOrder.filter(group => faqs.some(faq => 
 
 const defaults: FaqBrowseState = { query: '', category: '전체', openIds: [], originId: null, hashId: null, view: 'featured' };
 
+function FaqQueryRestore({ restore }: { restore: () => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => { restore(); }, [query, restore]);
+  return null;
+}
+
 export function FaqPanel() {
   const [browse, setBrowse] = useState<FaqBrowseState>(defaults);
   const [enhanced, setEnhanced] = useState(false);
   const browseRef = useRef(browse);
+  const navigationRestore = useRef<() => void>(() => {});
+  const restoreNavigation = useCallback(() => navigationRestore.current(), []);
   const initialized = useRef(false);
   const historyEnvelope = useRef<Record<string, unknown> | null>(null);
   const [focusedFaq, setFocusedFaq] = useState<string | null>(null);
@@ -59,12 +69,14 @@ export function FaqPanel() {
   useEffect(() => {
     setEnhanced(true);
     const path = window.location.pathname;
+    let previousQuery: string | null | undefined;
     const focus = (event?: Event) => {
       if (window.location.pathname !== path) return;
       const id: unknown = event instanceof CustomEvent ? event.detail : window.location.hash.slice(1);
       const faq = resolveFaq(id);
       if (typeof id !== 'string' || !faq) return false;
-      const next: FaqBrowseState = { ...defaults, view: 'all', openIds: [faq.id], hashId: id };
+      const handoffQuery = faqSearchQuery(window.location.search);
+      const next: FaqBrowseState = { ...defaults, view: 'all', openIds: [faq.id], hashId: id, ...(handoffQuery ? { handoffQuery } : {}) };
       browseRef.current = next;
       setBrowse(next);
       setFocusedFaq(faq.id);
@@ -79,27 +91,35 @@ export function FaqPanel() {
       if (window.location.pathname !== path) return;
       const saved = parseFaqBrowseState(window.history.state?.[FAQ_BROWSE_STATE_KEY]);
       const hash = window.location.hash.slice(1);
+      const urlQuery = faqSearchQuery(window.location.search);
+      const queryChanged = previousQuery !== undefined && previousQuery !== urlQuery;
+      previousQuery = urlQuery;
       // An entry can keep its original FAQ hash while the reader changes
       // filters. Only a new target takes precedence over those later edits.
-      if (saved?.hashId !== hash && focus()) return;
-      const nativeSection = initialized.current && window.history.state === null &&
-        (event?.type === 'popstate' || event?.type === 'hashchange') &&
-        ['faq', 'inquiry', 'resources-title', 'official-links'].includes(hash);
-      // A new native section anchor keeps the live browse context. Once
-      // attached to that entry, later Back/Forward restores its own edits.
-      const next = saved ? { ...saved, view: saved.view || 'all' as const } : (nativeSection ? { ...browseRef.current, originId: null, hashId: null } : defaults);
+      if ((saved?.hashId !== hash || (!event && queryChanged)) && focus()) return;
+      // Next can echo the initial query after hydration or after a local
+      // history write. Neither echo should overwrite an editable draft.
+      if (initialized.current && !event && !queryChanged) return;
+      const fallback = initialized.current ? { ...browseRef.current, originId: null, hashId: null } : defaults;
+      // Fragment-only navigation has no new question. Keep live edits if a
+      // native anchor has not yet acquired its own saved browsing context.
+      const context = saved || (initialized.current && !queryChanged ? fallback : null);
+      const restored = faqSearchHandoff(urlQuery, context, urlQuery ? defaults : fallback);
+      const next: FaqBrowseState = { ...restored, view: restored.view || 'all' };
       browseRef.current = next;
       setBrowse(next);
-      setFocusedFaq(resolveFaq(saved?.originId)?.id || (saved?.hashId && saved.openIds.some(id => resolveFaq(id)?.id === resolveFaq(saved.hashId)?.id) ? resolveFaq(saved.hashId)?.id || null : null));
+      setFocusedFaq(resolveFaq(next.originId)?.id || (next.hashId && next.openIds.some(id => resolveFaq(id)?.id === resolveFaq(next.hashId)?.id) ? resolveFaq(next.hashId)?.id || null : null));
       initialized.current = true;
       remember(next);
     };
+    navigationRestore.current = restore;
     restore();
     window.addEventListener('hashchange', restore);
     window.addEventListener('popstate', restore);
     window.addEventListener('pageshow', restore);
     window.addEventListener('odyssey:focus-faq', focus);
     return () => {
+      navigationRestore.current = () => {};
       window.removeEventListener('hashchange', restore);
       window.removeEventListener('popstate', restore);
       window.removeEventListener('pageshow', restore);
@@ -173,6 +193,7 @@ export function FaqPanel() {
   }
 
   return <>
+    <Suspense fallback={null}><FaqQueryRestore restore={restoreNavigation} /></Suspense>
     <section className="faq-section section faq-feedback" id="faq" tabIndex={-1} aria-labelledby="faq-title" onClickCapture={event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
       const anchor = event.target.closest<HTMLAnchorElement>('a[href]');

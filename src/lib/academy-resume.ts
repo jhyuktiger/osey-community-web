@@ -1,6 +1,6 @@
 import { isReadingLessonId, normalizeReadingProgress, READING_LESSON_IDS, type ReadingLessonId } from './reading-progress.ts';
 import { academyResultHref } from './academy-return.ts';
-import { getLearningPathContext, getLearningTopicForContent, getTopicLearningPath, type LearningTopic } from './learning-path-context.ts';
+import { getLearningPathContext, getLearningTopicForContent, getTopicLearningPath, type LearningPathContext, type LearningTopic } from './learning-path-context.ts';
 
 export const ACADEMY_RESUME_KEY = 'odyssey-osey-academy-resume-v1';
 export const ACADEMY_RESUME_CONTEXT_KEY = 'odyssey-osey-academy-resume-context-v1';
@@ -12,6 +12,12 @@ export type AcademyResumeSelection = {
   topic?: LearningTopic;
   href?: string;
 };
+
+export type HomeAcademyContinuation = {
+  selection: AcademyResumeSelection;
+  href: string;
+  path: LearningPathContext | null;
+} & ({ kind: 'lesson'; id: ReadingLessonId } | { kind: 'guide'; id: string } | { kind: 'checklist' | 'library'; id: null });
 
 export function parseAcademyResume(raw: string | null): ReadingLessonId | null {
   return isReadingLessonId(raw) ? raw : null;
@@ -76,4 +82,25 @@ export function selectAcademyResume(lastVisitedId: unknown, readIds: readonly st
   }
   if (read.length) return { mode: 'next', primaryId: firstUnread, sequentialId: null };
   return { mode: 'start', primaryId: '01', sequentialId: null };
+}
+
+/** Both home reading actions use Academy's validated selection and route intent. */
+export function selectHomeAcademyContinuation(lastVisitedId: unknown, readIds: readonly string[], savedContext?: unknown): HomeAcademyContinuation {
+  const selection = selectAcademyResume(lastVisitedId, readIds, savedContext);
+  if (selection.mode === 'complete') return { selection, kind: 'library', id: null, href: '/academy', path: null };
+  if (selection.mode === 'path-complete') {
+    return { selection, kind: 'checklist', id: null, href: selection.href!, path: null };
+  }
+  if (selection.primaryId) {
+    const id = selection.primaryId;
+    const href = selection.href ?? academyResultHref(id, null, 'reading', selection.mode === 'start' ? 'overview' : null);
+    return { selection, kind: 'lesson', id, href, path: getLearningPathContext(href, 'lesson', id) };
+  }
+  // A topic guide comes only from the allowlisted selector; identify its actual
+  // destination instead of guessing from the last lesson or reading IDs.
+  for (const step of getTopicLearningPath(selection.topic!)) {
+    const path = step.kind === 'guide' && selection.href ? getLearningPathContext(selection.href, 'guide', step.id) : null;
+    if (path) return { selection, kind: 'guide', id: step.id, href: selection.href!, path };
+  }
+  return { selection, kind: 'library', id: null, href: '/academy', path: null };
 }

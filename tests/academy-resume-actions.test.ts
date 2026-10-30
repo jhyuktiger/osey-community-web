@@ -152,10 +152,10 @@ test('selected overview completion has its own checklist action while only eight
   assert.match(await renderAction('AcademyResume', { lastVisitedId: '08', readIds: ['01', '02', '03', '04', '05', '06', '07', '08'] }), /8편 읽음/);
 });
 
-test('fresh Academy starts the overview while legacy recent actions preserve their ordinary targets', async () => {
+test('fresh Academy starts the overview while both ordinary continuation actions advance to the unread story', async () => {
   assert.match(await renderAction('AcademyResume', { lastVisitedId: null, readIds: [] }), /href="\/academy\/01\?learning=overview#lesson-summary"/);
   assert.match(await renderAction('AcademyResume', { lastVisitedId: '02', readIds: ['01', '02'] }), /href="\/academy\/03#lesson-summary"/);
-  assert.match(await renderAction('HomeRecentLearning', { lastVisitedId: '02', readIds: ['01', '02'] }), /href="\/academy\/02#lesson-summary"/);
+  assert.match(await renderAction('HomeRecentLearning', { lastVisitedId: '02', readIds: ['01', '02'] }), /href="\/academy\/03#lesson-summary"/);
 });
 
 test('a selected specialist action reaches its guide while a mismatched saved topic retains safe legacy links', async () => {

@@ -86,6 +86,8 @@
 .library-empty > svg { color: var(--blue); margin-bottom: 12px; }
 .library-empty h3 { font-size: 1.15rem; margin: 0 0 12px; }
 .library-empty p { color: var(--muted); font-size: .88rem; line-height: 1.8; margin: 0 0 24px; }
+.library-empty-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px 24px; }
+.library-empty-actions .text-link { max-width:100%; overflow-wrap:anywhere; }
 .library-recovery { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:0 0 22px; animation:library-reveal 180ms ease-out both; }
 .library-recovery button { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:44px; padding:10px 14px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); font:inherit; font-size:.82rem; text-align:left; cursor:pointer; transition:color 180ms ease,border-color 180ms ease; }
 .library-recovery button:hover { color:var(--blue); border-color:var(--blue); }

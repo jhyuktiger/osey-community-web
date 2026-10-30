@@ -6,6 +6,32 @@
   line-height: 1.85;
 }
 
+.conditions {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  max-width: 880px;
+}
+.conditions h3 { margin: 0 0 12px; font-size: 18px; }
+.conditions dl { margin: 0; }
+.conditions dl > div {
+  display: grid;
+  grid-template-columns: minmax(76px, .2fr) minmax(0, 1fr);
+  gap: 8px 20px;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.conditions dt { color: var(--ink); font-weight: 600; }
+.conditions dd { margin: 0; color: var(--muted); text-wrap: pretty; }
+.conditions .conditionsNote { margin: 12px 0 0; font-size: 14px; line-height: 1.8; text-wrap: pretty; }
+.conditionsLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; margin-top: 8px; }
+.conditionsLinks > a { min-width: 0; max-width: 100%; }
+
+@media (max-width: 600px) {
+  .conditions dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
 .selectedDetail:global(.staking-selected-detail) {
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
