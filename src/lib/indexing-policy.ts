@@ -5,6 +5,10 @@ export const PRIMARY_SITE_URL = 'https://osey.app';
 export const PUBLIC_INDEXABLE_PATHS = Object.freeze([
   '/', '/about', '/start', '/guides', '/guides/project-overview',
   '/guides/botchain-carypact', '/guides/wallet-check', '/guides/reading-sources', '/academy', '/academy/01',
+  '/academy/bitcoin', '/academy/bitcoin/resources', '/academy/bitcoin/money-and-trust',
+  '/academy/bitcoin/what-is-bitcoin', '/academy/bitcoin/blocks-miners-and-nodes',
+  '/academy/bitcoin/wallets-and-keys', '/academy/bitcoin/transactions-and-fees',
+  '/academy/bitcoin/lightning-payments', '/academy/bitcoin/risks-and-scams', '/academy/bitcoin/reading-and-verifying',
 ] as const);
 
 const approvedPaths: ReadonlySet<string> = new Set(PUBLIC_INDEXABLE_PATHS);

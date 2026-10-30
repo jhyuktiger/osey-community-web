@@ -1,8 +1,26 @@
 const resourceHosts = new Set(['www.botchain.ai', 'botchain.ai', 'dev-docs.botchain.ai', 'apps.apple.com', 'carypact.notion.site', 't.me', 'www.odyssey.site', 'www.youtube.com']);
+// Bitcoin references allow reviewed documents only, not arbitrary pages on
+// these publishers' domains or GitHub account/repository actions.
+const bitcoinResourceUrls = new Set([
+  'https://bitcoin.org/bitcoin.pdf',
+  'https://bitcoin.org/en/how-it-works',
+  'https://bitcoin.org/en/faq',
+  'https://developer.bitcoin.org/devguide/block_chain.html',
+  'https://developer.bitcoin.org/devguide/transactions.html',
+  'https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki',
+  'https://bitcoin.org/en/secure-your-wallet',
+  'https://bitcoin.org/en/you-need-to-know',
+  'https://bitcoin.org/en/scams',
+  'https://github.com/lightning/bolts/blob/master/00-introduction.md',
+  'https://github.com/lightning/bolts/blob/master/07-routing-gossip.md',
+  'https://github.com/lightning/bolts/blob/master/04-onion-routing.md',
+  'https://atomicbtc.notion.site/ATOMIC-ITCOIN-8808cd293d9e4fd294a03fdd590c2131',
+]);
 
 export function safeExternalUrl(raw: string): string | null {
   try {
     const url = new URL(raw);
+    if (bitcoinResourceUrls.has(raw)) return raw;
     if (url.protocol !== 'https:' || url.username || url.password || url.port || !resourceHosts.has(url.hostname) || url.search) return null;
     // Public read-only pages only. No invitation parameters or service transactions.
     if (url.hostname === 't.me' && url.pathname !== '/s/CaryPactGlobal') return null;

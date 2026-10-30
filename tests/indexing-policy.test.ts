@@ -8,6 +8,10 @@ import { indexablePaths, indexingMetadata, isPublicIndexingEnabled } from '../sr
 const approvedPaths = [
   '/', '/about', '/start', '/guides', '/guides/project-overview',
   '/guides/botchain-carypact', '/guides/wallet-check', '/guides/reading-sources', '/academy', '/academy/01',
+  '/academy/bitcoin', '/academy/bitcoin/resources', '/academy/bitcoin/money-and-trust',
+  '/academy/bitcoin/what-is-bitcoin', '/academy/bitcoin/blocks-miners-and-nodes',
+  '/academy/bitcoin/wallets-and-keys', '/academy/bitcoin/transactions-and-fees',
+  '/academy/bitcoin/lightning-payments', '/academy/bitcoin/risks-and-scams', '/academy/bitcoin/reading-and-verifying',
 ];
 
 function withIndexingEnvironment(siteUrl: string | undefined, mode: string | undefined, run: () => void) {
@@ -66,7 +70,7 @@ test('indexing requires the explicit mode and the exact production origin', () =
   });
 });
 
-test('only the ten approved pages receive index and follow metadata', () => {
+test('only the approved public pages receive index and follow metadata', () => {
   for (const pathname of approvedPaths) {
     assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', 'public-guides'), {
       robots: { index: true, follow: true },
@@ -79,6 +83,7 @@ test('financial, remaining Academy lessons, search, support and unapproved guide
   for (const pathname of [
     '/nodes', '/staking', '/dashboard', '/academy/02', '/academy/03', '/academy/04', '/academy/05', '/academy/06', '/academy/07', '/academy/08', '/search', '/support',
     '/share/osey', '/guides/node-basics', '/guides/node-conditions', '/guides/new-guide', '/unknown-page',
+    '/academy/bitcoin/unpublished', '/academy/bitcoin/progress', '/academy/bitcoin/resources/private',
   ]) {
     assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', 'public-guides'), {
       robots: { index: false, follow: false },
@@ -135,7 +140,7 @@ test('inactive and preview robots preserve sharing bots without advertising any 
 test('production sitemap contains exactly the approved canonical URLs without invented modification dates', () => {
   withIndexingEnvironment('https://osey.app', 'public-guides', () => {
     const result = sitemap();
-    assert.equal(result.length, 70);
+    assert.equal(result.length, 140);
     const locales = ['', '/en', '/zh-CN', '/ja', '/es', '/id', '/vi'];
     for (const pathname of approvedPaths) for (const locale of locales) {
       const url = `https://osey.app${locale}${pathname === '/' && locale ? '' : pathname}`;
@@ -157,8 +162,8 @@ test('inactive and preview sitemap generation cannot leak the production allowli
 });
 
 
-test('whole-site noindex also excludes the newly approved Academy entry paths', () => {
-  for (const pathname of ['/academy', '/academy/01']) for (const mode of ['disabled', '']) {
+test('whole-site noindex also excludes the approved Academy and Bitcoin education paths', () => {
+  for (const pathname of approvedPaths.filter(path => path.startsWith('/academy'))) for (const mode of ['disabled', '']) {
     assert.deepEqual(indexingMetadata(pathname, 'https://osey.app', mode).robots, { index: false, follow: false });
   }
 });

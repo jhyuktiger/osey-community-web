@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search } from 'lucide-react';
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
+import { bitcoinLessons, bitcoinResources } from '@/data/bitcoin-academy';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from '@/components/search-empty-actions';
 import { SearchRelatedTopics } from '@/components/search-related-topics';
@@ -12,7 +13,7 @@ import { ResultCount } from '@/i18n/search-count-components';
 import { createSearchIndex, searchContent, relatedSearches } from '@/lib/global-search';
 import styles from './search.module.css';
 
-const index = createSearchIndex({ guides, lessons, faqs });
+const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources });
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
 
 export function SearchPageContent({ query, ready }: { query: string; ready: boolean }) {
@@ -40,7 +41,7 @@ export function SearchPageContent({ query, ready }: { query: string; ready: bool
     <div className={styles.results}>
       {!!results.length && <ul className={styles.list} aria-label="통합 검색 결과">{results.map(item => {
         const Icon = icons[item.kind];
-        const kind = item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind;
+        const kind = item.courseLabel || (item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind);
         const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
         return <li key={item.id}><Link id={`search-page-result-${item.id}`} href={item.href} prefetch={ready ? null : false} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{kind}</span>{destination && <> · <span className={styles.destination}>{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></Link>{item.readingHref && item.videoHref && <nav className={styles.actions} aria-label="선택한 학습 자료" aria-describedby={`search-page-result-${item.id}`}><Link href={item.readingHref} prefetch={ready ? null : false} data-search-reading-link="">학습 요약 읽기</Link><Link href={item.videoHref} prefetch={ready ? null : false} data-search-video-link="">영상 보기</Link></nav>}</li>;
       })}</ul>}

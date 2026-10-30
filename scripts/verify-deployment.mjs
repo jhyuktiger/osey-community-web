@@ -35,7 +35,7 @@ await check('primary routes serve HTML with the selected indexing policy and sec
     const indexed = approvedIndexPaths.includes(new URL(route, base).pathname);
     const expectedRobots = indexed ? 'index, follow' : 'noindex, nofollow';
     assert.ok(html.includes(`<meta name="robots" content="${expectedRobots}"`), route);
-    if (staticSite) assert.equal(response.headers.get('x-robots-tag'), expectedRobots, route);
+    if (staticSite) assert.equal(response.headers.get('x-robots-tag'), indexed ? null : expectedRobots, route);
     assert.match(html, /<h1(?:\s|>)/);
   }
 });
@@ -118,7 +118,7 @@ await check('robots and sitemap match the approved public scope or the private p
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(canonical, route);
     assert.equal(new URL(canonical).href, new URL(route, PRIMARY_SITE_URL).href, route);
-    if (staticSite) assert.equal(page.headers.get('x-robots-tag'), 'index, follow', route);
+    if (staticSite) assert.equal(page.headers.get('x-robots-tag'), null, route);
   }
 });
 await fs.mkdir(output, { recursive: true });

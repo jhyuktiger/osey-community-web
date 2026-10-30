@@ -6,6 +6,7 @@ import { stripLocale } from '../src/i18n/locales.ts';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
 import { LOCALES, languageAlternates } from '../src/i18n/locales.ts';
 import { checkPresenceConfig } from './check-presence-config.mjs';
+import { parseStaticHeaderRules, staticHeaderValue } from './static-headers.mjs';
 
 const output = path.resolve('out');
 const files = [];
@@ -52,7 +53,7 @@ const sitemap = await fs.readFile(path.join(output, 'sitemap.xml'), 'utf8');
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert.equal(sitemapUrls.length, approved.length * LOCALES.length, 'Every approved path in every supported language, or no preview sitemap URLs');
 const headerText = await fs.readFile(path.join(output, '_headers'), 'utf8');
-const headerRules = new Map(headerText.split(/\n\s*\n/).map(block => [block.split('\n')[0], block]));
+assert.ok(parseStaticHeaderRules(headerText).length <= 100, 'Cloudflare accepts at most 100 header rules');
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
   const page = await fs.readFile(path.join(output, entry.file), 'utf8');
@@ -69,8 +70,7 @@ for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
       assert.equal(new URL(alternates.get(locale)).href, new URL(href).href, `Language alternate URL ${locale}: ${route}`);
     }
   }
-  const headerRoute = route.replace(/^\/(?:en|zh-CN|ja|es|id|vi)(?=\/)/, '/:language');
-  assert.ok((headerRules.get(approved.length ? headerRoute : '/*') || '').includes(`X-Robots-Tag: ${expectedRobots}`), `Matching indexing header: ${route}`);
+  assert.equal(staticHeaderValue(headerText, route, 'X-Robots-Tag'), approved.includes(stripLocale(route)) ? null : 'noindex, nofollow', `Combined indexing headers: ${route}`);
 }
 for (const locale of LOCALES) for (const guide of ['project-overview', 'botchain-carypact']) {
   const prefix = locale === 'ko' ? '' : `/${locale}`;

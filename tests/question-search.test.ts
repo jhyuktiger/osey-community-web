@@ -128,7 +128,7 @@ test('safe related topics are new searches while the original result and restora
 
 test('native plain questions find actual localized sources in all six translated indexes', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'osey-question-search-'));
-  const sources = ['src/lib/global-search.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts', 'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts'];
+  const sources = ['src/lib/global-search.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts', 'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts', 'src/data/bitcoin-academy.ts'];
   const questions = {
     en: ['what is a node?', 'how much does it cost to join?', 'what can OneAI do?', "what's Odyssey?", "what's a node?"],
     'zh-CN': ['节点是什么？', '加入需要多少钱？', 'OneAI能做什么？', '请问ODYSSEY是什么？', '请问节点是什么？'],

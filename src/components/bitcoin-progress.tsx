@@ -1,0 +1,69 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, BookOpen, Check, CheckCircle2 } from 'lucide-react';
+import { bitcoinLessons } from '@/data/bitcoin-academy';
+import { selectBitcoinResume } from '@/lib/bitcoin-progress';
+import { useBitcoinProgress } from './bitcoin-use-progress';
+import styles from './bitcoin-progress.module.css';
+
+function StorageNote({ available }: { available: boolean }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
+  if (!ready) return <noscript><p className={styles.note}>읽음 체크는 JavaScript를 켜면 사용할 수 있습니다. 학습 내용과 자료는 계속 읽을 수 있습니다.</p></noscript>;
+  return <p className={styles.note} role="status">{available ? '학습 체크는 이 기기에만 저장됩니다.' : '저장 공간을 사용할 수 없어 이 탭에서만 체크가 유지됩니다.'}</p>;
+}
+
+export function BitcoinResume() {
+  const progress = useBitcoinProgress();
+  const nextId = selectBitcoinResume(progress);
+  const next = bitcoinLessons.find(lesson => lesson.id === nextId);
+  return <div className={styles.resume} data-bitcoin-resume>
+    {next ? <Link href={`/academy/bitcoin/${next.slug}`} className="button">
+      <span>{progress.lastVisitedId || progress.readIds.length ? '이어 읽기' : '읽기 시작'}</span><ArrowRight size={18} aria-hidden="true" />
+    </Link> : <><p className={styles.complete}>8편을 모두 읽음으로 표시했어요.</p><Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowRight size={17} aria-hidden="true" /></Link></>}
+    {next && <p className={styles.resumeTitle}>{next.title}</p>}
+  </div>;
+}
+
+export function BitcoinLessonList() {
+  const progress = useBitcoinProgress();
+  const resumeId = selectBitcoinResume(progress);
+  return <>
+    <div className={styles.summary} data-bitcoin-progress>
+      <p className={styles.count} aria-live="polite" aria-atomic="true"><strong>{progress.readIds.length}</strong> / {bitcoinLessons.length} <span>편 읽음</span></p>
+      <StorageNote available={progress.storageAvailable} />
+      <div className={styles.track} role="progressbar" aria-label="읽기 진행" aria-valuemin={0} aria-valuemax={bitcoinLessons.length} aria-valuenow={progress.readIds.length}><span style={{ transform: `scaleX(${progress.readIds.length / bitcoinLessons.length})` }} /></div>
+    </div>
+    <ol className={styles.list} data-bitcoin-lessons>{bitcoinLessons.map((lesson, index) => <li key={lesson.id} data-bitcoin-lesson={lesson.id}>
+      <Link href={`/academy/bitcoin/${lesson.slug}`} className={styles.row} aria-labelledby={`${lesson.id}-title`} data-resume={progress.lastVisitedId && lesson.id === resumeId ? true : undefined}>
+        <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <div className={styles.copy}>
+          <div className={styles.meta}><span>비트코인 기초</span>{progress.readIds.includes(lesson.id) && <span className={styles.badge}><Check size={13} aria-hidden="true" />읽음</span>}</div>
+          <h3 id={`${lesson.id}-title`}>{lesson.title}</h3><p>{lesson.summary}</p>
+        </div>
+        <span className={styles.cue}><span>{lesson.minutes}<span>분</span></span><BookOpen size={17} aria-hidden="true" /><ArrowRight size={17} aria-hidden="true" /></span>
+      </Link>
+    </li>)}</ol>
+  </>;
+}
+
+export function BitcoinLessonVisit({ id }: { id: string }) {
+  const { visit } = useBitcoinProgress();
+  useEffect(() => { visit(id); }, [id, visit]);
+  return null;
+}
+
+export function BitcoinReadToggle({ id }: { id: string }) {
+  const { readIds, storageAvailable, toggleRead } = useBitcoinProgress();
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
+  const read = readIds.some(readId => readId === id);
+  return <div className={styles.readToggle} data-bitcoin-read>
+    <button type="button" className={`button ${read ? 'completed' : 'secondary'}`} disabled={!ready} aria-pressed={read} onClick={() => toggleRead(id)}>
+      {read ? <CheckCircle2 size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}{read ? '읽음 표시 취소' : '읽음으로 표시'}
+    </button>
+    <StorageNote available={storageAvailable} />
+  </div>;
+}

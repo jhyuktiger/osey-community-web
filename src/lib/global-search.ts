@@ -2,13 +2,14 @@ import { findQueryToken, matchesQuery, normalizeQuery, queryEpisodes, searchable
 import { getPublishedLessons, getPublishedVideos } from './academy-videos.ts';
 import type { Guide, GuideSection } from '../data/content';
 import type { Lesson } from '../data/academy';
+import { bitcoinCourseTitle, type BitcoinLesson, type BitcoinResource } from '../data/bitcoin-academy.ts';
 import { beginnerLearningSummaries } from '../data/beginner-learning-summary.ts';
 import { nodeLearningSummary } from '../data/node-learning-summary.ts';
 import { glossary } from '../data/glossary.ts';
 import { questionSearchTopic, relatedSearchTopics, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
-export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
 type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string };
 
 const pages: SearchResult[] = [
@@ -29,7 +30,38 @@ function sectionSources(section: GuideSection): string[] {
   ] : [])].filter(Boolean);
 }
 
-export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[] }): SearchResult[] {
+function bitcoinSourceText(resource: BitcoinResource): string[] {
+  return [resource.title, resource.publisher, resource.description];
+}
+
+function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readonly BitcoinResource[]): SearchResult[] {
+  if (!lessons.length && !resources.length) return [];
+  const resourceById = new Map(resources.map(resource => [resource.id, resource]));
+  const title = '비트코인 기초 학습';
+  const description = '돈과 신뢰부터 지갑과 거래까지, 순서대로 읽는 비트코인 기초 학습';
+  return [
+    { id: 'page-bitcoin', kind: '페이지', title, description, href: '/academy/bitcoin', text: [bitcoinCourseTitle, title, description].join(' ') },
+    ...(resources.length ? [{
+      id: 'page-bitcoin-resources', kind: '페이지' as const, title: '비트코인 원문 자료',
+      description: '비트코인 학습에 사용한 공개 원문과 추가 읽을거리', href: '/academy/bitcoin/resources',
+      text: [bitcoinCourseTitle, ...resources.flatMap(bitcoinSourceText)].join(' '), sources: resources.flatMap(bitcoinSourceText),
+    }] : []),
+    ...lessons.map(lesson => {
+      // A quiz distractor can be false by design. Search excerpts use only the
+      // authored teaching text and public source descriptions, never quiz text.
+      const sources = [lesson.summary, ...lesson.sections.flatMap(section => [section.heading, ...section.paragraphs]), lesson.example,
+        ...lesson.sourceIds.flatMap(id => { const resource = resourceById.get(id); return resource ? bitcoinSourceText(resource) : []; }),
+      ];
+      const readingHref = `/academy/bitcoin/${lesson.slug}#bitcoin-summary`;
+      return { id: lesson.id, kind: 'Academy' as const, title: lesson.title, description: lesson.summary,
+        courseLabel: bitcoinCourseTitle, href: readingHref, readingHref,
+        text: [bitcoinCourseTitle, lesson.title, ...sources].join(' '), sources,
+      };
+    }),
+  ];
+}
+
+export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[]; bitcoinLessons?: readonly BitcoinLesson[]; bitcoinResources?: readonly BitcoinResource[] }): SearchResult[] {
   const published = new Set(getPublishedLessons(content.lessons));
   return [
     ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
@@ -62,6 +94,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
       const sources = [faq.a, faq.detail || '', faq.caution || ''].filter(Boolean);
       return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#${id}`, text: withLegacySearchKeywords([faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), id), sources };
     }),
+    ...bitcoinSearchIndex(content.bitcoinLessons || [], content.bitcoinResources || []),
   ];
 }
 

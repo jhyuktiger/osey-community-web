@@ -1,0 +1,24 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-top: 24px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nav a:hover,
+.nav a[aria-current='page'] { color: var(--blue); }
+
+.nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 8px; }
+
+@media (max-width: 760px) { .nav { margin-top: 12px; gap: 4px 22px; } }

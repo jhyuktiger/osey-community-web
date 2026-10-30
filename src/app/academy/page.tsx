@@ -6,6 +6,7 @@ import { sharedOpenGraph } from '@/lib/site-metadata';
 import { OseyPortraitImage } from '@/components/osey-feature-image';
 import { AcademyLibrary } from '@/components/academy-library';
 import { AcademyResume } from '@/components/academy-resume';
+import { BitcoinCourseNav } from '@/components/bitcoin-course-nav';
 import { PublishedVideoList } from '@/components/published-video-list';
 import { ExternalResource } from '@/components/ui';
 import { lessons } from '@/data/academy';
@@ -17,6 +18,7 @@ const description = 'ODYSSEY·BOT Chain·CaryPact·OneAI를 알아보는 공개 
 export const metadata: Metadata = { ...indexingMetadata('/academy'), title, description, openGraph: { ...sharedOpenGraph, title, description } };
 export default function Academy() {
   return <div className={`container ${styles.page}`}>
+    <BitcoinCourseNav active="odyssey" />
     <section className="academy-hero">
       <div>
 

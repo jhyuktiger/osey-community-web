@@ -59,8 +59,9 @@
   }
 }
 
+.home .learningFeature { display: grid; }
+
 .learningFeature {
-  display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "topline" "portrait" "caption" "status";
 }

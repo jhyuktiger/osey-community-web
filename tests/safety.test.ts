@@ -2,6 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { safeExternalUrl, youtubeVideoId } from '../src/lib/safety.ts';
 import { matchesQuery, searchableSections } from '../src/lib/search.ts';
+import { bitcoinResources } from '../src/data/bitcoin-academy.ts';
+
+test('Bitcoin references open only the exact reviewed public documents', () => {
+  for (const { url } of bitcoinResources) assert.equal(safeExternalUrl(url), url, url);
+  for (const url of [
+    'https://bitcoin.org/en/download',
+    'https://bitcoin.org/en/faq?ref=someone',
+    'https://bitcoin.org/en/faq#other',
+    'https://bitcoin.org:443/en/faq',
+    'https://user@bitcoin.org/en/faq',
+    'http://bitcoin.org/en/faq',
+    'https://bitcoin.org.evil.test/en/faq',
+    'https://github.com/bitcoin/bips/settings',
+    'https://github.com/lightning/bolts/issues/new',
+    'https://atomicbtc.notion.site/another-page',
+    'https://developer.bitcoin.org/devguide/transactions.html?redirect=https://evil.test',
+  ]) assert.equal(safeExternalUrl(url), null, url);
+});
 
 test('only explicitly allowed HTTPS resource links can leave the site', () => {
   assert.equal(safeExternalUrl('https://www.botchain.ai/'), 'https://www.botchain.ai/');

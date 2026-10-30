@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-30",
+  "dateMeaning": "Date the retrieved source representation was reviewed. This is not the source publication date or a guarantee that external content remains unchanged.",
+  "scope": "Eight newly authored beginner lessons and a source-link library. This is not a reproduction or translation of the external ATOMIC curriculum.",
+  "authoringLanguage": "ko",
+  "translationLocales": [
+    "en",
+    "zh-CN",
+    "ja",
+    "es",
+    "id",
+    "vi"
+  ],
+  "authoredData": "src/data/bitcoin-academy.ts",
+  "sourceKindMeaning": {
+    "official": "Primary project, developer, protocol, or design-paper source. This does not imply that Bitcoin has a central issuing authority or that Bitcoin.org is a regulator.",
+    "community": "An external community learning collection supplied by the user."
+  },
+  "reusePolicy": [
+    "External sources are linked and used to check factual claims; their original paragraphs, images, books, and PDFs were not imported.",
+    "The eight lesson explanations, hypothetical examples, and self-check questions were written for this site.",
+    "No license grant for this site, its code, or its original text is created by linking an external source.",
+    "The ATOMIC page footer states CC BY-SA 4.0 with exceptions. Rights for third-party material inside that collection require separate verification.",
+    "No mass copying, automated translation of external curricula, external proofreading MCP, or Claude Code review was performed."
+  ],
+  "safetyScope": [
+    "No return forecasts, price targets, wallet-product recommendations, tax advice, or legal advice.",
+    "No real private keys, recovery phrases, receiving addresses, wallet connections, or transactions.",
+    "Mining through proof of work and independent full-node validation are separate from staking and from ODYSSEY node products.",
+    "Lightning liquidity, direction, route fees, and custody responsibilities are explained without zero-fee or immediate-success guarantees."
+  ],
+  "sources": [
+    {
+      "id": "bitcoin-whitepaper",
+      "title": "Satoshi Nakamoto / bitcoin-whitepaper",
+      "url": "https://bitcoin.org/bitcoin.pdf",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The abstract and sections 1 to 4 describe peer-to-peer electronic cash, double spending, signatures, and proof of work.",
+      "useAndRights": "Primary design paper; used for fact checking and as an external link. No paragraphs or figures reproduced."
+    },
+    {
+      "id": "bitcoin-how-it-works",
+      "title": "Bitcoin.org / bitcoin-how-it-works",
+      "url": "https://bitcoin.org/en/how-it-works",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The sections on balances, private keys, and mining connect public transaction records with signatures and block inclusion.",
+      "useAndRights": "Primary project educational page; original lesson wording and examples were written separately."
+    },
+    {
+      "id": "bitcoin-faq",
+      "title": "Bitcoin.org / bitcoin-faq",
+      "url": "https://bitcoin.org/en/faq",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The issuance and divisibility sections support an approximate 21 million BTC limit and 100,000,000 satoshis per BTC. The transaction fee section distinguishes data size from amount sent.",
+      "useAndRights": "Primary project educational page. Price predictions, product recommendations, tax guidance, and legal advice were excluded."
+    },
+    {
+      "id": "bitcoin-block-chain",
+      "title": "Bitcoin Developer Guide / bitcoin-block-chain",
+      "url": "https://developer.bitcoin.org/devguide/block_chain.html",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The introduction describes independent full-node validation. The proof-of-work section describes work requirements; block contents and transaction outputs support the mining/node distinction.",
+      "useAndRights": "Primary developer guide. No code snippets, figures, or paragraphs imported."
+    },
+    {
+      "id": "bitcoin-transactions",
+      "title": "Bitcoin Developer Guide / bitcoin-transactions",
+      "url": "https://developer.bitcoin.org/devguide/transactions.html",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The introduction describes inputs spending earlier outputs and new outputs; the signing discussion supports the distinction between keys and transaction records.",
+      "useAndRights": "Primary developer guide. The hypothetical fee calculation is original and does not initiate a transaction."
+    },
+    {
+      "id": "bitcoin-transaction-weight",
+      "title": "Bitcoin BIPs / bitcoin-transaction-weight",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "BIP 141 defines transaction weight and virtual transaction size, with virtual size equal to weight divided by four rounded up.",
+      "useAndRights": "Primary technical proposal. Used only to support vB terminology; no implementation or proposal text copied."
+    },
+    {
+      "id": "bitcoin-wallet-security",
+      "title": "Bitcoin.org / bitcoin-wallet-security",
+      "url": "https://bitcoin.org/en/secure-your-wallet",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The sections on online services and wallet backup discuss third-party key custody, device loss, recovery, and protection of backup information.",
+      "useAndRights": "Primary project security education; no wallet brands or products recommended."
+    },
+    {
+      "id": "bitcoin-safety",
+      "title": "Bitcoin.org / bitcoin-safety",
+      "url": "https://bitcoin.org/en/you-need-to-know",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The page discusses custody responsibility, public transaction records, price volatility, lack of centralized reversal, and an average block interval rather than a confirmation deadline.",
+      "useAndRights": "Primary project safety education. General risk explanation only; no investment advice."
+    },
+    {
+      "id": "bitcoin-scams",
+      "title": "Bitcoin.org / bitcoin-scams",
+      "url": "https://bitcoin.org/en/scams",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The introduction and sections on impersonation, fake support, giveaways, and phishing support refusing recovery-phrase requests and independently verifying urgent payment requests.",
+      "useAndRights": "Primary project scam education. No real credentials, keys, addresses, or payment instructions included in lessons."
+    },
+    {
+      "id": "lightning-introduction",
+      "title": "Lightning BOLTs / lightning-introduction",
+      "url": "https://github.com/lightning/bolts/blob/master/00-introduction.md",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "BOLT 0 describes a payment-channel network above Bitcoin, off-chain balance changes, and on-chain enforcement or settlement.",
+      "useAndRights": "Primary Lightning protocol documentation. No protocol paragraphs or diagrams copied."
+    },
+    {
+      "id": "lightning-routing",
+      "title": "Lightning BOLTs / lightning-routing",
+      "url": "https://github.com/lightning/bolts/blob/master/07-routing-gossip.md",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "BOLT 7 describes route discovery and forwarding fee parameters, including a base and proportional fee.",
+      "useAndRights": "Primary Lightning protocol specification. Used to avoid a zero-fee guarantee."
+    },
+    {
+      "id": "lightning-errors",
+      "title": "Lightning BOLTs / lightning-errors",
+      "url": "https://github.com/lightning/bolts/blob/master/04-onion-routing.md",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "BOLT 4 defines temporary channel failure and insufficient-fee errors; its requirements mention channel capacity and other transient forwarding failures.",
+      "useAndRights": "Primary Lightning protocol specification. Supports conditional success and capacity limits rather than an instant-success guarantee."
+    },
+    {
+      "id": "atomic-bitcoin-community",
+      "title": "ATOMIC BITCOIN / atomic-bitcoin-community",
+      "url": "https://atomicbtc.notion.site/ATOMIC-ITCOIN-8808cd293d9e4fd294a03fdd590c2131",
+      "reviewedAt": "2026-10-30",
+      "accessMethod": "web open and, where useful, text find; only public pages were accessed",
+      "evidence": "The retrieved main page identifies the external collection and shows a CC BY-SA 4.0 footer qualified by exceptions.",
+      "useAndRights": "User-supplied community link only. No subpage traversal, curriculum reproduction, passages, images, third-party books, or PDFs imported."
+    }
+  ],
+  "lessonSourceMap": {
+    "btc-money-and-trust": [
+      "bitcoin-whitepaper",
+      "bitcoin-how-it-works"
+    ],
+    "btc-what-is-bitcoin": [
+      "bitcoin-faq",
+      "bitcoin-safety"
+    ],
+    "btc-blocks-miners-and-nodes": [
+      "bitcoin-block-chain",
+      "bitcoin-faq",
+      "bitcoin-safety"
+    ],
+    "btc-wallets-and-keys": [
+      "bitcoin-how-it-works",
+      "bitcoin-wallet-security",
+      "bitcoin-scams"
+    ],
+    "btc-transactions-and-fees": [
+      "bitcoin-transactions",
+      "bitcoin-transaction-weight",
+      "bitcoin-faq",
+      "bitcoin-safety"
+    ],
+    "btc-lightning-payments": [
+      "lightning-introduction",
+      "lightning-routing",
+      "lightning-errors",
+      "bitcoin-safety"
+    ],
+    "btc-risks-and-scams": [
+      "bitcoin-safety",
+      "bitcoin-scams",
+      "bitcoin-wallet-security"
+    ],
+    "btc-reading-and-verifying": [
+      "bitcoin-whitepaper",
+      "bitcoin-block-chain",
+      "lightning-routing"
+    ]
+  },
+  "factualInvariants": [
+    {
+      "id": "btc-units",
+      "assertion": "1 BTC = 100,000,000 satoshis; 0.00001000 BTC = 1,000 satoshis. Locale number separators may differ.",
+      "sourceIds": [
+        "bitcoin-faq"
+      ]
+    },
+    {
+      "id": "btc-supply",
+      "assertion": "Current consensus rules imply an approximate 21 million BTC issuance limit; the limit does not guarantee price or principal.",
+      "sourceIds": [
+        "bitcoin-faq",
+        "bitcoin-safety"
+      ]
+    },
+    {
+      "id": "btc-validation",
+      "assertion": "Miners search for proof of work; full nodes independently validate blocks and transactions. Merely running a full node does not earn mining rewards. Bitcoin itself does not use staking.",
+      "sourceIds": [
+        "bitcoin-block-chain",
+        "bitcoin-faq"
+      ]
+    },
+    {
+      "id": "btc-block-time",
+      "assertion": "Approximately ten minutes is the target average interval, not a fixed block schedule or a promised transaction-confirmation deadline.",
+      "sourceIds": [
+        "bitcoin-block-chain",
+        "bitcoin-safety"
+      ]
+    },
+    {
+      "id": "btc-fees",
+      "assertion": "On-chain fees depend on transaction virtual size and fee rate, not a fixed proportion of amount sent. Hypothetical 200 vB multiplied by 5 sat/vB = 1,000 satoshis.",
+      "sourceIds": [
+        "bitcoin-transaction-weight",
+        "bitcoin-faq"
+      ]
+    },
+    {
+      "id": "btc-custody",
+      "assertion": "Non-custodial users manage keys and backups; custodial users rely on the provider. Recovery data must not be disclosed to support staff.",
+      "sourceIds": [
+        "bitcoin-wallet-security",
+        "bitcoin-scams"
+      ]
+    },
+    {
+      "id": "btc-lightning",
+      "assertion": "Lightning uses payment channels and can settle on-chain. Directional liquidity and route conditions matter; forwarding or service fees can apply and success is not always immediate. Custodial and non-custodial arrangements must be distinguished.",
+      "sourceIds": [
+        "lightning-introduction",
+        "lightning-routing",
+        "lightning-errors",
+        "bitcoin-safety"
+      ]
+    },
+    {
+      "id": "btc-rights",
+      "assertion": "Free access to an external page does not itself grant permission to reproduce or translate all of its third-party content, nor does it license this site.",
+      "sourceIds": [
+        "atomic-bitcoin-community"
+      ]
+    }
+  ]
+}

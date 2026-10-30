@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { lessons } from '../src/data/academy.ts';
+import type { BitcoinLesson, BitcoinResource } from '../src/data/bitcoin-academy.ts';
+import { createSearchIndex, searchContent } from '../src/lib/global-search.ts';
+import { createSearchPreview } from '../src/lib/search-preview.ts';
+
+const guides = JSON.parse(readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
+const faqs = JSON.parse(readFileSync(new URL('../src/data/faqs.json', import.meta.url), 'utf8'));
+const legacyContent = { guides, lessons, faqs };
+const bitcoinLesson: BitcoinLesson = {
+  id: 'btc-test-keys', slug: 'test-keys', title: '비트코인 키 보관',
+  summary: '공개키와 개인키를 구분합니다.', minutes: 4,
+  sections: [{ heading: '서명과 소유', paragraphs: ['개인키는 거래에 서명하는 데 사용합니다.'] }],
+  example: '민지는 새 지갑의 복구 구문을 오프라인에 보관합니다.',
+  check: {
+    question: '공개 주소와 복구 구문 중 무엇을 공유할 수 있나요? 자가점검질문표식',
+    options: ['공개 주소', '잘못된선택지표식 확정 이자 보장'], correct: 0,
+    explanation: '숨겨진정답설명표식은 선택한 뒤에만 표시합니다.',
+  },
+  sourceIds: ['bitcoin-test-source'],
+};
+const bitcoinResource: BitcoinResource = {
+  id: 'bitcoin-test-source', title: '키 관리 원문', publisher: '공개자료발행처',
+  url: 'https://bitcoin.org/en/secure-your-wallet', description: '안전한 복구 사본을 보관하는 방법을 설명합니다.',
+  kind: 'official', checkedAt: '2026-10-30', rightsNote: '이 사이트는 원문 전체를 복제하지 않고 링크를 제공합니다.',
+};
+
+test('Bitcoin reading results use a separate identity and course without inventing a video', () => {
+  const index = createSearchIndex({ ...legacyContent, bitcoinLessons: [bitcoinLesson] });
+  const result = searchContent(index, '비트코인 키 보관').find(item => item.id === 'btc-test-keys');
+  assert.ok(result, 'the optional Bitcoin catalogue must be searchable');
+  assert.equal(result.kind, 'Academy');
+  assert.equal(result.courseLabel, '비트코인 기초');
+  assert.equal(result.href, '/academy/bitcoin/test-keys#bitcoin-summary');
+  assert.equal(result.readingHref, '/academy/bitcoin/test-keys#bitcoin-summary');
+  assert.equal(result.videoHref, undefined);
+  assert.equal(result.videoEpisode, undefined);
+  assert.equal(result.videoEpisodeLabel, undefined);
+});
+
+test('Bitcoin examples produce reading excerpts without leaking quiz distractors or answers into search', () => {
+  const index = createSearchIndex({ guides: [], lessons: [], faqs: [], bitcoinLessons: [bitcoinLesson] });
+  for (const query of ['서명과 소유', '민지 오프라인']) {
+    const result = searchContent(index, query).find(item => item.id === 'btc-test-keys');
+    assert.ok(result, query);
+    assert.equal(result.href, '/academy/bitcoin/test-keys#bitcoin-summary');
+  }
+  const result = searchContent(index, '민지 오프라인')[0];
+  assert.equal(createSearchPreview(result, '민지 오프라인')?.text, bitcoinLesson.example);
+  assert.deepEqual(searchContent(index, '숨겨진정답설명표식'), []);
+  assert.deepEqual(searchContent(index, '자가점검질문표식'), []);
+  assert.deepEqual(searchContent(index, '잘못된선택지표식'), []);
+  assert.ok(index.every(item => !(item.sources || []).some(source => source.includes('잘못된선택지표식'))));
+  assert.deepEqual(searchContent(index, 'bitcoin-test-source'), [], 'internal source IDs are not visible learning text');
+});
+
+test('adding Bitcoin leaves stable ODYSSEY results and explicit episode destinations intact', () => {
+  const oldIndex = createSearchIndex(legacyContent);
+  const index = createSearchIndex({ ...legacyContent, bitcoinLessons: [bitcoinLesson] });
+  const oldIds = new Set(oldIndex.map(item => item.id));
+  assert.deepEqual(index.filter(item => oldIds.has(item.id)), oldIndex);
+  for (const query of ['EP.01', 'EP.02', 'EP.05-1', 'EP.06', 'EP.08', '현금 수익률', 'OSEY 안내자']) {
+    assert.deepEqual(searchContent(index, query), searchContent(oldIndex, query), query);
+  }
+  assert.deepEqual(searchContent(index, 'EP2 비트코인'), []);
+});
+
+test('an omitted Bitcoin catalogue preserves pure search fixtures and the existing result cap', () => {
+  assert.deepEqual(createSearchIndex({ ...legacyContent, bitcoinLessons: [] }), createSearchIndex(legacyContent));
+  const bitcoinLessons: BitcoinLesson[] = Array.from({ length: 30 }, (_, position) => ({
+    ...bitcoinLesson, id: `btc-test-${position}`, slug: `test-${position}`, title: `비트코인 키 보관 ${position}`,
+  }));
+  const results = searchContent(createSearchIndex({ guides: [], lessons: [], faqs: [], bitcoinLessons }), '비트코인 키 보관');
+  assert.equal(results.length, 24);
+  assert.equal(new Set(results.map(item => item.id)).size, 24);
+});
+
+test('public Bitcoin source metadata links back to its reading lesson and separate resource page', () => {
+  const index = createSearchIndex({
+    guides: [], lessons: [], faqs: [], bitcoinLessons: [bitcoinLesson], bitcoinResources: [bitcoinResource],
+  });
+  const results = searchContent(index, '공개자료발행처');
+  assert.equal(results.find(item => item.id === 'btc-test-keys')?.href, '/academy/bitcoin/test-keys#bitcoin-summary');
+  assert.equal(results.find(item => item.id === 'page-bitcoin-resources')?.href, '/academy/bitcoin/resources');
+  assert.ok(searchContent(index, '').some(item => item.id === 'page-bitcoin' && item.href === '/academy/bitcoin'));
+  assert.equal(new Set(index.map(item => item.id)).size, index.length);
+  assert.deepEqual(searchContent(index, 'bitcoin-test-source'), [], 'source lookup identifiers never become learning excerpts');
+});

@@ -1,0 +1,23 @@
+.body { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(230px, 1fr); gap: 75px; }
+.article { min-width: 0; }
+.article section:first-of-type { margin-top: 24px; }
+.answer h2 { margin: 0; font-size: 26px; }
+.answer, .answer h2 { scroll-margin-block-start: 16px; }
+.answer:focus-visible, .answer h2:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
+.example { padding: 22px 24px; background: var(--soft); border-radius: 6px; }
+.example h3 { margin-bottom: 12px; }
+.example p { margin: 0; }
+.sources { min-width: 0; padding-top: 4px; }
+.sources h2 { margin-bottom: 10px; font-size: 25px; }
+.sourceNote { margin-bottom: 8px; font-size: 14px; line-height: 1.8; }
+.source { margin-bottom: 16px; }
+.source p { margin: 7px 0 0; font-size: 13px; line-height: 1.8; }
+.source :global(.resource-link) { font-size: 15px; }
+.sources > :global(.text-link) { margin-top: 8px; }
+@media (max-width: 1000px) { .body { gap: 40px; grid-template-columns: minmax(0, 1.65fr) minmax(210px, 1fr); } }
+@media (max-width: 760px) {
+  .body { grid-template-columns: 1fr; gap: 38px; }
+  .example { padding: 20px; }
+  .sources { padding-top: 24px; border-top: 1px solid var(--line); }
+  .source p { font-size: 14px; }
+}

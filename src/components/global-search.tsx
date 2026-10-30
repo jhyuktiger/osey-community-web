@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search, X } from 'lucide-react';
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
+import { bitcoinLessons, bitcoinResources } from '@/data/bitcoin-academy';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from './search-empty-actions';
 import { SearchRelatedTopics } from './search-related-topics';
@@ -14,7 +15,7 @@ import { createSearchIndex, searchContent, relatedSearches, type SearchResult } 
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import './global-search.css';
 
-const index = createSearchIndex({ guides, lessons, faqs });
+const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources });
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
 
 export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
@@ -185,7 +186,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
         {results.map(item => {
           const Icon = icons[item.kind];
-          const kind = item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind;
+          const kind = item.courseLabel || (item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind);
           const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
           return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}

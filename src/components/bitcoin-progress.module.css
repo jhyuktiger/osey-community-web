@@ -1,0 +1,33 @@
+.resume { margin-top: 24px; }
+.resume .resumeTitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.resume .complete { margin-bottom: 4px; font-size: 16px; }
+.summary { margin-bottom: 20px; }
+.count { margin: 0; color: var(--ink); font-size: 15px; }
+.count strong { color: var(--blue); font-variant-numeric: tabular-nums; }
+.note { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.track { height: 3px; overflow: hidden; margin-top: 12px; background: var(--line); }
+.track > span { display: block; width: 100%; height: 100%; background: var(--blue); transform-origin: left center; }
+.list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.list > li { margin: 0; border-bottom: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 65px minmax(0, 1fr) auto; gap: 25px; align-items: center; min-height: 44px; padding: 25px 0; }
+.row[data-resume='true'] { background: var(--soft); }
+.row:hover h3, .row:focus-visible h3 { color: var(--blue); }
+.row:focus-visible { outline-offset: -2px; }
+.number { color: var(--blue); font-size: 27px; font-variant-numeric: tabular-nums; align-self: start; padding-top: 22px; }
+.copy { min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 7px; color: var(--muted); font-size: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); }
+.copy h3 { margin: 0 0 6px; font-size: 22px; line-height: 1.5; }
+.copy p { margin: 0; font-size: 15px; line-height: 1.8; }
+.cue { display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: var(--blue); font-size: 14px; white-space: nowrap; }
+.cue > span { margin-right: 7px; color: var(--muted); }
+.readToggle { margin-top: 32px; }
+.readToggle .note { font-size: 14px; }
+@media (max-width: 760px) {
+  .resume { margin-top: 18px; }
+  .resume :global(.button) { margin-top: 0; }
+  .row { grid-template-columns: 35px minmax(0, 1fr); gap: 10px 18px; padding: 20px 0; }
+  .number { font-size: 24px; }
+  .cue { grid-column: 2; justify-content: flex-start; min-height: 36px; }
+  .copy h3 { font-size: 21px; }
+}

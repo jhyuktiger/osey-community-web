@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { prepareDeployment } from './package-deployment.ts';
 import { prepareLocalizedSource, foreignLocales } from './localize-source.mjs';
-import { stripLocale } from '../src/i18n/locales.ts';
-import { indexingMetadata, isPublicIndexingEnabled } from '../src/lib/indexing-policy.ts';
+import { isPublicIndexingEnabled } from '../src/lib/indexing-policy.ts';
+import { createStaticHeaders } from './static-headers.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 // The fallback public origin is for share-image URLs only. It must not opt an
@@ -46,25 +46,7 @@ await fs.rename(pending, path.join(root, 'out'));
 const siteUrl = process.env.SITE_URL || 'https://osey.app';
 if (publicIndexing) {
   const headerFile = path.join(root, 'out/_headers');
-  let headers = await fs.readFile(headerFile, 'utf8');
-  const blocked = '  X-Robots-Tag: noindex, nofollow\n';
-  if (!headers.includes(blocked)) throw new Error('Expected the default preview indexing header before preparing public routes');
-  // A global noindex would override page-level permission. Use exact route rules
-  // so approved informational pages and excluded pages have consistent headers.
-  headers = headers.replace(blocked, '');
-  const rules = new Map();
-  for (const file of (await fs.readdir(path.join(root, 'out'), { recursive: true })).filter(file => file.endsWith('.html')).sort()) {
-    const route = file === 'index.html' ? '/' : '/' + file.slice(0, -5).split(path.sep).join('/');
-    const allowed = indexingMetadata(stripLocale(route), siteUrl, process.env.SITE_INDEXING).robots.index;
-    // Collapse the identical localized route rules using Cloudflare's single-segment
-    // placeholder, while keeping locale roots explicit. This stays below100 rules.
-    const rule = route.replace(/^\/(?:en|zh-CN|ja|es|id|vi)(?=\/)/, '/:language');
-    if (rules.has(rule) && rules.get(rule) !== allowed) throw new Error(`Conflicting locale headers: ${rule}`);
-    rules.set(rule, allowed);
-  }
-  for (const [route, allowed] of rules) headers += `\n${route}\n  X-Robots-Tag: ${allowed ? 'index, follow' : 'noindex, nofollow'}\n`;
-  headers += '\n/sources/*\n  X-Robots-Tag: noindex, nofollow\n\n/brand/*\n  X-Robots-Tag: noindex, nofollow\n\n/*.txt\n  X-Robots-Tag: noindex, nofollow\n';
-  if (headers.split('\n').filter(line => line && !line.startsWith(' ')).length > 100) throw new Error('Cloudflare header rule limit exceeded');
+  const headers = createStaticHeaders(await fs.readFile(headerFile, 'utf8'), await fs.readdir(path.join(root, 'out'), { recursive: true }), siteUrl, process.env.SITE_INDEXING);
   await fs.writeFile(headerFile, headers);
 }
 console.log('Static assets ready in out/. The legacy .next build was not changed.');
