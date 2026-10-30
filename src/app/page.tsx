@@ -8,6 +8,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, Layers, Compass } from 'lucide-reac
 import { ButtonLink, GuideLink } from '@/components/ui';
 import { HomeSearch } from '@/components/home-search';
 import { HomeAcademyFeature } from '@/components/home-academy-feature';
+import { HomeBitcoinCourseChoice } from '@/components/home-bitcoin-course-choice';
 import { HomeJourney, HomeJourneyWord } from '@/components/home-journey';
 import { HomeRecentLearning } from '@/components/home-recent-learning';
 import { AcademyRecentVideoLink } from '@/components/academy-video-shortcuts';
@@ -28,7 +29,7 @@ export default function Home() {
       {logo:'carypact',width:164,height:43,name:'CaryPact',role:'선행 생태계 프로젝트',copy:'여러 곳의 컴퓨터 연산 자원을 연결하는 첫 대표 서비스.',tag:'공식 로드맵 기준'},
       {logo:'odyssey',width:160,height:40,name:'ODYSSEY',role:'프로젝트·커뮤니티 플랫폼',copy:'사용자와 커뮤니티, AI 서비스를 잇는 사업 구상.',tag:'발표자료상 구상'},
     ].map(item=><div className="ecosystem-item" key={item.name}><div className="ecosystem-number" aria-hidden="true"><ArrowRight size={20} /></div><div className="ecosystem-logo"><Image src={`/brand/${item.logo}.png`} alt={item.name} width={item.width} height={item.height} /></div><h3>{item.role}</h3><p>{item.copy}</p><span className={`quiet-label ${ecosystemStyles.provenance}`}>{item.tag}</span></div>)}</div><div className="ecosystem-footnote"><span>ODYSSEY 내 OneAI는 발표자료에 제시된 AI 서비스 구상입니다.</span><IntentLink className="text-link" href="/about">전체 구조 보기<ArrowUpRight size={17} aria-hidden="true" /></IntentLink></div></section>
-    </div><section className="academy-band"><div className="container academy-band-inner"><div><h2>복잡한 이야기는 쉽게<br />오세이와 함께 배우세요</h2><nav className={styles.courseChoices} aria-label="학습 과정 선택" data-home-course-choices><Link href="/academy"><span><strong>ODYSSEY 이해</strong><span>입문 3편 · 전체 8편</span></span><ArrowRight size={20} aria-hidden="true" /></Link><Link href="/academy/bitcoin" className={styles.bitcoinChoice}><span><strong>비트코인 기초</strong><span>돈·지갑·거래를 8편의 글로 배워요</span></span><ArrowRight size={20} aria-hidden="true" /></Link></nav></div><div className="academy-preview"><ContentLibrarySummary /><PublishedVideoList id="home-published-videos" className={styles.publishedVideos} /></div></div></section>
+    </div><section className="academy-band"><div className="container academy-band-inner"><div><h2>복잡한 이야기는 쉽게<br />오세이와 함께 배우세요</h2><nav className={styles.courseChoices} aria-label="학습 과정 선택" data-home-course-choices><Link href="/academy"><span><strong>ODYSSEY 이해</strong><span>입문 3편 · 전체 8편</span></span><ArrowRight size={20} aria-hidden="true" /></Link><HomeBitcoinCourseChoice /></nav></div><div className="academy-preview"><ContentLibrarySummary /><PublishedVideoList id="home-published-videos" className={styles.publishedVideos} /></div></div></section>
     <div className="container"><section className="section journey-section" aria-labelledby="home-next-title">
       <div className="section-heading"><div><h2 id="home-next-title">다음으로 확인할 내용</h2></div></div>
       <ul className={`journey-grid ${styles.nextActions}`}>

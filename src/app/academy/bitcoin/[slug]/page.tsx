@@ -40,6 +40,10 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
         <section className={styles.example}><h3>예를 들어</h3><p>{lesson.example}</p></section>
         <BitcoinSelfCheck key={lesson.id} id={lesson.id} check={lesson.check} />
         <BitcoinReadToggle id={lesson.id} />
+        <nav className={`lesson-pagination ${styles.pagination}`} aria-label="비트코인 학습 순서">
+          {previous ? <Link href={`/academy/bitcoin/${previous.slug}`}><ArrowLeft size={20} aria-hidden="true" /><div><span>이전 학습</span><strong>{previous.title}</strong></div></Link> : <Link href="/academy/bitcoin"><ArrowLeft size={20} aria-hidden="true" /><div><span>{bitcoinCourseTitle}</span><strong>전체 학습 목록</strong></div></Link>}
+          {next ? <Link href={`/academy/bitcoin/${next.slug}`}><div><span>다음 학습</span><strong>{next.title}</strong></div><ArrowRight size={20} aria-hidden="true" /></Link> : <Link href="/academy/bitcoin/resources"><div><span>학습 자료 안내</span><strong>더 알아볼 자료</strong></div><ArrowRight size={20} aria-hidden="true" /></Link>}
+        </nav>
       </article>
       <aside className={styles.sources} aria-labelledby="bitcoin-sources-title"><h2 id="bitcoin-sources-title">확인할 자료</h2>
         <p className={styles.sourceNote}>외부 자료는 새 탭에서 열립니다.</p>
@@ -50,9 +54,5 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
         <Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowRight size={17} aria-hidden="true" /></Link>
       </aside>
     </div>
-    <nav className="lesson-pagination" aria-label="비트코인 학습 순서">
-      {previous ? <Link href={`/academy/bitcoin/${previous.slug}`}><ArrowLeft size={20} aria-hidden="true" /><div><span>이전 학습</span><strong>{previous.title}</strong></div></Link> : <Link href="/academy/bitcoin"><ArrowLeft size={20} aria-hidden="true" /><div><span>{bitcoinCourseTitle}</span><strong>전체 학습 목록</strong></div></Link>}
-      {next ? <Link href={`/academy/bitcoin/${next.slug}`}><div><span>다음 학습</span><strong>{next.title}</strong></div><ArrowRight size={20} aria-hidden="true" /></Link> : <Link href="/academy/bitcoin/resources"><div><span>학습 자료 안내</span><strong>더 알아볼 자료</strong></div><ArrowRight size={20} aria-hidden="true" /></Link>}
-    </nav>
   </div>;
 }

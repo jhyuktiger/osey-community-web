@@ -12,7 +12,7 @@ const summaryPreviews: Record<string, { src: string; width: number; height: numb
 };
 
 export function ContentLibrarySummary() {
-  return <div className={styles.summary} role="group" aria-label="학습 자료 둘러보기">
+  return <div className={styles.summary} role="group" aria-label="ODYSSEY 학습 자료 둘러보기">
     <Link className={styles.materials} href="/support#resources-title" aria-label={`제공된 원문 자료 ${sourceResources.length}개 보기`}>
       <span className={styles.previews} aria-hidden="true">
         {sourceResources.map(resource => {
@@ -25,7 +25,7 @@ export function ContentLibrarySummary() {
       <span className={styles.materialLabel}>원문 자료 <strong>{sourceResources.length}개</strong></span>
     </Link>
     <div className={styles.counts}>
-      <Link href="/academy">학습 요약 <strong>{lessons.length}편</strong></Link>
+      <Link href="/academy">ODYSSEY 학습 요약 <strong>{lessons.length}편</strong></Link>
       <Link href="/guides">가이드 <strong>{guides.length}개</strong></Link>
     </div>
   </div>;
