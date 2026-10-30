@@ -23,7 +23,13 @@ test('everyday questions reach existing sources without conflating price, duties
     for (const query of [question, `  ${question}？！  `]) {
       const results = searchContent(index, query);
       assert.ok(results.some(item => item.id === expected), `${query}: ${expected}`);
-      assert.ok(results.every(item => index.includes(item)));
+      for (const item of results) {
+        const source = index.find(candidate => candidate.id === item.id);
+        assert.ok(source, 'every result retains an existing source identity');
+        if (item.kind === 'Academy') assert.ok([source.readingHref, source.videoHref].includes(item.href), 'query intent chooses only an authored reading or video destination');
+        else assert.equal(item.href, source.href, 'other source destinations remain unchanged');
+        assert.deepEqual({ ...item, href: source.href }, source, 'query-derived destinations preserve all indexed content');
+      }
       assert.deepEqual(relatedSearches(index, query), [], 'a successful question needs no recovery');
     }
   }

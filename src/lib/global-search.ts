@@ -8,7 +8,7 @@ import { glossary } from '../data/glossary.ts';
 import { questionSearchTopic, relatedSearchTopics, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
-export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; videoEpisode?: number; videoEpisodeLabel?: string };
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
 type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string };
 
 const pages: SearchResult[] = [
@@ -36,12 +36,14 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
     ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
     ...content.lessons.map(lesson => {
       const videoEpisode = published.has(lesson) ? lesson.videoEpisode : undefined;
+      const readingHref = `/academy/${lesson.id}#lesson-summary`;
+      const videoHref = videoEpisode ? `/academy/${lesson.id}#video-${String(videoEpisode).padStart(2, '0')}` : undefined;
       const summary = lesson.id === '05' ? nodeLearningSummary : beginnerLearningSummaries[lesson.id];
-      const introduction = summary ? [summary.title, summary.answer, summary.example, summary.scope, ...(lesson.id === '05' ? [glossary.dao.definition, glossary.rights.definition] : [])] : [];
+      const introduction = summary ? [summary.title, summary.answer, ...('roles' in summary ? summary.roles || [] : []), summary.example, summary.scope, ...('detailNotes' in summary ? summary.detailNotes || [] : []), ...(lesson.id === '05' ? [glossary.dao.definition, glossary.rights.definition] : [])] : [];
       return { id: `lesson-${lesson.id}`, kind: 'Academy' as const,
         title: videoEpisode ? lesson.videoTitle || lesson.title : lesson.title,
         description: videoEpisode ? `공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}` : `학습 가이드 ${lesson.id} · ${lesson.subtitle}`,
-        href: `/academy/${lesson.id}${videoEpisode ? `#video-${String(videoEpisode).padStart(2, '0')}` : ''}`, videoEpisode, videoEpisodeLabel: videoEpisode ? String(videoEpisode) : undefined,
+        href: videoHref || `/academy/${lesson.id}`, readingHref, videoHref, videoEpisode, videoEpisodeLabel: videoEpisode ? String(videoEpisode) : undefined,
         text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', videoEpisode ? `EP.${videoEpisode}` : '', lesson.category, ...lesson.points, lesson.summary, ...introduction].join(' '),
         sources: [...introduction, ...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary],
       };
@@ -50,7 +52,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
       const lesson = content.lessons.find(item => item.id === video.lessonId)!;
       return { id: `video-${video.key}`, kind: 'Academy' as const, title: video.title,
         description: `공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}`,
-        href: video.href, videoEpisode: video.videoEpisode, videoEpisodeLabel: video.episodeLabel.replace(/^0+(?=\d)/, ''),
+        href: video.href, videoHref: video.href, videoEpisode: video.videoEpisode, videoEpisodeLabel: video.episodeLabel.replace(/^0+(?=\d)/, ''),
         text: [video.title, video.summary || '', lesson.category].join(' '),
         sources: [video.title, video.summary || ''],
       };
@@ -68,6 +70,7 @@ export function searchContent(index: SearchResult[], query: string): SearchResul
   if (!normalized) return index.filter(item => item.kind === '페이지');
   const boundedQuery = query.slice(0, 160);
   const episodes = queryEpisodes(boundedQuery);
+  const explicitVideo = episodes.length > 0 || /(?:^| )(?:영상|동영상|비디오|videos?|動画|ビデオ|视频|影片)(?: |$)/u.test(normalized);
   const topic = questionSearchTopic(boundedQuery);
   const intendedIds: readonly string[] = topic ? searchTopicIds[topic] : [];
   const rank = (item: SearchResult) => {
@@ -75,7 +78,13 @@ export function searchContent(index: SearchResult[], query: string): SearchResul
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
       + normalized.split(' ').filter(token => findQueryToken(title, token) !== -1).length;
   };
-  return index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id)))).sort((a, b) => rank(b) - rank(a)).slice(0, 24);
+  return index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id)))).sort((a, b) => rank(b) - rank(a)).slice(0, 24).map(item => {
+    if (!item.readingHref) return item;
+    // Body excerpts describe the reading summary; episode and visible-title
+    // searches retain the corresponding published video as their first step.
+    const videoIntent = item.videoHref && (explicitVideo || matchesQuery(item.title, boundedQuery));
+    return { ...item, href: videoIntent ? item.videoHref! : item.readingHref };
+  });
 }
 
 export type RelatedSearch = { id: string; title: string; query: string };

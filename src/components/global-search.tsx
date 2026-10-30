@@ -48,6 +48,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     setQuery(initialQuery);
     setActive(0);
     dialog.current.dataset.searchEntry = restore ? 'restored' : 'opened';
+    dialog.current.dataset.searchKeyboard = 'false';
     dialog.current?.showModal();
     setOpen(true);
     input.current?.focus();
@@ -80,7 +81,10 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     const shortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k' && !event.isComposing) {
         event.preventDefault();
-        if (dialog.current?.open) closeSearch(); else showSearch();
+        if (dialog.current?.open) closeSearch(); else {
+          showSearch();
+          if (dialog.current) dialog.current.dataset.searchKeyboard = 'true';
+        }
       }
     };
     const requestedSearch = (event: Event) => {
@@ -153,6 +157,8 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       if ((!previous?.isConnected || !previous.getClientRects().length) && (active === document.body || dialog.current?.contains(active))) toggle.current?.focus({ preventScroll: true });
       opener.current = null;
     }} onKeyDown={event => {
+      if (event.nativeEvent.isComposing) return;
+      if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].includes(event.key)) event.currentTarget.dataset.searchKeyboard = 'true';
       if (event.key === 'Escape') { event.preventDefault(); closeSearch(); return; }
       if (event.key !== 'Tab') return;
       const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href]:not([tabindex="-1"])');
@@ -165,7 +171,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeSearch();
     }}>
       <div className="global-search-heading"><div><p className="eyebrow">FIND YOUR NEXT STEP</p><h2 id="global-search-title">궁금한 내용을 한곳에서</h2></div><button type="button" className="icon-button" aria-label="통합 검색 닫기" onClick={closeSearch}><X size={20} aria-hidden="true" /></button></div>
-      <div className="global-search-field"><Search size={20} aria-hidden="true" /><label className="sr-only" htmlFor="global-search-input">가이드·Academy·FAQ 통합 검색</label><input ref={input} id="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="global-search-results" aria-activedescendant={selected ? `search-result-${selected.id}` : undefined} autoComplete="off" maxLength={160} placeholder="노드, 가입, 스테이킹…" value={query} onChange={event => { clearReturn(); setQuery(event.target.value); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); }} onKeyDown={event => {
+      <div className="global-search-field"><Search size={20} aria-hidden="true" /><label className="sr-only" htmlFor="global-search-input">가이드·학습·질문 통합 검색</label><input ref={input} id="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="global-search-results" aria-activedescendant={selected ? `search-result-${selected.id}` : undefined} autoComplete="off" maxLength={160} placeholder="노드, 가입, 스테이킹…" value={query} onChange={event => { clearReturn(); setQuery(event.target.value); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); }} onKeyDown={event => {
         if (event.nativeEvent.isComposing) return;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
@@ -179,11 +185,17 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
         {results.map(item => {
           const Icon = icons[item.kind];
-          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{item.kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
+          const kind = item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind;
+          const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
+          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
+      {selected?.readingHref && selected.videoHref && <nav className="global-search-learning-actions" aria-label="선택한 학습 자료" aria-describedby={`search-result-${selected.id}`}>
+        <span>선택한 학습 자료</span>
+        <div><Link href={selected.readingHref} onNavigate={() => prepareNavigation(selected)} data-search-reading-link="">학습 요약 읽기</Link><Link href={selected.videoHref} onNavigate={() => prepareNavigation(selected)} data-search-video-link="">영상 보기</Link></div>
+      </nav>}
       {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span><SearchRelatedTopics choices={related} onChoose={nextQuery => { clearReturn(); setQuery(nextQuery); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); input.current?.focus(); }} /><SearchEmptyActions onNavigate={prepareEmptyNavigation} /></div>}
-      <div className="global-search-footer" id="global-search-help"><span>↑ ↓ 선택 · Enter 이동 · Esc 닫기</span><span>가이드 · Academy · FAQ</span></div>
+      <div className="global-search-footer" id="global-search-help"><span>↑ ↓ 선택 · Enter 이동 · Esc 닫기</span><span>가이드 · 학습 · 질문</span></div>
     </dialog>
   </>;
 }

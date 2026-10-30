@@ -25,6 +25,7 @@
 .global-search-result span { min-width: 0; }
 .global-search-result strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .global-search-result small { display: block; color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 3px; }
+.global-search-destination { color: var(--blue); font-weight: 500; }
 .global-search-result:hover, .global-search-result[aria-selected=true] { background: var(--soft); }
 .global-search-result[aria-selected=true] { border-color: var(--line); }
 .global-search-result[aria-selected=true] > svg { color: var(--blue); }
@@ -32,6 +33,11 @@
 .global-search-empty p { color: var(--ink); font-size: 16px; margin: 12px 0 6px; }
 .global-search-empty span { font-size: 14px; }
 .global-search-empty [data-search-empty-actions] { justify-content: center; }
+.global-search-learning-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 4px 12px; padding: 8px 26px; border-top: 1px solid var(--line); }
+.global-search-learning-actions > span { color: var(--muted); font-size: 11px; }
+.global-search-learning-actions > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.global-search-learning-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; color: var(--blue); font-size: 12px; line-height: 1.5; }
+.global-search-learning-actions a:hover { background: var(--soft); }
 .global-search-footer { display: flex; justify-content: space-between; flex-shrink: 0; gap: 12px; padding: 14px 26px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
 .faq-item[id] { scroll-margin-top: 120px; }
 @media (max-width: 760px) {
@@ -43,8 +49,12 @@
   .global-search-results { padding-inline: 6px; }
   .global-search-result { align-items: flex-start; gap: 10px; }
   .global-search-result > svg { margin-top: 4px; }
+  .global-search-learning-actions { padding-inline: 18px; }
   .global-search-footer { padding-inline: 18px; font-size: 11px; }
   .global-search-footer span:last-child { display: none; }
+}
+@media (pointer: coarse) {
+  .global-search-dialog:not([data-search-keyboard="true"]) .global-search-footer { display: none; }
 }
 @media (max-height: 500px) {
   .global-search-dialog { max-height: calc(100dvh - 24px); margin-block: 12px; overflow-y: auto; }
