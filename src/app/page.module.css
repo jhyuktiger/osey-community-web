@@ -25,9 +25,19 @@
   text-underline-offset: 5px;
 }
 
-.home :global(.quick-paths) { border: 0; gap: 32px; }
+.home :global(.quick-paths) { border-block: 1px solid var(--line); gap: 32px; }
 .home :global(.quick-paths > a),
 .home :global(.quick-paths > a + a) { border: 0; padding-inline: 0; }
+/* Separate links inside the existing gutter without moving their content. */
+.home :global(.quick-paths > a + a)::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -16px;
+  inline-size: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
 .home :global(.quick-paths > a > svg:first-child) { flex-shrink: 0; }
 .home :global(.quick-paths > a > div) { min-width: 0; }
 .home :global(.quick-paths span) { text-wrap: pretty; }
@@ -83,6 +93,17 @@
   .home :global(.quick-paths) {
     grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
     gap: 24px;
+  }
+  .home :global(.quick-paths > a + a)::before { inset-inline-start: -12px; }
+}
+
+@media (max-width: 760px) {
+  .home :global(.quick-paths > a + a)::before {
+    inset-block-start: 0;
+    inset-block-end: auto;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: 1px;
   }
 }
 
