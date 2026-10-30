@@ -33,11 +33,11 @@ const config = JSON.parse(await fs.readFile('wrangler.jsonc', 'utf8'));
 checkPresenceConfig(config);
 assert.equal(config.assets.html_handling, 'drop-trailing-slash');
 assert.equal(config.assets.not_found_handling, '404-page');
-for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt-open.webp', 'brand/osey-academy-ivory-v2.jpg', 'brand/osey-academy-guide-gesture-v1.webp', 'brand/static/osey-academy-guide-gesture-v1-640.webp', 'brand/static/osey-academy-guide-gesture-v1-1086.webp', 'brand/osey-academy-guide-seal-v2.webp', 'brand/static/osey-academy-guide-seal-v2-640.webp', 'brand/static/osey-academy-guide-seal-v2-1086.webp']) {
+for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt-open.webp', 'brand/osey-academy-ivory-v2.jpg', 'brand/osey-academy-guide-gesture-v1.webp', 'brand/static/osey-academy-guide-gesture-v1-640.webp', 'brand/static/osey-academy-guide-gesture-v1-1086.webp', 'brand/osey-academy-guide-seal-v2.webp', 'brand/static/osey-academy-guide-seal-v2-640.webp', 'brand/static/osey-academy-guide-seal-v2-1086.webp', 'brand/osey-academy-bitcoin-v1.webp', 'brand/static/osey-academy-bitcoin-v1-640.webp', 'brand/static/osey-academy-bitcoin-v1-1086.webp']) {
   const hash = data => createHash('sha256').update(data).digest('hex');
   assert.equal(hash(await fs.readFile(path.join(output, file))), hash(await fs.readFile(path.join('public', file))), `Approved original bytes: ${file}`);
 }
-assert.ok(!files.some(entry => /osey-white-shirt-open-source|osey-academy-guide-(?:gesture-v1|seal-v2)-(?:reference|generated|prompt)|provenance/.test(entry.file)), 'Private portrait source excluded');
+assert.ok(!files.some(entry => /osey-white-shirt-open-source|osey-academy-guide-(?:gesture-v1|seal-v2)-(?:reference|generated|prompt)|osey-academy-bitcoin-v1-(?:generated|prompt)|provenance/.test(entry.file)), 'Private portrait source excluded');
 const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 assert.doesNotMatch(html, /\/_next\/image\?/);
 assert.match(html, /brand\/static\/osey-academy-guide-seal-v2-/);

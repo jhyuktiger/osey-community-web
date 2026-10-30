@@ -1,0 +1,47 @@
+{
+  "source": "User-authorized Bitcoin-section-only palm object replacement, 2026-10-30",
+  "tool": "Built-in image_gen imagegen, precise-object-edit / identity-preserve",
+  "toolOutput": "/Users/jktiger/.codex/generated_images/01a129bf-b0d0-7660-99da-cd1cab92b5e0/exec-6f59891e-cd8b-4eb2-97dd-37508ee9a1a8.png",
+  "reference": {
+    "file": "assets/brand/osey-academy-guide-seal-v2-generated.png",
+    "width": 1586,
+    "height": 992,
+    "bytes": 1781752,
+    "sha256": "524119be4f141cf3e7e7b6e3458d3fd823862c26df0dc7ca43d61733790db780"
+  },
+  "prompt": {
+    "file": "assets/brand/osey-academy-bitcoin-v1-prompt.txt",
+    "bytes": 1489,
+    "sha256": "8241188630f314b13e1a3abdac7ba4e41eff12ef5153d26dea36a28f9436b41b"
+  },
+  "privateOriginal": "assets/brand/osey-academy-bitcoin-v1-generated.png",
+  "width": 1586,
+  "height": 992,
+  "bytes": 1782047,
+  "sha256": "972953e38a28a10305f316a2af375dab56faef801ad77c083147ec11a2503995",
+  "processing": "Built-in generative replacement of the palm seal by one gold Bitcoin coin, visually reviewed for identity, glasses, pose, framing and background. Whole resulting canvas proportionally resized/WebP82 only; no subsequent crop, retouch or recolor. Generative preservation is not claimed to be pixel-identical. Original Academy source/output bytes remain unchanged.",
+  "scope": "Only the Bitcoin Academy hub uses this variant in all seven languages; home and ODYSSEY Academy retain their approved seal image.",
+  "outputs": [
+    {
+      "file": "public/brand/osey-academy-bitcoin-v1.webp",
+      "width": 1586,
+      "height": 992,
+      "bytes": 67166,
+      "sha256": "13f582639fd9c286682c14950a8a7ad21d489ccac2cc10b26cbb1446fb768b14"
+    },
+    {
+      "file": "public/brand/static/osey-academy-bitcoin-v1-640.webp",
+      "width": 640,
+      "height": 400,
+      "bytes": 16062,
+      "sha256": "17cc4b3cb7c05c4fbc66d976ed2bda896ecdebe28b456d0d1b7d10ddb29cc8b6"
+    },
+    {
+      "file": "public/brand/static/osey-academy-bitcoin-v1-1086.webp",
+      "width": 1086,
+      "height": 679,
+      "bytes": 38276,
+      "sha256": "b802beea9e72d4b968623264be97c29ab0fbaf67baf6a0385d3916fd919f25f9"
+    }
+  ]
+}

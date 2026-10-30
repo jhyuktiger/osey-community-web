@@ -6,8 +6,9 @@ import { assertDocumentResponse, launchBrowser, navigateDocument } from './brows
 const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json'));
 const gestureProvenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-gesture-v1-provenance.json'));
 const previousProvenance = JSON.parse(await fs.readFile('assets/brand/osey-white-shirt-open-provenance.json'));
+const bitcoinProvenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-bitcoin-v1-provenance.json'));
 const hash = data => createHash('sha256').update(data).digest('hex');
-for (const approved of [previousProvenance, gestureProvenance, provenance]) {
+for (const approved of [previousProvenance, gestureProvenance, provenance, bitcoinProvenance]) {
   const original = await fs.readFile(approved.privateOriginal);
   assert.equal(hash(original), approved.sha256);
   const originalMetadata = await sharp(original).metadata();
@@ -22,7 +23,7 @@ for (const approved of [previousProvenance, gestureProvenance, provenance]) {
     assert.equal(meta.height, Math.round(approved.height * meta.width / approved.width), 'Proportional full canvas with integer pixel rounding');
   }
 }
-for (const privateInput of [provenance.reference, provenance.prompt, provenance.insert, provenance.alternateInsert]) {
+for (const privateInput of [provenance.reference, provenance.prompt, provenance.insert, provenance.alternateInsert, bitcoinProvenance.reference, bitcoinProvenance.prompt]) {
   const bytes = await fs.readFile(privateInput.file);
   assert.equal(hash(bytes), privateInput.sha256);
   assert.equal(bytes.length, privateInput.bytes);
