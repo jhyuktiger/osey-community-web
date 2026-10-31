@@ -50,7 +50,7 @@ test('guide product descriptions keep the V5 API interpretation separate from th
   const row = product.table!.rows.find(item => item[0] === 'Token 허브')![1];
   assert.match(row, /V5[^.]*AI[^.]*API/u, 'the compact table does not present API scope as a settled definition');
   assert.match(row, /본사 Q&A[^.]*범위/u);
-  unresolvedScope(guide.sections.find(section => section.title === 'Token 허브와 ODS')!.text!, 'guide');
+  unresolvedScope(guide.sections.find(section => section.title === 'Token 허브의 설명 범위')!.text!, 'guide');
   assert.match(guide.source, /제4장 1번[^.]*7쪽/u);
 });
 

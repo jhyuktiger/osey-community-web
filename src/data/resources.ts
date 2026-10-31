@@ -33,7 +33,7 @@ export const headquartersGuidePages: Record<string, number> = {
   'wallet-check': 6, 'signup-guide': 6,
   'node-basics': 15, 'node-purchase': 15, 'node-conditions': 16,
   'staking-terms': 12, 'staking-howto': 12,
-  'rewards-and-withdrawals': 13, 'update-check': 15, 'reading-sources': 1,
+  'rewards-and-withdrawals': 13, 'vip-rewards': 10, 'update-check': 15, 'reading-sources': 1,
 };
 
 export const headquartersLessonPages: Record<string, number> = {
