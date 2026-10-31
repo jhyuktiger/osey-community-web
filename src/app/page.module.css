@@ -1,4 +1,6 @@
 .featureColumn { position: relative; min-width: 0; }
+.helpMobile { display: none; }
+.helpDesktop { margin-bottom: 16px; }
 
 .home :global(.home-hero) { align-items: start; }
 .home :global(.home-hero h1 span) { color: inherit; }
@@ -269,4 +271,9 @@
   .lessonAction { transition: none; }
   .learningFeature:hover .lessonAction,
   .learningFeature:focus-visible .lessonAction { transform: none; }
+}
+
+@media (max-width: 760px) {
+  .helpDesktop { display: none; }
+  .helpMobile { display: block; margin-block: -10px 22px; }
 }

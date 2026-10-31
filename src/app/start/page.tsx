@@ -31,7 +31,7 @@ export default function Start(){
   return <div className="container">
     <StartHashFocus />
     <div className={styles.intro}><PageIntro eyebrow="GETTING STARTED" title="처음 알아보기 3편" description="프로젝트·OneAI·참여 조건을 세 편으로 먼저 살펴보세요." /></div>
-    <SiteHelpVideo kind="walkthrough" />
+    <SiteHelpVideo kind="walkthrough" locale="ko" />
     <section className={styles.orientation} aria-labelledby="start-overview-title" data-beginner-intro>
       <Link href="/academy/01?learning=overview#lesson-summary" className={`button ${styles.begin}`} data-beginner-start>입문 3편 시작하기<ArrowRight size={18} aria-hidden="true" /></Link>
       <h2 id="start-overview-title">먼저 이 세 가지를 알아보세요</h2>

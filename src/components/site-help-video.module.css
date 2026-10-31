@@ -3,8 +3,6 @@
   border-block: 1px solid var(--line);
 }
 
-.compact { margin-top: 12px; }
-
 .launcher {
   display: flex;
   align-items: center;
@@ -30,9 +28,20 @@
   outline-offset: 4px;
 }
 
-.compact .launcher { width: fit-content; max-width: 100%; min-height: 44px; padding-block: 4px; gap: 8px; }
-.compact .launcherCopy { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 0; }
-.compact .launcherTitle { color: var(--blue); font-size: 14px; font-weight: 500; }
+.thumbnailLauncher {
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.thumbnailLauncher .launcherTitle { font-size: 15px; }
+.thumbnailLauncher .meta { font-size: 12px; }
+.thumbnailLauncher:hover { border-color: var(--blue); }
+.thumbnail { position: relative; flex: 0 0 40px; width: 40px; height: 56px; }
+.thumbnail img { display: block; width: 40px; height: 56px; border-radius: 4px; object-fit: cover; }
+.thumbnail > span { position: absolute; inset: 0; display: grid; place-items: center; color: white; }
+.thumbnail > span > svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: rgb(10 18 30 / 70%); }
 
 .dialog {
   width: min(440px, calc(100vw - 24px));

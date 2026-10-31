@@ -1,25 +1,39 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react';
 import { helpVideos } from '@/data/site-help-videos';
 import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
 import { MediaLanguageLabel } from '@/i18n/media-language';
-import { siteHelpVideoSession } from '@/i18n/site-help-video-session';
+import type { SiteLocale } from '@/i18n/locales';
+import { getSiteHelpVideoMedia, type SiteHelpVideoKind, type SiteHelpVideoMedia } from '@/i18n/site-help-video-media';
 import styles from './site-help-video.module.css';
 
-type Kind = keyof typeof helpVideos;
+type HelpVideoContextValue = {
+  kind: SiteHelpVideoKind; source: (typeof helpVideos)[SiteHelpVideoKind]; media: SiteHelpVideoMedia;
+  locale: SiteLocale; id: string; open: boolean; openVideo: (opener: HTMLElement) => void;
+};
+const HelpVideoContext = createContext<HelpVideoContextValue | null>(null);
 
-function availableStorage() {
-  try { return window.localStorage; } catch { return null; }
+export function SiteHelpVideoLauncher({ thumbnail = false, className = '' }: { thumbnail?: boolean; className?: string }) {
+  const context = useContext(HelpVideoContext);
+  if (!context) throw new Error('SiteHelpVideoLauncher requires SiteHelpVideo');
+  const { kind, source, media, locale, id, open, openVideo } = context;
+  return <button type="button" className={`${styles.launcher} ${thumbnail ? styles.thumbnailLauncher : ''} ${className}`} data-help-video-open data-help-video-kind={kind} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={event => openVideo(event.currentTarget)}>
+    {thumbnail ? <span className={styles.thumbnail} aria-hidden="true"><Image src={media.poster} alt="" width={40} height={56} /><span><Play size={14} aria-hidden="true" /></span></span> : <Play className={styles.play} size={20} aria-hidden="true" />}
+    <span className={styles.launcherCopy}><span className={styles.launcherTitle}>{thumbnail && kind === 'walkthrough' ? '사이트 이용법' : source.title}</span><span className={styles.meta}><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" /></span></span>
+    <ArrowUpRight size={18} aria-hidden="true" />
+  </button>;
 }
 
-export function SiteHelpVideo({ kind, autoOpen = false, compact = false }: {
-  kind: Kind; autoOpen?: boolean; compact?: boolean;
+export function SiteHelpVideo({ kind, locale = 'ko', children }: {
+  kind: SiteHelpVideoKind; locale?: SiteLocale; children?: ReactNode;
 }) {
   const source = helpVideos[kind];
+  const media = getSiteHelpVideoMedia(kind, locale);
   const id = useId();
   const pathname = usePathname();
   const previousPath = useRef(pathname);
@@ -30,18 +44,13 @@ export function SiteHelpVideo({ kind, autoOpen = false, compact = false }: {
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  function rememberDismissal() {
-    if (kind === 'walkthrough') siteHelpVideoSession.dismiss(availableStorage());
-  }
-
   function closeVideo() {
     player.current?.pause();
-    rememberDismissal();
     if (dialog.current?.open) dialog.current.close();
     setOpen(false);
   }
 
-  function openVideo(opener: HTMLElement | null) {
+  function openVideo(opener: HTMLElement) {
     if (document.querySelector('dialog[open]')) return;
     returnFocus.current = opener;
     setFailed(false);
@@ -57,28 +66,6 @@ export function SiteHelpVideo({ kind, autoOpen = false, compact = false }: {
   }, [pathname]);
 
   useEffect(() => {
-    if (!autoOpen || kind !== 'walkthrough' || siteHelpVideoSession.hasDismissed(availableStorage())) return;
-    if (window.location.hash || window.location.search || document.querySelector('dialog[open]')) return;
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body && active.closest('input, textarea, select, a, button, video')) return;
-    let interacted = false;
-    const cancel = () => { interacted = true; };
-    const remove = () => {
-      document.removeEventListener('pointerdown', cancel, true);
-      document.removeEventListener('keydown', cancel, true);
-    };
-    document.addEventListener('pointerdown', cancel, true);
-    document.addEventListener('keydown', cancel, true);
-    const frame = window.requestAnimationFrame(() => {
-      remove();
-      if (interacted || document.querySelector('dialog[open]')) return;
-      returnFocus.current = active instanceof HTMLElement ? active : null;
-      setOpen(true);
-    });
-    return () => { window.cancelAnimationFrame(frame); remove(); };
-  }, [autoOpen, kind]);
-
-  useEffect(() => {
     if (!open) return;
     const element = dialog.current;
     if (!element) return;
@@ -91,19 +78,16 @@ export function SiteHelpVideo({ kind, autoOpen = false, compact = false }: {
     return () => {
       video?.pause();
       if (element.open) element.close();
-      if (kind === 'walkthrough') siteHelpVideoSession.dismiss(availableStorage());
       document.body.style.overflow = previousOverflow;
-      if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+      const visibleOpener = opener?.isConnected && opener.getClientRects().length ? opener
+        : [...document.querySelectorAll<HTMLElement>('[data-help-video-open]')].find(button => button.getAttribute('aria-controls') === id && button.getClientRects().length);
+      visibleOpener?.focus({ preventScroll: true });
     };
-  }, [open, kind]);
+  }, [open, id]);
 
-  return <div className={compact ? styles.compact : styles.card} data-site-help-video={kind}>
-    <button type="button" className={styles.launcher} data-help-video-open aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={event => openVideo(event.currentTarget)}>
-      <Play className={styles.play} size={compact ? 16 : 20} aria-hidden="true" />
-      <span className={styles.launcherCopy}><span className={styles.launcherTitle}>{source.title}</span><span className={styles.meta}><AcademyVideoDuration locale="ko" seconds={source.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale="ko" sourceLanguage="ko" kind="video" /></span></span>
-      {!compact && <ArrowUpRight size={18} aria-hidden="true" />}
-    </button>
-    <dialog ref={dialog} id={id} className={styles.dialog} data-help-video-dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-description ${id}-language`} onClose={() => { player.current?.pause(); rememberDismissal(); setOpen(false); }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
+  return <HelpVideoContext.Provider value={{ kind, source, media, locale, id, open, openVideo }}>
+    {children ?? <div className={styles.card} data-site-help-video={kind}><SiteHelpVideoLauncher /></div>}
+    <dialog ref={dialog} id={id} className={styles.dialog} data-help-video-dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-description ${id}-language`} onClose={() => { player.current?.pause(); setOpen(false); }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); event.stopPropagation(); }
     }} onClick={event => {
       if (event.target !== event.currentTarget) return;
@@ -112,11 +96,11 @@ export function SiteHelpVideo({ kind, autoOpen = false, compact = false }: {
     }}>
       {open && <>
         <header className={styles.heading}>
-          <div><h2 id={`${id}-title`}>{source.title}</h2><p className={styles.meta}><AcademyVideoDuration locale="ko" seconds={source.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale="ko" sourceLanguage="ko" kind="video" id={`${id}-language`} /></p></div>
+          <div><h2 id={`${id}-title`}>{source.title}</h2><p className={styles.meta}><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" id={`${id}-language`} /></p></div>
           <button ref={closeButton} type="button" className={styles.close} data-help-video-close aria-label="영상 안내 닫기" onClick={closeVideo}><X size={22} aria-hidden="true" /></button>
         </header>
         <div className={styles.stage}>
-          <video ref={player} data-help-video-player src={source.src} poster={source.poster} controls playsInline preload="metadata" aria-label={source.title} onError={() => setFailed(true)} />
+          <video ref={player} data-help-video-player src={media.src} poster={media.poster} controls playsInline preload="metadata" aria-label={source.title} onError={() => setFailed(true)} />
         </div>
         <footer className={styles.footer}>
           <p id={`${id}-description`}>{source.description}</p>
@@ -124,10 +108,10 @@ export function SiteHelpVideo({ kind, autoOpen = false, compact = false }: {
           <div className={styles.footerActions}>
             {pathname === source.guideHref ? <button type="button" className={styles.guide} data-help-video-guide onClick={closeVideo}>{source.guideLabel}<ArrowRight size={17} aria-hidden="true" /></button>
               : <Link href={source.guideHref} className={styles.guide} data-help-video-guide onClick={closeVideo}>{source.guideLabel}<ArrowRight size={17} aria-hidden="true" /></Link>}
-            <a className={styles.file} href={source.src} target="_blank" rel="noopener noreferrer" data-help-video-file>영상 파일 열기<ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
+            <a className={styles.file} href={media.src} target="_blank" rel="noopener noreferrer" data-help-video-file>영상 파일 열기<ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
           </div>
         </footer>
       </>}
     </dialog>
-  </div>;
+  </HelpVideoContext.Provider>;
 }

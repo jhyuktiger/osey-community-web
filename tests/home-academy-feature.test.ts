@@ -27,13 +27,14 @@ async function homeFixture(locale: SiteLocale = 'ko') {
     'academy-video-shortcuts.tsx': ['AcademyRecentVideoLink'], 'presence-status.tsx': ['PresenceStatus'],
     'content-library-summary.tsx': ['ContentLibrarySummary'], 'published-video-list.tsx': ['PublishedVideoList'],
     'community-contact.tsx': ['CommunityContact'],
-    'site-help-video.tsx': ['SiteHelpVideo'],
+    'site-help-video.tsx': ['SiteHelpVideo', 'SiteHelpVideoLauncher'],
   };
   const load = (file: string): Record<string, unknown> => {
     if (file.endsWith('.css')) return new Proxy({}, { get: (_target, key) => String(key) });
     if (cache.has(file)) return cache.get(file)!;
     if (file.endsWith('/use-academy-resume.ts')) return { useAcademyResume: () => ({ ...state, storageAvailable: state.storageAvailable !== false }) };
     if (file.endsWith('/use-reading-progress.ts')) return { useReadingProgress: () => ({ readIds: state.readIds, storageAvailable: state.storageAvailable !== false }) };
+    if (path.basename(file) === 'site-help-video.tsx') return { SiteHelpVideo: ({ children }: { children: import('react').ReactNode }) => children, SiteHelpVideoLauncher: () => null };
     if (independent[path.basename(file)]) return Object.fromEntries(independent[path.basename(file)].map(name => [name, () => null]));
     const source = readFileSync(file, 'utf8');
     if (file.endsWith('.json')) return (locale === 'ko' ? JSON.parse(source) : translateData(JSON.parse(source), locale, dictionary)) as Record<string, unknown>;
