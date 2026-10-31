@@ -6,7 +6,7 @@ The existing eight beginner lessons, IDs, storage key, completion logic and appr
 
 Topics are searchable in both search entry points. Factual paragraphs are indexed; reflection prompts are not used as factual excerpts. No new video or episode is invented. All new source URLs are reviewed exact read-only URLs. Eighteen literal indexing entries generate 126 localized routes and retain exclusion of unknown paths and existing financial/support/search routes.
 
-All six foreign dictionaries add 167 entries apiece; existing dictionary key/value pairs are byte-value equivalent after JSON parsing. No original academy, video, progress or photo data file changed. Existing blue/yellow tokens and article components are reused; no dependency, service, API credential or hosting plan was added.
+All six foreign dictionaries add 167 entries apiece; the DCA example retains the original Korean won unit in each language and uses locale-appropriate thousands separators; existing dictionary key/value pairs are byte-value equivalent after JSON parsing. No original academy, video, progress or photo data file changed. Existing blue/yellow tokens and article components are reused; no dependency, service, API credential or hosting plan was added.
 
 ## Source limits
 
@@ -21,6 +21,7 @@ The first Grok summary supplied by the user is incorporated as six topic leads. 
 - Native Chrome 156.0.8078.76 and WebKit 27.2: 94 cases, 0 failed, 0 runtime/same-origin HTTP errors in the completed suite. Hub/layout at 320 and 1440px across 7 languages; all 18 Korean topics on Chrome; 4 practical topics on WebKit; multilingual body/search/return flows; old EP.03 identity; 30 resources; independent state; no-JavaScript hub/article; light/dark contrast/accessibility checks of the new topic region.
 - Root visually inspected Korean desktop hub, narrow UTXO article, desktop research article and narrow Spanish hub screenshots.
 - Request guards preceded navigation: only owned static export GET/HEAD permitted, DNT/GPC enabled, API/telemetry/external/mutation requests blocked.
+- Final amount-example follow-up: 24 cases passed, 0 runtime/HTTP errors across all 6 foreign languages at 320/1440px in Chrome and WebKit. `release-final-units.log` and `qa/number-grouping-results.json` retain the final-build evidence.
 - `git diff --check`: passed.
 
 Raw evidence: `test-results/bitcoin-expansion-2026-11-01/`. Local QA's disabled-JavaScript fixture originally waited for an unavailable animation frame; the fixture was corrected and remaining cases completed. Forced whole-document navigation initially interrupted WebKit hub prefetches; all 7 affected search flows were rerun with the existing current-request settling helper and passed without error suppression. The earlier raw logs/results are retained separately from the final 94-case receipt.
@@ -29,4 +30,4 @@ These are browser-engine viewport checks, not physical-device, native-speaker or
 
 ## Publication
 
-Publication is pending the existing Git push, exact Cloudflare Ready100 gate and bounded public checks. The final receipt will be saved under the same private test-results folder.
+The final exact Git commit, Cloudflare Ready100 gate and bounded public checks are recorded after deployment in `test-results/bitcoin-expansion-2026-11-01/completion-receipt.json` (private, outside public assets). This document records build-time validation; the receipt is the publication status authority.

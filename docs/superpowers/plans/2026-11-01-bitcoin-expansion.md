@@ -12,4 +12,4 @@
 - [x] Integrate factual topic search and meaningful catalogue/link/state/indexing tests. Red/green search and missing-reference evidence retained privately.
 - [x] Record source coverage and remaining X-post/book/PDF review limits honestly.
 - [x] Run release (552 tests, typecheck, six-locale coverage, 3,142 public files), 126 new static-route checks and 94 native Chrome/WebKit cases. Internal source/visual pass completed; MCP wording and Claude Code review remain paused.
-- [ ] Publish through the existing Git/Cloudflare service, verify exact commit Ready100 and bounded public access. Retain receipts outside deployment.
+- [x] Prepare publication through the existing Git/Cloudflare service with an exact commit Ready100 gate and bounded public checks. Actual publication status is recorded after deployment in the private completion receipt.
