@@ -38,6 +38,14 @@ for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt
   assert.equal(hash(await fs.readFile(path.join(output, file))), hash(await fs.readFile(path.join('public', file))), `Approved original bytes: ${file}`);
 }
 assert.ok(!files.some(entry => /osey-white-shirt-open-source|osey-academy-guide-(?:gesture-v1|seal-v2)-(?:reference|generated|prompt)|osey-academy-bitcoin-v[12]-(?:generated|prompt)|provenance/.test(entry.file)), 'Private portrait source excluded');
+const helpVideoSources = JSON.parse(await fs.readFile('assets/video/site-help-videos.json', 'utf8'));
+for (const video of helpVideoSources.videos) {
+  for (const [asset, expected] of [[video.publicFile, video.sha256], [video.poster, video.posterSha256]]) {
+    const relative = asset.replace(/^\//, '');
+    assert.ok(files.some(entry => entry.file === relative), `Missing help video asset: ${relative}`);
+    for (const directory of ['public', output]) assert.equal(createHash('sha256').update(await fs.readFile(path.join(directory, relative))).digest('hex'), expected, `Unmodified approved help media: ${directory}/${relative}`);
+  }
+}
 const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 assert.doesNotMatch(html, /\/_next\/image\?/);
 assert.match(html, /brand\/static\/osey-academy-guide-seal-v2-/);

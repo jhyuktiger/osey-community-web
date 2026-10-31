@@ -23,6 +23,7 @@ import { GuideTable } from '@/components/guide-table';
 import { sharedOpenGraph } from '@/lib/site-metadata';
 import { inquiryContextHref } from '@/lib/inquiry-context';
 import { ReadingTimeLabel } from '@/i18n/quantity-label-components';
+import { SiteHelpVideo } from '@/components/site-help-video';
 import '@/components/library.css';
 import '@/components/guide-reading.css';
 
@@ -46,6 +47,7 @@ export default async function GuidePage({ params }: Props) {
     <nav className="guide-breadcrumb" aria-label="현재 위치"><LearningPathReturn kind="guide" id={id} locale="ko" fallback={<GuideReturnLink guideId={id}><ArrowLeft size={17} aria-hidden="true" />자료실</GuideReturnLink>} /><span aria-hidden="true">/</span><span>{topics[guide.topic]}</span></nav>
     <article className="guide-article"><header className="guide-heading"><p className="eyebrow">{guide.kind} · {stages[guide.stage]}</p><h1>{guide.title}</h1><p className="lead">{guide.lead}</p><div className="guide-meta"><span><ReadingTimeLabel locale="ko" count={guide.minutes} /></span><time dateTime={guide.updatedAt}>{guide.updatedAt.replaceAll('-', '.')} 개정</time><GuideBookmark id={guide.id} /><ShareButton /></div></header>
       {['project-overview', 'botchain-carypact'].includes(id) && <p className="guide-inquiry" data-guide-intro-video><AcademyLessonLink id="01" videoKey="01" className="text-link">EP.01 프로젝트 소개 영상 보기<ArrowUpRight size={17} aria-hidden="true" /></AcademyLessonLink></p>}
+      {id === 'wallet-check' && <SiteHelpVideo kind="wallet-safety" />}
       {hasAccountGuide && <aside className="guide-account-note"><Info size={20} aria-hidden="true" /><div><strong>계정 등록·활성화 가이드가 준비되어 있어요.</strong><p>제공된 가이드의 화면과 현재 서비스 화면을 함께 대조하세요.</p><SourcePdfLink resourceId="account-guide" label="제공된 계정 가이드 PDF" /></div></aside>}
       <GuideReadingNav key={guide.id} guideId={guide.id} updatedAt={guide.updatedAt} sections={guide.sections.map(section => ({ title: section.title }))} related={Boolean(guide.related)} />
       <div className="guide-body reading">{guide.sections.map((section, index) => <section className="guide-section" key={`${guide.id}-${index}`} id={`section-${index + 1}`} tabIndex={-1} aria-labelledby={`section-${index + 1}-title`}><h2 id={`section-${index + 1}-title`}>{section.title}</h2>{section.text && <p>{section.text}</p>}{section.bullets && <ul>{section.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>}{section.table && <GuideTable label={section.table.caption || `${section.title} 표`}><table><caption>{section.table.caption || section.title}</caption><thead><tr>{section.table.headers.map((header, i) => <th scope="col" key={i}>{header}</th>)}</tr></thead><tbody>{section.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => j === 0 ? <th scope="row" key={j}>{cell}</th> : <td key={j}>{cell}</td>)}</tr>)}</tbody></table></GuideTable>}{guide.id === 'node-basics' && section.table && <Link className="text-link" href="/nodes#node-comparison-title">노드 유형 비교하기<ArrowUpRight size={16} aria-hidden="true" /></Link>}</section>)}</div>

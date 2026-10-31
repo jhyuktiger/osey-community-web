@@ -44,6 +44,7 @@ async function homeFixture(locale: SiteLocale = 'ko', server = false) {
     'academy-video-shortcuts.tsx': ['AcademyRecentVideoLink'], 'presence-status.tsx': ['PresenceStatus'],
     'content-library-summary.tsx': ['ContentLibrarySummary'], 'published-video-list.tsx': ['PublishedVideoList'],
     'community-contact.tsx': ['CommunityContact'],
+    'site-help-video.tsx': ['SiteHelpVideo'],
   };
   const load = (file: string): Record<string, unknown> => {
     if (file.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };

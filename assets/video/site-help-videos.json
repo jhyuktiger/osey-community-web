@@ -1,0 +1,46 @@
+{
+  "source": "User attachments, 2026-10-31",
+  "processing": "MP4 copied byte-for-byte; posters extracted, no video/audio edits",
+  "videos": [
+    {
+      "sourceFile": "1-C1_voiced_review_540x960_cand_A_v1.mp4",
+      "publicFile": "/media/site-walkthrough-v1.mp4",
+      "sha256": "3f63fb5870e66a691ac17379135394f6e0a4921c6b640dbf8fc709f8964c96da",
+      "bytes": 1005705,
+      "durationSeconds": 22.041667,
+      "width": 540,
+      "height": 960,
+      "sourceVideoPreserved": true,
+      "poster": "/media/site-walkthrough-v1.webp",
+      "posterFrameSeconds": 0.75,
+      "posterSha256": "fb4d135ff8b6639d57966f4db5dddb46144f2de8726a32e4ab3c74622ed4990e",
+      "containerBoxes": [
+        "ftyp",
+        "moov",
+        "free",
+        "mdat"
+      ],
+      "decodedWithoutErrors": true
+    },
+    {
+      "sourceFile": "2-E2_voiced_review_540x960_cand_A_v1.mp4",
+      "publicFile": "/media/wallet-safety-v1.mp4",
+      "sha256": "0d71d4ed4ed0085c40ebf89931bd5217822b4d94390a21a66a73b6952e2095a7",
+      "bytes": 871519,
+      "durationSeconds": 19.75,
+      "width": 540,
+      "height": 960,
+      "sourceVideoPreserved": true,
+      "poster": "/media/wallet-safety-v1.webp",
+      "posterFrameSeconds": 0.75,
+      "posterSha256": "cfb1dd7c8ffddd66a675b740d56e1ea478dfe1614e15e5d1ca957128bfc69c5c",
+      "containerBoxes": [
+        "ftyp",
+        "moov",
+        "free",
+        "mdat"
+      ],
+      "decodedWithoutErrors": true
+    }
+  ]
+}

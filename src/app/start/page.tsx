@@ -11,6 +11,7 @@ import { lessons } from '@/data/academy';
 import { TopicLearningGuide } from '@/i18n/topic-learning-guide';
 import styles from './checklist.module.css';
 import { StartHashFocus } from './start-hash-focus';
+import { SiteHelpVideo } from '@/components/site-help-video';
 export const metadata: Metadata = { ...indexingMetadata('/start'), title: '처음 시작하는 이용자 가이드' };
 export default function Start(){
   const lessonTitles = lessons.map(({ id, title }) => ({ id, title }));
@@ -30,6 +31,7 @@ export default function Start(){
   return <div className="container">
     <StartHashFocus />
     <div className={styles.intro}><PageIntro eyebrow="GETTING STARTED" title="처음 알아보기 3편" description="프로젝트·OneAI·참여 조건을 세 편으로 먼저 살펴보세요." /></div>
+    <SiteHelpVideo kind="walkthrough" />
     <section className={styles.orientation} aria-labelledby="start-overview-title" data-beginner-intro>
       <Link href="/academy/01?learning=overview#lesson-summary" className={`button ${styles.begin}`} data-beginner-start>입문 3편 시작하기<ArrowRight size={18} aria-hidden="true" /></Link>
       <h2 id="start-overview-title">먼저 이 세 가지를 알아보세요</h2>
