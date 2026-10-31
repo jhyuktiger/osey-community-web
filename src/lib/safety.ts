@@ -15,6 +15,23 @@ const bitcoinResourceUrls = new Set([
   'https://github.com/lightning/bolts/blob/master/07-routing-gossip.md',
   'https://github.com/lightning/bolts/blob/master/04-onion-routing.md',
   'https://atomicbtc.notion.site/ATOMIC-ITCOIN-8808cd293d9e4fd294a03fdd590c2131',
+  'https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy',
+  'https://bitcoin.org/en/development',
+  'https://bitcoin.org/en/protect-your-privacy',
+  'https://www.investor.gov/introduction-investing/investing-basics/glossary/dollar-cost-averaging',
+  'https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023',
+  'https://ccaf.io/cbnsi/cbeci/methodology',
+  'https://ccaf.io/cbnsi/cbeci/ghg/methodology',
+  'https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki',
+  'https://rgb.tech/',
+  'https://www.whitehouse.gov/presidential-actions/2025/03/establishment-of-the-strategic-bitcoin-reserve-and-united-states-digital-asset-stockpile/',
+  'https://www.fidelitydigitalassets.com/research-and-insights/bitcoin-first-revisited',
+  'https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki',
+  'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki',
+  'https://github.com/lightning/bolts/blob/master/11-payment-encoding.md',
+  'https://bitcoin.org/en/bitcoin-for-businesses',
+  'https://dspace.mit.edu/entities/publication/8ac6037b-efd6-4ecd-a57f-2b75c965c889',
+  'https://github.com/MyFirstBitcoin/mfb-curriculum',
 ]);
 
 export function safeExternalUrl(raw: string): string | null {

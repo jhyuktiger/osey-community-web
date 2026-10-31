@@ -1,0 +1,27 @@
+.index { margin-top: 56px; scroll-margin-block-start: 110px; }
+.index :global(.section-heading) { margin-bottom: 20px; }
+.index :global(.section-heading) p { margin-top: 12px; }
+.groups { display: flex; flex-wrap: wrap; gap: 4px 22px; border-block: 1px solid var(--line); padding-block: 8px; }
+.groups a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); font-size: 15px; line-height: 1.6; }
+.groups a:hover, .group a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+.group { margin-top: 36px; scroll-margin-block-start: 110px; }
+.group h3 { font-size: 23px; line-height: 1.5; margin-bottom: 16px; }
+.group ul { list-style: none; margin: 0; padding: 0; }
+.group li { border-top: 1px solid var(--line); }
+.group li:last-child { border-bottom: 1px solid var(--line); }
+.group li a { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 20px; min-height: 64px; }
+.group li a > span { min-width: 0; }
+.group strong { display: block; font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; }
+.group li a > span > span { display: block; margin-top: 5px; color: var(--muted); font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+.group svg { flex-shrink: 0; color: var(--blue); }
+.topicIntro { scroll-margin-block-start: 110px; }
+.topicIntro h2 { font-size: 25px; margin-bottom: 12px; }
+.checks { margin: 24px 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: 6px; }
+.checks h2 { font-size: 24px; margin-bottom: 12px; }
+.checks ul { margin: 0; padding-inline-start: 20px; }
+.checks li { font-size: 16px; line-height: 1.9; margin-block: 8px; }
+.related { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 24px; }
+.related h2 { font-size: 24px; }
+.related a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding-block: 10px; color: var(--blue); line-height: 1.7; }
+.related svg { flex-shrink: 0; }
+@media(max-width:760px) { .index { margin-top: 38px; } .group { margin-top: 28px; } .group h3 { font-size: 21px; } .group strong { font-size: 17px; } .groups { gap: 2px 18px; } .checks { padding: 18px; } }

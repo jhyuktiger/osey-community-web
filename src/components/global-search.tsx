@@ -1,4 +1,5 @@
 'use client';
+import { bitcoinStudyGuides, bitcoinAllSources } from '@/data/bitcoin-study';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -6,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search, X } from 'lucide-react';
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
-import { bitcoinLessons, bitcoinResources } from '@/data/bitcoin-academy';
+import { bitcoinLessons } from '@/data/bitcoin-academy';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from './search-empty-actions';
 import { SearchRelatedTopics } from './search-related-topics';
@@ -15,7 +16,7 @@ import { createSearchIndex, searchContent, relatedSearches, type SearchResult } 
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import './global-search.css';
 
-const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources });
+const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides });
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
 
 export function GlobalSearch({ onOpen }: { onOpen: () => void }) {

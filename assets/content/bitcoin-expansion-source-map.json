@@ -1,0 +1,260 @@
+{
+  "reviewDate": "2026-11-01",
+  "root": "https://atomicbtc.notion.site/ATOMIC-ITCOIN-8808cd293d9e4fd294a03fdd590c2131",
+  "scope": "All 20 top-level category links observed on the rendered public root; thematic destinations below are original OSEY explanations, not evidence that every descendant book/post/PDF was reviewed or reproduced.",
+  "categories": [
+    {
+      "title": "비트코인 책",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f8145983bc898c41d40ce",
+      "destinations": [
+        "/academy/bitcoin/topics/reading-books-and-research"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인의 정의/기원",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f81b5aae6e38db2be5d66",
+      "destinations": [
+        "/academy/bitcoin/topics/money-history",
+        "/academy/bitcoin/topics/bitcoin-origins",
+        "/academy/bitcoin/topics/economic-role"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 기술 이론",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f8175bfb9db75a9811c1d",
+      "destinations": [
+        "/academy/bitcoin/topics/cryptography-and-consensus",
+        "/academy/bitcoin/topics/utxo-and-privacy",
+        "/academy/bitcoin/topics/upgrades-and-scaling"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 저축 전략",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f8111b047cd4a63bd8d5b",
+      "destinations": [
+        "/academy/bitcoin/topics/saving-and-risk"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 마인드셋",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f8134958acdfcaf0185c9",
+      "destinations": [
+        "/academy/bitcoin/topics/volatility-and-bias"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 시각화 자료",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f81f3bb80faaba9487781",
+      "destinations": [
+        "/academy/bitcoin/topics/charts-and-data"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인의 의도된 오해들",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f819b9a9ede99e0d5b20d",
+      "destinations": [
+        "/academy/bitcoin/topics/myths-and-limits",
+        "/academy/bitcoin/topics/energy-and-mining"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 논문/보고서 번역본",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f812f8155d11a8baf888c",
+      "destinations": [
+        "/academy/bitcoin/topics/reading-books-and-research",
+        "/academy/bitcoin/topics/energy-and-mining"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "Bitcoin History Book",
+      "url": "https://atomicbtc.notion.site/Bitcoin-History-Book-14bb1d6dd35f80bbaa5cf48558f3b6cb",
+      "destinations": [
+        "/academy/bitcoin/topics/bitcoin-origins"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "What is scam?",
+      "url": "https://atomicbtc.notion.site/What-is-scam-134b1d6dd35f81a09167ede628029e2b",
+      "destinations": [
+        "/academy/bitcoin/topics/myths-and-limits",
+        "/academy/bitcoin/topics/custody-and-backups"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 도시와 우주",
+      "url": "https://atomicbtc.notion.site/134b1d6dd35f8116863cc936815e8ab4",
+      "destinations": [
+        "/academy/bitcoin/topics/gifts-and-communities",
+        "/academy/bitcoin/topics/economic-role"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "미국 비트코인 정책 연구기관",
+      "url": "https://atomicbtc.notion.site/135b1d6dd35f80028947df8fd7b157b0",
+      "destinations": [
+        "/academy/bitcoin/topics/policy-and-institutions"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "한국의 비트코인 결제 매장",
+      "url": "https://atomicbtc.notion.site/135b1d6dd35f81adb6d5f573526d8e13",
+      "destinations": [
+        "/academy/bitcoin/topics/payments-and-refunds"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "라이트닝 온라인 스토어",
+      "url": "https://atomicbtc.notion.site/247b1d6dd35f80668f18ec570dcce508",
+      "destinations": [
+        "/academy/bitcoin/topics/lightning-in-practice",
+        "/academy/bitcoin/topics/payments-and-refunds"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "국내 비트코인 행사들",
+      "url": "https://atomicbtc.notion.site/20db1d6dd35f801e82d8ecfda48a6e4a",
+      "destinations": [
+        "/academy/bitcoin/topics/gifts-and-communities"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 시타델 참여",
+      "url": "https://atomicbtc.notion.site/2c2b1d6dd35f800992ced3289309eab8",
+      "destinations": [
+        "/academy/bitcoin/topics/gifts-and-communities"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인/라이트닝 결제매장 Q&A",
+      "url": "https://atomicbtc.notion.site/p/Q-A-cb873e32d94846bba98224366fc5a870",
+      "destinations": [
+        "/academy/bitcoin/topics/lightning-in-practice",
+        "/academy/bitcoin/topics/merchants-and-records"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 외 책",
+      "url": "https://atomicbtc.notion.site/174b1d6dd35f8032b08adf149077f4e6",
+      "destinations": [
+        "/academy/bitcoin/topics/reading-books-and-research"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "비트코인 선물/기부",
+      "url": "https://atomicbtc.notion.site/1ebb1d6dd35f80d88605d84b42b85de2",
+      "destinations": [
+        "/academy/bitcoin/topics/gifts-and-communities"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    },
+    {
+      "title": "Bitcoin Social Layer",
+      "url": "https://atomicbtc.notion.site/Bitcoin-Social-Layer-174b1d6dd35f817fac4bc8e67f12ff23",
+      "destinations": [
+        "/academy/bitcoin/topics/gifts-and-communities"
+      ],
+      "reviewLevel": "root-category-link-observed",
+      "individualItems": "not-all-reviewed"
+    }
+  ],
+  "delegatedObservations": {
+    "status": "Researchers reported public child lists and sampled bodies, but their turns failed at account usage limit before evidence files were saved. Counts are not used as verified publication metrics.",
+    "examples": [
+      "Mindset includes hundreds of opinion/X references.",
+      "Event, citadel and donation lists include many historical items.",
+      "Merchant Q&A includes time-sensitive tax statements; these are not adopted as current legal guidance."
+    ]
+  },
+  "inputNotes": {
+    "source": "User-provided Grok summary of @atomicBTC posts, supplied in chat on2026-11-01",
+    "sourcePostUrlsProvided": false,
+    "themes": {
+      "principles/privacy": [
+        "utxo-and-privacy",
+        "custody-and-backups",
+        "myths-and-limits"
+      ],
+      "DCA/long-term": [
+        "saving-and-risk",
+        "volatility-and-bias"
+      ],
+      "self-custody/security": [
+        "custody-and-backups",
+        "utxo-and-privacy"
+      ],
+      "books/translations": [
+        "reading-books-and-research"
+      ],
+      "adoption/culture": [
+        "gifts-and-communities",
+        "lightning-in-practice",
+        "upgrades-and-scaling"
+      ],
+      "market/price": [
+        "charts-and-data",
+        "economic-role"
+      ]
+    },
+    "notPublishedAsFacts": [
+      "Follower/post counts, personal credentials/roles and exact quotes without original post URLs.",
+      "Weekly DCA as a universal recommendation; five-year holding as a guarantee.",
+      "Alleged recent named-wallet incident without independently checked records.",
+      "News avoidance or blanket distrust as technical rules.",
+      "SOFTWAR or advocacy positions as protocol consensus."
+    ]
+  },
+  "pending": [
+    "Per-item review of all source descendants and third-party rights is not complete.",
+    "Specific X URLs or further supplied notes need individual verification before attribution."
+  ],
+  "publicationPolicy": "Original independently authored teaching and reviewed primary-source links; no imported ATOMIC prose/images/books/PDFs or republished source database.",
+  "verifiedAdditionalPrimarySources": [
+    {
+      "id": "softwar-thesis",
+      "review": "MIT publication metadata and abstract; thesis body not exhaustively read",
+      "date": "2026-11-01"
+    },
+    {
+      "id": "my-first-bitcoin-curriculum",
+      "review": "Official repository README, maintained curriculum scope and license; no curriculum text imported",
+      "date": "2026-11-01"
+    }
+  ]
+}

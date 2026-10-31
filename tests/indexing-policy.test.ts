@@ -12,6 +12,24 @@ const approvedPaths = [
   '/academy/bitcoin/what-is-bitcoin', '/academy/bitcoin/blocks-miners-and-nodes',
   '/academy/bitcoin/wallets-and-keys', '/academy/bitcoin/transactions-and-fees',
   '/academy/bitcoin/lightning-payments', '/academy/bitcoin/risks-and-scams', '/academy/bitcoin/reading-and-verifying',
+  '/academy/bitcoin/topics/money-history',
+  '/academy/bitcoin/topics/bitcoin-origins',
+  '/academy/bitcoin/topics/cryptography-and-consensus',
+  '/academy/bitcoin/topics/utxo-and-privacy',
+  '/academy/bitcoin/topics/saving-and-risk',
+  '/academy/bitcoin/topics/volatility-and-bias',
+  '/academy/bitcoin/topics/charts-and-data',
+  '/academy/bitcoin/topics/myths-and-limits',
+  '/academy/bitcoin/topics/energy-and-mining',
+  '/academy/bitcoin/topics/upgrades-and-scaling',
+  '/academy/bitcoin/topics/policy-and-institutions',
+  '/academy/bitcoin/topics/reading-books-and-research',
+  '/academy/bitcoin/topics/economic-role',
+  '/academy/bitcoin/topics/custody-and-backups',
+  '/academy/bitcoin/topics/lightning-in-practice',
+  '/academy/bitcoin/topics/payments-and-refunds',
+  '/academy/bitcoin/topics/merchants-and-records',
+  '/academy/bitcoin/topics/gifts-and-communities',
 ];
 
 function withIndexingEnvironment(siteUrl: string | undefined, mode: string | undefined, run: () => void) {
@@ -140,7 +158,7 @@ test('inactive and preview robots preserve sharing bots without advertising any 
 test('production sitemap contains exactly the approved canonical URLs without invented modification dates', () => {
   withIndexingEnvironment('https://osey.app', 'public-guides', () => {
     const result = sitemap();
-    assert.equal(result.length, 140);
+    assert.equal(result.length, 266);
     const locales = ['', '/en', '/zh-CN', '/ja', '/es', '/id', '/vi'];
     for (const pathname of approvedPaths) for (const locale of locales) {
       const url = `https://osey.app${locale}${pathname === '/' && locale ? '' : pathname}`;

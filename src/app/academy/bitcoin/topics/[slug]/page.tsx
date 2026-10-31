@@ -1,0 +1,44 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ExternalResource } from '@/components/ui';
+import { bitcoinStudyGuides, bitcoinStudyGroups, bitcoinStudySource } from '@/data/bitcoin-study';
+import { indexingMetadata } from '@/lib/indexing-policy';
+import { sharedOpenGraph } from '@/lib/site-metadata';
+import articleStyles from '../../[slug]/page.module.css';
+import styles from '@/components/bitcoin-study.module.css';
+
+type Props = { params: Promise<{ slug: string }> };
+export function generateStaticParams() { return bitcoinStudyGuides.map(({ slug }) => ({ slug })); }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const guide = bitcoinStudyGuides.find(item => item.slug === slug);
+  const title = guide ? `${guide.title} | OSEY Academy` : '학습 내용을 찾을 수 없습니다';
+  return { ...indexingMetadata(`/academy/bitcoin/topics/${slug}`), title, description: guide?.summary, openGraph: { ...sharedOpenGraph, title, description: guide?.summary } };
+}
+export default async function BitcoinTopic({ params }: Props) {
+  const { slug } = await params;
+  const guide = bitcoinStudyGuides.find(item => item.slug === slug);
+  if (!guide) notFound();
+  const group = bitcoinStudyGroups.find(item => item.id === guide.group)!;
+  const sources = guide.sourceIds.flatMap(id => bitcoinStudySource(id) ?? []);
+  const related = guide.related.flatMap(value => bitcoinStudyGuides.find(item => item.slug === value) ?? []);
+  return <div className="container lesson-page" data-bitcoin-topic={guide.id}>
+    <Link href={`/academy/bitcoin#bitcoin-group-${group.id}`} className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{group.title}</Link>
+    <div className="lesson-page-intro"><p className="eyebrow">비트코인 주제별 해설</p><h1>{guide.title}</h1><p className="lead">{guide.summary}</p></div>
+    <div className={articleStyles.body}>
+      <article id="topic-summary" tabIndex={-1} className={`reading ${articleStyles.article} ${styles.topicIntro}`}>
+        {guide.sections.map((section, index) => <section key={section.heading} id={`topic-section-${index+1}`}><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}
+        <section className={articleStyles.example}><h3>예를 들어</h3><p>{guide.example}</p></section>
+        <section className={styles.checks}><h2>이해했는지 확인해보세요</h2><ul>{guide.checks.map(check => <li key={check}>{check}</li>)}</ul></section>
+        <section className={styles.related}><h2>이어서 읽을 주제</h2>{related.map(item => <Link href={`/academy/bitcoin/topics/${item.slug}`} key={item.id}>{item.title}<ArrowRight size={17} aria-hidden="true" /></Link>)}</section>
+        <Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link"><ArrowLeft size={17} aria-hidden="true" />주제 목록으로 돌아가기</Link>
+      </article>
+      <aside className={articleStyles.sources} aria-labelledby="topic-sources-title"><h2 id="topic-sources-title">설명에 사용한 자료</h2><p className={articleStyles.sourceNote}>원문에서 설명의 범위와 작성 시점을 함께 확인하세요.</p>
+        {sources.map(source => <div key={source.id} className={articleStyles.source}><ExternalResource href={source.url}>{source.title}</ExternalResource><p>{source.publisher}<br />{source.kind === 'community' ? '커뮤니티 관점·참고 자료' : '발행 주체의 원문'}<br /><span>자료 확인일</span> <time dateTime={source.checkedAt}>{source.checkedAt}</time></p></div>)}
+        <Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowUpRight size={17} aria-hidden="true" /></Link>
+      </aside>
+    </div>
+  </div>;
+}

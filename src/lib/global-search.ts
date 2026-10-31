@@ -3,6 +3,7 @@ import { getPublishedLessons, getPublishedVideos } from './academy-videos.ts';
 import type { Guide, GuideSection } from '../data/content';
 import type { Lesson } from '../data/academy';
 import { bitcoinCourseTitle, type BitcoinLesson, type BitcoinResource } from '../data/bitcoin-academy.ts';
+import type { BitcoinStudyGuide } from '../data/bitcoin-study.ts';
 import { beginnerLearningSummaries } from '../data/beginner-learning-summary.ts';
 import { nodeLearningSummary } from '../data/node-learning-summary.ts';
 import { glossary } from '../data/glossary.ts';
@@ -61,7 +62,7 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
   ];
 }
 
-export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[]; bitcoinLessons?: readonly BitcoinLesson[]; bitcoinResources?: readonly BitcoinResource[] }): SearchResult[] {
+export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[]; bitcoinLessons?: readonly BitcoinLesson[]; bitcoinResources?: readonly BitcoinResource[]; bitcoinStudyGuides?: readonly BitcoinStudyGuide[] }): SearchResult[] {
   const published = new Set(getPublishedLessons(content.lessons));
   return [
     ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
@@ -95,6 +96,13 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
       return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#${id}`, text: withLegacySearchKeywords([faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), id), sources };
     }),
     ...bitcoinSearchIndex(content.bitcoinLessons || [], content.bitcoinResources || []),
+    ...(content.bitcoinStudyGuides || []).map(guide => {
+      const sources = [guide.summary, ...guide.sections.flatMap(section => [section.heading, ...section.paragraphs]), guide.example];
+      const href = `/academy/bitcoin/topics/${guide.slug}#topic-summary`;
+      return { id: guide.id, kind: 'Academy' as const, title: guide.title, description: guide.summary,
+        courseLabel: '비트코인 주제별 해설', href, readingHref: href,
+        text: [guide.title, '비트코인 주제별 해설', ...sources].join(' '), sources };
+    }),
   ];
 }
 
