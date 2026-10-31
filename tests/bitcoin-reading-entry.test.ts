@@ -18,7 +18,7 @@ class TestElement {
   hasAttribute() { return false; }
 }
 
-function fixture(hash = '#bitcoin-summary') {
+function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic-summary' | 'bitcoin-topic-list' = 'bitcoin-summary') {
   let cleanup: (() => void) | undefined;
   let clock = 0;
   let nextFrame = 0;
@@ -28,17 +28,18 @@ function fixture(hash = '#bitcoin-summary') {
   const windowListeners = new Map<string, Set<(event?: unknown) => void>>();
   const documentListeners = new Map<string, Set<(event?: unknown) => void>>();
   const add = (map: typeof windowListeners, name: string, listener: (event?: unknown) => void) => { if (!map.has(name)) map.set(name, new Set()); map.get(name)!.add(listener); };
-  const location = { pathname: '/academy/bitcoin/money-and-trust', search: '', hash, origin: 'https://osey.app' };
+  const pathname = targetId === 'bitcoin-summary' ? '/academy/bitcoin/money-and-trust' : targetId === 'topic-summary' ? '/academy/bitcoin/topics/utxo-and-privacy' : '/academy/bitcoin';
+  const location = { pathname, search: '', hash, origin: 'https://osey.app' };
   const browser = { location, addEventListener: (name: string, listener: (event?: unknown) => void) => add(windowListeners, name, listener), removeEventListener: (name: string, listener: (event?: unknown) => void) => windowListeners.get(name)?.delete(listener) };
   const main = Object.assign(new TestElement(), { id: 'main-content' });
   const target = Object.assign(new TestElement(), {
-    id: 'bitcoin-summary', style: { scrollMarginBlockStart: '5px' },
+    id: targetId, style: { scrollMarginBlockStart: '5px' },
     focus() { focuses++; pageDocument.activeElement = target; },
     scrollIntoView(options: unknown) { scrolls.push(options); },
   });
   const pageDocument = {
     activeElement: main as TestElement & { id?: string }, body: new TestElement(), documentElement: {},
-    getElementById: (id: string) => id === 'bitcoin-summary' ? target : null,
+    getElementById: (id: string) => id === targetId ? target : null,
     querySelector: (selector: string) => selector === '.site-header' ? { getBoundingClientRect: () => ({ height: 132 }) } : null,
     addEventListener: (name: string, listener: (event?: unknown) => void) => add(documentListeners, name, listener),
     removeEventListener: (name: string, listener: (event?: unknown) => void) => documentListeners.get(name)?.delete(listener),
@@ -46,7 +47,7 @@ function fixture(hash = '#bitcoin-summary') {
   const entry = loadEntry((effect: () => (() => void) | undefined) => { cleanup = effect(); }, browser, pageDocument,
     (callback: () => void) => { frames.set(++nextFrame, callback); return nextFrame; },
     (id: number) => frames.delete(id), () => ({ scrollPaddingTop: '110px' }), { now: () => clock }, TestElement);
-  entry({ id: 'btc-money-and-trust' });
+  entry({ id: 'btc-money-and-trust', targetId });
   return {
     location, target, pageDocument, scrolls,
     focuses: () => focuses,
@@ -100,4 +101,47 @@ test('unrelated links, a changed route and cleanup cannot focus an obsolete read
   assert.equal(page.focuses(), 0);
   page.cleanup();
   assert.equal(page.target.style.scrollMarginBlockStart, '5px');
+});
+
+
+test('topic search entry focuses its own article after the shared route focus', () => {
+  const direct = fixture('#topic-summary', 'topic-summary');
+  direct.frames();
+  assert.equal(direct.focuses(), 1);
+  assert.equal(direct.pageDocument.activeElement.id, 'topic-summary');
+  assert.equal(direct.target.style.scrollMarginBlockStart, '38px');
+});
+
+test('same-page topic hash waits for its accepted URL and preserves query context', () => {
+  const page = fixture('', 'topic-summary');
+  page.location.search = '?from=search';
+  page.pageDocument.activeElement = new TestElement(true);
+  page.click('https://osey.app/academy/bitcoin/topics/utxo-and-privacy?from=search#topic-summary');
+  page.frames();
+  assert.equal(page.focuses(), 0);
+  page.location.hash = '#topic-summary';
+  page.frames(1);
+  assert.equal(page.focuses(), 1);
+  assert.equal(page.location.search, '?from=search');
+});
+
+test('topic entry ignores starter fragments and cancels before later user input', () => {
+  const wrong = fixture('#bitcoin-summary', 'topic-summary');
+  wrong.frames();
+  assert.equal(wrong.focuses(), 0);
+  const page = fixture('#topic-summary', 'topic-summary');
+  page.windowEvent('keydown');
+  page.frames();
+  assert.equal(page.focuses(), 0);
+  page.cleanup();
+  assert.equal(page.target.style.scrollMarginBlockStart, '5px');
+});
+
+
+test('completed-course navigation focuses the existing topic-list anchor', () => {
+  const page = fixture('#bitcoin-topic-list', 'bitcoin-topic-list');
+  page.frames();
+  assert.equal(page.focuses(), 1);
+  assert.equal(page.pageDocument.activeElement.id, 'bitcoin-topic-list');
+  assert.deepEqual(page.scrolls, [{ block: 'start', behavior: 'instant' }]);
 });

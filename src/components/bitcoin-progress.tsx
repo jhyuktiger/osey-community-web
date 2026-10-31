@@ -22,8 +22,9 @@ export function BitcoinResume() {
   return <div className={styles.resume} data-bitcoin-resume>
     {next ? <Link href={`/academy/bitcoin/${next.slug}`} className="button">
       <span>{progress.lastVisitedId || progress.readIds.length ? '이어 읽기' : '읽기 시작'}</span><ArrowRight size={18} aria-hidden="true" />
-    </Link> : <><p className={styles.complete}>8편을 모두 읽음으로 표시했어요.</p><Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowRight size={17} aria-hidden="true" /></Link></>}
+    </Link> : <><p className={styles.complete}>8편을 모두 읽음으로 표시했어요.</p><div className={styles.completeActions}><Link href="/academy/bitcoin#bitcoin-topic-list" className="button">주제별 더 배우기<ArrowRight size={18} aria-hidden="true" /></Link><Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowRight size={17} aria-hidden="true" /></Link></div></>}
     {next && <p className={styles.resumeTitle}>{next.title}</p>}
+    {next && <a href="#bitcoin-topic-list" className="text-link">궁금한 주제로 바로 가기<ArrowRight size={17} aria-hidden="true" /></a>}
   </div>;
 }
 

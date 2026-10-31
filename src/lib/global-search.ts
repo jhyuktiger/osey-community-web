@@ -35,6 +35,10 @@ function bitcoinSourceText(resource: BitcoinResource): string[] {
   return [resource.title, resource.publisher, resource.description];
 }
 
+function bitcoinSourceAliases(resource: BitcoinResource): string[] {
+  return [...resource.title.matchAll(/\bBIP\s+(\d+)\b/gi)].map(match => `BIP${match[1]}`);
+}
+
 function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readonly BitcoinResource[]): SearchResult[] {
   if (!lessons.length && !resources.length) return [];
   const resourceById = new Map(resources.map(resource => [resource.id, resource]));
@@ -45,7 +49,7 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
     ...(resources.length ? [{
       id: 'page-bitcoin-resources', kind: '페이지' as const, title: '비트코인 원문 자료',
       description: '비트코인 학습에 사용한 공개 원문과 추가 읽을거리', href: '/academy/bitcoin/resources',
-      text: [bitcoinCourseTitle, ...resources.flatMap(bitcoinSourceText)].join(' '), sources: resources.flatMap(bitcoinSourceText),
+      text: [bitcoinCourseTitle, ...resources.flatMap(bitcoinSourceText), ...resources.flatMap(bitcoinSourceAliases)].join(' '), sources: resources.flatMap(bitcoinSourceText),
     }] : []),
     ...lessons.map(lesson => {
       // A quiz distractor can be false by design. Search excerpts use only the
@@ -64,6 +68,7 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
 
 export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[]; bitcoinLessons?: readonly BitcoinLesson[]; bitcoinResources?: readonly BitcoinResource[]; bitcoinStudyGuides?: readonly BitcoinStudyGuide[] }): SearchResult[] {
   const published = new Set(getPublishedLessons(content.lessons));
+  const bitcoinResourceById = new Map((content.bitcoinResources || []).map(resource => [resource.id, resource]));
   return [
     ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
     ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
@@ -97,11 +102,14 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
     }),
     ...bitcoinSearchIndex(content.bitcoinLessons || [], content.bitcoinResources || []),
     ...(content.bitcoinStudyGuides || []).map(guide => {
-      const sources = [guide.summary, ...guide.sections.flatMap(section => [section.heading, ...section.paragraphs]), guide.example];
+      const linkedResources = guide.sourceIds.flatMap(id => { const resource = bitcoinResourceById.get(id); return resource ? [resource] : []; });
+      const sources = [guide.summary, ...guide.sections.flatMap(section => [section.heading, ...section.paragraphs]), guide.example,
+        ...linkedResources.flatMap(bitcoinSourceText),
+      ];
       const href = `/academy/bitcoin/topics/${guide.slug}#topic-summary`;
       return { id: guide.id, kind: 'Academy' as const, title: guide.title, description: guide.summary,
         courseLabel: '비트코인 주제별 해설', href, readingHref: href,
-        text: [guide.title, '비트코인 주제별 해설', ...sources].join(' '), sources };
+        text: [guide.title, '비트코인 주제별 해설', ...sources, ...linkedResources.flatMap(bitcoinSourceAliases)].join(' '), sources };
     }),
   ];
 }

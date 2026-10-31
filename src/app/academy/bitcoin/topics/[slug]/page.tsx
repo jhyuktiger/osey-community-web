@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ExternalResource } from '@/components/ui';
+import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { bitcoinStudyGuides, bitcoinStudyGroups, bitcoinStudySource } from '@/data/bitcoin-study';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { sharedOpenGraph } from '@/lib/site-metadata';
@@ -25,6 +26,7 @@ export default async function BitcoinTopic({ params }: Props) {
   const sources = guide.sourceIds.flatMap(id => bitcoinStudySource(id) ?? []);
   const related = guide.related.flatMap(value => bitcoinStudyGuides.find(item => item.slug === value) ?? []);
   return <div className="container lesson-page" data-bitcoin-topic={guide.id}>
+    <BitcoinReadingEntry id={guide.id} targetId="topic-summary" />
     <Link href={`/academy/bitcoin#bitcoin-group-${group.id}`} className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{group.title}</Link>
     <div className="lesson-page-intro"><p className="eyebrow">비트코인 주제별 해설</p><h1>{guide.title}</h1><p className="lead">{guide.summary}</p></div>
     <div className={articleStyles.body}>

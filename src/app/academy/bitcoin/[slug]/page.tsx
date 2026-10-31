@@ -42,7 +42,7 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
         <BitcoinReadToggle id={lesson.id} />
         <nav className={`lesson-pagination ${styles.pagination}`} aria-label="비트코인 학습 순서">
           {previous ? <Link href={`/academy/bitcoin/${previous.slug}`}><ArrowLeft size={20} aria-hidden="true" /><div><span>이전 학습</span><strong>{previous.title}</strong></div></Link> : <Link href="/academy/bitcoin"><ArrowLeft size={20} aria-hidden="true" /><div><span>{bitcoinCourseTitle}</span><strong>전체 학습 목록</strong></div></Link>}
-          {next ? <Link href={`/academy/bitcoin/${next.slug}`}><div><span>다음 학습</span><strong>{next.title}</strong></div><ArrowRight size={20} aria-hidden="true" /></Link> : <Link href="/academy/bitcoin/resources"><div><span>학습 자료 안내</span><strong>더 알아볼 자료</strong></div><ArrowRight size={20} aria-hidden="true" /></Link>}
+          {next ? <Link href={`/academy/bitcoin/${next.slug}`}><div><span>다음 학습</span><strong>{next.title}</strong></div><ArrowRight size={20} aria-hidden="true" /></Link> : <Link href="/academy/bitcoin#bitcoin-topic-list"><div><span>이어서 읽을 주제</span><strong>주제별 더 배우기</strong></div><ArrowRight size={20} aria-hidden="true" /></Link>}
         </nav>
       </article>
       <aside className={styles.sources} aria-labelledby="bitcoin-sources-title"><h2 id="bitcoin-sources-title">확인할 자료</h2>

@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { BitcoinCourseNav } from '@/components/bitcoin-course-nav';
 import { BitcoinLessonList, BitcoinResume } from '@/components/bitcoin-progress';
+import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { OseyPortraitImage } from '@/components/osey-feature-image';
 import { bitcoinCourseTitle } from '@/data/bitcoin-academy';
 import { indexingMetadata } from '@/lib/indexing-policy';
@@ -16,9 +17,10 @@ export const metadata: Metadata = { ...indexingMetadata('/academy/bitcoin'), tit
 
 export default function BitcoinAcademy() {
   return <div className={`container ${styles.page}`} data-bitcoin-course>
+    <BitcoinReadingEntry id="bitcoin-topic-list" targetId="bitcoin-topic-list" />
     <BitcoinCourseNav active="bitcoin" />
     <section className="academy-hero">
-      <div><h1>처음 배우는 비트코인</h1><p className="lead">{description}</p><BitcoinResume /><a href="#bitcoin-topic-list" className="text-link">궁금한 주제로 바로 가기<ArrowRight size={17} aria-hidden="true" /></a></div>
+      <div><h1>처음 배우는 비트코인</h1><p className="lead">{description}</p><BitcoinResume /></div>
       <div className={`academy-brand-visual ${styles.portrait}`}><OseyPortraitImage variant="bitcoin" sizes="(max-width: 760px) 100vw, 510px" /></div>
     </section>
     <section className={styles.curriculum} aria-labelledby="bitcoin-curriculum-title">

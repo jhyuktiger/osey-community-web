@@ -13,9 +13,9 @@ export function HomeBitcoinCourseChoice() {
   const nextId = selectBitcoinResume(progress);
   const next = hasProgress ? bitcoinLessons.find(lesson => lesson.id === nextId) : null;
   const href = next ? `/academy/bitcoin/${next.slug}#bitcoin-summary`
-    : hasProgress ? '/academy/bitcoin/resources' : '/academy/bitcoin';
+    : hasProgress ? '/academy/bitcoin#bitcoin-topic-list' : '/academy/bitcoin';
   const description = next ? '이어 읽기' + ' · ' + next.title
-    : hasProgress ? '8편 읽음 · 더 알아볼 자료' : '돈·지갑·거래를 8편의 글로 배워요';
+    : hasProgress ? '8편 읽음 · 주제별 더 배우기' : '돈·지갑·거래를 8편의 글로 배워요';
 
   return <Link href={href} className={styles.bitcoinChoice}>
     <span><strong>비트코인 기초</strong><span>{description}</span></span>

@@ -125,11 +125,11 @@ test('returning readers see the selected unread chapter title and reading destin
   }
 });
 
-test('completed readers receive the resources destination with a matching visible label', async () => {
+test('completed readers continue into topic teaching with a matching visible label', async () => {
   const render = await homeFixture();
   const { bitcoin } = render({ readIds: chapters.map(([id]) => id), lastVisitedId: 'btc-reading-and-verifying' });
-  assert.ok(bitcoin.includes('href="/academy/bitcoin/resources"'));
-  assert.ok(bitcoin.includes('8편 읽음 · 더 알아볼 자료'));
+  assert.ok(bitcoin.includes('href="/academy/bitcoin#bitcoin-topic-list"'));
+  assert.ok(bitcoin.includes('8편 읽음 · 주제별 더 배우기'));
   assert.ok(!bitcoin.includes('이어 읽기'));
 });
 
@@ -175,7 +175,7 @@ test('all seven locales retain hub SSR, translated selected titles, and one loca
       if (locale !== 'ko') assert.doesNotMatch(bitcoin, /[가-힣]/, locale);
     }
     const completed = render({ readIds: chapters.map(([id]) => id), lastVisitedId: null }).bitcoin;
-    assert.ok(completed.includes(`href="${prefix}/academy/bitcoin/resources"`), locale);
+    assert.ok(completed.includes(`href="${prefix}/academy/bitcoin#bitcoin-topic-list"`), locale);
     if (locale !== 'ko') assert.doesNotMatch(completed, /[가-힣]/, locale);
   }
 });

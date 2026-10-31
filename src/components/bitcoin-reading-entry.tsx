@@ -2,13 +2,13 @@
 
 import { useEffect } from 'react';
 
-export function BitcoinReadingEntry({ id }: { id: string }) {
+export function BitcoinReadingEntry({ id, targetId = 'bitcoin-summary' }: { id: string; targetId?: 'bitcoin-summary' | 'topic-summary' | 'bitcoin-topic-list' }) {
   useEffect(() => {
-    const target = document.getElementById('bitcoin-summary');
+    const target = document.getElementById(targetId);
     if (!target) return;
     const pathname = window.location.pathname;
     const previousMargin = target.style.scrollMarginBlockStart;
-    const fragments = new Set(['#bitcoin-summary', '#bitcoin-answer']);
+    const fragments = new Set(targetId === 'bitcoin-summary' ? ['#bitcoin-summary', '#bitcoin-answer'] : [`#${targetId}`]);
     let frame = 0;
     const cancel = () => cancelAnimationFrame(frame);
     const enter = (search = window.location.search, hash = window.location.hash, explicit = false) => {
@@ -64,6 +64,6 @@ export function BitcoinReadingEntry({ id }: { id: string }) {
       window.removeEventListener('keydown', cancel, true);
       window.removeEventListener('pagehide', cancel);
     };
-  }, [id]);
+  }, [id, targetId]);
   return null;
 }

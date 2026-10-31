@@ -16,6 +16,7 @@ export default function BitcoinResourcesPage() {
   return <div className={`container ${styles.page}`} data-bitcoin-resources>
     <Link href="/academy/bitcoin" className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />비트코인 학습으로 돌아가기</Link>
     <div className="page-intro"><p className="eyebrow">{bitcoinCourseTitle}</p><h1>더 알아볼 자료</h1><p className="lead">{description}</p></div>
+    <Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link">주제별 더 배우기<ArrowLeft size={17} aria-hidden="true" /></Link>
     <p className={styles.note}>외부 자료는 학습을 위한 참고 링크이며 서비스 이용을 권하는 뜻은 아닙니다.</p>
     <p className={styles.note}>외부 자료는 새 탭에서 열립니다.</p>
     <div className={styles.list}>{bitcoinAllSources.map(resource => <article key={resource.id} id={resource.id} className={styles.resource}>
