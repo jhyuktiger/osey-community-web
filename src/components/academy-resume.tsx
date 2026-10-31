@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { lessons } from '@/data/academy';
 import { selectAcademyResume } from '@/lib/academy-resume';
 import { academyResultHref } from '@/lib/academy-return';
@@ -11,7 +12,7 @@ import { useAcademyResume } from './use-academy-resume';
 import { AcademyFirstVideoLink, AcademyRecentVideoLink } from './academy-video-shortcuts';
 import styles from './academy-resume.module.css';
 
-export function AcademyResume() {
+export function AcademyResume({ children }: { children?: ReactNode }) {
   const { readIds } = useReadingProgress();
   const { lastVisitedId, context, storageAvailable } = useAcademyResume();
   const selection = selectAcademyResume(lastVisitedId, readIds, context);
@@ -27,16 +28,22 @@ export function AcademyResume() {
     </> : selection.mode === 'complete' ? <>
       <p className={styles.complete} role="status">8편 읽음</p>
       <Link className="button" href="/start#participation-checklist">참여 전 확인 목록 읽기<ArrowRight size={18} aria-hidden="true" /></Link>
-      <Link className={`text-link ${styles.secondary}`} href={academyResultHref('01', null, 'reading')}>첫 이야기 다시 읽기<ArrowRight size={15} aria-hidden="true" /></Link>
     </> : <>
       <Link className="button" href={selection.href ?? academyResultHref(selection.primaryId ?? '01', null, 'reading', selection.mode === 'start' ? 'overview' : null)}><AcademyResumeLabel locale="ko" selection={selection}>{label}</AcademyResumeLabel><ArrowRight size={18} aria-hidden="true" /></Link>
       {selection.mode !== 'start' && lesson && <p className={`academy-resume-title ${styles.title}`} aria-live="polite" aria-atomic="true">{lesson.title}</p>}
-      {selection.sequentialId && <Link className={`text-link ${styles.secondary}`} href={academyResultHref(selection.sequentialId, null, 'reading')}>순서대로 읽기 · {selection.sequentialId}<ArrowRight size={15} aria-hidden="true" /></Link>}
     </>}
     <div className={styles.videoAlternatives}>
-      <AcademyFirstVideoLink />
-      <AcademyRecentVideoLink />
+      <AcademyRecentVideoLink fallbackToFirst />
     </div>
+    <details className={styles.more} data-academy-entry-options>
+      <summary>전체 목록 보기<ChevronDown size={17} aria-hidden="true" /></summary>
+      <div className={styles.moreContent}>
+        {selection.mode === 'complete' && <Link className={`text-link ${styles.secondary}`} href={academyResultHref('01', null, 'reading')}>첫 이야기 다시 읽기<ArrowRight size={15} aria-hidden="true" /></Link>}
+        {selection.sequentialId && <Link className={`text-link ${styles.secondary}`} href={academyResultHref(selection.sequentialId, null, 'reading')}>순서대로 읽기 · {selection.sequentialId}<ArrowRight size={15} aria-hidden="true" /></Link>}
+        <AcademyFirstVideoLink onlyWhenRecent />
+        {children}
+      </div>
+    </details>
     {!storageAvailable && <p className={styles.storageNote} role="status">최근 학습 기록은 현재 탭에서만 유지됩니다.</p>}
   </div>;
 }
