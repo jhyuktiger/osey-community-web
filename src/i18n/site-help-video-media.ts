@@ -35,10 +35,46 @@ export const siteHelpVideoMedia: SiteHelpVideoCatalog = {
   },
   'source-check': {
     ko: {
-      src: '/media/usage-source-check-ko-v1.mp4',
-      poster: '/media/usage-source-check-ko-v1.webp',
+      src: '/media/usage-source-check-ko-v2.mp4',
+      poster: '/media/usage-source-check-ko-v2.webp',
       durationSeconds: 23,
       sourceLanguage: 'ko',
+    },
+    en: {
+      src: '/media/usage-source-check-en-v2.mp4',
+      poster: '/media/usage-source-check-en-v2.webp',
+      durationSeconds: 22,
+      sourceLanguage: 'en',
+    },
+    'zh-CN': {
+      src: '/media/usage-source-check-zh-CN-v2.mp4',
+      poster: '/media/usage-source-check-zh-CN-v2.webp',
+      durationSeconds: 22,
+      sourceLanguage: 'zh-CN',
+    },
+    ja: {
+      src: '/media/usage-source-check-ja-v2.mp4',
+      poster: '/media/usage-source-check-ja-v2.webp',
+      durationSeconds: 24,
+      sourceLanguage: 'ja',
+    },
+    es: {
+      src: '/media/usage-source-check-es-v2.mp4',
+      poster: '/media/usage-source-check-es-v2.webp',
+      durationSeconds: 23,
+      sourceLanguage: 'es',
+    },
+    id: {
+      src: '/media/usage-source-check-id-v2.mp4',
+      poster: '/media/usage-source-check-id-v2.webp',
+      durationSeconds: 23,
+      sourceLanguage: 'id',
+    },
+    vi: {
+      src: '/media/usage-source-check-vi-v2.mp4',
+      poster: '/media/usage-source-check-vi-v2.webp',
+      durationSeconds: 20,
+      sourceLanguage: 'vi',
     },
   },
   'term-help': {

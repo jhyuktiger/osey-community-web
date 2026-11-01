@@ -56,10 +56,31 @@ test('site usage order is separate from lecture episodes and contains the seven 
   assert.ok(!helpData.siteHelpVideoSeries.includes('wallet-safety' as never));
 });
 
-test('every received usage feature resolves distinct Korean media without relabeling it as translated audio', () => {
+test('source-check selects each received language recording with its matching poster, duration and actual audio label', () => {
+  const durations = [23, 22, 22, 24, 23, 23, 20];
+  const sources = new Set<string>();
+  const posters = new Set<string>();
+  for (const [index, locale] of locales.entries()) {
+    const media = getSiteHelpVideoMedia('source-check', locale);
+    assert.deepEqual(media, {
+      src: `/media/usage-source-check-${locale}-v2.mp4`,
+      poster: `/media/usage-source-check-${locale}-v2.webp`,
+      durationSeconds: durations[index],
+      sourceLanguage: locale,
+    });
+    assert.equal(media, siteHelpVideoMedia['source-check'][locale]);
+    sources.add(media.src);
+    posters.add(media.poster);
+  }
+  assert.equal(sources.size, 7);
+  assert.equal(posters.size, 7);
+});
+
+test('the six other usage features retain their Korean media and honest fallback for every page language', () => {
   const durations = [23, 20, 23, 23, 22, 24, 22];
   const urls = new Set<string>();
   for (const [index, kind] of usageKinds.entries()) {
+    if (kind === 'source-check') continue;
     for (const locale of locales) {
       const media = getSiteHelpVideoMedia(kind, locale);
       assert.deepEqual(media, {
@@ -74,7 +95,7 @@ test('every received usage feature resolves distinct Korean media without relabe
     assert.doesNotMatch(helpData.helpVideos[kind].title, /EP\.?[0-9]/i);
     assert.ok(helpData.helpVideos[kind].description.trim());
   }
-  assert.equal(urls.size, 7);
+  assert.equal(urls.size, 6);
   assert.equal(helpData.helpVideos['source-check'].guideHref, '/guides/reading-sources#section-1');
   assert.equal(helpData.helpVideos['term-help'].guideHref, '/about#ecosystem');
   assert.equal(helpData.helpVideos['node-comparison'].guideHref, '/nodes#node-selection-title');
@@ -95,6 +116,6 @@ test('a future language version of one usage feature cannot replace another feat
   };
   assert.equal(getSiteHelpVideoMedia('term-help', 'ja', catalog), localized);
   assert.equal(getSiteHelpVideoMedia('term-help', 'en', catalog), siteHelpVideoMedia['term-help'].ko);
-  assert.equal(getSiteHelpVideoMedia('source-check', 'ja', catalog), siteHelpVideoMedia['source-check'].ko);
+  assert.equal(getSiteHelpVideoMedia('source-check', 'ja', catalog), siteHelpVideoMedia['source-check'].ja);
   assert.equal(getSiteHelpVideoMedia('term-help', 'ja'), siteHelpVideoMedia['term-help'].ko);
 });
