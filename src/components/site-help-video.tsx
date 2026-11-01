@@ -4,12 +4,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react';
-import { helpVideos } from '@/data/site-help-videos';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from 'lucide-react';
+import { helpVideos, siteHelpVideoSeries } from '@/data/site-help-videos';
 import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import type { SiteLocale } from '@/i18n/locales';
 import { getSiteHelpVideoMedia, type SiteHelpVideoKind, type SiteHelpVideoMedia } from '@/i18n/site-help-video-media';
+import { siteHelpDestinationHref } from '@/lib/site-help-video-navigation';
 import styles from './site-help-video.module.css';
 
 type HelpVideoContextValue = {
@@ -32,34 +33,64 @@ export function SiteHelpVideoLauncher({ thumbnail = false, className = '' }: { t
 export function SiteHelpVideo({ kind, locale = 'ko', children }: {
   kind: SiteHelpVideoKind; locale?: SiteLocale; children?: ReactNode;
 }) {
-  const source = helpVideos[kind];
-  const media = getSiteHelpVideoMedia(kind, locale);
+  // A launcher always describes its own clip, even while the open dialog browses
+  // another tutorial. Reopening that launcher starts its original recording.
+  const launcherSource = helpVideos[kind];
+  const launcherMedia = getSiteHelpVideoMedia(kind, locale);
   const id = useId();
   const pathname = usePathname();
   const previousPath = useRef(pathname);
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLVideoElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const restoreFocus = useRef(true);
+  const focusHeading = useRef(false);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [activeKind, setActiveKind] = useState(kind);
+  const source = helpVideos[activeKind];
+  const media = getSiteHelpVideoMedia(activeKind, locale);
+  const guideHref = siteHelpDestinationHref(pathname, source.guideHref);
+  const libraryHref = siteHelpDestinationHref(pathname, '/support#site-help-videos');
+  const seriesIndex = siteHelpVideoSeries.findIndex(item => item === activeKind);
+  const previous = seriesIndex > 0 ? siteHelpVideoSeries[seriesIndex - 1] : undefined;
+  const next = seriesIndex >= 0 ? siteHelpVideoSeries[seriesIndex + 1] : undefined;
 
-  function closeVideo() {
+  function closeVideo(shouldRestoreFocus = true) {
+    restoreFocus.current = shouldRestoreFocus;
     player.current?.pause();
     if (dialog.current?.open) dialog.current.close();
+    // Native dialog.close() may restore its opener synchronously. A deliberate
+    // destination link must let the page's hash/route focus reach that target.
+    if (!shouldRestoreFocus && document.activeElement === returnFocus.current) {
+      returnFocus.current?.blur();
+    }
     setOpen(false);
   }
 
   function openVideo(opener: HTMLElement) {
     if (document.querySelector('dialog[open]')) return;
     returnFocus.current = opener;
+    restoreFocus.current = true;
+    focusHeading.current = false;
+    setActiveKind(kind);
     setFailed(false);
     setOpen(true);
+  }
+
+  function selectVideo(nextKind: SiteHelpVideoKind) {
+    player.current?.pause();
+    focusHeading.current = true;
+    setFailed(false);
+    setActiveKind(nextKind);
   }
 
   useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
+    restoreFocus.current = false;
     if (dialog.current?.open) dialog.current.close();
     player.current?.pause();
     setOpen(false);
@@ -73,6 +104,7 @@ export function SiteHelpVideo({ kind, locale = 'ko', children }: {
     const opener = returnFocus.current;
     const video = player.current;
     element.showModal();
+    element.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     closeButton.current?.focus({ preventScroll: true });
     return () => {
@@ -81,13 +113,25 @@ export function SiteHelpVideo({ kind, locale = 'ko', children }: {
       document.body.style.overflow = previousOverflow;
       const visibleOpener = opener?.isConnected && opener.getClientRects().length ? opener
         : [...document.querySelectorAll<HTMLElement>('[data-help-video-open]')].find(button => button.getAttribute('aria-controls') === id && button.getClientRects().length);
-      visibleOpener?.focus({ preventScroll: true });
+      if (restoreFocus.current) visibleOpener?.focus({ preventScroll: true });
     };
   }, [open, id]);
 
-  return <HelpVideoContext.Provider value={{ kind, source, media, locale, id, open, openVideo }}>
+  useEffect(() => {
+    const video = player.current;
+    if (open && focusHeading.current) {
+      if (dialog.current) dialog.current.scrollTop = 0;
+      heading.current?.focus({ preventScroll: true });
+      focusHeading.current = false;
+    }
+    // Capture the actual element for this clip. React replaces it on a series
+    // selection; detached videos must not keep playing audio after a switch.
+    return () => video?.pause();
+  }, [open, activeKind]);
+
+  return <HelpVideoContext.Provider value={{ kind, source: launcherSource, media: launcherMedia, locale, id, open, openVideo }}>
     {children ?? <div className={styles.card} data-site-help-video={kind}><SiteHelpVideoLauncher /></div>}
-    <dialog ref={dialog} id={id} className={styles.dialog} data-help-video-dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-description ${id}-language`} onClose={() => { player.current?.pause(); setOpen(false); }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
+    <dialog ref={dialog} id={id} className={`${styles.dialog} ${seriesIndex >= 0 ? styles.seriesDialog : ''}`} data-help-video-dialog data-help-video-active-kind={open ? activeKind : undefined} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description ${id}-language`} onClose={() => { player.current?.pause(); setOpen(false); }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); event.stopPropagation(); }
     }} onClick={event => {
       if (event.target !== event.currentTarget) return;
@@ -96,20 +140,28 @@ export function SiteHelpVideo({ kind, locale = 'ko', children }: {
     }}>
       {open && <>
         <header className={styles.heading}>
-          <div><h2 id={`${id}-title`}>{source.title}</h2><p className={styles.meta}><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" id={`${id}-language`} /></p></div>
-          <button ref={closeButton} type="button" className={styles.close} data-help-video-close aria-label="영상 안내 닫기" onClick={closeVideo}><X size={22} aria-hidden="true" /></button>
+          <div><h2 ref={heading} id={`${id}-title`} tabIndex={-1}>{source.title}</h2><p className={styles.meta}><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" id={`${id}-language`} /></p></div>
+          <button ref={closeButton} type="button" className={styles.close} data-help-video-close aria-label="영상 안내 닫기" onClick={() => closeVideo()}><X size={22} aria-hidden="true" /></button>
         </header>
         <div className={styles.stage}>
-          <video ref={player} data-help-video-player src={media.src} poster={media.poster} controls playsInline preload="metadata" aria-label={source.title} onError={() => setFailed(true)} />
+          <video key={activeKind} ref={player} data-help-video-player src={media.src} poster={media.poster} controls playsInline preload="metadata" aria-label={source.title} onError={() => setFailed(true)} />
         </div>
         <footer className={styles.footer}>
           <p id={`${id}-description`}>{source.description}</p>
           {failed && <p className={styles.error} role="status">영상이 재생되지 않으면 파일을 직접 열어 확인해 주세요.</p>}
           <div className={styles.footerActions}>
-            {pathname === source.guideHref ? <button type="button" className={styles.guide} data-help-video-guide onClick={closeVideo}>{source.guideLabel}<ArrowRight size={17} aria-hidden="true" /></button>
-              : <Link href={source.guideHref} className={styles.guide} data-help-video-guide onClick={closeVideo}>{source.guideLabel}<ArrowRight size={17} aria-hidden="true" /></Link>}
+            {pathname === source.guideHref ? <button type="button" className={styles.guide} data-help-video-guide onClick={() => closeVideo()}>{source.guideLabel}<ArrowRight size={17} aria-hidden="true" /></button>
+              : <Link href={guideHref} className={styles.guide} data-help-video-guide onClick={() => closeVideo(false)}>{source.guideLabel}<ArrowRight size={17} aria-hidden="true" /></Link>}
             <a className={styles.file} href={media.src} target="_blank" rel="noopener noreferrer" data-help-video-file>영상 파일 열기<ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
           </div>
+          {seriesIndex >= 0 && <nav className={styles.seriesNavigation} aria-label="사이트 이용 영상 이어보기" data-help-video-series>
+            <span className={styles.seriesPosition}>{seriesIndex + 1} / {siteHelpVideoSeries.length}</span>
+            <div className={styles.seriesButtons}>
+              {previous && <button type="button" data-help-video-previous onClick={() => selectVideo(previous)}><ArrowLeft size={17} aria-hidden="true" /><span><span className={styles.seriesLabel}>이전 영상</span><strong>{helpVideos[previous].title}</strong></span></button>}
+              {next && <button type="button" className={styles.next} data-help-video-next onClick={() => selectVideo(next)}><span><span className={styles.seriesLabel}>다음 영상</span><strong>{helpVideos[next].title}</strong></span><ArrowRight size={17} aria-hidden="true" /></button>}
+            </div>
+          </nav>}
+          {(seriesIndex >= 0 || activeKind === 'walkthrough') && <Link href={libraryHref} className={styles.libraryLink} data-help-video-library-link onClick={() => closeVideo(false)}>전체 이용 영상 보기<ArrowRight size={16} aria-hidden="true" /></Link>}
         </footer>
       </>}
     </dialog>

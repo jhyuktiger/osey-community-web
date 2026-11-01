@@ -5,6 +5,7 @@ import { indexingMetadata } from '@/lib/indexing-policy';
 import { sharedOpenGraph } from '@/lib/site-metadata';
 import { OseyPortraitImage } from '@/components/osey-feature-image';
 import { AcademyLibrary } from '@/components/academy-library';
+import { SiteHelpVideo } from '@/components/site-help-video';
 import { AcademyResume } from '@/components/academy-resume';
 import { BitcoinCourseNav } from '@/components/bitcoin-course-nav';
 import { PublishedVideoList } from '@/components/published-video-list';
@@ -31,6 +32,7 @@ export default function Academy() {
       </div>
       <div className="academy-brand-visual"><OseyPortraitImage sizes="(max-width: 760px) 100vw, 510px" /></div>
     </section>
+    <SiteHelpVideo kind="academy-learning" locale="ko" />
     <AcademyLibrary />
     <PublishedVideoList id="academy-published-videos" className={styles.publishedVideos} showLatest channelUrl={participation.youtubeChannelUrl} />
     <section className="academy-channel section">

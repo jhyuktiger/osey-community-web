@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as helpData from '../src/data/site-help-videos.ts';
 import {
   getSiteHelpVideoMedia,
   siteHelpVideoMedia,
@@ -41,4 +42,59 @@ test('an added language selects its own clip, poster, duration and source label 
   assert.equal(getSiteHelpVideoMedia('walkthrough', 'es', catalog), siteHelpVideoMedia.walkthrough.ko);
   assert.equal(getSiteHelpVideoMedia('wallet-safety', 'en', catalog), siteHelpVideoMedia['wallet-safety'].ko);
   assert.equal(getSiteHelpVideoMedia('walkthrough', 'en'), siteHelpVideoMedia.walkthrough.ko, 'test catalog does not mutate production entries');
+});
+
+
+const usageKinds = ['source-check', 'term-help', 'node-comparison', 'staking-period', 'academy-learning', 'search-inquiry', 'language-device'] as const;
+
+test('site usage order is separate from lecture episodes and contains the seven received feature clips', () => {
+  assert.deepEqual(helpData.siteHelpVideoSeries, usageKinds);
+  assert.equal(new Set(helpData.siteHelpVideoSeries).size, 7);
+  assert.equal(helpData.siteHelpVideoSeries[0], 'source-check');
+  assert.equal(helpData.siteHelpVideoSeries.at(-1), 'language-device');
+  assert.ok(!helpData.siteHelpVideoSeries.includes('walkthrough' as never));
+  assert.ok(!helpData.siteHelpVideoSeries.includes('wallet-safety' as never));
+});
+
+test('every received usage feature resolves distinct Korean media without relabeling it as translated audio', () => {
+  const durations = [23, 20, 23, 23, 22, 24, 22];
+  const urls = new Set<string>();
+  for (const [index, kind] of usageKinds.entries()) {
+    for (const locale of locales) {
+      const media = getSiteHelpVideoMedia(kind, locale);
+      assert.deepEqual(media, {
+        src: `/media/usage-${kind}-ko-v1.mp4`,
+        poster: `/media/usage-${kind}-ko-v1.webp`,
+        durationSeconds: durations[index],
+        sourceLanguage: 'ko',
+      });
+      assert.equal(media, siteHelpVideoMedia[kind].ko);
+    }
+    urls.add(getSiteHelpVideoMedia(kind, 'ko').src);
+    assert.doesNotMatch(helpData.helpVideos[kind].title, /EP\.?[0-9]/i);
+    assert.ok(helpData.helpVideos[kind].description.trim());
+  }
+  assert.equal(urls.size, 7);
+  assert.equal(helpData.helpVideos['source-check'].guideHref, '/guides/reading-sources#section-1');
+  assert.equal(helpData.helpVideos['term-help'].guideHref, '/about#ecosystem');
+  assert.equal(helpData.helpVideos['node-comparison'].guideHref, '/nodes#node-selection-title');
+  assert.equal(helpData.helpVideos['staking-period'].guideHref, '/staking#staking-selection-title');
+  assert.equal(helpData.helpVideos['academy-learning'].guideHref, '/academy#curriculum-title');
+  assert.equal(helpData.helpVideos['search-inquiry'].guideHref, '/search');
+  assert.equal(helpData.helpVideos['language-device'].guideHref, '/start');
+});
+
+test('a future language version of one usage feature cannot replace another feature or mutate production fallback', () => {
+  const localized = {
+    src: '/media/test-only-terms-ja.mp4', poster: '/media/test-only-terms-ja.webp',
+    durationSeconds: 27, sourceLanguage: 'ja',
+  } as const;
+  const catalog: SiteHelpVideoCatalog = {
+    ...siteHelpVideoMedia,
+    'term-help': { ...siteHelpVideoMedia['term-help'], ja: localized },
+  };
+  assert.equal(getSiteHelpVideoMedia('term-help', 'ja', catalog), localized);
+  assert.equal(getSiteHelpVideoMedia('term-help', 'en', catalog), siteHelpVideoMedia['term-help'].ko);
+  assert.equal(getSiteHelpVideoMedia('source-check', 'ja', catalog), siteHelpVideoMedia['source-check'].ko);
+  assert.equal(getSiteHelpVideoMedia('term-help', 'ja'), siteHelpVideoMedia['term-help'].ko);
 });

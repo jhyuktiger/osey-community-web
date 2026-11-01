@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { StakingPanel } from '@/components/staking-panel';
+import { SiteHelpVideo } from '@/components/site-help-video';
 import { PageIntro, SourceNote, GuideLink, ButtonLink } from '@/components/ui';
 import '@/components/participation.css';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function StakingPage() {
   return <div className="container participation-page">
     <PageIntro eyebrow="ODS 스테이킹 안내" title="기간과 기준 예치 전에 읽어보세요" description="자료에 제시된 ODS 스테이킹 구조와 기간별 배수를 살펴보고, 적용 조건과 만기·출금 항목을 확인합니다." />
+    <SiteHelpVideo kind="staking-period" locale="ko" />
     <SourceNote pages="36·38">V5는 초기 일일 ODS 배출의 30%를 PoS 스테이킹 생산 항목으로 설명합니다. 이는 전체 배분 기준이며 개인의 고정 수령량이 아닙니다.</SourceNote>
     <StakingPanel />
 

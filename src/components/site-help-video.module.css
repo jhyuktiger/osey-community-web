@@ -75,7 +75,27 @@ button.guide { padding: 0; border: 0; background: transparent; font-family: inhe
 .file { color: var(--muted); font-size: 13px; }
 .guide:hover, .file:hover { text-decoration: underline; text-underline-offset: 4px; }
 .footer > .error { margin-top: 8px; }
+.seriesDialog .stage video { height: min(50dvh, 540px, calc((100vw - 60px) * 16 / 9)); }
+.seriesNavigation { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.seriesPosition { display: block; color: var(--muted); font-size: 12px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.seriesButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.seriesButtons button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 8px 0; border: 0; background: transparent; color: var(--blue); font-family: inherit; text-align: start; cursor: pointer; }
+.seriesButtons button > span { min-width: 0; }
+.seriesButtons button > svg { flex-shrink: 0; }
+.seriesButtons strong { display: block; word-break: keep-all; font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.seriesLabel { display: block; margin-bottom: 2px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.seriesButtons .next { grid-column: 2; justify-content: end; text-align: end; }
+.seriesButtons button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.seriesButtons button:focus-visible, .libraryLink:focus-visible, .heading h2:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.libraryLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; color: var(--muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.libraryLink > svg { flex-shrink: 0; }
+.libraryLink:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-height: 650px) {
   .stage video { height: min(54dvh, calc((100vw - 60px) * 16 / 9)); }
+}
+
+@media (max-width: 440px) {
+  .seriesButtons { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .seriesButtons .next { grid-column: auto; }
 }
