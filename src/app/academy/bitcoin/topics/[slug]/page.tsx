@@ -6,6 +6,7 @@ import { ExternalResource } from '@/components/ui';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { bitcoinStudyGuides, bitcoinStudyGroups, bitcoinStudySource } from '@/data/bitcoin-study';
+import { bitcoinSectionEvidence } from '@/data/bitcoin-evidence';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { sharedOpenGraph } from '@/lib/site-metadata';
 import articleStyles from '../../[slug]/page.module.css';
@@ -32,7 +33,21 @@ export default async function BitcoinTopic({ params }: Props) {
     <div className="lesson-page-intro"><p className="eyebrow">비트코인 주제별 해설</p><h1>{guide.title}</h1><p className="lead">{guide.summary}</p></div>
     <div className={articleStyles.body}>
       <article id="topic-summary" tabIndex={-1} className={`reading ${articleStyles.article} ${styles.topicIntro}`}>
-        {guide.sections.map((section, index) => <section key={section.heading} id={`topic-section-${index+1}`}><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}
+        {guide.sections.map((section, index) => {
+          const evidence = bitcoinSectionEvidence(guide.slug, index);
+          return <section key={section.heading} id={`topic-section-${index+1}`}><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            {evidence && <details className={styles.evidence} data-topic-evidence={index}><summary>이 설명의 원문 확인</summary>
+              <div className={styles.evidenceBody}>
+                {evidence.note && <p className={styles.evidenceNote}>{evidence.note}</p>}
+                {evidence.references.map(reference => <div className={styles.evidenceReference} key={`${reference.source.id}:${reference.href}:${reference.locator}`}>
+                  <ExternalResource className={styles.evidenceLink} href={reference.href}>{reference.source.publisher} · {reference.locator}</ExternalResource>
+                  {reference.source.originalLanguage ? <MediaLanguageLabel locale="ko" sourceLanguage={reference.source.originalLanguage} className={styles.evidenceLanguage} /> : <span className={styles.evidenceLanguage}>원문 언어 확인 중</span>}
+                </div>)}
+                <p className={styles.evidenceDate}><span>원문 대조일</span> <time dateTime={evidence.checkedAt}>{evidence.checkedAt}</time></p>
+              </div>
+            </details>}
+          </section>;
+        })}
         <section className={articleStyles.example}><h3>예를 들어</h3><p>{guide.example}</p></section>
         <section className={styles.checks}><h2>이해했는지 확인해보세요</h2><ul>{guide.checks.map(check => <li key={check}>{check}</li>)}</ul></section>
         <section className={styles.related}><h2>이어서 읽을 주제</h2>{related.map(item => <Link href={`/academy/bitcoin/topics/${item.slug}`} key={item.id}>{item.title}<ArrowRight size={17} aria-hidden="true" /></Link>)}</section>

@@ -32,6 +32,13 @@ const bitcoinResourceUrls = new Set([
   'https://bitcoin.org/en/bitcoin-for-businesses',
   'https://dspace.mit.edu/entities/publication/8ac6037b-efd6-4ecd-a57f-2b75c965c889',
   'https://github.com/MyFirstBitcoin/mfb-curriculum',
+  // Reviewed section anchors only; retain exact document/fragment matching.
+  'https://bitcoin.org/en/secure-your-wallet#online',
+  'https://bitcoin.org/en/secure-your-wallet#backup',
+  'https://bitcoin.org/en/secure-your-wallet#backupmany',
+  'https://bitcoin.org/en/secure-your-wallet#offlinetestament',
+  'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki#from-mnemonic-to-seed',
+  'https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki#the-key-tree',
 ]);
 
 export function safeExternalUrl(raw: string): string | null {

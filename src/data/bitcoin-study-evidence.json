@@ -1,0 +1,133 @@
+[
+  {
+    "slug": "custody-and-backups",
+    "checkedAt": "2026-11-01",
+    "sections": [
+      {
+        "section": 0,
+        "references": [
+          {
+            "sourceId": "bitcoin-wallet-security",
+            "fragment": "#online",
+            "locator": "Be careful with online services"
+          },
+          {
+            "sourceId": "bitcoin-wallet-security",
+            "fragment": "#backup",
+            "locator": "Backup your wallet"
+          }
+        ]
+      },
+      {
+        "section": 1,
+        "references": [
+          {
+            "sourceId": "bitcoin-seed-phrases",
+            "fragment": "#from-mnemonic-to-seed",
+            "locator": "From mnemonic to seed"
+          },
+          {
+            "sourceId": "bitcoin-hd-wallets",
+            "fragment": "#the-key-tree",
+            "locator": "The key tree"
+          }
+        ]
+      },
+      {
+        "section": 2,
+        "references": [
+          {
+            "sourceId": "bitcoin-wallet-security",
+            "fragment": "#backupmany",
+            "locator": "Use many secure locations"
+          },
+          {
+            "sourceId": "bitcoin-wallet-security",
+            "fragment": "#offlinetestament",
+            "locator": "Think about your testament"
+          }
+        ],
+        "note": "종이 모의 계획은 이 글에서 제안하는 점검 방법입니다. 원문은 백업 장소 분산과 사망 후 복구 계획을 설명합니다."
+      }
+    ]
+  },
+  {
+    "slug": "energy-and-mining",
+    "checkedAt": "2026-11-01",
+    "sections": [
+      {
+        "section": 0,
+        "references": [
+          {
+            "sourceId": "bitcoin-block-chain",
+            "locator": "Proof Of Work · 반복 계산과 작업증명 비용"
+          },
+          {
+            "sourceId": "cambridge-emissions",
+            "locator": "Summary · 전력 소비와 환경 평가의 범위"
+          }
+        ]
+      },
+      {
+        "section": 1,
+        "references": [
+          {
+            "sourceId": "cambridge-energy",
+            "locator": "Summary · 장비·수익성 가정과 추정 범위"
+          },
+          {
+            "sourceId": "cambridge-emissions",
+            "locator": "Methodology · 발전원·지역에 따른 배출량 추정"
+          }
+        ]
+      },
+      {
+        "section": 2,
+        "references": [
+          {
+            "sourceId": "cambridge-energy",
+            "locator": "Representation · 전력 수요와 연간 환산 사용량"
+          },
+          {
+            "sourceId": "bitcoin-block-chain",
+            "locator": "Proof Of Work · 거래 수와 블록 헤더 계산의 관계"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "policy-and-institutions",
+    "checkedAt": "2026-11-01",
+    "sections": [
+      {
+        "section": 0,
+        "references": [
+          {
+            "sourceId": "sec-bitcoin-etp",
+            "locator": "Statement on the Approval of Spot Bitcoin Exchange-Traded Products"
+          }
+        ]
+      },
+      {
+        "section": 1,
+        "references": [
+          {
+            "sourceId": "us-bitcoin-reserve",
+            "locator": "Sec. 3. Creation and Administration of the Strategic Bitcoin Reserve and United States Digital Asset Stockpile. / Sec. 4. Accounting."
+          }
+        ]
+      },
+      {
+        "section": 2,
+        "references": [
+          {
+            "sourceId": "us-bitcoin-reserve",
+            "locator": "Sec. 5. General Provisions. · 법률·예산 조건"
+          }
+        ],
+        "note": "법률·예산 조건은 2025년 행정명령의 적용 범위를 읽는 예입니다. 현재 세금·신고 규정은 해당 관할 기관의 최신 자료로 확인하세요."
+      }
+    ]
+  }
+]

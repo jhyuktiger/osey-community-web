@@ -16,12 +16,13 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const;
 type Surface = 'starter' | 'topic' | 'catalogue';
 
-async function renderSourceSurface(surface: Surface, locale: SiteLocale = 'ko', unknown = false) {
+async function renderSourceSurface(surface: Surface, locale: SiteLocale = 'ko', unknown = false, options: { slug?: string; unlinked?: boolean } = {}) {
   const { loadBindings, transformSync } = require('next/dist/build/swc');
   await loadBindings();
   const dictionary = locale === 'ko' ? {} : JSON.parse(readFileSync(path.join(root, `src/i18n/messages/${locale}.json`), 'utf8'));
   const translated = <T,>(value: T): T => locale === 'ko' ? value : translateData(value, locale, dictionary) as T;
   const resources = translated(bitcoinAllSources.map(source => unknown && source.id === 'bitcoin-whitepaper' ? { ...source, originalLanguage: undefined } : source));
+  if (options.unlinked) resources.push({ ...resources[0], id: 'unlinked-reference' });
   const cache = new Map<string, Record<string, unknown>>();
   const load = (file: string): Record<string, unknown> => {
     if (file.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
@@ -48,7 +49,7 @@ async function renderSourceSurface(surface: Surface, locale: SiteLocale = 'ko', 
   };
   const relative = surface === 'starter' ? '[slug]' : surface === 'topic' ? 'topics/[slug]' : 'resources';
   const Page = load(path.join(root, `src/app/academy/bitcoin/${relative}/page.tsx`)).default as (props: { params: Promise<{ slug: string }> }) => import('react').ReactNode | Promise<import('react').ReactNode>;
-  return { html: renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: surface === 'starter' ? 'money-and-trust' : 'reading-books-and-research' }) })), resources, dictionary };
+  return { html: renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: options.slug ?? (surface === 'starter' ? 'money-and-trust' : 'reading-books-and-research') }) })), resources, dictionary };
 }
 
 test('starter, topic and catalogue disclose source language and purpose before opening the external link', async () => {
@@ -82,4 +83,45 @@ test('unverified source metadata has an explicit honest fallback in every source
     assert.ok(text && html.includes(text), `${locale}: ${surface}`);
     if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, `${locale}: ${surface}`);
   }
+});
+
+test('source cards offer real named explanations with folded multiple choices and no invented match', async () => {
+  for (const locale of locales) {
+    const { html } = await renderSourceSurface('catalogue', locale, false, { unlinked: true });
+    const prefix = locale === 'ko' ? '' : `/${locale}`;
+    const card = (id: string) => {
+      const value = html.match(new RegExp(`<article\\b[^>]*\\bid="${id}"[^>]*>[\\s\\S]*?<\\/article>`))?.[0];
+      assert.ok(value, id); return value;
+    };
+    const bip = card('bitcoin-hd-wallets');
+    assert.ok(bip.includes(`href="${prefix}/academy/bitcoin/topics/custody-and-backups#topic-summary"`), locale);
+    assert.ok(!bip.includes('<details'), 'One matching explanation remains a direct link');
+    const starter = card('bitcoin-how-it-works');
+    assert.ok(starter.includes(`href="${prefix}/academy/bitcoin/money-and-trust#bitcoin-summary"`));
+    const multiple = card('bitcoin-whitepaper');
+    assert.match(multiple, /<details(?:\s[^>]*)?>/);
+    assert.doesNotMatch(multiple, /<details[^>]*\sopen(?:[\s=>])/);
+    assert.ok(multiple.includes(`href="${prefix}/academy/bitcoin/money-and-trust#bitcoin-summary"`));
+    assert.ok(multiple.includes(`href="${prefix}/academy/bitcoin/topics/money-history#topic-summary"`));
+    assert.ok(!multiple.includes('/topics/custody-and-backups'));
+    assert.doesNotMatch(card('unlinked-reference'), /<details|href="(?:\/[a-z-]+)?\/academy\/bitcoin/);
+    if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, locale);
+  }
+});
+
+test('only reviewed guides expose optional section evidence with language, date and precise locators', async () => {
+  for (const locale of locales) for (const slug of ['custody-and-backups', 'energy-and-mining', 'policy-and-institutions']) {
+    const { html } = await renderSourceSurface('topic', locale, false, { slug });
+    const details = html.match(/<details\b[^>]*data-topic-evidence[^>]*>[\s\S]*?<\/details>/g) ?? [];
+    assert.equal(details.length, 3, `${locale}: ${slug}`);
+    for (const detail of details) {
+      assert.doesNotMatch(detail, /^<details[^>]*\sopen(?:[\s=>])/);
+      assert.ok(detail.includes('data-media-language="en"'));
+      assert.ok(detail.includes('2026-11-01'));
+      assert.match(detail, /target="_blank"/);
+      assert.doesNotMatch(detail, /unavailable-link/);
+    }
+    if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, `${locale}: ${slug}`);
+  }
+  assert.ok(!(await renderSourceSurface('topic')).html.includes('data-topic-evidence'), 'Other guides do not acquire empty or unreviewed evidence controls');
 });
