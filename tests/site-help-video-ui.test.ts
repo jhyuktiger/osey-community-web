@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { createElement, type ComponentType } from 'react';
+import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { translateData, translateSource } from '../scripts/localize-source.mjs';
 import type { SiteLocale } from '../src/i18n/locales.ts';
@@ -81,5 +81,26 @@ test('existing walkthrough and wallet launchers retain their original titles wit
     assert.match(html, new RegExp(`data-help-video-kind="${kind}"`));
     assert.doesNotMatch(html, /<video\b|<iframe\b|\.mp4/);
     assert.equal((html.match(/data-help-video-dialog/g) || []).length, 1);
+  }
+});
+
+test('site entry launchers describe their actual language recording and poster before loading any video', async () => {
+  const titles = { ko: ['사이트 이용 방법', '사이트 이용법'], en: ['Check sources and original documents', 'Check sources and original documents'], 'zh-CN': ['查看来源与原始文档', '查看来源与原始文档'], ja: ['出典と原文を確認する', '出典と原文を確認する'], es: ['Consultar fuentes y documentos originales', 'Consultar fuentes y documentos originales'], id: ['Periksa sumber dan dokumen asli', 'Periksa sumber dan dokumen asli'], vi: ['Kiểm tra nguồn và tài liệu gốc', 'Kiểm tra nguồn và tài liệu gốc'] };
+  const durations = { ko: '0:22', en: '0:22', 'zh-CN': '0:22', ja: '0:24', es: '0:23', id: '0:23', vi: '0:20' };
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
+    const load = await fixture(locale);
+    const components = load(path.join(root, 'src/components/site-help-video.tsx'));
+    const Help = components.SiteHelpVideo as ComponentType<{ kind: string; locale: SiteLocale; children?: ReactNode }>;
+    const Launcher = components.SiteHelpVideoLauncher as ComponentType<{ thumbnail: boolean }>;
+    for (const thumbnail of [false, true]) {
+      const html = renderToStaticMarkup(createElement(Help, { kind: 'entry', locale }, createElement(Launcher, { thumbnail })));
+      assert.match(html, new RegExp(`data-help-video-kind="${locale === 'ko' ? 'walkthrough' : 'source-check'}"`), locale);
+      assert.ok(html.includes(titles[locale][Number(thumbnail)]), locale);
+      assert.ok(html.includes(durations[locale]), locale);
+      assert.match(html, new RegExp(`data-media-language="${locale}"`), locale);
+      if (thumbnail) assert.ok(html.includes(locale === 'ko' ? '/media/site-walkthrough-v1.webp' : `/media/usage-source-check-${locale}-v2.webp`), locale);
+      assert.doesNotMatch(html, /<video\b|<iframe\b|\.mp4/);
+      assert.equal((html.match(/data-help-video-dialog/g) || []).length, 1);
+    }
   }
 });

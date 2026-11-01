@@ -134,3 +134,12 @@ export function getSiteHelpVideoMedia(
 ): SiteHelpVideoMedia {
   return catalog[kind][locale] ?? catalog[kind].ko;
 }
+
+/** Home and Start prefer a real recording in the visitor's page language. */
+export function getSiteHelpVideoEntryKind(
+  locale: SiteLocale,
+  catalog: SiteHelpVideoCatalog = siteHelpVideoMedia,
+): 'walkthrough' | 'source-check' {
+  if (catalog.walkthrough[locale]) return 'walkthrough';
+  return catalog['source-check'][locale] ? 'source-check' : 'walkthrough';
+}

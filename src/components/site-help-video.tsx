@@ -9,7 +9,7 @@ import { helpVideos, siteHelpVideoSeries } from '@/data/site-help-videos';
 import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import type { SiteLocale } from '@/i18n/locales';
-import { getSiteHelpVideoMedia, type SiteHelpVideoKind, type SiteHelpVideoMedia } from '@/i18n/site-help-video-media';
+import { getSiteHelpVideoEntryKind, getSiteHelpVideoMedia, type SiteHelpVideoKind, type SiteHelpVideoMedia } from '@/i18n/site-help-video-media';
 import { siteHelpDestinationHref } from '@/lib/site-help-video-navigation';
 import styles from './site-help-video.module.css';
 
@@ -30,9 +30,10 @@ export function SiteHelpVideoLauncher({ thumbnail = false, className = '' }: { t
   </button>;
 }
 
-export function SiteHelpVideo({ kind, locale = 'ko', children }: {
-  kind: SiteHelpVideoKind; locale?: SiteLocale; children?: ReactNode;
+export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: {
+  kind: SiteHelpVideoKind | 'entry'; locale?: SiteLocale; children?: ReactNode;
 }) {
+  const kind = requestedKind === 'entry' ? getSiteHelpVideoEntryKind(locale) : requestedKind;
   // A launcher always describes its own clip, even while the open dialog browses
   // another tutorial. Reopening that launcher starts its original recording.
   const launcherSource = helpVideos[kind];

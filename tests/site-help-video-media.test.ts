@@ -2,12 +2,38 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as helpData from '../src/data/site-help-videos.ts';
 import {
+  getSiteHelpVideoEntryKind,
   getSiteHelpVideoMedia,
   siteHelpVideoMedia,
   type SiteHelpVideoCatalog,
 } from '../src/i18n/site-help-video-media.ts';
 
 const locales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const;
+
+test('site entry retains the Korean overview and selects the supplied recording for each other page language', () => {
+  const before = structuredClone(siteHelpVideoMedia);
+  const expected = ['walkthrough', 'source-check', 'source-check', 'source-check', 'source-check', 'source-check', 'source-check'];
+  for (const [index, locale] of locales.entries()) assert.equal(getSiteHelpVideoEntryKind(locale), expected[index], locale);
+  assert.deepEqual(siteHelpVideoMedia, before);
+});
+
+test('a future overview recording in the exact page language takes priority over the source-check entry', () => {
+  const overview = { src: '/media/test-only-overview-en.mp4', poster: '/media/test-only-overview-en.webp', durationSeconds: 29, sourceLanguage: 'en' } as const;
+  const catalog: SiteHelpVideoCatalog = { ...siteHelpVideoMedia, walkthrough: { ...siteHelpVideoMedia.walkthrough, en: overview } };
+  const before = structuredClone(catalog);
+  assert.equal(getSiteHelpVideoEntryKind('en', catalog), 'walkthrough');
+  assert.equal(getSiteHelpVideoEntryKind('es', catalog), 'source-check', 'another language overview cannot replace a supplied exact-language recording');
+  assert.equal(getSiteHelpVideoEntryKind('ko', catalog), 'walkthrough');
+  assert.deepEqual(catalog, before);
+  assert.equal(getSiteHelpVideoEntryKind('en'), 'source-check', 'an injected catalog cannot mutate production selection');
+});
+
+test('site entry falls back to the existing Korean overview when neither topic has a recording in the page language', () => {
+  const catalog: SiteHelpVideoCatalog = { ...siteHelpVideoMedia, 'source-check': { ko: siteHelpVideoMedia['source-check'].ko } };
+  const before = structuredClone(catalog);
+  for (const locale of locales) assert.equal(getSiteHelpVideoEntryKind(locale, catalog), 'walkthrough', locale);
+  assert.deepEqual(catalog, before);
+});
 
 test('current help clips retain their verified Korean source for every page language', () => {
   for (const locale of locales) {
