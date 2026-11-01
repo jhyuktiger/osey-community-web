@@ -12,7 +12,7 @@ import styles from './nodes.module.css';
 
 export const metadata: Metadata = {
   title: '노드 비교',
-  description: '2026년 11월 1일부터 신규 가입하는 노드의 두 컴퓨팅 혜택이 각각 25%에서 20%로 조정됩니다. 네 가지 노드의 가격과 구독·혜택을 함께 비교합니다.',
+  description: '신규 가입 노드의 두 컴퓨팅 혜택을 각각 25%에서 20%로 조정하는 시행일이 2026년 11월 1일에서 11월 8일로 연기됐습니다. 네 가지 노드의 가격과 구독·혜택을 함께 비교합니다.',
 };
 
 export default function NodesPage() {

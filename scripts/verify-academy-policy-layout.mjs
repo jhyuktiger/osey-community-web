@@ -24,7 +24,8 @@ const videoEntryPath = video => `/academy/${video.lessonId}#video-${video.episod
 assert.deepEqual(publishedVideos.map(video => video.key), ['01', '05', '03', '04', '06', '06-1']);
 assert.deepEqual(publishedVideos.map(video => video.title), fullTitles);
 assert.deepEqual(publishedVideos.map(video => video.youtubeUrl), videoIds.map(id => `https://www.youtube.com/shorts/${id}`));
-const sourcePath = '/sources/odyssey-node-benefits-notice-2026-10-16.png';
+const sourcePath = '/sources/odyssey-node-benefits-postponement-notice.jpg';
+const historicalSourcePath = '/sources/odyssey-node-benefits-notice-2026-10-16.png';
 const languageNames = { ko: '한국어', en: 'Korean', 'zh-CN': '韩语', ja: '韓国語', es: 'coreano', id: 'Korea' };
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(l => l !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`))])));
 const translate = (locale, text) => locale === 'ko' ? text : dictionaries[locale][text] || text;
@@ -132,9 +133,12 @@ async function policy(page, locale, width, theme, route) {
   const region = page.locator('[data-policy-comparison]');
   assert.equal(await region.count(), 1);
   const visible = await region.innerText();
-  assert.equal(visible.split('2026.11.01').length - 1, 1, 'Effective date is visible once in shared context');
-  assert.equal(visible.split('2026.10.16').length - 1, 1, 'Announcement date appears once next to source');
+  assert.equal(visible.split('2026.11.08').length - 1, 1, 'Postponed effective date is visible once in shared context');
+  assert.equal(visible.split('2026.11.01').length - 1, 1, 'Original effective date is visible once as postponement history');
+  assert.equal(visible.split('2026.10.16').length - 1, 0, 'Original announcement date remains in the collapsed history');
+  assert.equal(await region.locator('time[datetime="2026-11-08"]').count(), 1);
   assert.equal(await region.locator('time[datetime="2026-11-01"]').count(), 1);
+  assert.equal(await region.locator('details time[datetime="2026-10-16"]').count(), 1);
   const table = region.locator('table'); assert.equal(await table.count(), 1);
   assert.equal(await table.getAttribute('aria-describedby'), `${await region.getAttribute('id')}-scope`);
   const headers = table.locator('thead th[scope="col"]');
@@ -150,29 +154,33 @@ async function policy(page, locale, width, theme, route) {
     assert.ok(geometry[1].x > geometry[0].x, 'Before and after rates stay in readable parallel columns');
   }
   const facts = {
-    ko: [/신규.*가입/u, /기타.*혜택.*기존/u, /현금.*수익률.*아닙/u],
+    ko: [/신규.*가입/u, /기존 조정 공고.*기타.*혜택.*유지/u, /현금.*수익률.*아닙/u],
     en: [/new nodes/u, /other.*benefits.*unchanged/u, /not cash rates of return/u],
     'zh-CN': [/新加入.*节点/u, /其他.*权益.*不变/u, /并非现金收益率/u],
-    ja: [/新規加入/u, /特典.*従来/u, /現金の利回りではありません/u],
-    es: [/nodos nuevos/u, /demás beneficios.*sin cambios/u, /no tasas de rentabilidad en efectivo/u],
-    id: [/node baru/u, /Manfaat node lainnya.*tanpa perubahan/u, /bukan tingkat imbal hasil tunai/u],
+    ja: [/新規加入/u, /当初の調整公告.*特典.*維持/u, /現金の利回りではありません/u],
+    es: [/nodos nuevos/u, /aviso de ajuste original.*demás beneficios.*mantienen/u, /no tasas de rentabilidad en efectivo/u],
+    id: [/node baru/u, /Pengumuman penyesuaian awal.*manfaat node lainnya.*tetap berlaku/u, /bukan tingkat imbal hasil tunai/u],
   };
   for (const fact of facts[locale]) assert.match(visible, fact);
   const source = region.locator('[data-policy-source="node-benefits-2026-11"]');
   assert.equal(await source.getAttribute('href'), sourcePath);
   assert.equal(await source.getAttribute('target'), '_blank');
   assert.match(await source.getAttribute('rel'), /noopener/u); assert.match(await source.getAttribute('rel'), /noreferrer/u);
+  const disclosure = region.locator('details'), summary = disclosure.locator('summary');
+  assert.equal(await disclosure.getAttribute('open'), null, 'Applicability starts natively collapsed');
+  if (!(await source.isVisible())) await summary.click();
   assert.ok((await source.boundingBox()).height >= 44);
   const metadataId = await source.getAttribute('aria-describedby');
   assert.ok(metadataId, 'Source action identifies its language/format/new-tab metadata accessibly');
   const metadata = page.locator(`[id="${metadataId}"]`);
   const metadataPresentation = await metadata.evaluate(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { width: r.width, height: r.height, fontSize: parseFloat(s.fontSize), clip: s.clip, display: s.display, visibility: s.visibility }; });
   assert.ok(metadataPresentation.width > 40 && metadataPresentation.height >= 15 && metadataPresentation.fontSize >= 12 && metadataPresentation.clip === 'auto' && metadataPresentation.visibility === 'visible', 'Source metadata is visibly rendered, not only screen-reader text');
-  assert.ok(visible.includes(languageNames[locale]), 'Korean original language is visibly disclosed');
-  assert.match(visible, /PNG/u, 'Original PNG image metadata is visible before opening');
+  const metadataText = await metadata.innerText();
+  assert.ok(metadataText.includes(languageNames[locale]), 'Korean original language is visibly disclosed');
+  assert.match(metadataText, /JPEG/u, 'The latest source is identified as a JPEG image');
   const newTabText = { ko: '새 탭', en: 'new tab', 'zh-CN': '新标签页', ja: '新しいタブ', es: 'pestaña nueva', id: 'tab baru' };
-  assert.ok(visible.includes(newTabText[locale]), 'New-tab behavior is visibly disclosed');
-  const disclosure = region.locator('details'), summary = disclosure.locator('summary');
+  assert.ok(metadataText.includes(newTabText[locale]), 'New-tab behavior is visibly disclosed');
+  if (await disclosure.getAttribute('open') !== null) await summary.click();
   assert.equal(await disclosure.getAttribute('open'), null, 'Applicability starts natively collapsed');
   assert.ok((await summary.boundingBox()).height >= 44);
   await fit(page, region);
@@ -180,22 +188,26 @@ async function policy(page, locale, width, theme, route) {
   measurements.push({ locale, width, theme, route, policyHeight: height, text: visible, rateLabels: await headers.allTextContents() });
   if (width === 320 || locale === 'ko') {
     await region.screenshot({ path: `${output}/${locale}-${width}-${theme}-${route === '/nodes' ? 'nodes' : 'guide'}-policy.png` });
+    const sourceIsFolded = !(await metadata.isVisible());
+    if (sourceIsFolded) await summary.click();
     await metadata.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/${locale}-${width}-${theme}-${route === '/nodes' ? 'nodes' : 'guide'}-source-viewport.png` });
+    if (sourceIsFolded) await summary.click();
   }
   await summary.focus(); await pressKey(page, 'Enter');
   assert.notEqual(await disclosure.getAttribute('open'), null, 'Applicability opens from keyboard');
   const focus = await summary.evaluate(e => ({ visible: e.matches(':focus-visible'), width: parseFloat(getComputedStyle(e).outlineWidth), style: getComputedStyle(e).outlineStyle }));
   assert.ok(focus.visible && focus.width >= 2 && focus.style !== 'none', 'Keyboard disclosure keeps visible focus');
-  assert.ok((await disclosure.locator('p').innerText()).length > 40);
+  assert.ok((await disclosure.locator('p').first().innerText()).length > 40);
+  assert.equal(await disclosure.locator(`a[href="${historicalSourcePath}"]`).count(), 1, 'Historical October notice remains in the existing disclosure');
   if (locale === 'ko') assert.match(await disclosure.innerText(), /개인.*적용.*최신/su);
-  await pressKey(page, 'Enter'); assert.equal(await disclosure.getAttribute('open'), null);
   if (locale === 'ko' && width === 390 && theme === 'light' && route === '/nodes') {
     await waitForDocumentRequests(page);
     const popupPromise = page.waitForEvent('popup'); await source.click(); const popup = await popupPromise;
-    try { await popup.waitForLoadState('load'); assert.equal(new URL(popup.url()).pathname, sourcePath, 'Source action opens the exact original PNG in another tab'); }
+    try { await popup.waitForLoadState('load'); assert.equal(new URL(popup.url()).pathname, sourcePath, 'Source action opens the postponement JPEG in another tab'); }
     finally { await popup.close(); }
   }
+  await summary.click(); assert.equal(await disclosure.getAttribute('open'), null);
   assert.deepEqual(await state(page), expectedState);
 }
 
@@ -312,9 +324,12 @@ try {
       } finally { await closeFixture(failed); }
     }
   });
-  await check('original source remains an actual PNG', async () => {
+  await check('latest postponement source is a JPEG and the historical source remains a PNG', async () => {
     const context = await browser.newContext({ extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' } });
-    try { const response = await context.request.get(base + sourcePath); assert.equal(response.status(), 200); assert.match(response.headers()['content-type'], /image\/png/u); assert.equal((await response.body()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a'); }
+    try {
+      const response = await context.request.get(base + sourcePath); assert.equal(response.status(), 200); assert.match(response.headers()['content-type'], /image\/jpeg/u); assert.equal((await response.body()).subarray(0, 3).toString('hex'), 'ffd8ff');
+      const original = await context.request.get(base + historicalSourcePath); assert.equal(original.status(), 200); assert.match(original.headers()['content-type'], /image\/png/u); assert.equal((await original.body()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    }
     finally { await context.close(); }
   });
   await check('no application or first-party response errors', async () => assert.deepEqual(errors, []));

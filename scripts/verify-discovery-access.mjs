@@ -35,11 +35,12 @@ try {
     const links=await nav.locator('a').evaluateAll(as=>as.map(a=>({href:a.getAttribute('href'),height:a.getBoundingClientRect().height})));assert.deepEqual(links.map(a=>a.href),['#node-selection-title','#node-comparison-title']);assert.ok(links.every(a=>a.height>=44));
     assert.ok((await nav.boundingBox()).y+(await nav.boundingBox()).height<900,'task links arrive before scrolling');
     const policy=page.locator('#node-policy'),details=policy.locator('details');assert.equal(await details.evaluate(el=>el.open),false);
-    const visible=await policy.innerText();for(const value of ['2026.11.01','신규','25%','20%','ODYSSEY','BOT','현금'])assert.ok(visible.includes(value),value+' remains visible');
-    assert.match(visible,/기타.*혜택.*기존/su);
+    const visible=await policy.innerText();for(const value of ['2026.11.08','2026.11.01','연기','신규','25%','20%','ODYSSEY','BOT','현금'])assert.ok(visible.includes(value),value+' remains visible');
+    assert.match(visible,/기존 조정 공고.*기타.*혜택.*유지/su);
     await page.screenshot({path:`${output}/nodes-${width}-top.png`});
     await details.locator('summary').focus();await pressKey(page,'Space');assert.equal(await policy.locator('tbody tr:visible').count(),2);
-    assert.equal(await policy.getByRole('link',{name:/공고 원문/}).getAttribute('href'),'/sources/odyssey-node-benefits-notice-2026-10-16.png');
+    assert.equal(await policy.locator('[data-policy-source]').getAttribute('href'),'/sources/odyssey-node-benefits-postponement-notice.jpg');
+    assert.equal(await details.locator('a[href="/sources/odyssey-node-benefits-notice-2026-10-16.png"]').count(),1);
     await details.locator('summary').click();
     await activate(page,nav.getByRole('link',{name:'노드 선택',exact:true}),'node-selection-title',true);
     assert.equal(await page.getByRole('checkbox',{checked:true}).count(),2);
@@ -98,7 +99,7 @@ try {
   await check('without JavaScript: native task links, policy disclosure and all table columns remain available',async()=>{
    const context=await browser.newContext({viewport:{width:320,height:900},javaScriptEnabled:false}),page=await context.newPage();
    await visit(page,'/nodes');await page.getByRole('navigation',{name:'노드 안내 바로가기'}).getByRole('link',{name:'노드 선택',exact:true}).click();assert.equal(new URL(page.url()).hash,'#node-selection-title');
-   await page.locator('#node-policy details summary').click();assert.equal(await page.locator('#node-policy ul > li:visible').count(),2);
+   await page.locator('#node-policy details summary').click();assert.equal(await page.locator('#node-policy tbody tr:visible').count(),2);
    await visit(page,'/guides/node-basics');const table=page.locator('.guide-table-scroll');assert.equal(await table.locator('thead th').count(),4);await table.evaluate(el=>el.scrollLeft=el.scrollWidth);assert.ok(await table.evaluate(el=>el.scrollLeft>0));
    await visit(page,'/support');await page.getByRole('navigation',{name:'도움말 바로가기'}).getByRole('link',{name:'원문·공개 링크',exact:true}).click();assert.equal(new URL(page.url()).hash,'#resources-title');await noOverflow(page);await context.close();
   });

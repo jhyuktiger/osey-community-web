@@ -99,7 +99,10 @@ test('reward withdrawal keeps USDT referral exceptions separate from token rewar
 test('node benefits retain both dated rates and do not become cash returns', () => {
   const benefits = text(fromSource('hq-09-02'));
   assert.match(benefits, /10월.*25%/);
-  assert.match(benefits, /2026년 11월 1일.*신규.*20%/);
+  assert.match(benefits, /2026년 11월 8일/);
+  assert.match(benefits, /연기/);
+  assert.match(benefits, /신규/);
+  assert.match(benefits, /25%.*20%/);
   assert.match(benefits, /현금.*수익률.*아/);
   assert.match(benefits, /교육|활동 의무/);
   assert.match(benefits, /Plus|유지/);

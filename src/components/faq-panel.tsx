@@ -181,7 +181,7 @@ export function FaqPanel() {
                 본사 문항 <span>{source.chapter}.{source.number}</span> · PDF <span>{source.page}</span><span className="sr-only"> · 한국어 원문 · 새 탭에서 열림</span>
               </a>
             </li>)}</ul>
-            {nodePolicy && <a href={nodeBenefitPolicy.sourceHref} target="_blank" rel="noopener noreferrer">ODYSSEY No.002 · 2026.10.16<span className="sr-only"> · 한국어 원문 · 새 탭에서 열림</span></a>}
+            {nodePolicy && <ul><li><a href={nodeBenefitPolicy.sourceHref} target="_blank" rel="noopener noreferrer">노드 혜택 조정 시행 연기 공지<span className="sr-only"> · 한국어 JPEG 이미지 · 새 탭에서 열림</span></a></li><li><a href={nodeBenefitPolicy.originalNotice.sourceHref} target="_blank" rel="noopener noreferrer">ODYSSEY No.002 · 2026.10.16<span className="sr-only"> · 한국어 원문 · 새 탭에서 열림</span></a></li></ul>}
           </div>}
           <div className={styles.links}>
             {faq.inquiry ? <Link className="text-link" href={inquiryContextHref(faq.id)}>이메일 문의 안내 보기</Link> : <GuideLink id={faq.related} label="관련 가이드에서 자세히 읽기" />}

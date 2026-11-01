@@ -55,7 +55,7 @@ test('unknown learning contexts add no empty section or broken question link', a
   }
 });
 
-test('a compact policy line keeps the November new-node date and both rates visible in every locale', async () => {
+test('a compact policy line keeps the postponed November new-node date and both rates visible in every locale', async () => {
   const file = new URL('../src/i18n/faq-policy-line.tsx', import.meta.url);
   assert.ok(existsSync(file), 'the short answer needs the applicable policy alongside the October figure');
   const { loadBindings, transform } = require('next/dist/build/swc'); await loadBindings();
@@ -71,7 +71,7 @@ test('a compact policy line keeps the November new-node date and both rates visi
   for (const locale of Object.keys(nodePolicyComparisonLabels) as (keyof typeof nodePolicyComparisonLabels)[]) {
     const html = renderToStaticMarkup(createElement(module.exports.FaqPolicyLine, { locale }));
     assert.ok(html.includes(nodeBenefitPolicy.oldRate) && html.includes(nodeBenefitPolicy.newRate));
-    assert.match(html, /2026-11-01/);
+    assert.match(html, /<time datetime="2026-11-08">2026\.11\.08<\/time>/i);
     assert.ok(html.includes(nodePolicyComparisonLabels[locale].targetSuffix));
   }
 });

@@ -133,15 +133,15 @@ async function verifyNodeIntro(page, locale) {
   assert.equal(await page.locator('.node-choice').count(), 4);
   const policyCells = await page.locator('#node-policy tbody td').allTextContents();
   assert.deepEqual(policyCells, ['25%', '20%', '25%', '20%']);
-  assert.equal(await page.locator('#node-policy time[datetime="2026-11-01"]').count(), 1);
+  assert.equal(await page.locator('#node-policy time[datetime="2026-11-08"]').count(), 1);
   assert.equal(await page.locator('#node-policy time[datetime="2026-10-16"]').count(), 1);
-  assert.equal(await page.locator('#node-policy [data-policy-source]').getAttribute('href'), '/sources/odyssey-node-benefits-notice-2026-10-16.png');
+  assert.equal(await page.locator('#node-policy [data-policy-source]').getAttribute('href'), '/sources/odyssey-node-benefits-postponement-notice.jpg');
   if (locale === 'ko') assert.match(await page.locator('#node-policy').innerText(), /컴퓨팅.*현금 수익률이 아닙니다/u, 'Policy keeps computing-benefit scope');
   else assert.doesNotMatch(await page.locator('#node-policy').innerText(), /[가-힣]/u);
   const table = page.locator('.node-comparison-table');
   assert.equal(await table.locator(':scope > caption').count(), 1, 'Semantic table caption remains associated');
   const caption = await table.locator(':scope > caption').textContent();
-  const sourceCaption = translated(locale, 'V5 발표자료 39쪽과 2026.10.16 공고의 노드별 조건 · 두 컴퓨팅 혜택은 2026.11.01 신규 가입부터 조정');
+  const sourceCaption = translated(locale, 'V5 발표자료 39쪽의 노드별 조건 · 두 컴퓨팅 혜택의 조정 시행은 2026.11.01에서 2026.11.08로 연기');
   assert.ok(caption.includes(sourceCaption), 'Complete original caption retains source, dated conditions and new-registration scope');
   const snapshot = await table.ariaSnapshot();
   assert.ok(snapshot.includes(sourceCaption.slice(0, 30)) && snapshot.includes('2026'), 'Visually compact caption remains exposed with table in accessibility tree');

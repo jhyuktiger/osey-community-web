@@ -161,7 +161,7 @@ async function policyComparison(page, locale, width, route, id) {
   assert.equal(await section.getAttribute('lang'), locale);
   assert.equal((await section.locator('h2').innerText()).trim(), labels.title);
   const visible = await section.innerText();
-  for (const text of [labels.targetPrefix + '2026.11.01' + labels.targetSuffix, labels.retained, labels.rateNote, 'ODYSSEY [2026] No.002', '2026.10.16']) assert.ok(visible.includes(text), `Visible policy context: ${text}`);
+  for (const text of [labels.targetPrefix + '2026.11.08' + labels.targetSuffix, labels.retained, labels.rateNote, labels.postponedPrefix + '2026.11.01' + labels.postponedSuffix]) assert.ok(visible.includes(text), `Visible policy context: ${text}`);
   assert.deepEqual(await section.locator('thead th[scope="col"]').allInnerTexts(), [labels.benefit, labels.before, labels.after]);
   assert.deepEqual(await section.locator('tbody th[scope="row"]').allInnerTexts(), [...labels.items]);
   const rows = section.locator('tbody tr');
@@ -169,19 +169,19 @@ async function policyComparison(page, locale, width, route, id) {
   for (const row of await rows.all()) {
     assert.deepEqual(await row.locator('td').allInnerTexts(), ['25%', '20%']);
   }
-  assert.equal(await section.locator('time[datetime="2026-11-01"]').count(), 1, 'The common effective date is shown once');
-  assert.ok(await section.locator('time[datetime="2026-11-01"]').isVisible());
-  assert.equal(await section.locator('time[datetime="2026-10-16"]').count(), 1, 'The original announcement date is shown once');
+  assert.equal(await section.locator('time[datetime="2026-11-08"]').count(), 1, 'The common effective date is shown once');
+  assert.ok(await section.locator('time[datetime="2026-11-08"]').isVisible());
+  assert.equal(await section.locator('time[datetime="2026-10-16"]').count(), 1, 'Only the original notice has the known announcement date');
   const details = section.locator('details'), summary = details.locator('summary');
   assert.equal(await details.evaluate(element => element.open), false, 'Secondary applicability text starts collapsed');
   await target44(summary, 'Policy context disclosure');
   await summary.focus(); await pressKey(page, 'Enter');
   assert.equal(await details.evaluate(element => element.open), true);
-  assert.equal((await details.locator('p').innerText()).trim(), labels.applicability);
+  assert.equal((await details.locator('p').first().innerText()).trim(), labels.applicability);
   await noOverflow(page, 'Expanded policy comparison');
   await summary.click();
   const source = section.locator('[data-policy-source="node-benefits-2026-11"]');
-  assert.equal(await source.getAttribute('href'), '/sources/odyssey-node-benefits-notice-2026-10-16.png');
+  assert.equal(await source.getAttribute('href'), '/sources/odyssey-node-benefits-postponement-notice.jpg');
   assert.equal(await source.getAttribute('target'), '_blank');
   assert.match(await source.getAttribute('rel'), /noopener/);
   assert.ok((await source.innerText()).includes(labels.openSource));

@@ -73,7 +73,7 @@ try {
         await page.getByRole('button', { name: '전체 비교', exact: true }).click();
         assert.deepEqual(await sourceCells(), expected);
         const notes = await page.locator('.node-comparison-table [data-node-note="condition"]:visible').allTextContents();
-        assert.deepEqual(notes, ['원문 U 단위 · 환산 별도 확인', '현재 잔량 아님', '컴퓨팅 혜택 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', '컴퓨팅 혜택 · 현금 수익률 아님 · 2026.11.01 신규 가입부터 20%', '상대 가중치 · 현금 수익률 아님', '실제 분배 조건 확인 필요', '실제 부여 조건 확인 필요']);
+        assert.deepEqual(notes, ['원문 U 단위 · 환산 별도 확인', '현재 잔량 아님', '컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026.11.08로 연기', '컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026.11.08로 연기', '상대 가중치 · 현금 수익률 아님', '실제 분배 조건 확인 필요', '실제 부여 조건 확인 필요']);
         await toggle().click(); assert.equal(await rows().count(), 6);
         assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 3항목/);
         assert.match(await page.locator('.node-comparison-table caption').innerText(), /차이가 있는 6항목 표시/);

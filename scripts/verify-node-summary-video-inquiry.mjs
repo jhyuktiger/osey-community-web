@@ -19,7 +19,7 @@ assert.ok(widths.length && widths.every(width => Number.isInteger(width) && widt
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, source) => locale === 'ko' ? source : dictionaries[locale][source] ?? source;
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
-const source = '/sources/odyssey-node-benefits-notice-2026-10-16.png';
+const source = '/sources/odyssey-node-benefits-postponement-notice.jpg';
 const videos = {
   '01': { embed: 'https://www.youtube-nocookie.com/embed/lgdE_U85d4I', watch: 'https://www.youtube.com/watch?v=lgdE_U85d4I', referenceUrl: 'https://www.youtube.com/shorts/lgdE_U85d4I', episode: 'EP.01' },
   '05': { embed: 'https://www.youtube-nocookie.com/embed/ZnJChR1Oc10', watch: 'https://www.youtube.com/watch?v=ZnJChR1Oc10', referenceUrl: 'https://www.youtube.com/shorts/ZnJChR1Oc10', episode: 'EP.02' },
@@ -127,7 +127,7 @@ async function verifySummary(page, locale, width, { keyboard = true, screenshot 
   assert.equal(await summary.locator('details').count(), 0, 'Critical summary information requires no expansion');
   const policy = summary.locator('[data-node-policy-change]');
   assert.equal(await policy.count(), 1);
-  assert.equal(await policy.locator('time[datetime="2026-11-01"]').innerText(), '2026.11.01');
+  assert.equal(await policy.locator('time[datetime="2026-11-08"]').innerText(), '2026.11.08');
   const rows = policy.locator('li');
   assert.equal(await rows.count(), 2, 'Exactly the two named computing benefits change');
   const benefitNames = ['ODYSSEY 컴퓨팅 파워 인센티브', 'BOT 클라우드 컴퓨팅 파워 혜택'].map(name => translated(locale, name));
@@ -170,7 +170,7 @@ async function verifySummary(page, locale, width, { keyboard = true, screenshot 
   const geometry = await noOverflow(page, `${locale} summary at ${width}`);
   measurements.push({ locale, width, stage: 'summary', ...geometry });
   if (screenshot && ['ko', 'en'].includes(locale) && [390, 1440].includes(width)) await article.screenshot({ path: path.join(output, `${locale}-${width}-summary.png`), style: '.site-header,.skip-link{visibility:hidden!important}' });
-  return { benefits: benefitNames, effectiveFrom: '2026-11-01', notice: source, v5Page: 39 };
+  return { benefits: benefitNames, effectiveFrom: '2026-11-08', notice: source, v5Page: 39 };
 }
 
 function decodedMail(href) {

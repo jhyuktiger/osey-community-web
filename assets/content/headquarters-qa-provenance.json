@@ -1686,16 +1686,46 @@
     }
   ],
   "supplementalPolicy": {
-    "announcedAt": "2026-10-16",
-    "effectiveFrom": "2026-11-01",
-    "sourceHref": "/sources/odyssey-node-benefits-notice-2026-10-16.png",
+    "announcedAt": null,
+    "effectiveFrom": "2026-11-08",
+    "sourceHref": "/sources/odyssey-node-benefits-postponement-notice.jpg",
     "affectedBenefits": [
       "ODYSSEY 컴퓨팅 파워 인센티브",
       "BOT 클라우드 컴퓨팅 파워 혜택"
     ],
     "oldRate": "25%",
     "newRate": "20%",
-    "appliesTo": "2026년 11월 1일 이후 신규 노드",
-    "note": "기존 node-policy.ts의 제공 공고를 따른 보완 맥락이며 98개 본사 원문 문답에 추가 배정하지 않음."
+    "appliesTo": "10월 16일 공고의 신규 가입 노드 기준과 시행 연기 공지를 함께 확인",
+    "note": "10월 16일 공고의 신규 노드 두 혜택 조정에 추가 공지의 시행 연기를 반영한 편집 맥락. 본사 2026년 10월 원문 98개 문답은 변경하지 않으며 새 공지를 해당 원문의 근거로 배정하지 않음. 개인별 적용 조건·지급 여부는 별도 확인 필요.",
+    "originalPolicy": {
+      "announcedAt": "2026-10-16",
+      "effectiveFrom": "2026-11-01",
+      "sourceHref": "/sources/odyssey-node-benefits-notice-2026-10-16.png",
+      "affectedBenefits": [
+        "ODYSSEY 컴퓨팅 파워 인센티브",
+        "BOT 클라우드 컴퓨팅 파워 혜택"
+      ],
+      "oldRate": "25%",
+      "newRate": "20%",
+      "appliesTo": "2026년 11월 1일 이후 신규 노드",
+      "note": "기존 node-policy.ts의 제공 공고를 따른 보완 맥락이며 98개 본사 원문 문답에 추가 배정하지 않음."
+    },
+    "postponement": {
+      "title": "ODYSSEY 1단계 노드 혜택 조정 시행 연기 공지",
+      "announcedAt": null,
+      "receivedAt": "2026-11-01",
+      "sourceHref": "/sources/odyssey-node-benefits-postponement-notice.jpg",
+      "originalEffectiveFrom": "2026-11-01",
+      "effectiveFrom": "2026-11-08",
+      "affectedBenefits": [
+        "ODYSSEY 컴퓨팅 파워 인센티브",
+        "BOT 클라우드 컴퓨팅 파워 혜택"
+      ],
+      "oldRate": "25%",
+      "newRate": "20%",
+      "scope": "제공된 이미지에 표시된 1단계 노드의 두 컴퓨팅 파워 혜택 조정 시행 연기",
+      "note": "제공된 이미지에서 공지 발행일은 확인할 수 없음. 수령일과 발행일은 구분하며 시행 전 개인별 비율·자격·지급 여부를 이 공지만으로 확정하지 않음."
+    },
+    "receivedAt": "2026-11-01"
   }
 }
