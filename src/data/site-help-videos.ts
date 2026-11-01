@@ -63,7 +63,7 @@ export const helpVideos: Record<SiteHelpVideoKind, SiteHelpVideoContent> = {
   },
   'language-device': {
     title: '언어 바꾸고 화면 살펴보기',
-    description: '7개 언어로 화면을 바꾸고 PC·모바일에서 이용하는 모습을 살펴보세요. 현재 이 사용법 영상의 음성은 한국어입니다.',
+    description: '7개 언어로 화면을 바꾸고 PC·모바일에서 이용하는 모습을 살펴보세요.',
     guideHref: '/start',
     guideLabel: '처음 시작하기',
   },

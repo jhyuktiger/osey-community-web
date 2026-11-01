@@ -101,10 +101,10 @@ test('first, recent and latest Academy shortcuts disclose Korean audio before fo
   }
 });
 
-test('the next tutorial announces Korean audio and the previous source-check tutorial announces its real localized audio in all seven locales', async () => {
+test('next and previous usage tutorials announce their real localized audio in all seven locales', async () => {
   for (const expected of expectations) {
     for (const [kind, selector, language, text] of [
-      ['source-check', 'data-help-video-next', 'ko', expected.korean],
+      ['source-check', 'data-help-video-next', expected.locale, expected.own],
       ['term-help', 'data-help-video-previous', expected.locale, expected.own],
     ] as const) {
       const load = await fixture(expected.locale, { openDialog: true });

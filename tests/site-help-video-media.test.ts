@@ -115,26 +115,31 @@ test('node comparison selects each corrected recording including the Japanese v3
   }
 });
 
-test('the five other usage features retain their Korean media and honest fallback for every page language', () => {
-  const durations = [23, 20, 23, 23, 22, 24, 22];
+test('the five remaining usage features select their supplied recording, poster, duration and audio label in each page language', () => {
+  const durations = {
+    'term-help': [20, 20, 18, 21, 20, 19, 18],
+    'staking-period': [23, 24, 23, 26, 24, 25, 22],
+    'academy-learning': [22, 21, 21, 24, 21, 24, 21],
+    'search-inquiry': [24, 22, 24, 26, 25, 26, 22],
+    'language-device': [22, 22, 22, 24, 22, 23, 22],
+  };
   const urls = new Set<string>();
-  for (const [index, kind] of usageKinds.entries()) {
-    if (kind === 'source-check' || kind === 'node-comparison') continue;
-    for (const locale of locales) {
+  for (const kind of Object.keys(durations) as (keyof typeof durations)[]) {
+    for (const [index, locale] of locales.entries()) {
       const media = getSiteHelpVideoMedia(kind, locale);
       assert.deepEqual(media, {
-        src: `/media/usage-${kind}-ko-v1.mp4`,
-        poster: `/media/usage-${kind}-ko-v1.webp`,
-        durationSeconds: durations[index],
-        sourceLanguage: 'ko',
+        src: `/media/usage-${kind}-${locale}-v2.mp4`,
+        poster: `/media/usage-${kind}-${locale}-v2.jpg`,
+        durationSeconds: durations[kind][index],
+        sourceLanguage: locale,
       });
-      assert.equal(media, siteHelpVideoMedia[kind].ko);
+      assert.equal(media, siteHelpVideoMedia[kind][locale]);
+      urls.add(media.src);
     }
-    urls.add(getSiteHelpVideoMedia(kind, 'ko').src);
     assert.doesNotMatch(helpData.helpVideos[kind].title, /EP\.?[0-9]/i);
     assert.ok(helpData.helpVideos[kind].description.trim());
   }
-  assert.equal(urls.size, 5);
+  assert.equal(urls.size, 35);
   assert.equal(helpData.helpVideos['source-check'].guideHref, '/guides/reading-sources#section-1');
   assert.equal(helpData.helpVideos['term-help'].guideHref, '/about#ecosystem');
   assert.equal(helpData.helpVideos['node-comparison'].guideHref, '/nodes#node-selection-title');
@@ -144,7 +149,7 @@ test('the five other usage features retain their Korean media and honest fallbac
   assert.equal(helpData.helpVideos['language-device'].guideHref, '/start');
 });
 
-test('a future language version of one usage feature cannot replace another feature or mutate production fallback', () => {
+test('an updated language recording of one usage feature cannot replace another feature or mutate production selection', () => {
   const localized = {
     src: '/media/test-only-terms-ja.mp4', poster: '/media/test-only-terms-ja.webp',
     durationSeconds: 27, sourceLanguage: 'ja',
@@ -154,7 +159,7 @@ test('a future language version of one usage feature cannot replace another feat
     'term-help': { ...siteHelpVideoMedia['term-help'], ja: localized },
   };
   assert.equal(getSiteHelpVideoMedia('term-help', 'ja', catalog), localized);
-  assert.equal(getSiteHelpVideoMedia('term-help', 'en', catalog), siteHelpVideoMedia['term-help'].ko);
+  assert.equal(getSiteHelpVideoMedia('term-help', 'en', catalog), siteHelpVideoMedia['term-help'].en);
   assert.equal(getSiteHelpVideoMedia('source-check', 'ja', catalog), siteHelpVideoMedia['source-check'].ja);
-  assert.equal(getSiteHelpVideoMedia('term-help', 'ja'), siteHelpVideoMedia['term-help'].ko);
+  assert.equal(getSiteHelpVideoMedia('term-help', 'ja'), siteHelpVideoMedia['term-help'].ja);
 });
