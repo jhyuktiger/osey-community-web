@@ -88,9 +88,9 @@ async function checklist(page, locale) {
     const condition = row.locator(`[data-checklist-current-check="${item.id}"]`);
     assert.equal(await answer.count(), 1);
     assert.equal(await condition.count(), 1);
-    assert.ok(await answer.isVisible() && await condition.isVisible(), 'Answer and current check are visible together');
+    assert.ok(await answer.isVisible() && await condition.isVisible(), 'The combined instruction and official-check status are visible');
+    assert.equal(await answer.getAttribute('data-checklist-current-check'), item.id, 'Both hooks identify one visible instruction');
     assert.ok((await answer.innerText()).includes(translated(locale, item.answer)));
-    assert.ok((await condition.innerText()).includes(translated(locale, item.currentCheck)));
     assert.ok((await condition.innerText()).includes(translated(locale, '공식 확인 필요:')));
     const answerText = (await answer.innerText()).trim();
     assert.ok(answerText.length >= 10 && answerText.length <= 550, 'Answer is concise and substantive');

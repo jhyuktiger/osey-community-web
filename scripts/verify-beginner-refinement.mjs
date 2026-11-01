@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { launchBrowser, navigateDocument, assertDocumentResponse, waitForDocumentRequests, pressKey } from './browser-engine.mjs';
+import { participationChecklist } from '../src/data/participation-checklist.ts';
 
 // Read-only native acceptance. No DOM/style/state fixtures are injected.
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:7615';
@@ -101,7 +102,11 @@ async function verifyChecklist(page, locale, keyboard = false) {
     assert.ok(answerText.length >= 8 && answerText.length <= 350, 'Everyday action is concise and substantive');
     assert.notEqual(answerText, translated(locale, item.detail), 'The initial answer is shorter plain guidance');
     assert.ok((await detail.textContent()).includes(translated(locale, item.detail)), 'Complete original statement, dates, numbers and qualifications remain verbatim');
-    assert.ok((await condition.innerText()).includes(translated(locale, item.currentCheck)), 'Current verification statement remains visible and unchanged');
+    const merged = participationChecklist.find(current => current.id === item.id);
+    assert.ok(merged);
+    assert.equal(await answer.getAttribute('data-checklist-current-check'), item.id, 'Official-check status and action form one visible instruction');
+    assert.ok((await condition.innerText()).includes(translated(locale, '공식 확인 필요:')), 'Official verification is still required');
+    assert.ok((await condition.innerText()).includes(translated(locale, merged.answer)), 'All merged verification conditions remain visible');
     if (locale === 'ko') assert.doesNotMatch(answerText, /Q&A|PDF|BSC|BNB|T\+1|선형/u, 'Technical shorthand is explained after opening detail');
     else assert.doesNotMatch(answerText + await condition.innerText() + await detail.textContent(), /[가-힣]/u, 'Changed checklist surface has no Korean fallback');
     for (const [guide, section] of item.links) assert.equal(await row.locator(`a[href*="/${guide}?"]`).getAttribute('href'), `${prefix(locale)}/guides/${guide}?checklist=${item.id}#section-${section}`);
