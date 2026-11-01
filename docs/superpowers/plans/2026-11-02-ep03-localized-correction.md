@@ -45,3 +45,10 @@
 ## Accepted scope update
 
 2026-11-02: The user explicitly chose to hold Japanese and publish the six other corrected recordings first. Japanese EP03_v2 stays private; the Japanese page uses the corrected Korean recording and Korean audio label.
+
+### Task 4: Bound whole-file Range forwarding
+
+- [x] Preserve initial public 206 truncation and native playback failure evidence; distinguish it from asset corruption and from confirmed CPU-limit errors.
+- [x] Add a failing complete-range native-body regression; directly forward the native body for exact full-file ranges while preserving partial-range behavior.
+- [x] Run all 630 release tests, independent range review and representative native playback checks.
+- [ ] Publish the small forwarding change and verify public byte ranges and browser playback again.

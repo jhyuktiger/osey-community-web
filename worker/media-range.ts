@@ -128,6 +128,12 @@ export async function fetchMediaAsset(request: Request, assets: AssetBinding): P
   if (range && response.body) {
     resultHeaders.set('Content-Range', `bytes ${range.start}-${range.end}/${length}`);
     resultHeaders.set('Content-Length', String(range.end - range.start + 1));
+    // Browsers commonly ask for the entire representation as a byte range.
+    // Preserve ASSETS' native length/stream instead of copying every chunk
+    // through JavaScript and canceling the source at its own end.
+    if (range.start === 0 && range.end === length - 1) {
+      return new Response(response.body, { status: 206, headers: resultHeaders });
+    }
     return new Response(withKnownLength(rangeStream(response.body, range.start, range.end), range.end - range.start + 1), { status: 206, headers: resultHeaders });
   }
   if (request.method === 'HEAD') await response.body?.cancel();

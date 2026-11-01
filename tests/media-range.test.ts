@@ -10,6 +10,7 @@ function fixture(options: { headers?: Record<string, string>; omit?: string[]; s
   let pulls = 0;
   let cancelled = false;
   let forwarded: Request | undefined;
+  let upstreamBody: ReadableStream<Uint8Array> | null = null;
   const headers = new Headers({ 'Content-Type': 'video/mp4', 'Content-Length': '12', ETag: '"version-one"', 'Cache-Control': 'public, max-age=0, must-revalidate', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...options.headers });
   for (const name of options.omit ?? []) headers.delete(name);
   const env = {
@@ -21,6 +22,7 @@ function fixture(options: { headers?: Record<string, string>; omit?: string[]; s
         pull(controller) { pulls++; if (offset >= data.length) { controller.close(); return; } controller.enqueue(data.subarray(offset, offset += 3)); },
         cancel() { cancelled = true; },
       }, { highWaterMark: 0 });
+      upstreamBody = body;
       return new Response(body, { status: options.status ?? 200, headers });
     } },
     PRESENCE: { idFromName(): never { throw new Error('Media must never use presence storage'); }, get(): never { throw new Error('Media must never use presence storage'); } },
@@ -28,9 +30,24 @@ function fixture(options: { headers?: Record<string, string>; omit?: string[]; s
   return {
     send: (range?: string, extra: Record<string, string> = {}) => worker.fetch(new Request(`https://osey.app${options.path ?? path}`, { method: options.method ?? 'GET', headers: { ...options.requestHeaders, ...(range === undefined ? {} : { Range: range }), ...extra } }), env),
     forwarded: () => forwarded!, pulls: () => pulls, cancelled: () => cancelled,
+    upstreamBody: () => upstreamBody,
   };
 }
 const bytes = async (response: Response) => [...new Uint8Array(await response.arrayBuffer())];
+
+test('a full-file byte range preserves the native asset body without re-slicing or canceling its end', async () => {
+  for (const range of ['bytes=0-', 'bytes=0-11', 'bytes=-12', 'bytes=0-999']) {
+    const f = fixture();
+    const response = await f.send(range);
+    assert.equal(response.status, 206);
+    assert.equal(response.headers.get('Content-Range'), 'bytes 0-11/12');
+    assert.equal(response.headers.get('Content-Length'), '12');
+    assert.equal(response.body, f.upstreamBody(), 'A complete representation keeps the original known-length body');
+    assert.equal(f.pulls(), 0);
+    assert.deepEqual(await bytes(response), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert.equal(f.cancelled(), false);
+  }
+});
 
 test('MP4 range response contains only the requested bytes across upstream chunk boundaries', async () => {
   const f = fixture();
