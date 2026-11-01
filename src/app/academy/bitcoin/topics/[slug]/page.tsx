@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ExternalResource } from '@/components/ui';
+import { MediaLanguageLabel } from '@/i18n/media-language';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { bitcoinStudyGuides, bitcoinStudyGroups, bitcoinStudySource } from '@/data/bitcoin-study';
 import { indexingMetadata } from '@/lib/indexing-policy';
@@ -38,7 +39,7 @@ export default async function BitcoinTopic({ params }: Props) {
         <Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link"><ArrowLeft size={17} aria-hidden="true" />주제 목록으로 돌아가기</Link>
       </article>
       <aside className={articleStyles.sources} aria-labelledby="topic-sources-title"><h2 id="topic-sources-title">설명에 사용한 자료</h2><p className={articleStyles.sourceNote}>원문에서 설명의 범위와 작성 시점을 함께 확인하세요.</p>
-        {sources.map(source => <div key={source.id} className={articleStyles.source}><ExternalResource href={source.url}>{source.title}</ExternalResource><p>{source.publisher}<br />{source.kind === 'community' ? '커뮤니티 관점·참고 자료' : '발행 주체의 원문'}<br /><span>자료 확인일</span> <time dateTime={source.checkedAt}>{source.checkedAt}</time></p></div>)}
+        {sources.map(source => <div key={source.id} className={articleStyles.source}><ExternalResource href={source.url}>{source.title}</ExternalResource><p className={articleStyles.purpose}>{source.description}</p><p>{source.publisher}<br />{source.kind === 'community' ? '커뮤니티 관점·참고 자료' : '발행 주체의 원문'}<br />{source.originalLanguage ? <MediaLanguageLabel locale="ko" sourceLanguage={source.originalLanguage} className={articleStyles.sourceLanguage} /> : <span>원문 언어 확인 중</span>}<br /><span>자료 확인일</span> <time dateTime={source.checkedAt}>{source.checkedAt}</time></p></div>)}
         <Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowUpRight size={17} aria-hidden="true" /></Link>
       </aside>
     </div>

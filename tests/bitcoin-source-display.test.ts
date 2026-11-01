@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { translateData, translateSource } from '../scripts/localize-source.mjs';
+import { bitcoinLessons, bitcoinResources, bitcoinCourseTitle } from '../src/data/bitcoin-academy.ts';
+import { bitcoinAllSources, bitcoinStudyGuides, bitcoinStudyGroups } from '../src/data/bitcoin-study.ts';
+import type { SiteLocale } from '../src/i18n/locales.ts';
+
+const require = createRequire(import.meta.url);
+const root = fileURLToPath(new URL('../', import.meta.url));
+const locales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const;
+type Surface = 'starter' | 'topic' | 'catalogue';
+
+async function renderSourceSurface(surface: Surface, locale: SiteLocale = 'ko', unknown = false) {
+  const { loadBindings, transformSync } = require('next/dist/build/swc');
+  await loadBindings();
+  const dictionary = locale === 'ko' ? {} : JSON.parse(readFileSync(path.join(root, `src/i18n/messages/${locale}.json`), 'utf8'));
+  const translated = <T,>(value: T): T => locale === 'ko' ? value : translateData(value, locale, dictionary) as T;
+  const resources = translated(bitcoinAllSources.map(source => unknown && source.id === 'bitcoin-whitepaper' ? { ...source, originalLanguage: undefined } : source));
+  const cache = new Map<string, Record<string, unknown>>();
+  const load = (file: string): Record<string, unknown> => {
+    if (file.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
+    if (cache.has(file)) return cache.get(file)!;
+    if (file.endsWith('/data/bitcoin-academy.ts')) return { bitcoinLessons: translated(bitcoinLessons), bitcoinResources: resources.filter(source => bitcoinResources.some(item => item.id === source.id)), bitcoinCourseTitle: translated(bitcoinCourseTitle) };
+    if (file.endsWith('/data/bitcoin-study.ts')) return { bitcoinAllSources: resources, bitcoinStudyGuides: translated(bitcoinStudyGuides), bitcoinStudyGroups: translated(bitcoinStudyGroups), bitcoinStudySource: (id: string) => resources.find(source => source.id === id) };
+    // Entry focus is exercised by its own behavior tests; this SSR fixture tests actual source markup.
+    if (file.endsWith('/bitcoin-reading-entry.tsx')) return { BitcoinReadingEntry: () => null };
+    const source = readFileSync(file, 'utf8');
+    if (file.endsWith('.json')) return translated(JSON.parse(source));
+    const relative = path.relative(root, file);
+    const localizedSource = relative.startsWith('src/i18n/') ? source : translateSource(source, { locale, file: relative, dictionary });
+    const { code } = transformSync(localizedSource, { filename: file, jsc: { parser: { syntax: 'typescript', tsx: file.endsWith('.tsx') }, transform: { react: { runtime: 'automatic' } }, target: 'es2022' }, module: { type: 'commonjs' } });
+    const module = { exports: {} as Record<string, unknown> };
+    cache.set(file, module.exports);
+    vm.runInNewContext(code, { URL, URLSearchParams, process, module, exports: module.exports, require: (id: string) => {
+      if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
+      const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
+      const resolved = [target, `${target}.tsx`, `${target}.ts`].find(candidate => existsSync(candidate));
+      assert.ok(resolved, id);
+      return load(resolved);
+    } });
+    return module.exports;
+  };
+  const relative = surface === 'starter' ? '[slug]' : surface === 'topic' ? 'topics/[slug]' : 'resources';
+  const Page = load(path.join(root, `src/app/academy/bitcoin/${relative}/page.tsx`)).default as (props: { params: Promise<{ slug: string }> }) => import('react').ReactNode | Promise<import('react').ReactNode>;
+  return { html: renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: surface === 'starter' ? 'money-and-trust' : 'reading-books-and-research' }) })), resources, dictionary };
+}
+
+test('starter, topic and catalogue disclose source language and purpose before opening the external link', async () => {
+  for (const surface of ['starter', 'topic', 'catalogue'] as const) {
+    const { html, resources } = await renderSourceSurface(surface);
+    assert.ok(html.includes('data-media-language="en"'), surface);
+    assert.ok(html.includes('원문: 영어'), surface);
+    const sourceIds = surface === 'starter' ? bitcoinLessons[0].sourceIds : surface === 'topic' ? bitcoinStudyGuides.find(guide => guide.slug === 'reading-books-and-research')!.sourceIds : resources.map(source => source.id);
+    for (const id of sourceIds) {
+      const source = resources.find(item => item.id === id)!;
+      assert.ok(html.includes(source.description), `${surface}: ${id} purpose`);
+      assert.ok(html.includes(`href="${source.url.replaceAll('&', '&amp;')}"`), `${surface}: ${id} unchanged URL`);
+    }
+    if (surface !== 'starter') assert.ok(html.includes('data-media-language="ko-en"'), surface);
+  }
+});
+
+test('all seven page languages retain the verified source language rather than relabelling the original', async () => {
+  for (const locale of locales) {
+    const { html } = await renderSourceSurface('topic', locale);
+    assert.ok(html.includes('data-media-language="en"'), locale);
+    assert.ok(html.includes('data-media-language="ko-en"'), locale);
+    if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, locale);
+  }
+});
+
+test('unverified source metadata has an explicit honest fallback in every source surface and locale', async () => {
+  for (const locale of locales) for (const surface of ['starter', 'topic', 'catalogue'] as const) {
+    const { html, dictionary } = await renderSourceSurface(surface, locale, true);
+    const text = locale === 'ko' ? '원문 언어 확인 중' : dictionary['원문 언어 확인 중'];
+    assert.ok(text && html.includes(text), `${locale}: ${surface}`);
+    if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, `${locale}: ${surface}`);
+  }
+});

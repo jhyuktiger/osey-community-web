@@ -1,3 +1,5 @@
+import type { MediaLanguage } from '../i18n/media-language';
+
 export type BitcoinLesson = {
   id: `btc-${string}`;
   slug: string;
@@ -16,6 +18,7 @@ export type BitcoinResource = {
   publisher: string;
   url: string;
   description: string;
+  originalLanguage?: MediaLanguage;
   kind: 'official' | 'community';
   checkedAt: string;
   rightsNote: string;
@@ -144,17 +147,17 @@ const linkedSourceRights = '원문 링크만 제공합니다. 외부 자료의 �
 
 // "official" identifies a primary project/technical source, not a central Bitcoin authority.
 export const bitcoinResources: BitcoinResource[] = [
-  { id: 'bitcoin-whitepaper', title: '비트코인 백서', publisher: 'Satoshi Nakamoto', url: 'https://bitcoin.org/bitcoin.pdf', description: '전자 현금과 이중 지불 문제, 작업증명의 설계 출발점을 읽는 원문입니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-how-it-works', title: '비트코인의 작동 방식', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/how-it-works', description: '거래 기록, 개인키, 채굴의 관계를 설명하는 입문 자료입니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-faq', title: '비트코인 자주 묻는 질문', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/faq', description: '단위, 공급, 수수료와 보관 방식에 관한 질문을 더 살펴봅니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-block-chain', title: '개발 문서: 블록체인', publisher: 'Bitcoin Developer Guide', url: 'https://developer.bitcoin.org/devguide/block_chain.html', description: '합의 규칙, 작업증명과 블록 검증을 자세히 읽는 기술 자료입니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-transactions', title: '개발 문서: 거래', publisher: 'Bitcoin Developer Guide', url: 'https://developer.bitcoin.org/devguide/transactions.html', description: '이전에 받은 금액을 사용하고 새 출력을 만드는 거래 구조를 설명합니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-transaction-weight', title: '기술 제안: 거래의 가상 크기', publisher: 'Bitcoin BIPs', url: 'https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki', description: '거래 무게와 가상 크기(vB)를 정의한 Segregated Witness 기술 제안입니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-wallet-security', title: '지갑을 안전하게 관리하는 법', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/secure-your-wallet', description: '지갑 백업, 기기 보안과 외부 보관 서비스의 위험을 확인합니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-safety', title: '사용 전에 알아둘 사항', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/you-need-to-know', description: '가격 변동, 공개 기록, 확인 시간과 거래 취소의 한계를 읽습니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'bitcoin-scams', title: '비트코인 사기 유형 확인', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/scams', description: '사칭, 가짜 사이트, 선입금 요구 등 자주 쓰이는 수법을 살펴봅니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'lightning-introduction', title: '라이트닝 규격: 개요', publisher: 'Lightning BOLTs', url: 'https://github.com/lightning/bolts/blob/master/00-introduction.md', description: '결제 채널과 기본 블록체인 정산의 관계를 설명하는 기술 원문입니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'lightning-routing', title: '라이트닝 규격: 경로와 수수료', publisher: 'Lightning BOLTs', url: 'https://github.com/lightning/bolts/blob/master/07-routing-gossip.md', description: '경로 정보와 결제 중계 수수료의 규칙을 확인하는 심화 자료입니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'lightning-errors', title: '라이트닝 규격: 결제 실패 조건', publisher: 'Lightning BOLTs', url: 'https://github.com/lightning/bolts/blob/master/04-onion-routing.md', description: '채널 여유 부족, 수수료 부족 등 결제가 실패하는 조건을 확인합니다.', kind: 'official', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
-  { id: 'atomic-bitcoin-community', title: 'ATOMIC BITCOIN 커뮤니티 자료', publisher: 'ATOMIC BITCOIN', url: 'https://atomicbtc.notion.site/ATOMIC-ITCOIN-8808cd293d9e4fd294a03fdd590c2131', description: '사용자가 공유한 외부 학습 모음입니다. 이 사이트의 입문 과정과 별도로 열립니다.', kind: 'community', checkedAt: '2026-10-30', rightsNote: '해당 페이지 하단의 CC BY-SA 4.0 표기가 제3자 책·이미지·PDF까지 포괄하는지는 별도 확인이 필요합니다. 이 사이트의 자체 원고와 코드에 해당 라이선스를 적용한다는 뜻은 아닙니다.' },
+  { id: 'bitcoin-whitepaper', title: '비트코인 백서', publisher: 'Satoshi Nakamoto', url: 'https://bitcoin.org/bitcoin.pdf', description: '전자 현금과 이중 지불 문제, 작업증명의 설계 출발점을 읽는 원문입니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-how-it-works', title: '비트코인의 작동 방식', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/how-it-works', description: '거래 기록, 개인키, 채굴의 관계를 설명하는 입문 자료입니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-faq', title: '비트코인 자주 묻는 질문', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/faq', description: '단위, 공급, 수수료와 보관 방식에 관한 질문을 더 살펴봅니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-block-chain', title: '개발 문서: 블록체인', publisher: 'Bitcoin Developer Guide', url: 'https://developer.bitcoin.org/devguide/block_chain.html', description: '합의 규칙, 작업증명과 블록 검증을 자세히 읽는 기술 자료입니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-transactions', title: '개발 문서: 거래', publisher: 'Bitcoin Developer Guide', url: 'https://developer.bitcoin.org/devguide/transactions.html', description: '이전에 받은 금액을 사용하고 새 출력을 만드는 거래 구조를 설명합니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-transaction-weight', title: '기술 제안: 거래의 가상 크기', publisher: 'Bitcoin BIPs', url: 'https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki', description: '거래 무게와 가상 크기(vB)를 정의한 Segregated Witness 기술 제안입니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-wallet-security', title: '지갑을 안전하게 관리하는 법', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/secure-your-wallet', description: '지갑 백업, 기기 보안과 외부 보관 서비스의 위험을 확인합니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-safety', title: '사용 전에 알아둘 사항', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/you-need-to-know', description: '가격 변동, 공개 기록, 확인 시간과 거래 취소의 한계를 읽습니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'bitcoin-scams', title: '비트코인 사기 유형 확인', publisher: 'Bitcoin.org', url: 'https://bitcoin.org/en/scams', description: '사칭, 가짜 사이트, 선입금 요구 등 자주 쓰이는 수법을 살펴봅니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'lightning-introduction', title: '라이트닝 규격: 개요', publisher: 'Lightning BOLTs', url: 'https://github.com/lightning/bolts/blob/master/00-introduction.md', description: '결제 채널과 기본 블록체인 정산의 관계를 설명하는 기술 원문입니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'lightning-routing', title: '라이트닝 규격: 경로와 수수료', publisher: 'Lightning BOLTs', url: 'https://github.com/lightning/bolts/blob/master/07-routing-gossip.md', description: '경로 정보와 결제 중계 수수료의 규칙을 확인하는 심화 자료입니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'lightning-errors', title: '라이트닝 규격: 결제 실패 조건', publisher: 'Lightning BOLTs', url: 'https://github.com/lightning/bolts/blob/master/04-onion-routing.md', description: '채널 여유 부족, 수수료 부족 등 결제가 실패하는 조건을 확인합니다.', kind: 'official', originalLanguage: 'en', checkedAt: '2026-10-30', rightsNote: linkedSourceRights },
+  { id: 'atomic-bitcoin-community', title: 'ATOMIC BITCOIN 커뮤니티 자료', publisher: 'ATOMIC BITCOIN', url: 'https://atomicbtc.notion.site/ATOMIC-ITCOIN-8808cd293d9e4fd294a03fdd590c2131', description: '사용자가 공유한 외부 학습 모음입니다. 이 사이트의 입문 과정과 별도로 열립니다.', kind: 'community', originalLanguage: 'ko-en', checkedAt: '2026-10-30', rightsNote: '해당 페이지 하단의 CC BY-SA 4.0 표기가 제3자 책·이미지·PDF까지 포괄하는지는 별도 확인이 필요합니다. 이 사이트의 자체 원고와 코드에 해당 라이선스를 적용한다는 뜻은 아닙니다.' },
 ];

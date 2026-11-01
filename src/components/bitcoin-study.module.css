@@ -15,7 +15,7 @@
 .group li a > span > span { display: block; margin-top: 5px; color: var(--muted); font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
 .group svg { flex-shrink: 0; color: var(--blue); }
 .topicIntro { scroll-margin-block-start: 110px; }
-.topicIntro:focus-visible, .index:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
+.topicIntro:focus-visible, .index:focus-visible, .group:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
 .topicIntro h2 { font-size: 25px; margin-bottom: 12px; }
 .checks { margin: 24px 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: 6px; }
 .checks h2 { font-size: 24px; margin-bottom: 12px; }

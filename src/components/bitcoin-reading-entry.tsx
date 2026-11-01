@@ -7,13 +7,24 @@ export function BitcoinReadingEntry({ id, targetId = 'bitcoin-summary' }: { id: 
     const target = document.getElementById(targetId);
     if (!target) return;
     const pathname = window.location.pathname;
-    const previousMargin = target.style.scrollMarginBlockStart;
-    const fragments = new Set(targetId === 'bitcoin-summary' ? ['#bitcoin-summary', '#bitcoin-answer'] : [`#${targetId}`]);
+    const previousMargins = new Map<HTMLElement, string>();
+    const fragments = new Map<string, string>(targetId === 'bitcoin-summary'
+      ? [['#bitcoin-summary', targetId], ['#bitcoin-answer', targetId]]
+      : [[`#${targetId}`, targetId]]);
+    if (targetId === 'bitcoin-topic-list') {
+      for (const group of ['history', 'technology', 'money', 'evidence', 'practice']) {
+        const groupId = `bitcoin-group-${group}`;
+        fragments.set(`#${groupId}`, groupId);
+      }
+    }
     let frame = 0;
     const cancel = () => cancelAnimationFrame(frame);
     const enter = (search = window.location.search, hash = window.location.hash, explicit = false) => {
       cancel();
-      if (!fragments.has(hash)) return;
+      const acceptedId = fragments.get(hash);
+      if (!acceptedId) return;
+      const target = document.getElementById(acceptedId);
+      if (!target) return;
       const focusedAtNavigation = document.activeElement;
       const started = performance.now();
       const settle = () => {
@@ -30,6 +41,7 @@ export function BitcoinReadingEntry({ id, targetId = 'bitcoin-summary' }: { id: 
         }
         const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0;
         const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        if (!previousMargins.has(target)) previousMargins.set(target, target.style.scrollMarginBlockStart);
         target.style.scrollMarginBlockStart = `${Math.max(16, header + 16 - padding)}px`;
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -55,7 +67,7 @@ export function BitcoinReadingEntry({ id, targetId = 'bitcoin-summary' }: { id: 
     window.addEventListener('pagehide', cancel);
     return () => {
       cancel();
-      target.style.scrollMarginBlockStart = previousMargin;
+      previousMargins.forEach((margin, element) => { element.style.scrollMarginBlockStart = margin; });
       document.removeEventListener('click', click);
       window.removeEventListener('hashchange', restore);
       window.removeEventListener('popstate', restore);

@@ -6,6 +6,7 @@ import { BitcoinLessonVisit, BitcoinReadToggle } from '@/components/bitcoin-prog
 import { BitcoinSelfCheck } from '@/components/bitcoin-self-check';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { ExternalResource } from '@/components/ui';
+import { MediaLanguageLabel } from '@/i18n/media-language';
 import { bitcoinCourseTitle, bitcoinLessons, bitcoinResources } from '@/data/bitcoin-academy';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { sharedOpenGraph } from '@/lib/site-metadata';
@@ -49,7 +50,8 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
         <p className={styles.sourceNote}>외부 자료는 새 탭에서 열립니다.</p>
         {sources.map(resource => <div key={resource.id} className={styles.source}>
           <ExternalResource href={resource.url}>{resource.title}</ExternalResource>
-          <p>{resource.publisher}<br /><span>자료 확인일</span> <time dateTime={resource.checkedAt}>{resource.checkedAt}</time></p>
+          <p className={styles.purpose}>{resource.description}</p>
+          <p>{resource.publisher}<br />{resource.originalLanguage ? <MediaLanguageLabel locale="ko" sourceLanguage={resource.originalLanguage} className={styles.sourceLanguage} /> : <span>원문 언어 확인 중</span>}<br /><span>자료 확인일</span> <time dateTime={resource.checkedAt}>{resource.checkedAt}</time></p>
         </div>)}
         <Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowRight size={17} aria-hidden="true" /></Link>
       </aside>

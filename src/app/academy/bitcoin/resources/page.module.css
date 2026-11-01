@@ -7,6 +7,8 @@
 .resource h2 { margin: 0 0 6px; font-size: 22px; }
 .resource h2 :global(.resource-link) { width: fit-content; padding: 5px 0; border: 0; font-size: inherit; }
 .description { max-width: 800px; margin: 0; font-size: 16px; line-height: 1.9; }
+.language { margin: 0 0 6px; font-size: 13px; line-height: 1.8; }
+.language .sourceLanguage { font-size: inherit; }
 .resource .note { margin: 12px 0 0; }
 .date { align-self: start; margin: 4px 0 0; font-size: 13px; line-height: 1.9; }
 .date > span, .date time { display: block; }
@@ -15,4 +17,5 @@
   .resource { grid-template-columns: 1fr; gap: 10px; padding: 22px 0; }
   .resource h2 { font-size: 21px; }
   .date { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+  .language { font-size: 14px; }
 }

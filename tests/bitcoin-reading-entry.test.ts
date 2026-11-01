@@ -18,7 +18,7 @@ class TestElement {
   hasAttribute() { return false; }
 }
 
-function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic-summary' | 'bitcoin-topic-list' = 'bitcoin-summary') {
+function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic-summary' | 'bitcoin-topic-list' = 'bitcoin-summary', pathnameOverride?: string, search = '') {
   let cleanup: (() => void) | undefined;
   let clock = 0;
   let nextFrame = 0;
@@ -29,17 +29,24 @@ function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic
   const documentListeners = new Map<string, Set<(event?: unknown) => void>>();
   const add = (map: typeof windowListeners, name: string, listener: (event?: unknown) => void) => { if (!map.has(name)) map.set(name, new Set()); map.get(name)!.add(listener); };
   const pathname = targetId === 'bitcoin-summary' ? '/academy/bitcoin/money-and-trust' : targetId === 'topic-summary' ? '/academy/bitcoin/topics/utxo-and-privacy' : '/academy/bitcoin';
-  const location = { pathname, search: '', hash, origin: 'https://osey.app' };
+  const location = { pathname: pathnameOverride ?? pathname, search, hash, origin: 'https://osey.app' };
   const browser = { location, addEventListener: (name: string, listener: (event?: unknown) => void) => add(windowListeners, name, listener), removeEventListener: (name: string, listener: (event?: unknown) => void) => windowListeners.get(name)?.delete(listener) };
   const main = Object.assign(new TestElement(), { id: 'main-content' });
-  const target = Object.assign(new TestElement(), {
-    id: targetId, style: { scrollMarginBlockStart: '5px' },
-    focus() { focuses++; pageDocument.activeElement = target; },
-    scrollIntoView(options: unknown) { scrolls.push(options); },
-  });
+  const targets = new Map(['bitcoin-summary', 'topic-summary', 'bitcoin-topic-list',
+    'bitcoin-group-history', 'bitcoin-group-technology', 'bitcoin-group-money',
+    'bitcoin-group-evidence', 'bitcoin-group-practice', 'bitcoin-group-unknown', 'unrelated-section',
+  ].map(id => {
+    const element = Object.assign(new TestElement(), {
+      id, style: { scrollMarginBlockStart: '5px' },
+      focus() { focuses++; pageDocument.activeElement = element; },
+      scrollIntoView(options: unknown) { scrolls.push(options); },
+    });
+    return [id, element] as const;
+  }));
+  const target = targets.get(targetId)!;
   const pageDocument = {
     activeElement: main as TestElement & { id?: string }, body: new TestElement(), documentElement: {},
-    getElementById: (id: string) => id === targetId ? target : null,
+    getElementById: (id: string) => targets.get(id) ?? null,
     querySelector: (selector: string) => selector === '.site-header' ? { getBoundingClientRect: () => ({ height: 132 }) } : null,
     addEventListener: (name: string, listener: (event?: unknown) => void) => add(documentListeners, name, listener),
     removeEventListener: (name: string, listener: (event?: unknown) => void) => documentListeners.get(name)?.delete(listener),
@@ -49,7 +56,7 @@ function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic
     (id: number) => frames.delete(id), () => ({ scrollPaddingTop: '110px' }), { now: () => clock }, TestElement);
   entry({ id: 'btc-money-and-trust', targetId });
   return {
-    location, target, pageDocument, scrolls,
+    location, target, targets, pageDocument, scrolls,
     focuses: () => focuses,
     frames(count = 2) { for (let index = 0; index < count; index++) { clock += 16; const queued = [...frames.values()]; frames.clear(); queued.forEach(callback => callback()); } },
     windowEvent(name: string) { windowListeners.get(name)?.forEach(callback => callback()); },
@@ -144,4 +151,113 @@ test('completed-course navigation focuses the existing topic-list anchor', () =>
   assert.equal(page.focuses(), 1);
   assert.equal(page.pageDocument.activeElement.id, 'bitcoin-topic-list');
   assert.deepEqual(page.scrolls, [{ block: 'start', behavior: 'instant' }]);
+});
+
+
+for (const group of ['history', 'technology', 'money', 'evidence', 'practice']) {
+  test(`returning to the ${group} category focuses that section after shared route focus`, () => {
+    const page = fixture(`#bitcoin-group-${group}`, 'bitcoin-topic-list');
+    page.frames(1);
+    page.pageDocument.activeElement = Object.assign(new TestElement(), { id: 'main-content' });
+    page.frames(1);
+    assert.equal(page.pageDocument.activeElement.id, `bitcoin-group-${group}`);
+    assert.equal(page.focuses(), 1);
+    assert.equal(page.targets.get(`bitcoin-group-${group}`)!.style.scrollMarginBlockStart, '38px');
+    assert.deepEqual(page.scrolls, [{ block: 'start', behavior: 'instant' }]);
+  });
+}
+
+test('same-page category selection and Back focus the accepted category on a localized hub', () => {
+  const page = fixture('#bitcoin-group-practice', 'bitcoin-topic-list', '/en/academy/bitcoin', '?from=search');
+  page.frames();
+  page.click('https://osey.app/en/academy/bitcoin?from=search#bitcoin-group-technology');
+  page.frames();
+  assert.equal(page.focuses(), 1);
+  page.location.hash = '#bitcoin-group-technology';
+  page.frames(1);
+  assert.equal(page.pageDocument.activeElement.id, 'bitcoin-group-technology');
+  assert.equal(page.focuses(), 2);
+  page.location.hash = '#bitcoin-group-practice';
+  page.windowEvent('popstate');
+  page.frames();
+  assert.equal(page.pageDocument.activeElement.id, 'bitcoin-group-practice');
+  assert.equal(page.focuses(), 3);
+  assert.equal(page.location.search, '?from=search');
+});
+
+test('unknown or unrelated existing sections cannot become accepted category focus targets', () => {
+  for (const hash of ['#bitcoin-group-unknown', '#unrelated-section', '#bitcoin-group-title-practice']) {
+    const page = fixture(hash, 'bitcoin-topic-list');
+    page.frames();
+    page.click(`https://osey.app/academy/bitcoin${hash}`);
+    page.windowEvent('hashchange');
+    page.frames(4);
+    assert.equal(page.focuses(), 0, hash);
+    assert.deepEqual(page.scrolls, []);
+  }
+  const article = fixture('#bitcoin-group-practice', 'topic-summary');
+  article.frames();
+  assert.equal(article.focuses(), 0);
+});
+
+test('later input cancels category focus while stale route, query and hash cannot claim focus', () => {
+  for (const event of ['pointerdown', 'wheel', 'keydown', 'pagehide']) {
+    const page = fixture('#bitcoin-group-practice', 'bitcoin-topic-list');
+    page.windowEvent(event);
+    page.frames();
+    assert.equal(page.focuses(), 0, event);
+  }
+  for (const change of [
+    { pathname: '/academy' }, { search: '?changed=1' }, { hash: '#bitcoin-group-money' },
+  ]) {
+    const page = fixture('#bitcoin-group-practice', 'bitcoin-topic-list');
+    Object.assign(page.location, change);
+    page.frames();
+    assert.equal(page.focuses(), 0, JSON.stringify(change));
+  }
+  const editing = fixture('#bitcoin-group-practice', 'bitcoin-topic-list');
+  editing.pageDocument.activeElement = new TestElement(true);
+  editing.frames();
+  assert.equal(editing.focuses(), 0);
+});
+
+test('category cleanup restores every touched margin and removes pending work and event listeners', () => {
+  const page = fixture('#bitcoin-group-practice', 'bitcoin-topic-list');
+  page.frames();
+  page.location.hash = '#bitcoin-group-money';
+  page.windowEvent('hashchange');
+  page.frames();
+  assert.equal(page.focuses(), 2);
+  page.click('https://osey.app/academy/bitcoin#bitcoin-group-technology');
+  page.cleanup();
+  assert.equal(page.targets.get('bitcoin-group-practice')!.style.scrollMarginBlockStart, '5px');
+  assert.equal(page.targets.get('bitcoin-group-money')!.style.scrollMarginBlockStart, '5px');
+  page.location.hash = '#bitcoin-group-technology';
+  page.windowEvent('hashchange');
+  page.windowEvent('popstate');
+  page.click('https://osey.app/academy/bitcoin#bitcoin-group-technology');
+  page.frames(4);
+  assert.equal(page.focuses(), 2);
+});
+
+test('category clicks stop waiting after later input or the bounded URL-commit window', () => {
+  for (const cancelWithInput of [true, false]) {
+    const page = fixture('', 'bitcoin-topic-list');
+    page.click('https://osey.app/academy/bitcoin#bitcoin-group-practice');
+    page.frames();
+    if (cancelWithInput) page.windowEvent('keydown');
+    else page.frames(130);
+    page.location.hash = '#bitcoin-group-practice';
+    page.frames();
+    assert.equal(page.focuses(), 0, cancelWithInput ? 'later input' : 'expired URL commit');
+  }
+});
+
+test('an unrelated hashchange cancels pending category navigation without focusing another section', () => {
+  const page = fixture('#bitcoin-group-practice', 'bitcoin-topic-list');
+  page.location.hash = '#unrelated-section';
+  page.windowEvent('hashchange');
+  page.frames();
+  assert.equal(page.focuses(), 0);
+  assert.deepEqual(page.scrolls, []);
 });

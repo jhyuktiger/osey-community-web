@@ -13,6 +13,8 @@
 .sourceNote { margin-bottom: 8px; font-size: 14px; line-height: 1.8; }
 .source { margin-bottom: 16px; }
 .source p { margin: 7px 0 0; font-size: 13px; line-height: 1.8; }
+.source .purpose { font-size: 14px; color: var(--muted); }
+.source .sourceLanguage { font-size: inherit; }
 .source :global(.resource-link) { font-size: 15px; }
 .sources > :global(.text-link) { margin-top: 8px; }
 @media (max-width: 1000px) { .body { gap: 40px; grid-template-columns: minmax(0, 1.65fr) minmax(210px, 1fr); } }
