@@ -84,6 +84,7 @@ button.guide { padding: 0; border: 0; background: transparent; font-family: inhe
 .seriesButtons button > svg { flex-shrink: 0; }
 .seriesButtons strong { display: block; word-break: keep-all; font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .seriesLabel { display: block; margin-bottom: 2px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.seriesLanguage { display: block; margin-top: 2px; }
 .seriesButtons .next { grid-column: 2; justify-content: end; text-align: end; }
 .seriesButtons button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .seriesButtons button:focus-visible, .libraryLink:focus-visible, .heading h2:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

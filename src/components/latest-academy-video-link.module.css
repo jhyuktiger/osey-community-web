@@ -27,6 +27,8 @@
   color: var(--muted);
 }
 
+.language { flex-basis: 100%; }
+
 .copy strong {
   font-weight: 600;
 }

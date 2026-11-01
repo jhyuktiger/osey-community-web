@@ -21,6 +21,7 @@
 }
 
 .detail { color: var(--muted); }
+.language { flex-basis: 100%; }
 
 .link:hover,
 .link:active,

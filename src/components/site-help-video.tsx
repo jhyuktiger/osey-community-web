@@ -158,8 +158,8 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
           {seriesIndex >= 0 && <nav className={styles.seriesNavigation} aria-label="사이트 이용 영상 이어보기" data-help-video-series>
             <span className={styles.seriesPosition}>{seriesIndex + 1} / {siteHelpVideoSeries.length}</span>
             <div className={styles.seriesButtons}>
-              {previous && <button type="button" data-help-video-previous onClick={() => selectVideo(previous)}><ArrowLeft size={17} aria-hidden="true" /><span><span className={styles.seriesLabel}>이전 영상</span><strong>{helpVideos[previous].title}</strong></span></button>}
-              {next && <button type="button" className={styles.next} data-help-video-next onClick={() => selectVideo(next)}><span><span className={styles.seriesLabel}>다음 영상</span><strong>{helpVideos[next].title}</strong></span><ArrowRight size={17} aria-hidden="true" /></button>}
+              {previous && <button type="button" data-help-video-previous onClick={() => selectVideo(previous)}><ArrowLeft size={17} aria-hidden="true" /><span><span className={styles.seriesLabel}>이전 영상</span><strong>{helpVideos[previous].title}</strong><MediaLanguageLabel locale={locale} sourceLanguage={getSiteHelpVideoMedia(previous, locale).sourceLanguage} kind="video" className={styles.seriesLanguage} /></span></button>}
+              {next && <button type="button" className={styles.next} data-help-video-next onClick={() => selectVideo(next)}><span><span className={styles.seriesLabel}>다음 영상</span><strong>{helpVideos[next].title}</strong><MediaLanguageLabel locale={locale} sourceLanguage={getSiteHelpVideoMedia(next, locale).sourceLanguage} kind="video" className={styles.seriesLanguage} /></span><ArrowRight size={17} aria-hidden="true" /></button>}
             </div>
           </nav>}
           {(seriesIndex >= 0 || activeKind === 'walkthrough') && <Link href={libraryHref} className={styles.libraryLink} data-help-video-library-link onClick={() => closeVideo(false)}>전체 이용 영상 보기<ArrowRight size={16} aria-hidden="true" /></Link>}

@@ -1,6 +1,7 @@
 import { PresenceCapacityError, PresenceLedger, PRESENCE_WINDOW_MS, presenceRequestStatus, readPresenceCookie } from './presence-core.ts';
 import { UsageAggregates, readUsageRequest, nextUsageCleanup, type UsageStorage } from './usage-core.ts';
 import { isUsageEvent } from '../src/i18n/usage-events.ts';
+import { fetchMediaAsset } from './media-range.ts';
 
 // Narrow structural interfaces for the HTTP Durable Object API. No RPC or secrets.
 interface SqlStorage {
@@ -74,7 +75,7 @@ export class PresenceCounter {
 export default {
   async fetch(request: Request, env: PresenceEnv): Promise<Response> {
     const pathname = new URL(request.url).pathname;
-    if (pathname !== '/api/presence' && pathname !== '/api/usage') return env.ASSETS.fetch(request);
+    if (pathname !== '/api/presence' && pathname !== '/api/usage') return fetchMediaAsset(request, env.ASSETS);
     try {
       if (pathname === '/api/usage') {
         const { status, event } = await readUsageRequest(request);

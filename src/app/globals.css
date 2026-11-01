@@ -28,3 +28,6 @@ html { scrollbar-gutter: stable; }
 /* Keep the sticky menu's final controls reachable on short screens. */
 #mobile-navigation{max-height:calc(100svh - 89px);overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:760px){#mobile-navigation{max-height:calc(100svh - 74px)}}
+
+/* Enlarged translated footer links can wrap within their existing columns. */
+@media(max-width:760px){.footer-links a{min-width:0;overflow-wrap:anywhere}}
