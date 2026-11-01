@@ -87,10 +87,41 @@ export const siteHelpVideoMedia: SiteHelpVideoCatalog = {
   },
   'node-comparison': {
     ko: {
-      src: '/media/usage-node-comparison-ko-v1.mp4',
-      poster: '/media/usage-node-comparison-ko-v1.webp',
-      durationSeconds: 23,
+      src: '/media/usage-node-comparison-ko-v2.mp4',
+      poster: '/media/usage-node-comparison-ko-v2.jpg',
+      durationSeconds: 25,
       sourceLanguage: 'ko',
+    },
+    en: {
+      src: '/media/usage-node-comparison-en-v2.mp4',
+      poster: '/media/usage-node-comparison-en-v2.jpg',
+      durationSeconds: 25,
+      sourceLanguage: 'en',
+    },
+    'zh-CN': {
+      src: '/media/usage-node-comparison-zh-CN-v2.mp4',
+      poster: '/media/usage-node-comparison-zh-CN-v2.jpg',
+      durationSeconds: 26,
+      sourceLanguage: 'zh-CN',
+    },
+    // Japanese EP03 is held for a source-audio check; retain the honest Korean fallback.
+    es: {
+      src: '/media/usage-node-comparison-es-v2.mp4',
+      poster: '/media/usage-node-comparison-es-v2.jpg',
+      durationSeconds: 26,
+      sourceLanguage: 'es',
+    },
+    id: {
+      src: '/media/usage-node-comparison-id-v2.mp4',
+      poster: '/media/usage-node-comparison-id-v2.jpg',
+      durationSeconds: 28,
+      sourceLanguage: 'id',
+    },
+    vi: {
+      src: '/media/usage-node-comparison-vi-v2.mp4',
+      poster: '/media/usage-node-comparison-vi-v2.jpg',
+      durationSeconds: 24,
+      sourceLanguage: 'vi',
     },
   },
   'staking-period': {

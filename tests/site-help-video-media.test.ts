@@ -102,11 +102,28 @@ test('source-check selects each received language recording with its matching po
   assert.equal(posters.size, 7);
 });
 
-test('the six other usage features retain their Korean media and honest fallback for every page language', () => {
+test('node comparison selects six corrected language recordings and keeps Japanese on the honest Korean fallback', () => {
+  const durations = [25, 25, 26, 30, 26, 28, 24];
+  for (const [index, locale] of locales.entries()) {
+    if (locale === 'ja') {
+      assert.equal(siteHelpVideoMedia['node-comparison'].ja, undefined);
+      assert.equal(getSiteHelpVideoMedia('node-comparison', locale), siteHelpVideoMedia['node-comparison'].ko);
+      continue;
+    }
+    assert.deepEqual(getSiteHelpVideoMedia('node-comparison', locale), {
+      src: `/media/usage-node-comparison-${locale}-v2.mp4`,
+      poster: `/media/usage-node-comparison-${locale}-v2.jpg`,
+      durationSeconds: durations[index],
+      sourceLanguage: locale,
+    });
+  }
+});
+
+test('the five other usage features retain their Korean media and honest fallback for every page language', () => {
   const durations = [23, 20, 23, 23, 22, 24, 22];
   const urls = new Set<string>();
   for (const [index, kind] of usageKinds.entries()) {
-    if (kind === 'source-check') continue;
+    if (kind === 'source-check' || kind === 'node-comparison') continue;
     for (const locale of locales) {
       const media = getSiteHelpVideoMedia(kind, locale);
       assert.deepEqual(media, {
@@ -121,7 +138,7 @@ test('the six other usage features retain their Korean media and honest fallback
     assert.doesNotMatch(helpData.helpVideos[kind].title, /EP\.?[0-9]/i);
     assert.ok(helpData.helpVideos[kind].description.trim());
   }
-  assert.equal(urls.size, 6);
+  assert.equal(urls.size, 5);
   assert.equal(helpData.helpVideos['source-check'].guideHref, '/guides/reading-sources#section-1');
   assert.equal(helpData.helpVideos['term-help'].guideHref, '/about#ecosystem');
   assert.equal(helpData.helpVideos['node-comparison'].guideHref, '/nodes#node-selection-title');

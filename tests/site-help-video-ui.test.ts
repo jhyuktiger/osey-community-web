@@ -57,17 +57,18 @@ test('the usage library initially offers seven distinct manual launchers without
   assert.doesNotMatch(html, /<video\b|<iframe\b|\bsrc="[^"]+\.mp4|EP\.0[1-7]/);
 });
 
-test('usage library shows the localized source-check audio and honest Korean fallback for the other six recordings', async () => {
+test('usage library shows localized source-check and node-comparison audio with honest Korean fallback for the other five recordings', async () => {
   for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
     const load = await fixture(locale);
     const Library = load(path.join(root, 'src/components/site-help-video-library.tsx')).SiteHelpVideoLibrary as ComponentType<{ locale: SiteLocale }>;
     const html = renderToStaticMarkup(createElement(Library, { locale }));
-    assert.equal((html.match(/data-media-language="ko"/g) || []).length, locale === 'ko' ? 7 : 6, locale);
+    assert.equal((html.match(/data-media-language="ko"/g) || []).length, locale === 'ko' ? 7 : locale === 'ja' ? 6 : 5, locale);
     assert.equal((html.match(/data-media-kind="video"/g) || []).length, 7, locale);
     const launchers = new Map([...html.matchAll(/<button\b[^>]*data-help-video-kind="([^"]+)"[^>]*>[\s\S]*?<\/button>/g)].map(match => [match[1], match[0]]));
     assert.equal(launchers.size, 7, locale);
     assert.match(launchers.get('source-check')!, new RegExp(`data-media-language="${locale}"`), locale);
-    for (const kind of kinds.filter(kind => kind !== 'source-check')) assert.match(launchers.get(kind)!, /data-media-language="ko"/, `${locale} ${kind}`);
+    assert.match(launchers.get('node-comparison')!, new RegExp(`data-media-language="${locale === 'ja' ? 'ko' : locale}"`), locale);
+    for (const kind of kinds.filter(kind => kind !== 'source-check' && kind !== 'node-comparison')) assert.match(launchers.get(kind)!, /data-media-language="ko"/, `${locale} ${kind}`);
     if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, locale);
   }
 });

@@ -39,7 +39,7 @@ export const helpVideos: Record<SiteHelpVideoKind, SiteHelpVideoContent> = {
   },
   'node-comparison': {
     title: '원하는 노드만 비교하기',
-    description: '비교할 노드를 고르고 다른 조건을 확인하는 방법입니다. 영상의 11월 1일 일정은 2026년 11월 8일로 연기됐습니다. 컴퓨팅 파워 혜택은 현금 수익률과 다릅니다.',
+    description: '비교할 노드를 고르고 다른 조건을 확인하는 방법입니다. 컴퓨팅 파워 혜택은 현금 수익률과 다릅니다.',
     guideHref: '/nodes#node-selection-title',
     guideLabel: '노드 비교해 보기',
   },
