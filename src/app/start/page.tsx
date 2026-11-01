@@ -17,9 +17,9 @@ export default function Start(){
   const lessonTitles = lessons.map(({ id, title }) => ({ id, title }));
   const guideTitles = guides.map(({ id, title }) => ({ id, title }));
   const introduction = [
-    { title: '어떤 프로젝트인가요?', text: 'ODYSSEY는 사람과 커뮤니티, AI 서비스를 잇는 사업 구상입니다.' },
-    { title: 'OneAI는 무엇인가요?', text: '글쓰기·번역·이미지 제작 등 여러 AI 도구를 한곳에서 쓰도록 제시된 서비스 구상입니다. 현재 제공 범위는 공식 안내에서 확인하세요.' },
-    { title: '참여 전에 무엇을 보나요?', text: '가입 준비와 참여금액, 구독·유지·출금 조건을 확인하세요. 실제 가입은 별도 공식 사이트에서 진행합니다.' },
+    { title: 'ODYSSEY의 사업 방향', text: 'ODYSSEY는 AI 서비스와 교육·커뮤니티를 연결하려는 프로젝트입니다.' },
+    { title: 'OneAI의 역할', text: '글쓰기·번역·이미지 제작에 맞는 AI 도구를 한곳에서 쓰도록 계획된 서비스입니다. 현재 제공 범위는 공식 안내에서 확인하세요.' },
+    { title: '참여 전 확인할 조건', text: '가입 준비와 참여금액, 구독·유지·출금 조건을 확인하세요. 실제 가입은 별도 공식 사이트에서 진행합니다.' },
   ];
   const steps=[
     {title:'먼저 프로젝트를 이해해요',text:'ODYSSEY·OSEY의 역할과 BOT Chain·CaryPact의 관계를 읽어보세요.',href:'/about',label:'프로젝트 소개'},

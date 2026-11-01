@@ -15,7 +15,7 @@ type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[
 
 const pages: SearchResult[] = [
   { id: 'page-start', kind: '페이지', title: '처음 시작하기', description: '프로젝트 이해부터 참여 조건 확인까지, 순서별 시작 가이드', href: '/start', text: '처음 시작하기 신규 가입 참여 준비 시작 가이드' },
-  { id: 'page-about', kind: '페이지', title: 'ODYSSEY 프로젝트 소개', description: 'BOT Chain · CaryPact · ODYSSEY · OneAI의 역할', href: '/about', text: 'ODYSSEY 프로젝트 소개 BOT Chain CaryPact OneAI 생태계' },
+  { id: 'page-about', kind: '페이지', title: 'ODYSSEY 프로젝트 소개', description: 'BOT Chain · CaryPact · ODYSSEY · OneAI의 역할', href: '/about', text: ['ODYSSEY 프로젝트 소개 BOT Chain CaryPact OneAI 생태계', 'OSEY는 이 사이트에서 자료를 풀어 설명하는 안내자입니다.', 'OSEY는 여러분의 가이드', 'ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.'].join(' '), sources: ['ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.'] },
   { id: 'page-academy', kind: '페이지', title: 'OSEY Academy', description: '오세이와 함께 읽는 8편의 프로젝트 학습 시리즈', href: '/academy', text: 'OSEY Academy 오세이 교육 학습 영상 시리즈' },
   { id: 'page-nodes', kind: '페이지', title: '노드 알아보기', description: '4가지 노드의 참여 조건과 혜택 비교', href: '/nodes', text: '노드 비교 Explorer Warrior Sage Captain 참여 조건 혜택' },
   { id: 'page-staking', kind: '페이지', title: '스테이킹 이해하기', description: 'ODS 활용과 기간별 조건 안내', href: '/staking', text: 'ODS 스테이킹 자유형 30일 90일 180일 360일 기간 조건' },
@@ -60,7 +60,7 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
       const readingHref = `/academy/bitcoin/${lesson.slug}#bitcoin-summary`;
       return { id: lesson.id, kind: 'Academy' as const, title: lesson.title, description: lesson.summary,
         courseLabel: bitcoinCourseTitle, href: readingHref, readingHref,
-        text: [bitcoinCourseTitle, lesson.title, ...sources].join(' '), sources,
+        text: [bitcoinCourseTitle, lesson.title, ...(lesson.aliases || []), ...sources].join(' '), sources,
       };
     }),
   ];
@@ -71,18 +71,18 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
   const bitcoinResourceById = new Map((content.bitcoinResources || []).map(resource => [resource.id, resource]));
   return [
     ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
-    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
+    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
     ...content.lessons.map(lesson => {
       const videoEpisode = published.has(lesson) ? lesson.videoEpisode : undefined;
       const readingHref = `/academy/${lesson.id}#lesson-summary`;
       const videoHref = videoEpisode ? `/academy/${lesson.id}#video-${String(videoEpisode).padStart(2, '0')}` : undefined;
       const summary = lesson.id === '05' ? nodeLearningSummary : beginnerLearningSummaries[lesson.id];
-      const introduction = summary ? [summary.title, summary.answer, ...('roles' in summary ? summary.roles || [] : []), summary.example, summary.scope, ...('detailNotes' in summary ? summary.detailNotes || [] : []), ...(lesson.id === '05' ? [glossary.dao.definition, glossary.rights.definition] : [])] : [];
+      const introduction = summary ? [summary.title, summary.answer, ...('roles' in summary ? summary.roles || [] : []), summary.example, summary.scope, ...('detailNotes' in summary ? summary.detailNotes || [] : []), ...(lesson.id === '05' ? [glossary.dao.definition, glossary.rights.definition] : [])].filter((text): text is string => typeof text === 'string' && text.length > 0) : [];
       return { id: `lesson-${lesson.id}`, kind: 'Academy' as const,
         title: videoEpisode ? lesson.videoTitle || lesson.title : lesson.title,
         description: videoEpisode ? `공개 영상 · 학습 가이드 ${lesson.id} · ${lesson.subtitle}` : `학습 가이드 ${lesson.id} · ${lesson.subtitle}`,
         href: videoHref || `/academy/${lesson.id}`, readingHref, videoHref, videoEpisode, videoEpisodeLabel: videoEpisode ? String(videoEpisode) : undefined,
-        text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', videoEpisode ? `EP.${videoEpisode}` : '', lesson.category, ...lesson.points, lesson.summary, ...introduction].join(' '),
+        text: [lesson.title, lesson.subtitle, lesson.videoTitle || '', videoEpisode ? `EP.${videoEpisode}` : '', lesson.category, ...lesson.points, lesson.summary, ...introduction, ...(summary?.aliases || [])].join(' '),
         sources: [...introduction, ...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary],
       };
     }),
@@ -109,7 +109,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
       const href = `/academy/bitcoin/topics/${guide.slug}#topic-summary`;
       return { id: guide.id, kind: 'Academy' as const, title: guide.title, description: guide.summary,
         courseLabel: '비트코인 주제별 해설', href, readingHref: href,
-        text: [guide.title, '비트코인 주제별 해설', ...sources, ...linkedResources.flatMap(bitcoinSourceAliases)].join(' '), sources };
+        text: [guide.title, ...(guide.aliases || []), '비트코인 주제별 해설', ...sources, ...linkedResources.flatMap(bitcoinSourceAliases)].join(' '), sources };
     }),
   ];
 }

@@ -45,11 +45,11 @@ test('a content result retains independent reading and exact video targets for i
   assert.equal(supplement.readingHref, undefined, 'the supplement does not claim a matching reading summary');
 });
 
-test('separated project roles remain discoverable with the authored role as their excerpt', () => {
-  const result = searchContent(index, 'OSEY 안내자').find(item => item.id === 'lesson-01');
+test('the introductory OneAI role remains discoverable with its authored explanation as the excerpt', () => {
+  const result = searchContent(index, 'OneAI AI 도구').find(item => item.id === 'lesson-01');
   assert.ok(result);
   assert.equal(result.href, '/academy/01#lesson-summary');
-  assert.equal(createSearchPreview(result, 'OSEY 안내자')?.text, 'OSEY는 이 사이트에서 자료를 풀어 설명하는 안내자입니다.');
+  assert.match(createSearchPreview(result, 'OneAI AI 도구')?.text || '', /OneAI[^.]*AI 도구[^.]*서비스로 소개/u);
 });
 
 test('source detail notes retain searchable A2 qualifications after leaving the short introduction', () => {
@@ -57,4 +57,13 @@ test('source detail notes retain searchable A2 qualifications after leaving the 
   assert.ok(result);
   assert.equal(result.href, '/academy/01#lesson-summary');
   assert.match(createSearchPreview(result, 'A2 생태계 순서')?.text || '', /A2는 본사가 설명한 생태계 순서/);
+});
+
+test('OSEY role searches reach the existing brand explanation on About', () => {
+  for (const query of ['OSEY 안내자', '오세이 가이드']) {
+    const result = searchContent(index, query).find(item => item.id === 'page-about');
+    assert.ok(result, query);
+    assert.equal(result.href, '/about');
+    assert.match(result.sources?.join(' ') || '', /OSEY\(오세이\)[^.]*브랜드/u);
+  }
 });

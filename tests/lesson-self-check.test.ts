@@ -30,7 +30,7 @@ async function serverCheck() {
 test('without JavaScript the optional check keeps an accessible native answer and summary link', async () => {
   const Check = await serverCheck();
   for (const [id, answer] of [
-    ['01', 'ODYSSEY 자료를 풀어 설명하는 안내자'],
+    ['01', '여러 AI 도구를 연결하는 서비스'],
     ['02', '발표된 기능 구상과 실제 이용 가능한 기능'],
     ['05', '참여금액·OneAI 구독 기간·혜택의 실제 제공 조건 확인하기'],
   ]) {

@@ -3,7 +3,7 @@ import rawGuides from './bitcoin-study-guides.json' with { type: 'json' };
 import { bitcoinResources, type BitcoinResource } from './bitcoin-academy.ts';
 
 export type BitcoinStudyGuide = {
-  id: string; slug: string; group: string; title: string; summary: string;
+  id: string; slug: string; group: string; title: string; aliases?: string[]; summary: string;
   sections: { heading: string; paragraphs: string[] }[];
   example: string; checks: string[]; sourceIds: string[]; related: string[];
 };

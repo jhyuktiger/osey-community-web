@@ -7,14 +7,14 @@ export type LessonSelfCheckCopy = {
 
 export const lessonSelfChecks: Partial<Record<string, LessonSelfCheckCopy>> = {
   '01': {
-    question: '이 사이트에서 OSEY는 어떤 역할인가요?',
+    question: '자료에서 OneAI는 어떤 역할로 소개되나요?',
     options: [
       { id: 'ai-service', text: '여러 AI 도구를 연결하는 서비스' },
       { id: 'guide', text: 'ODYSSEY 자료를 풀어 설명하는 안내자' },
       { id: 'blockchain', text: 'AI 생태계의 기반 블록체인 네트워크' },
     ],
-    correctOptionId: 'guide',
-    explanation: 'OSEY는 이 사이트의 안내자입니다. 자료에서 AI 서비스 구상은 OneAI, 기반 블록체인 네트워크는 BOT Chain으로 소개됩니다.',
+    correctOptionId: 'ai-service',
+    explanation: 'OneAI는 사용자가 여러 AI 도구를 연결해 쓰도록 돕는 서비스로 소개됩니다. 실제 제공 기능은 공식 안내에서 확인하세요.',
   },
   '02': {
     question: 'OneAI의 소개 내용을 읽을 때 무엇을 구분해야 하나요?',

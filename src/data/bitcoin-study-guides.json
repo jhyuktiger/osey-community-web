@@ -3,7 +3,7 @@
     "id": "btc-topic-money-history",
     "slug": "money-history",
     "group": "history",
-    "title": "돈은 어떻게 지금의 모습이 되었을까요?",
+    "title": "돈의 변화와 기록 방식",
     "summary": "현금·은행 예금·비트코인을 누가 발행하고 확인하는지 비교합니다.",
     "sections": [
       {
@@ -37,13 +37,16 @@
     "related": [
       "bitcoin-origins",
       "economic-role"
+    ],
+    "aliases": [
+      "돈은 어떻게 지금의 모습이 되었을까요?"
     ]
   },
   {
     "id": "btc-topic-bitcoin-origins",
     "slug": "bitcoin-origins",
     "group": "history",
-    "title": "비트코인은 왜 등장했고 어떻게 이어졌을까요?",
+    "title": "비트코인의 등장과 발전",
     "summary": "백서와 운영 네트워크, 사토시와 참여자의 역할을 구분합니다.",
     "sections": [
       {
@@ -78,13 +81,16 @@
     "related": [
       "cryptography-and-consensus",
       "upgrades-and-scaling"
+    ],
+    "aliases": [
+      "비트코인은 왜 등장했고 어떻게 이어졌을까요?"
     ]
   },
   {
     "id": "btc-topic-cryptography-and-consensus",
     "slug": "cryptography-and-consensus",
     "group": "technology",
-    "title": "서명·해시·합의는 각각 무엇을 할까요?",
+    "title": "서명·해시·합의의 역할",
     "summary": "돈을 쓸 권한과 기록의 순서를 확인하는 방법을 나눠 봅니다.",
     "sections": [
       {
@@ -119,13 +125,16 @@
     "related": [
       "utxo-and-privacy",
       "myths-and-limits"
+    ],
+    "aliases": [
+      "서명·해시·합의는 각각 무엇을 할까요?"
     ]
   },
   {
     "id": "btc-topic-utxo-and-privacy",
     "slug": "utxo-and-privacy",
     "group": "technology",
-    "title": "UTXO와 주소 재사용은 왜 알아야 할까요?",
+    "title": "UTXO와 주소 재사용",
     "summary": "잔액을 이루는 거래 기록과 공개되는 연결 관계를 이해합니다.",
     "sections": [
       {
@@ -161,13 +170,16 @@
     "related": [
       "custody-and-backups",
       "charts-and-data"
+    ],
+    "aliases": [
+      "UTXO와 주소 재사용은 왜 알아야 할까요?"
     ]
   },
   {
     "id": "btc-topic-saving-and-risk",
     "slug": "saving-and-risk",
     "group": "money",
-    "title": "적립식 매수는 무엇을 해결하고 못 할까요?",
+    "title": "적립식 매수의 효과와 한계",
     "summary": "매수 시점을 나누는 방법과 손실 가능성을 함께 이해합니다.",
     "sections": [
       {
@@ -202,13 +214,16 @@
     "related": [
       "volatility-and-bias",
       "economic-role"
+    ],
+    "aliases": [
+      "적립식 매수는 무엇을 해결하고 못 할까요?"
     ]
   },
   {
     "id": "btc-topic-volatility-and-bias",
     "slug": "volatility-and-bias",
     "group": "money",
-    "title": "가격에 흔들릴 때 무엇을 점검할까요?",
+    "title": "가격 변동과 판단 기준",
     "summary": "장기 보유라는 말과 내 판단의 근거를 나누어 봅니다.",
     "sections": [
       {
@@ -242,13 +257,16 @@
     "related": [
       "saving-and-risk",
       "charts-and-data"
+    ],
+    "aliases": [
+      "가격에 흔들릴 때 무엇을 점검할까요?"
     ]
   },
   {
     "id": "btc-topic-charts-and-data",
     "slug": "charts-and-data",
     "group": "evidence",
-    "title": "온체인 지표와 차트는 어떻게 읽을까요?",
+    "title": "온체인 지표와 차트 읽기",
     "summary": "측정값·추정값·해석을 나누고 단위와 기간을 확인합니다.",
     "sections": [
       {
@@ -283,13 +301,16 @@
     "related": [
       "myths-and-limits",
       "energy-and-mining"
+    ],
+    "aliases": [
+      "온체인 지표와 차트는 어떻게 읽을까요?"
     ]
   },
   {
     "id": "btc-topic-myths-and-limits",
     "slug": "myths-and-limits",
     "group": "evidence",
-    "title": "비트코인에 관한 주장과 오해를 어떻게 검증할까요?",
+    "title": "비트코인에 관한 주장과 오해 검증",
     "summary": "장점과 한계를 같은 질문으로 확인합니다.",
     "sections": [
       {
@@ -324,13 +345,16 @@
     "related": [
       "cryptography-and-consensus",
       "reading-books-and-research"
+    ],
+    "aliases": [
+      "비트코인에 관한 주장과 오해를 어떻게 검증할까요?"
     ]
   },
   {
     "id": "btc-topic-energy-and-mining",
     "slug": "energy-and-mining",
     "group": "evidence",
-    "title": "채굴의 전력 사용과 환경 영향을 어떻게 볼까요?",
+    "title": "채굴의 전력 사용과 환경 영향",
     "summary": "작업증명의 비용과 전력·배출량 추정의 차이를 이해합니다.",
     "sections": [
       {
@@ -365,13 +389,16 @@
     "related": [
       "charts-and-data",
       "myths-and-limits"
+    ],
+    "aliases": [
+      "채굴의 전력 사용과 환경 영향을 어떻게 볼까요?"
     ]
   },
   {
     "id": "btc-topic-upgrades-and-scaling",
     "slug": "upgrades-and-scaling",
     "group": "technology",
-    "title": "업그레이드와 레이어 2는 어떻게 다를까요?",
+    "title": "업그레이드와 레이어 2의 차이",
     "summary": "기본 규칙의 변경과 별도 프로토콜의 조건을 구분합니다.",
     "sections": [
       {
@@ -408,13 +435,16 @@
     "related": [
       "cryptography-and-consensus",
       "lightning-in-practice"
+    ],
+    "aliases": [
+      "업그레이드와 레이어 2는 어떻게 다를까요?"
     ]
   },
   {
     "id": "btc-topic-policy-and-institutions",
     "slug": "policy-and-institutions",
     "group": "evidence",
-    "title": "기관의 승인과 국가 정책은 무엇을 뜻할까요?",
+    "title": "기관의 승인과 국가 정책 읽기",
     "summary": "정책 문서·상품 승인·시장 전망을 따로 읽습니다.",
     "sections": [
       {
@@ -448,13 +478,16 @@
     "related": [
       "reading-books-and-research",
       "merchants-and-records"
+    ],
+    "aliases": [
+      "기관의 승인과 국가 정책은 무엇을 뜻할까요?"
     ]
   },
   {
     "id": "btc-topic-reading-books-and-research",
     "slug": "reading-books-and-research",
     "group": "evidence",
-    "title": "책·백서·보고서·AI 요약은 어떻게 읽을까요?",
+    "title": "책·백서·보고서·AI 요약 읽기",
     "summary": "설계 문서와 연구 결과, 개인의 해석을 구분하는 읽기 순서입니다.",
     "sections": [
       {
@@ -492,13 +525,16 @@
     "related": [
       "myths-and-limits",
       "policy-and-institutions"
+    ],
+    "aliases": [
+      "책·백서·보고서·AI 요약은 어떻게 읽을까요?"
     ]
   },
   {
     "id": "btc-topic-economic-role",
     "slug": "economic-role",
     "group": "money",
-    "title": "희소성과 구매력은 어떤 관계일까요?",
+    "title": "희소성과 구매력의 관계",
     "summary": "화폐의 특성과 시장에서 매겨지는 가치를 나누어 생각합니다.",
     "sections": [
       {
@@ -533,13 +569,16 @@
     "related": [
       "money-history",
       "saving-and-risk"
+    ],
+    "aliases": [
+      "희소성과 구매력은 어떤 관계일까요?"
     ]
   },
   {
     "id": "btc-topic-custody-and-backups",
     "slug": "custody-and-backups",
     "group": "practice",
-    "title": "기기 하나에 의존하지 않는 보관은 어떻게 생각할까요?",
+    "title": "기기 하나에 의존하지 않는 보관",
     "summary": "개인키·복구 정보·기기·서비스의 역할을 나누어 봅니다.",
     "sections": [
       {
@@ -576,13 +615,16 @@
     "related": [
       "utxo-and-privacy",
       "payments-and-refunds"
+    ],
+    "aliases": [
+      "기기 하나에 의존하지 않는 보관은 어떻게 생각할까요?"
     ]
   },
   {
     "id": "btc-topic-lightning-in-practice",
     "slug": "lightning-in-practice",
     "group": "practice",
-    "title": "라이트닝에서 주소·인보이스·잔액은 어떻게 다를까요?",
+    "title": "라이트닝 주소·인보이스·잔액의 차이",
     "summary": "받을 정보의 종류와 만료·유동성·보관 방식을 확인합니다.",
     "sections": [
       {
@@ -617,13 +659,16 @@
     "related": [
       "payments-and-refunds",
       "custody-and-backups"
+    ],
+    "aliases": [
+      "라이트닝에서 주소·인보이스·잔액은 어떻게 다를까요?"
     ]
   },
   {
     "id": "btc-topic-payments-and-refunds",
     "slug": "payments-and-refunds",
     "group": "practice",
-    "title": "결제 전과 환불 전에 무엇을 확인할까요?",
+    "title": "결제와 환불 전 확인 사항",
     "summary": "가격 기준·수취 확인·환불 약속을 순서대로 살펴봅니다.",
     "sections": [
       {
@@ -658,13 +703,16 @@
     "related": [
       "lightning-in-practice",
       "merchants-and-records"
+    ],
+    "aliases": [
+      "결제 전과 환불 전에 무엇을 확인할까요?"
     ]
   },
   {
     "id": "btc-topic-merchants-and-records",
     "slug": "merchants-and-records",
     "group": "practice",
-    "title": "상점은 결제와 장부를 어떻게 구분해야 할까요?",
+    "title": "상점의 결제 처리와 장부 관리",
     "summary": "결제 기술이 해결하는 일과 사업 운영의 의무를 나눕니다.",
     "sections": [
       {
@@ -698,13 +746,16 @@
     "related": [
       "payments-and-refunds",
       "policy-and-institutions"
+    ],
+    "aliases": [
+      "상점은 결제와 장부를 어떻게 구분해야 할까요?"
     ]
   },
   {
     "id": "btc-topic-gifts-and-communities",
     "slug": "gifts-and-communities",
     "group": "practice",
-    "title": "선물·기부·모임에서는 무엇을 확인할까요?",
+    "title": "선물·기부·모임의 확인 사항",
     "summary": "사람을 연결하는 활동과 자금·개인정보의 위험을 함께 봅니다.",
     "sections": [
       {
@@ -739,6 +790,9 @@
     "related": [
       "reading-books-and-research",
       "payments-and-refunds"
+    ],
+    "aliases": [
+      "선물·기부·모임에서는 무엇을 확인할까요?"
     ]
   }
 ]

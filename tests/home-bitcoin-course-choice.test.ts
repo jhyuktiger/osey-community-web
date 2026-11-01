@@ -14,13 +14,13 @@ import type { SiteLocale } from '../src/i18n/locales.ts';
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const chapters = [
-  ['btc-money-and-trust', 'money-and-trust', '돈과 신뢰는 어떤 관계일까요?'],
-  ['btc-what-is-bitcoin', 'what-is-bitcoin', '비트코인은 무엇일까요?'],
-  ['btc-blocks-miners-and-nodes', 'blocks-miners-and-nodes', '블록·채굴자·노드는 무엇이 다를까요?'],
-  ['btc-wallets-and-keys', 'wallets-and-keys', '지갑과 개인키는 어떤 관계일까요?'],
-  ['btc-transactions-and-fees', 'transactions-and-fees', '거래와 수수료는 어떻게 확인할까요?'],
-  ['btc-lightning-payments', 'lightning-payments', '라이트닝 결제는 무엇이 다를까요?'],
-  ['btc-risks-and-scams', 'risks-and-scams', '어떤 위험과 사기를 조심해야 할까요?'],
+  ['btc-money-and-trust', 'money-and-trust', '돈의 기록과 신뢰'],
+  ['btc-what-is-bitcoin', 'what-is-bitcoin', '비트코인의 기본 원리'],
+  ['btc-blocks-miners-and-nodes', 'blocks-miners-and-nodes', '블록·채굴자·노드의 역할'],
+  ['btc-wallets-and-keys', 'wallets-and-keys', '지갑과 개인키의 역할'],
+  ['btc-transactions-and-fees', 'transactions-and-fees', '거래 기록과 수수료 확인'],
+  ['btc-lightning-payments', 'lightning-payments', '라이트닝 결제의 구조와 조건'],
+  ['btc-risks-and-scams', 'risks-and-scams', '손실 위험과 사기 예방'],
   ['btc-reading-and-verifying', 'reading-and-verifying', '자료를 읽고 직접 확인하는 법'],
 ] as const;
 type OdysseyState = { lastVisitedId: string | null; readIds: string[]; context?: unknown };
@@ -113,9 +113,9 @@ test('server HTML and fresh or blocked client state keep the original Bitcoin co
 test('returning readers see the selected unread chapter title and reading destination', async () => {
   const render = await homeFixture();
   for (const [record, slug, title] of [
-    [{ readIds: [], lastVisitedId: 'btc-wallets-and-keys' }, 'wallets-and-keys', '지갑과 개인키는 어떤 관계일까요?'],
-    [{ readIds: ['btc-money-and-trust', 'btc-what-is-bitcoin'], lastVisitedId: 'btc-what-is-bitcoin' }, 'blocks-miners-and-nodes', '블록·채굴자·노드는 무엇이 다를까요?'],
-    [{ readIds: ['btc-money-and-trust'], lastVisitedId: null }, 'what-is-bitcoin', '비트코인은 무엇일까요?'],
+    [{ readIds: [], lastVisitedId: 'btc-wallets-and-keys' }, 'wallets-and-keys', '지갑과 개인키의 역할'],
+    [{ readIds: ['btc-money-and-trust', 'btc-what-is-bitcoin'], lastVisitedId: 'btc-what-is-bitcoin' }, 'blocks-miners-and-nodes', '블록·채굴자·노드의 역할'],
+    [{ readIds: ['btc-money-and-trust'], lastVisitedId: null }, 'what-is-bitcoin', '비트코인의 기본 원리'],
   ] as const) {
     const { bitcoin } = render(record);
     assert.ok(bitcoin.includes(`href="/academy/bitcoin/${slug}#bitcoin-summary"`));

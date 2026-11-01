@@ -90,7 +90,8 @@ test('short actual summaries, examples, scope and glossary definitions enrich ex
   for (const [id, summary] of [['01', beginnerLearningSummaries['01']!], ['02', beginnerLearningSummaries['02']!], ['05', nodeLearningSummary], ['07', beginnerLearningSummaries['07']!], ['08', beginnerLearningSummaries['08']!]] as const) {
     assert.ok(summary, `${id}: a plain summary is available to search`);
     const result = index.find(item => item.id === `lesson-${id}`)!;
-    for (const text of [summary.title, summary.answer, summary.example, summary.scope]) {
+    const authored = [summary.title, summary.answer, summary.example, summary.scope, ...('detailNotes' in summary ? summary.detailNotes || [] : [])].filter((text): text is string => typeof text === 'string' && text.length > 0);
+    for (const text of authored) {
       assert.ok(result.sources?.includes(text), `${id}: ${text}`);
       assert.ok(search.searchContent(index, text).some(item => item.id === result.id));
     }

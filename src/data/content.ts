@@ -2,7 +2,7 @@ import rawGuides from './guides.json';
 import rawNodes from './nodes.json';
 import { faqs as editedFaqs, type SiteFaq } from './faq-catalog';
 export type GuideSection = { title: string; text?: string; bullets?: string[]; table?: { headers: string[]; rows: string[][]; caption?: string } };
-export type Guide = { id: string; title: string; desc: string; stage: string; topic: string; kind: string; minutes: number; tags: string[]; lead: string; sections: GuideSection[]; source: string; related?: string; updatedAt: string; links?: { label: string; url: string }[] };
+export type Guide = { id: string; title: string; aliases?: string[]; desc: string; stage: string; topic: string; kind: string; minutes: number; tags: string[]; lead: string; sections: GuideSection[]; source: string; related?: string; updatedAt: string; links?: { label: string; url: string }[] };
 export const guides: Guide[] = rawGuides;
 export const nodes = rawNodes;
 export type Faq = SiteFaq;

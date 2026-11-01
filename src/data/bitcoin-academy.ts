@@ -4,6 +4,7 @@ export type BitcoinLesson = {
   id: `btc-${string}`;
   slug: string;
   title: string;
+  aliases?: string[];
   summary: string;
   minutes: number;
   sections: { heading: string; paragraphs: string[] }[];
@@ -32,11 +33,12 @@ export const bitcoinLessons: BitcoinLesson[] = [
   {
     id: 'btc-money-and-trust',
     slug: 'money-and-trust',
-    title: '돈과 신뢰는 어떤 관계일까요?',
+    title: '돈의 기록과 신뢰',
+    aliases: ["돈과 신뢰는 어떤 관계일까요?", "돈을 보내면 무엇이 달라질까요?"],
     summary: '돈을 주고받을 때 누가 기록을 확인하는지부터 살펴봅니다.',
     minutes: 3,
     sections: [
-      { heading: '돈을 보내면 무엇이 달라질까요?', paragraphs: ['현금을 건네면 내 손의 돈이 상대방에게 갑니다. 은행 송금은 계좌 기록이 바뀌는 방식입니다. 디지털 정보는 쉽게 복사할 수 있어서, 같은 돈을 두 번 쓰지 않았는지 확인하는 절차가 필요합니다. 이를 이중 지불 문제라고 합니다.'] },
+      { heading: '현금 전달과 은행 송금의 차이', paragraphs: ['현금을 건네면 내 손의 돈이 상대방에게 갑니다. 은행 송금은 계좌 기록이 바뀌는 방식입니다. 디지털 정보는 쉽게 복사할 수 있어서, 같은 돈을 두 번 쓰지 않았는지 확인하는 절차가 필요합니다. 이를 이중 지불 문제라고 합니다.'] },
       { heading: '비트코인이 제안한 확인 방식', paragraphs: ['비트코인 백서는 중앙의 금융기관을 거치지 않고 전자적으로 가치를 주고받는 방법을 제안했습니다. 참여자들이 공개된 규칙과 거래 기록을 검증해 이중 지불을 막는 구조입니다. 다만 거래 상대방의 정직함이나 물건의 품질까지 보장하지는 않습니다. 결제 기록의 검증과 사람에 대한 신뢰는 구분해야 합니다.'] },
     ],
     example: '모임 장부에 같은 회비를 두 번 사용한 것으로 적으면 잔액이 맞지 않습니다. 디지털 돈도 이미 사용한 금액을 다시 쓰지 못하도록 기록을 확인해야 합니다. 이 비유는 이중 지불의 뜻만 설명합니다.',
@@ -46,7 +48,8 @@ export const bitcoinLessons: BitcoinLesson[] = [
   {
     id: 'btc-what-is-bitcoin',
     slug: 'what-is-bitcoin',
-    title: '비트코인은 무엇일까요?',
+    title: '비트코인의 기본 원리',
+    aliases: ["비트코인은 무엇일까요?"],
     summary: '결제 네트워크와 단위, 발행 규칙을 나누어 이해합니다.',
     minutes: 3,
     sections: [
@@ -60,7 +63,8 @@ export const bitcoinLessons: BitcoinLesson[] = [
   {
     id: 'btc-blocks-miners-and-nodes',
     slug: 'blocks-miners-and-nodes',
-    title: '블록·채굴자·노드는 무엇이 다를까요?',
+    title: '블록·채굴자·노드의 역할',
+    aliases: ["블록·채굴자·노드는 무엇이 다를까요?"],
     summary: '기록을 묶는 일, 작업증명, 규칙 검증의 역할을 구분합니다.',
     minutes: 4,
     sections: [
@@ -74,7 +78,8 @@ export const bitcoinLessons: BitcoinLesson[] = [
   {
     id: 'btc-wallets-and-keys',
     slug: 'wallets-and-keys',
-    title: '지갑과 개인키는 어떤 관계일까요?',
+    title: '지갑과 개인키의 역할',
+    aliases: ["지갑과 개인키는 어떤 관계일까요?"],
     summary: '누가 키를 보관하는지와 복구 정보의 중요성을 배웁니다.',
     minutes: 4,
     sections: [
@@ -88,7 +93,8 @@ export const bitcoinLessons: BitcoinLesson[] = [
   {
     id: 'btc-transactions-and-fees',
     slug: 'transactions-and-fees',
-    title: '거래와 수수료는 어떻게 확인할까요?',
+    title: '거래 기록과 수수료 확인',
+    aliases: ["거래와 수수료는 어떻게 확인할까요?"],
     summary: '송금액과 수수료, 전파와 확인을 각각 구분합니다.',
     minutes: 4,
     sections: [
@@ -102,7 +108,8 @@ export const bitcoinLessons: BitcoinLesson[] = [
   {
     id: 'btc-lightning-payments',
     slug: 'lightning-payments',
-    title: '라이트닝 결제는 무엇이 다를까요?',
+    title: '라이트닝 결제의 구조와 조건',
+    aliases: ["라이트닝 결제는 무엇이 다를까요?"],
     summary: '결제 채널과 유동성, 키를 맡기는 방식의 차이를 살펴봅니다.',
     minutes: 4,
     sections: [
@@ -116,7 +123,8 @@ export const bitcoinLessons: BitcoinLesson[] = [
   {
     id: 'btc-risks-and-scams',
     slug: 'risks-and-scams',
-    title: '어떤 위험과 사기를 조심해야 할까요?',
+    title: '손실 위험과 사기 예방',
+    aliases: ["어떤 위험과 사기를 조심해야 할까요?"],
     summary: '가격 변동, 복구 불가, 사칭 요청을 구분해 확인합니다.',
     minutes: 3,
     sections: [

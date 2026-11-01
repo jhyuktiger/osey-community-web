@@ -9,10 +9,10 @@ export function BeginnerLearningSummary({ id, summary }: { id: string; summary: 
     {summary.roles && <div className={styles.roles} data-beginner-roles>
       {summary.roles.map(role => <p key={role}>{role}</p>)}
     </div>}
-    <section className={styles.example} aria-labelledby={`beginner-example-${id}`}>
+    {summary.example && <section className={styles.example} aria-labelledby={`beginner-example-${id}`}>
       <h3 id={`beginner-example-${id}`}>예를 들어</h3>
       <p>{summary.example}</p>
-    </section>
+    </section>}
     <p className={styles.scope}>{summary.scope}</p>
     <div data-current-service-guidance>
       <ExternalResource href={participation.officialSiteUrl} className={styles.currentGuidance}>ODYSSEY 공식 홈페이지</ExternalResource>

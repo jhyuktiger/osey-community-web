@@ -60,7 +60,7 @@ test('all thirty sources return only their actual named readings in starter-then
 test('a single-source reading stays singular and unknown or unrelated source IDs have no matches', async () => {
   const bitcoinSourceReadings = await sourceReadings();
   assert.deepEqual(bitcoinSourceReadings('bitcoin-hd-wallets'), [{
-    title: '기기 하나에 의존하지 않는 보관은 어떻게 생각할까요?',
+    title: '기기 하나에 의존하지 않는 보관',
     href: '/academy/bitcoin/topics/custody-and-backups#topic-summary',
   }]);
   for (const id of ['', 'unknown-source', 'bitcoin', 'Bitcoin-hd-wallets', 'bitcoin-hd-wallets#abstract']) {
