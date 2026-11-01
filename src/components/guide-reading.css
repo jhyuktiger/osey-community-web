@@ -16,6 +16,7 @@
 .guide-reading-detail .guide-section+.guide-section{margin-top:36px;padding-top:36px;border-top:1px solid var(--line)}
 .guide-reading-detail .guide-section h2{margin:0 0 18px;font-size:clamp(1.3rem,2.1vw,1.65rem);line-height:1.55}
 .guide-reading-detail .guide-section p,.guide-reading-detail .guide-section li{font-size:1.0625rem;line-height:1.95;overflow-wrap:anywhere}
+.guide-reading-detail .guide-section > p + p:not(.guide-inquiry) { margin-top: 16px; }
 .guide-reading-detail .guide-section ul{margin:18px 0 0;padding-left:24px}
 .guide-reading-detail .guide-section li+li{margin-top:12px}
 .guide-reading-detail .guide-table-scroll{max-width:100%;overscroll-behavior-x:contain}
