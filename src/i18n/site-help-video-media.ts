@@ -104,7 +104,12 @@ export const siteHelpVideoMedia: SiteHelpVideoCatalog = {
       durationSeconds: 26,
       sourceLanguage: 'zh-CN',
     },
-    // Japanese EP03 is held for a source-audio check; retain the honest Korean fallback.
+    ja: {
+      src: '/media/usage-node-comparison-ja-v3.mp4',
+      poster: '/media/usage-node-comparison-ja-v3.jpg',
+      durationSeconds: 29,
+      sourceLanguage: 'ja',
+    },
     es: {
       src: '/media/usage-node-comparison-es-v2.mp4',
       poster: '/media/usage-node-comparison-es-v2.jpg',

@@ -28,6 +28,7 @@ export const approvedMediaBytes: Readonly<Record<string, number>> = {
   '/media/usage-node-comparison-ko-v2.mp4': 6090902,
   '/media/usage-node-comparison-en-v2.mp4': 6426455,
   '/media/usage-node-comparison-zh-CN-v2.mp4': 6693259,
+  '/media/usage-node-comparison-ja-v3.mp4': 7712757,
   '/media/usage-node-comparison-es-v2.mp4': 7128100,
   '/media/usage-node-comparison-id-v2.mp4': 7298785,
   '/media/usage-node-comparison-vi-v2.mp4': 6696811,

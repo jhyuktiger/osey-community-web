@@ -102,17 +102,13 @@ test('source-check selects each received language recording with its matching po
   assert.equal(posters.size, 7);
 });
 
-test('node comparison selects six corrected language recordings and keeps Japanese on the honest Korean fallback', () => {
-  const durations = [25, 25, 26, 30, 26, 28, 24];
+test('node comparison selects each corrected recording including the Japanese v3 with its own poster and audio label', () => {
+  const durations = [25, 25, 26, 29, 26, 28, 24];
   for (const [index, locale] of locales.entries()) {
-    if (locale === 'ja') {
-      assert.equal(siteHelpVideoMedia['node-comparison'].ja, undefined);
-      assert.equal(getSiteHelpVideoMedia('node-comparison', locale), siteHelpVideoMedia['node-comparison'].ko);
-      continue;
-    }
+    const version = locale === 'ja' ? 'v3' : 'v2';
     assert.deepEqual(getSiteHelpVideoMedia('node-comparison', locale), {
-      src: `/media/usage-node-comparison-${locale}-v2.mp4`,
-      poster: `/media/usage-node-comparison-${locale}-v2.jpg`,
+      src: `/media/usage-node-comparison-${locale}-${version}.mp4`,
+      poster: `/media/usage-node-comparison-${locale}-${version}.jpg`,
       durationSeconds: durations[index],
       sourceLanguage: locale,
     });

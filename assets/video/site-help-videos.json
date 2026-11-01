@@ -614,6 +614,35 @@
       "contentTopic": "노드 유형 선택과 차이 비교 — 시행일 연기 반영",
       "contentCheckedAt": "2026-11-02",
       "contentReview": "Full decode and metadata verification. Source-supplied full-title poster at 3.45 seconds per handoff README; sampled visual and audio inspection scope documented in the release verification. No native-speaker review claimed."
+    },
+    {
+      "kind": "node-comparison",
+      "locale": "ja",
+      "sourceFile": "EP03_ja_v3/osey_ep03_ja.mp4",
+      "sourceSha256": "466979419f64ce08878eef4206a8783b351d0703bf248513460595fa01a4115e",
+      "sourceBytes": 7712757,
+      "publicFile": "/media/usage-node-comparison-ja-v3.mp4",
+      "sha256": "466979419f64ce08878eef4206a8783b351d0703bf248513460595fa01a4115e",
+      "bytes": 7712757,
+      "durationSeconds": 28.9,
+      "width": 1080,
+      "height": 1920,
+      "sourceVideoPreserved": true,
+      "processing": "MP4 and source-supplied JPG poster copied byte-for-byte; no video, audio or timeline edits",
+      "poster": "/media/usage-node-comparison-ja-v3.jpg",
+      "posterFrameSeconds": 3.45,
+      "posterSha256": "7ee3333891b539b364a9b69f72aaf6331e3badb3249daa77d8953f6fae4d7556",
+      "containerBoxes": [
+        "ftyp",
+        "moov",
+        "free",
+        "mdat"
+      ],
+      "decodedWithoutErrors": true,
+      "sourceLanguage": "ja",
+      "contentTopic": "노드 유형 선택과 차이 비교 — 일본어 첫 문장 수정본",
+      "contentCheckedAt": "2026-11-02",
+      "contentReview": "Full decode, metadata and source-supplied full-title poster verified. Sampled frames preserve November 8 applicability, the original November 1 date, both 25% to 20% computing benefits and the cash-return qualification. Offline ASR and browser verification scope are documented separately; no native-speaker review claimed."
     }
   ]
 }
