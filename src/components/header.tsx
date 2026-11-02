@@ -4,7 +4,7 @@ import { SiteHelpLibraryLink } from './site-help-library-link';
 import { IntentLink as Link } from './intent-link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { GlobalSearch } from './global-search';
 import { ThemePicker } from './theme-picker';
 import styles from './header.module.css';
@@ -13,15 +13,19 @@ import { LucianIcon } from '@/i18n/lucian-icon';
 import { createThemePreference, THEME_PREFERENCE_KEY, type Theme, type ThemeMode } from '@/lib/theme-preference';
 import { getActiveNavigationHref } from '@/lib/header-active-navigation';
 
-const navigation = [['/', '홈'], ['/about', '프로젝트'], ['/nodes', '노드'], ['/staking', '스테이킹'], ['/academy', 'OSEY Academy'], ['/academy/bitcoin', '비트코인'], ['/guides', '자료·가이드'], ['/support', '도움말·문의']] as const;
-const navigationHrefs = [...navigation.map(([href]) => href), '/dashboard'];
+const projectNavigation = [['/about', '프로젝트 소개'], ['/nodes', '노드'], ['/staking', '스테이킹']] as const;
+const navigation = [['/', '홈'], ['/academy', 'OSEY Academy'], ['/academy/bitcoin', '비트코인'], ['/guides', '자료·가이드'], ['/support', '도움말·문의']] as const;
+const navigationHrefs = [...projectNavigation.map(([href]) => href), ...navigation.map(([href]) => href), '/dashboard'];
 export function Header() {
   const pathname = usePathname();
   const currentHref = getActiveNavigationHref(pathname === '/share/osey' ? '/' : pathname, navigationHrefs, '/');
+  const projectActive = projectNavigation.some(([href]) => href === currentHref);
   const [open, setOpen] = useState(false);
   const [themeMode, setThemeMode] = useState<ThemeMode>('system');
   const [themeCloseCount, setThemeCloseCount] = useState(0);
   const themePreference = useRef<ReturnType<typeof createThemePreference> | null>(null);
+  const projectMenu = useRef<HTMLDetailsElement>(null);
+  const projectTrigger = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   useLayoutEffect(() => {
     const system = window.matchMedia('(prefers-color-scheme: dark)');
@@ -42,9 +46,19 @@ export function Header() {
   }, []);
   useEffect(() => {
     setOpen(false);
+    closeProjectMenu();
     if (previousPath.current !== pathname) document.getElementById('main-content')?.focus({ preventScroll: true });
     previousPath.current = pathname;
   }, [pathname]);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      // A blocked inquiry navigation keeps its originating link available.
+      if (document.querySelector('dialog[open]')) return;
+      if (event.target instanceof Node && !projectMenu.current?.contains(event.target)) closeProjectMenu();
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, []);
   useEffect(() => {
     const mobile = window.matchMedia(document.documentElement.lang === 'ko' ? '(max-width: 1190px)' : '(max-width: 1399px)');
     let lastFocused = document.activeElement;
@@ -53,6 +67,7 @@ export function Header() {
       // CSS may hide and blur a navigation link before the media change fires.
       const focused = document.activeElement === document.body ? lastFocused : document.activeElement;
       if (mobile.matches) {
+        closeProjectMenu();
         if (focused?.closest('.desktop-nav')) document.getElementById('menu-toggle')?.focus({ preventScroll: true });
         return;
       }
@@ -61,7 +76,7 @@ export function Header() {
       if (menuHadFocus) {
         const target = focused?.closest('[data-theme-toggle="menu"]')
           ? document.querySelector<HTMLElement>('[data-theme-toggle="header"]')
-          : document.querySelector<HTMLElement>('.desktop-nav a[aria-current="page"], .brand[aria-current="page"]') ?? document.querySelector<HTMLElement>('.desktop-nav a');
+          : document.querySelector<HTMLElement>('.desktop-nav [data-project-active="true"] > summary, .desktop-nav > a[aria-current="page"], .brand[aria-current="page"]') ?? document.querySelector<HTMLElement>('.desktop-nav > details > summary, .desktop-nav > a');
         target?.focus({ preventScroll: true });
       }
     };
@@ -98,10 +113,15 @@ export function Header() {
   }
   function openOtherControl() {
     setOpen(false);
+    closeProjectMenu();
     setThemeCloseCount(count => count + 1);
+  }
+  function closeProjectMenu() {
+    if (projectMenu.current) projectMenu.current.open = false;
   }
   function selectMenuPage(href: string) {
     setOpen(false);
+    closeProjectMenu();
     if (pathname === href) document.getElementById('main-content')?.focus({ preventScroll: true });
   }
   return <>
@@ -110,13 +130,44 @@ export function Header() {
         <Image className="brand-light" src="/brand/odyssey.png" alt="ODYSSEY" width={148} height={37} priority />
         <Image className="brand-dark" src="/brand/odyssey-white.png" alt="ODYSSEY" width={148} height={37} loading="eager" />
       </Link>
-      <nav className="desktop-nav" aria-label="주요 메뉴">{navigation.slice(1).map(([href, label]) => <Link href={href} key={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} aria-current={currentHref === href ? 'page' : undefined}>{label}</Link>)}</nav>
+      <nav className="desktop-nav" aria-label="주요 메뉴">
+        <details ref={projectMenu} className={styles.projectNavigation} data-project-navigation="desktop" data-project-active={projectActive ? 'true' : undefined}
+          onToggle={() => {
+            if (!projectMenu.current?.open) return;
+            setOpen(false);
+            setThemeCloseCount(count => count + 1);
+            document.querySelectorAll<HTMLDetailsElement>('details[data-language-switcher]').forEach(details => { details.open = false; });
+          }}
+          onBlur={event => {
+            // WebKit may blur the summary without focusing a clicked child link.
+            if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget) && !document.querySelector('dialog[open]')) closeProjectMenu();
+          }}
+          onKeyDown={event => {
+            if (event.key === 'Escape' && projectMenu.current?.open) {
+              event.preventDefault();
+              event.stopPropagation();
+              closeProjectMenu();
+              projectTrigger.current?.focus({ preventScroll: true });
+            }
+          }}>
+          <summary ref={projectTrigger}>프로젝트<ChevronDown size={12} aria-hidden="true" /></summary>
+          <div className={styles.projectLinks}>{projectNavigation.map(([href, label]) => <Link key={href} href={href} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={16} aria-hidden="true" /></Link>)}</div>
+        </details>
+        {navigation.slice(1).map(([href, label]) => <Link href={href} key={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} aria-current={currentHref === href ? 'page' : undefined}>{label}</Link>)}
+      </nav>
       <div className="header-tools"><LanguageSwitcher locale="ko" onOpen={openOtherControl} /><GlobalSearch onOpen={openOtherControl} /><ThemePicker mode={themeMode} onChange={selectTheme} closeSignal={`${pathname}:${themeCloseCount}`} onOpen={() => {
         setOpen(false);
+        closeProjectMenu();
         document.querySelectorAll<HTMLDetailsElement>('details[data-language-switcher]').forEach(details => { details.open = false; });
-      }} /><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => { setOpen(!open); setThemeCloseCount(count => count + 1); }} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}><LucianIcon name="menu" size={22} state={open ? 'open' : 'closed'} /></button></div>
+      }} /><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => { setOpen(!open); closeProjectMenu(); setThemeCloseCount(count => count + 1); }} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}><LucianIcon name="menu" size={22} state={open ? 'open' : 'closed'} /></button></div>
     </div>
-    {open && <nav id="mobile-navigation" className={`mobile-navigation container ${styles.mobileNavigationEntry}`} aria-label="모바일 주요 메뉴">{navigation.map(([href, label]) => <Link key={href} href={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<SiteHelpLibraryLink className={styles.tutorialLink} data-menu-help-library onNavigate={() => selectMenuPage('/support#site-help-videos')}>사이트 이용 영상<ArrowUpRight size={18} aria-hidden="true" /></SiteHelpLibraryLink><Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={currentHref === '/dashboard' ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} /></nav>}
+    {open && <nav id="mobile-navigation" className={`mobile-navigation container ${styles.mobileNavigationEntry}`} aria-label="모바일 주요 메뉴">
+      <Link href="/" onNavigate={() => selectMenuPage('/')} aria-current={currentHref === '/' ? 'page' : undefined}>홈<ArrowUpRight size={18} aria-hidden="true" /></Link>
+      <section className={styles.mobileProject} data-project-navigation="mobile" data-project-active={projectActive ? 'true' : undefined} aria-labelledby="mobile-project-heading">
+        <h2 id="mobile-project-heading" className={styles.mobileProjectHeading}>프로젝트</h2>
+        <div className={styles.mobileProjectLinks}>{projectNavigation.map(([href, label]) => <Link key={href} href={href} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>
+      </section>
+      {navigation.slice(1).map(([href, label]) => <Link key={href} href={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<SiteHelpLibraryLink className={styles.tutorialLink} data-menu-help-library onNavigate={() => selectMenuPage('/support#site-help-videos')}>사이트 이용 영상<ArrowUpRight size={18} aria-hidden="true" /></SiteHelpLibraryLink><Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={currentHref === '/dashboard' ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} /></nav>}
     </header>
   </>;
 }

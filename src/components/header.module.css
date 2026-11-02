@@ -8,6 +8,98 @@
 
 .mobileNavigationEntry { animation: mobile-navigation-enter 160ms var(--ease); }
 
+.projectNavigation { position: relative; align-self: stretch; }
+.projectNavigation > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 88px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.projectNavigation > summary::-webkit-details-marker { display: none; }
+.projectNavigation > summary:hover,
+.projectNavigation[open] > summary,
+.projectNavigation[data-project-active="true"] > summary { color: var(--blue); }
+.projectNavigation[data-project-active="true"] > summary::after {
+  position: absolute;
+  content: '';
+  height: 2px;
+  left: 0;
+  right: 0;
+  bottom: 21px;
+  background: var(--blue);
+}
+.projectNavigation[open] > summary svg { transform: rotate(180deg); }
+.projectLinks {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% - 8px);
+  left: -12px;
+  width: max-content;
+  min-width: 210px;
+  max-width: min(300px, calc(100vw - 32px));
+  max-height: calc(100svh - 104px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  box-shadow: 0 8px 24px #15263a14;
+}
+.inner :global(.desktop-nav) .projectLinks a {
+  justify-content: space-between;
+  gap: 20px;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.inner :global(.desktop-nav) .projectLinks a + a { border-top: 1px solid var(--line); }
+.inner :global(.desktop-nav) .projectLinks a:hover,
+.inner :global(.desktop-nav) .projectLinks a[aria-current="page"] { background: var(--soft); color: var(--blue); }
+.inner :global(.desktop-nav) .projectLinks a[aria-current="page"]::after { content: none; }
+.inner :global(.desktop-nav) .projectLinks a:focus-visible { outline-offset: -3px; }
+
+.mobileProject {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-block: 4px;
+  padding-block: 6px 10px;
+  border-block: 1px solid var(--line);
+}
+.mobileProjectHeading {
+  margin: 0;
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+.mobileProject[data-project-active="true"] .mobileProjectHeading { color: var(--blue); }
+.mobileProjectLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 4px 20px;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.mobileProjectLinks a { min-width: 0; align-items: center; gap: 8px; }
+.mobileProjectLinks a:first-child { grid-column: 1 / -1; }
+
 .inner :global(.desktop-nav) a.bitcoinLink:hover,
 .inner :global(.desktop-nav) a.bitcoinLink[aria-current="page"] {
   color: var(--bitcoin-link);
