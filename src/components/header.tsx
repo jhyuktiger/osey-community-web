@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import { SiteHelpLibraryLink } from './site-help-library-link';
 import { IntentLink as Link } from './intent-link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -115,7 +116,7 @@ export function Header() {
         document.querySelectorAll<HTMLDetailsElement>('details[data-language-switcher]').forEach(details => { details.open = false; });
       }} /><button id="menu-toggle" className="icon-button mobile-menu-toggle" onClick={() => { setOpen(!open); setThemeCloseCount(count => count + 1); }} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}><LucianIcon name="menu" size={22} state={open ? 'open' : 'closed'} /></button></div>
     </div>
-    {open && <nav id="mobile-navigation" className={`mobile-navigation container ${styles.mobileNavigationEntry}`} aria-label="모바일 주요 메뉴">{navigation.map(([href, label]) => <Link key={href} href={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={currentHref === '/dashboard' ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} /></nav>}
+    {open && <nav id="mobile-navigation" className={`mobile-navigation container ${styles.mobileNavigationEntry}`} aria-label="모바일 주요 메뉴">{navigation.map(([href, label]) => <Link key={href} href={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<SiteHelpLibraryLink className={styles.tutorialLink} data-menu-help-library onNavigate={() => selectMenuPage('/support#site-help-videos')}>사이트 이용 영상<ArrowUpRight size={18} aria-hidden="true" /></SiteHelpLibraryLink><Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={currentHref === '/dashboard' ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} /></nav>}
     </header>
   </>;
 }

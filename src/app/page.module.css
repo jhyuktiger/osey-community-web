@@ -1,6 +1,10 @@
 .featureColumn { position: relative; min-width: 0; }
 .helpMobile { display: none; }
 .helpDesktop { margin-bottom: 16px; }
+.helpLibraryLink { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; margin-left: auto; color: var(--blue); font-size: 13px; line-height: 1.6; }
+.helpLibraryLink svg { flex-shrink: 0; }
+.helpLibraryLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.helpLibraryLink:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
 
 .home :global(.home-hero) { align-items: start; }
 .home :global(.home-hero h1 span) { color: inherit; }

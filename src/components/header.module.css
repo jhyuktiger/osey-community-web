@@ -4,6 +4,7 @@
   margin-top: 8px;
   color: var(--muted);
 }
+.tutorialLink { grid-column: 1 / -1; }
 
 .mobileNavigationEntry { animation: mobile-navigation-enter 160ms var(--ease); }
 
