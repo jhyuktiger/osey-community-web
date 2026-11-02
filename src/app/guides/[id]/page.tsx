@@ -18,6 +18,7 @@ import { ExternalResource } from '@/components/ui';
 import { ShareButton } from '@/components/share-button';
 import { GuideBookmark } from '@/components/guide-bookmark';
 import { GuideReadingNav } from '@/components/guide-reading-nav';
+import { GuideLearningVisit } from '@/components/guide-learning-visit';
 import { GuideReturnLink } from '@/components/guide-return-link';
 import { GuideTable } from '@/components/guide-table';
 import { sharedOpenGraph } from '@/lib/site-metadata';
@@ -44,6 +45,7 @@ export default async function GuidePage({ params }: Props) {
   const hasAccountGuide = ['wallet-check', 'signup-guide', 'node-purchase'].includes(guide.id);
 
   return <div className="container guide-detail guide-reading-detail">
+    <GuideLearningVisit id={id} />
     <nav className="guide-breadcrumb" aria-label="현재 위치"><LearningPathReturn kind="guide" id={id} locale="ko" fallback={<GuideReturnLink guideId={id}><ArrowLeft size={17} aria-hidden="true" />자료실</GuideReturnLink>} /><span aria-hidden="true">/</span><span>{topics[guide.topic]}</span></nav>
     <article className="guide-article"><header className="guide-heading"><p className="eyebrow">{guide.kind} · {stages[guide.stage]}</p><h1>{guide.title}</h1><p className="lead">{guide.lead}</p><div className="guide-meta"><span><ReadingTimeLabel locale="ko" count={guide.minutes} /></span><time dateTime={guide.updatedAt}>{guide.updatedAt.replaceAll('-', '.')} 개정</time><GuideBookmark id={guide.id} /><ShareButton /></div></header>
       {['project-overview', 'botchain-carypact'].includes(id) && <p className="guide-inquiry" data-guide-intro-video><AcademyLessonLink id="01" videoKey="01" className="text-link">EP.01 프로젝트 소개 영상 보기<ArrowUpRight size={17} aria-hidden="true" /></AcademyLessonLink></p>}

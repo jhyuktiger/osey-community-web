@@ -4,7 +4,7 @@ import { getLearningPathContext, getLearningTopicForContent, getTopicLearningPat
 
 export const ACADEMY_RESUME_KEY = 'odyssey-osey-academy-resume-v1';
 export const ACADEMY_RESUME_CONTEXT_KEY = 'odyssey-osey-academy-resume-context-v1';
-export type AcademyResumeContext = { id: ReadingLessonId; topic: LearningTopic };
+export type AcademyResumeContext = { id: ReadingLessonId; topic: LearningTopic; guideId?: string };
 export type AcademyResumeSelection = {
   mode: 'start' | 'resume' | 'next' | 'complete' | 'path-complete';
   primaryId: ReadingLessonId | null;
@@ -26,18 +26,24 @@ export function parseAcademyResume(raw: string | null): ReadingLessonId | null {
 function matchingContext(value: unknown, lastId: unknown): AcademyResumeContext | null {
   if (!isReadingLessonId(lastId) || !value || typeof value !== 'object' || Array.isArray(value)) return null;
   const keys = Object.keys(value);
-  if (keys.length !== 2 || !keys.includes('id') || !keys.includes('topic')) return null;
-  const { id, topic } = value as Record<string, unknown>;
+  if ((keys.length !== 2 && keys.length !== 3) || !keys.includes('id') || !keys.includes('topic') || keys.some(key => !['id', 'topic', 'guideId'].includes(key))) return null;
+  const { id, topic, guideId } = value as Record<string, unknown>;
   if (id !== lastId || typeof topic !== 'string') return null;
   const known = getLearningTopicForContent(topic, 'lesson', lastId);
-  return known ? { id: lastId, topic: known } : null;
+  if (!known) return null;
+  if (keys.includes('guideId')) {
+    if (typeof guideId !== 'string' || getLearningTopicForContent(known, 'guide', guideId) !== known) return null;
+    return { id: lastId, topic: known, guideId };
+  }
+  return { id: lastId, topic: known };
 }
 
 export function parseAcademyResumeContext(raw: string | null, lastId: unknown): AcademyResumeContext | null {
   if (!raw || raw.length > 128) return null;
-  // Only two explicit fields are supported; duplicate JSON keys must not silently
+  // Only allowlisted reference fields are supported; duplicate JSON keys must not silently
   // override an earlier ID or topic when JSON.parse resolves them.
   if (raw.match(/"id"\s*:/g)?.length !== 1 || raw.match(/"topic"\s*:/g)?.length !== 1) return null;
+  if ((raw.match(/"guideId"\s*:/g)?.length ?? 0) > 1) return null;
   try { return matchingContext(JSON.parse(raw), lastId); }
   catch { return null; }
 }
@@ -46,6 +52,13 @@ export function academyVisitContext(id: string, current: string): AcademyResumeC
   if (!isReadingLessonId(id)) return null;
   const context = getLearningPathContext(current, 'lesson', id);
   return context ? { id, topic: context.topic } : null;
+}
+
+export function academyGuideVisitContext(id: string, current: string): AcademyResumeContext | null {
+  const context = getLearningPathContext(current, 'guide', id);
+  if (!context) return null;
+  const anchor = getTopicLearningPath(context.topic).find(step => step.kind === 'lesson');
+  return anchor && isReadingLessonId(anchor.id) ? { id: anchor.id, topic: context.topic, guideId: id } : null;
 }
 
 export function selectNextUnreadLesson(currentId: string, readIds: readonly string[]): ReadingLessonId | null {
@@ -60,6 +73,10 @@ export function selectAcademyResume(lastVisitedId: unknown, readIds: readonly st
   const read = normalizeReadingProgress(readIds);
   const context = matchingContext(savedContext, lastVisitedId);
   if (context) {
+    if (context.guideId) return {
+      mode: 'resume', primaryId: null, sequentialId: null, topic: context.topic,
+      href: `/guides/${context.guideId}?learning=${context.topic}`,
+    };
     const href = academyResultHref(context.id, null, 'reading', context.topic);
     const pathContext = getLearningPathContext(href, 'lesson', context.id);
     if (pathContext) {

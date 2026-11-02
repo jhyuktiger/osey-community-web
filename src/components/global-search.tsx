@@ -196,7 +196,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
         <span>선택한 학습 자료</span>
         <div><Link href={selected.readingHref} onNavigate={() => prepareNavigation(selected)} data-search-reading-link="">학습 요약 읽기</Link><Link href={selected.videoHref} onNavigate={() => prepareNavigation(selected)} data-search-video-link="">영상 보기</Link></div>
       </nav>}
-      {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span><SearchRelatedTopics choices={related} onChoose={nextQuery => { clearReturn(); setQuery(nextQuery); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); input.current?.focus(); }} /><SearchEmptyActions onNavigate={prepareEmptyNavigation} /></div>}
+      {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span><SearchRelatedTopics choices={related} onChoose={nextQuery => { clearReturn(); setQuery(nextQuery); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); input.current?.focus(); }} /><SearchEmptyActions query={query} onNavigate={prepareEmptyNavigation} /></div>}
       <div className="global-search-footer" id="global-search-help"><span>↑ ↓ 선택 · Enter 이동 · Esc 닫기</span><span>가이드 · 학습 · 질문</span></div>
     </dialog>
   </>;

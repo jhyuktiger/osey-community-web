@@ -1,4 +1,5 @@
-.composer { align-items: start; grid-template-areas: "intro card" "preparation card"; grid-template-rows: auto 1fr; row-gap: 28px; }
+.composer { --inquiry-input-border: color-mix(in srgb, var(--muted) 80%, var(--paper)); align-items: start; grid-template-areas: "intro card" "preparation card"; grid-template-rows: auto 1fr; row-gap: 28px; }
+:global(:root[data-theme=dark]) .composer { --inquiry-input-border: color-mix(in srgb, var(--muted) 60%, var(--paper)); }
 .intro { grid-area: intro; min-width: 0; }
 .title { width: fit-content; max-width: 100%; scroll-margin-top: 16px; }
 /* Native #inquiry links still focus the section without JavaScript. */
@@ -18,7 +19,7 @@
 .fields label { display: block; margin-bottom: 10px; font-size: .875rem; font-weight: 650; }
 .composer .fields input,
 .composer .fields select,
-.composer .fields textarea { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 5px; padding: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.8; margin: 0 0 24px; }
+.composer .fields textarea { width: 100%; min-height: 48px; border: 1px solid var(--inquiry-input-border); border-radius: 5px; padding: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.8; margin: 0 0 24px; }
 .composer .fields textarea { min-height: 190px; resize: vertical; }
 .composer .fields textarea::placeholder { color: var(--muted); opacity: 1; }
 /* WebKit's native menu ignores min-height; retain its arrow with an explicit height. */

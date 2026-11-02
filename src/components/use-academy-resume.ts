@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { ACADEMY_RESUME_KEY, ACADEMY_RESUME_CONTEXT_KEY, academyVisitContext, parseAcademyResume, parseAcademyResumeContext, type AcademyResumeContext } from '@/lib/academy-resume';
+import { ACADEMY_RESUME_KEY, ACADEMY_RESUME_CONTEXT_KEY, academyVisitContext, academyGuideVisitContext, parseAcademyResume, parseAcademyResumeContext, type AcademyResumeContext } from '@/lib/academy-resume';
 import { isReadingLessonId, type ReadingLessonId } from '@/lib/reading-progress';
 
 type ResumeSnapshot = { lastVisitedId: ReadingLessonId | null; context: AcademyResumeContext | null; storageAvailable: boolean };
@@ -14,7 +14,7 @@ const listeners = new Set<() => void>();
 
 function updateSnapshot(lastVisitedId: ReadingLessonId | null, context: AcademyResumeContext | null, storageAvailable: boolean) {
   if (snapshot.lastVisitedId === lastVisitedId && snapshot.context?.id === context?.id &&
-    snapshot.context?.topic === context?.topic && snapshot.storageAvailable === storageAvailable) return;
+    snapshot.context?.topic === context?.topic && snapshot.context?.guideId === context?.guideId && snapshot.storageAvailable === storageAvailable) return;
   snapshot = { lastVisitedId, context, storageAvailable };
   listeners.forEach(listener => listener());
 }
@@ -64,8 +64,17 @@ function subscribe(listener: () => void) {
 
 function recordVisit(id: string, current?: string) {
   if (!isReadingLessonId(id)) return;
-  initialized = true;
   const context = current ? academyVisitContext(id, current) : null;
+  storeVisit(id, context);
+}
+
+function recordGuideVisit(id: string, current: string) {
+  const context = academyGuideVisitContext(id, current);
+  if (context) storeVisit(context.id, context);
+}
+
+function storeVisit(id: ReadingLessonId, context: AcademyResumeContext | null) {
+  initialized = true;
   let observedRaw: StoredResume | undefined;
   try {
     const storage = window.localStorage;
@@ -89,5 +98,5 @@ function getServerSnapshot() { return serverSnapshot; }
 
 export function useAcademyResume() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  return { ...state, recordVisit };
+  return { ...state, recordVisit, recordGuideVisit };
 }

@@ -60,7 +60,7 @@ test('resume context parsing accepts only matching allowlisted lesson-topic pair
 });
 
 test('actual visit URLs record intent only for exact member routes and a single valid query', () => {
-  for (const prefix of ['', '/en', '/zh-CN', '/ja', '/es', '/id']) {
+  for (const prefix of ['', '/en', '/zh-CN', '/ja', '/es', '/id', '/vi']) {
     assert.deepEqual(api.academyVisitContext('02', `${prefix}/academy/02?learning=overview#lesson-summary`), { id: '02', topic: 'overview' });
   }
   for (const url of ['/academy/02#video-06', '/academy/02', '/academy/02?learning=overview&learning=overview',
@@ -76,7 +76,7 @@ test('generated locale resume links keep path queries and the correct prefix wit
   const returnSource = readFileSync(new URL('../src/lib/academy-return.ts', import.meta.url), 'utf8');
   const executableSource = (value: string) => stripTypeScriptTypes(value).replace(/^import[\s\S]*?from ['"][^'"]+['"];\s*/gm, '').replace(/^export /gm, '');
   const imports = { ...paths, ...progress, ...returns };
-  for (const locale of ['en', 'zh-CN', 'ja', 'es', 'id']) {
+  for (const locale of ['en', 'zh-CN', 'ja', 'es', 'id', 'vi']) {
     const generatedReturn = executableSource(translateSource(returnSource, { locale, file: 'src/lib/academy-return.ts' }));
     const localizedHref = new Function('lessons', 'getPublishedVideos', 'getLearningTopicForContent', `${generatedReturn}\nreturn academyResultHref;`)(lessons, getPublishedVideos, paths.getLearningTopicForContent);
     const translated = translateSource(source, { locale, file: 'src/lib/academy-resume.ts' });
@@ -86,5 +86,6 @@ test('generated locale resume links keep path queries and the correct prefix wit
     assert.equal(localizedSelect('02', ['01', '02'], { id: '02', topic: 'overview' }).href, `/${locale}/academy/05?learning=overview#lesson-summary`);
     assert.equal(localizedSelect('05', ['01', '02', '05'], { id: '05', topic: 'overview' }).href, `/${locale}/start#participation-checklist`);
     assert.equal(localizedSelect('05', ['05'], { id: '05', topic: 'nodes' }).href, `/${locale}/guides/node-basics?learning=nodes`);
+    assert.equal(localizedSelect('05', ['05'], { id: '05', topic: 'nodes', guideId: 'node-conditions' }).href, `/${locale}/guides/node-conditions?learning=nodes`);
   }
 });

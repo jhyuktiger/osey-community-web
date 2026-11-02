@@ -8,6 +8,7 @@ import { createInquiryMailto } from '@/lib/inquiry-email';
 import { externalHistoryData } from '@/lib/history-state';
 import { composeInquiryBody, inquiryContextFromSearch, type InquiryContext } from '@/lib/inquiry-context';
 import { InquiryNavigationGuard } from '@/i18n/inquiry-navigation-guard';
+import { forgetInquiryDraft, inquiryDraftMemoryKey, recallInquiryDraft, rememberInquiryDraft } from '@/i18n/inquiry-draft-memory';
 import { InquiryInputFeedback, InquiryRecipient, InquiryScopeGuidance } from '@/i18n/inquiry-input-assistance';
 import { INQUIRY_INPUT_LIMITS, inquiryPasteExceedsLimit, type InquiryInputField } from '@/lib/inquiry-input-limits';
 import { useCopyFeedback } from './use-copy-feedback';
@@ -46,6 +47,9 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   const [situation, setSituation] = useState('');
   const [context, setContext] = useState<InquiryContext | null>(null);
   const lastContextSearch = useRef<string | null>(null);
+  const draftMemoryKey = useRef<string | null>(null);
+  const latestDraft = useRef({ topic, subject, body, situation });
+  latestDraft.current = { topic, subject, body, situation };
   const dirtyRef = useRef(false);
   const contextFocusPending = useRef(false);
   const topicInput = useRef<HTMLSelectElement>(null);
@@ -61,8 +65,16 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   const tooLong = { subject: subject.length > INQUIRY_INPUT_LIMITS.subject, body: body.length > INQUIRY_INPUT_LIMITS.body, situation: situation.length > INQUIRY_INPUT_LIMITS.situation };
   const exceedsLimit = tooLong.subject || tooLong.body || tooLong.situation;
   useEffect(() => { setReady(true); }, []);
+  useEffect(() => {
+    if (ready) rememberInquiryDraft(draftMemoryKey.current, { topic, subject, body, situation });
+  }, [ready, topic, subject, body, situation]);
+  useEffect(() => () => { rememberInquiryDraft(draftMemoryKey.current, latestDraft.current); }, []);
 
+  function editDraft() {
+    draftMemoryKey.current ??= inquiryDraftMemoryKey(document.documentElement.lang, window.location.search);
+  }
   function changeTopic(next: string) {
+    editDraft();
     setSubject(current => current === defaultSubject(topic) ? defaultSubject(next) : current);
     setTopic(next);
     clearPasteFeedback('subject');
@@ -102,16 +114,30 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   dirtyRef.current = dirty;
   function updateContext() {
     const search = window.location.search;
-    if (lastContextSearch.current === search || dirtyRef.current) return;
+    if (lastContextSearch.current === search) return;
+    const key = inquiryDraftMemoryKey(document.documentElement.lang, search);
+    // Other browsing parameters do not replace the active inquiry binding.
+    if (key && key === draftMemoryKey.current && lastContextSearch.current !== null) {
+      lastContextSearch.current = search;
+      return;
+    }
+    if (ready) rememberInquiryDraft(draftMemoryKey.current, latestDraft.current);
+    draftMemoryKey.current = key;
     lastContextSearch.current = search;
     setPasteBlocked({ subject: false, body: false, situation: false });
+    setErrors({ subject: false, body: false });
     const next = inquiryContextFromSearch(search);
+    const saved = recallInquiryDraft(key);
+    const restored = saved && topics.includes(saved.topic) ? saved : null;
+    const nextTopic = restored?.topic ?? (next && topics.includes(next.topic) ? next.topic : initialTopic);
     contextFocusPending.current = Boolean(next && next.id !== context?.id && window.location.hash === '#inquiry');
     setContext(next);
-    if (next && topics.includes(next.topic)) {
-      setSubject(current => current === defaultSubject(topic) ? defaultSubject(next.topic) : current);
-      setTopic(next.topic);
-    }
+    setTopic(nextTopic);
+    setSubject(restored?.subject ?? defaultSubject(nextTopic));
+    setBody(restored?.body ?? '');
+    setSituation(restored?.situation ?? '');
+    if (subjectDetails.current) subjectDetails.current.open = Boolean(restored && restored.subject !== defaultSubject(nextTopic));
+    if (situationDetails.current) situationDetails.current.open = Boolean(restored?.situation);
     resetCopy();
   }
   useEffect(() => {
@@ -130,6 +156,11 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
     resetCopy();
     const url = new URL(window.location.href);
     url.searchParams.delete('inquiry');
+    // Excluding a reference moves this draft to its new binding and removes the
+    // old copy, so history cannot resurrect a reference the writer excluded.
+    forgetInquiryDraft(draftMemoryKey.current);
+    draftMemoryKey.current = inquiryDraftMemoryKey(document.documentElement.lang, url.search);
+    rememberInquiryDraft(draftMemoryKey.current, latestDraft.current);
     lastContextSearch.current = url.search;
     window.history.replaceState(externalHistoryData(window.history.state), '', `${url.pathname}${url.search}${url.hash}`);
     topicInput.current?.focus({ preventScroll: true });
@@ -138,7 +169,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
 
   return <section className={`inquiry-section section ${styles.composer}`} id="inquiry" tabIndex={-1} aria-labelledby="inquiry-title">
     <Suspense fallback={null}><InquiryContextObserver onLocation={updateContext} /></Suspense>
-    <InquiryNavigationGuard dirty={dirty} locale="ko" onDiscard={() => { dirtyRef.current = false; lastContextSearch.current = null; setSubject(defaultSubject(topic)); if (subjectDetails.current) subjectDetails.current.open = false; setBody(''); setSituation(''); setErrors({ subject: false, body: false }); setPasteBlocked({ subject: false, body: false, situation: false }); resetCopy(); }} />
+    <InquiryNavigationGuard dirty={dirty} locale="ko" onDiscard={() => { forgetInquiryDraft(draftMemoryKey.current); draftMemoryKey.current = null; dirtyRef.current = false; lastContextSearch.current = null; setSubject(defaultSubject(topic)); if (subjectDetails.current) subjectDetails.current.open = false; setBody(''); setSituation(''); setErrors({ subject: false, body: false }); setPasteBlocked({ subject: false, body: false, situation: false }); resetCopy(); }} />
     <div className={styles.intro}>
       <p className="eyebrow">BEFORE CONTACT</p>
       <h2 id="inquiry-title" className={styles.title} tabIndex={-1}>문의 전에 함께 정리해요</h2>
@@ -165,7 +196,7 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
             <span className={styles.subjectEdit}>제목 수정</span>
           </summary>
           <label htmlFor="inquiry-subject">이메일 제목 <span className={styles.required}>필수</span></label>
-          <input ref={subjectInput} id="inquiry-subject" data-inquiry-input type="text" required aria-required="true" maxLength={INQUIRY_INPUT_LIMITS.subject} value={subject} autoComplete="off" aria-invalid={errors.subject || subject.length > INQUIRY_INPUT_LIMITS.subject || undefined} aria-describedby={`inquiry-subject-count inquiry-subject-limit${errors.subject ? ' inquiry-subject-error' : ''}`} onPaste={event => guardPaste(event, 'subject')} onCompositionStart={() => clearPasteFeedback('subject')} onChange={event => { setSubject(event.target.value); clearPasteFeedback('subject'); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
+          <input ref={subjectInput} id="inquiry-subject" data-inquiry-input type="text" required aria-required="true" maxLength={INQUIRY_INPUT_LIMITS.subject} value={subject} autoComplete="off" aria-invalid={errors.subject || subject.length > INQUIRY_INPUT_LIMITS.subject || undefined} aria-describedby={`inquiry-subject-count inquiry-subject-limit${errors.subject ? ' inquiry-subject-error' : ''}`} onPaste={event => guardPaste(event, 'subject')} onCompositionStart={() => clearPasteFeedback('subject')} onChange={event => { editDraft(); setSubject(event.target.value); clearPasteFeedback('subject'); setErrors(current => ({ ...current, subject: false })); resetCopy(); }} />
           <InquiryInputFeedback locale="ko" field="subject" inputId="inquiry-subject" value={subject} pasteBlocked={pasteBlocked.subject} />
           {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
         </details>
@@ -177,14 +208,14 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           <button type="button" aria-label="참고 자료 제외" title="참고 자료 제외" data-inquiry-context-remove onClick={removeContext}><X size={18} aria-hidden="true" /></button>
         </div>}
         <label htmlFor="inquiry-template">문의 본문 <span className={styles.required}>필수</span></label>
-        <textarea ref={bodyInput} id="inquiry-template" data-inquiry-input required aria-required="true" maxLength={INQUIRY_INPUT_LIMITS.body} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || body.length > INQUIRY_INPUT_LIMITS.body || undefined} aria-describedby={`inquiry-template-count inquiry-template-limit${errors.body ? ' inquiry-body-error' : ''}`} onPaste={event => guardPaste(event, 'body')} onCompositionStart={() => clearPasteFeedback('body')} onChange={event => { setBody(event.target.value); clearPasteFeedback('body'); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
+        <textarea ref={bodyInput} id="inquiry-template" data-inquiry-input required aria-required="true" maxLength={INQUIRY_INPUT_LIMITS.body} value={body} rows={6} placeholder="궁금한 내용을 자유롭게 적어주세요. 예: 노드 참여 전에 어떤 조건을 확인해야 하나요?" aria-invalid={errors.body || body.length > INQUIRY_INPUT_LIMITS.body || undefined} aria-describedby={`inquiry-template-count inquiry-template-limit${errors.body ? ' inquiry-body-error' : ''}`} onPaste={event => guardPaste(event, 'body')} onCompositionStart={() => clearPasteFeedback('body')} onChange={event => { editDraft(); setBody(event.target.value); clearPasteFeedback('body'); setErrors(current => ({ ...current, body: false })); resetCopy(); }} />
         <InquiryInputFeedback locale="ko" field="body" inputId="inquiry-template" value={body} pasteBlocked={pasteBlocked.body} />
         {errors.body && <p className={styles.error} id="inquiry-body-error">문의 본문을 입력하세요.</p>}
         <details ref={situationDetails} className={styles.situation} id="inquiry-situation-details">
           <summary>상세 상황 추가 <span className={styles.optional}>(선택)</span></summary>
           <label htmlFor="inquiry-situation">함께 전달할 상황</label>
           <p className={styles.situationHint} id="inquiry-situation-hint">필요할 때 이용한 서비스·발생 단계·시각·화면 문구 등을 적어주세요.</p>
-          <textarea ref={situationInput} id="inquiry-situation" data-inquiry-input maxLength={INQUIRY_INPUT_LIMITS.situation} value={situation} rows={4} aria-invalid={situation.length > INQUIRY_INPUT_LIMITS.situation || undefined} aria-describedby="inquiry-situation-hint inquiry-situation-count inquiry-situation-limit" onPaste={event => guardPaste(event, 'situation')} onCompositionStart={() => clearPasteFeedback('situation')} onChange={event => { setSituation(event.target.value); clearPasteFeedback('situation'); resetCopy(); }} />
+          <textarea ref={situationInput} id="inquiry-situation" data-inquiry-input maxLength={INQUIRY_INPUT_LIMITS.situation} value={situation} rows={4} aria-invalid={situation.length > INQUIRY_INPUT_LIMITS.situation || undefined} aria-describedby="inquiry-situation-hint inquiry-situation-count inquiry-situation-limit" onPaste={event => guardPaste(event, 'situation')} onCompositionStart={() => clearPasteFeedback('situation')} onChange={event => { editDraft(); setSituation(event.target.value); clearPasteFeedback('situation'); resetCopy(); }} />
           <InquiryInputFeedback locale="ko" field="situation" inputId="inquiry-situation" value={situation} pasteBlocked={pasteBlocked.situation} />
         </details>
         <p className={styles.privacy}>개인키·복구 문구·비밀번호·인증번호는 적지 마세요.</p>

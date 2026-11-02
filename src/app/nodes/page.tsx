@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function NodesPage() {
   return <div className={`container participation-page ${styles.page}`}>
     <NodesHashFocus />
-    <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="자료에서 노드는 참여금액과 혜택 조건이 다른 네 가지 참여 유형으로 제시됩니다." />
+    <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="자료는 노드를 참여금액과 혜택 조건이 다른 네 가지 참여 유형으로 설명합니다." />
     <nav className={styles.taskNav} aria-label="노드 안내 바로가기">
       <a href="#node-selection-title">노드 선택</a>
       <a href="#node-comparison-title">선택한 노드 비교</a>
@@ -35,7 +35,7 @@ export default function NodesPage() {
     <NodesPanel />
 
     <section className="section participation-explainer" aria-labelledby="node-rights-title">
-      <div><p className="eyebrow">혜택을 확인하는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>가입 시점별 25%·20% 컴퓨팅 파워 혜택과 거래 수수료 배당 가중치는 서로 다른 항목입니다. 주식 인센티브도 별도 조건을 확인해야 하는 항목입니다.</p></div>
+      <div><p className="eyebrow">혜택을 확인하는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>가입 시점별 25%·20% 컴퓨팅 파워 혜택과 거래 수수료 배당 가중치는 서로 다른 항목입니다. 주식 인센티브의 조건도 따로 확인하세요.</p></div>
       <dl className="participation-definition-list">
         <div><dt>컴퓨팅 파워</dt><dd>Odyssey와 BOT의 파워 관련 항목입니다. 참여 금액에 대한 현금 지급률로 합산하지 않습니다.</dd></div>
         <div><dt>배당 가중치</dt><dd>100%·150%·200%는 배분에 적용하는 상대 가중치입니다. 노드 가격에 곱한 현금이 지급된다는 뜻이 아닙니다.</dd></div>
@@ -44,7 +44,7 @@ export default function NodesPage() {
     </section>
 
     <section className="section participation-preparation" aria-labelledby="node-preparation-title">
-      <div className="participation-section-head"><div><p className="eyebrow">이용 전 확인</p><h2 id="node-preparation-title">배우고 조건을 확인하고 주소를 대조하세요</h2></div></div>
+      <div className="participation-section-head"><div><p className="eyebrow">이용 전 확인</p><h2 id="node-preparation-title">기초 안내·조건·공식 주소를 차례로 확인하세요</h2></div></div>
       <ol className="participation-step-list">
         <li><span>01</span><div><h3>기초 안내 읽기</h3><p>노드와 보상 구조를 먼저 이해하고, 학습 자료에서 궁금한 항목을 찾아보세요.</p><ButtonLink href="/academy" secondary>OSEY와 학습하기</ButtonLink></div></li>
         <li><span>02</span><div><h3>구독과 혜택 조건 확인</h3><p>V5는 OneAI Plus 자격 동시 유지를 설명합니다. 포함 구독의 등급·시작일·만료 후 조건을 함께 확인하세요.</p><GuideLink id="oneai-overview" /></div></li>

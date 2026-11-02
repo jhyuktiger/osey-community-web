@@ -5,7 +5,7 @@ import test from 'node:test';
 import * as resume from '../src/lib/academy-resume.ts';
 import * as progress from '../src/lib/reading-progress.ts';
 
-type Snapshot = { lastVisitedId: string | null; context: { id: string; topic: string } | null; storageAvailable: boolean };
+type Snapshot = { lastVisitedId: string | null; context: { id: string; topic: string; guideId?: string } | null; storageAvailable: boolean };
 type Subscription = (listener: () => void) => () => void;
 const imports = { ...resume, ...progress };
 const source = stripTypeScriptTypes(readFileSync(new URL('../src/components/use-academy-resume.ts', import.meta.url), 'utf8'))
@@ -40,7 +40,7 @@ function harness(initial: string | null = '01', initialContext: string | null = 
   const useResume = loadHook((register: Subscription, get: () => Snapshot) => {
     subscribe = register;
     return get();
-  }, browser, ...Object.values(imports)) as () => Snapshot & { recordVisit: (id: string, current?: string) => void };
+  }, browser, ...Object.values(imports)) as () => Snapshot & { recordVisit: (id: string, current?: string) => void; recordGuideVisit: (id: string, current: string) => void };
   useResume();
   let unsubscribe = subscribe(() => {});
   return {
@@ -106,6 +106,33 @@ test('successful Academy visit retry persists the latest lesson and clears the f
 
 const contextKey = 'odyssey-osey-academy-resume-context-v1';
 const overview02 = '{"id":"02","topic":"overview"}';
+
+test('selected guide visits persist their exact current step and same-topic changes notify subscribers', () => {
+  const page = harness('05', '{"id":"05","topic":"nodes"}');
+  page.state().recordGuideVisit('node-basics', '/guides/node-basics?learning=nodes');
+  assert.deepEqual(page.state().context, { id: '05', topic: 'nodes', guideId: 'node-basics' });
+  page.state().recordGuideVisit('node-conditions', '/guides/node-conditions?learning=nodes');
+  assert.equal(page.state().context?.guideId, 'node-conditions');
+  page.remount();
+  assert.equal(page.state().context?.guideId, 'node-conditions');
+  page.state().recordGuideVisit('staking-terms', '/guides/staking-terms');
+  assert.equal(page.state().context?.guideId, 'node-conditions', 'Ordinary guide browsing cannot overwrite a selected topic');
+  page.state().recordVisit('02');
+  assert.equal(page.state().context, null, 'A later ordinary Academy visit starts its own resume intent');
+});
+
+test('blocked storage keeps the last topic guide in memory until a genuine external clear', () => {
+  const page = harness('05', '{"id":"05","topic":"nodes"}');
+  page.blockWrite();
+  page.state().recordGuideVisit('node-conditions', '/en/guides/node-conditions?learning=nodes');
+  page.event('05');
+  page.remount();
+  assert.equal(page.state().context?.guideId, 'node-conditions');
+  assert.equal(page.state().storageAvailable, false);
+  page.externalClear();
+  page.event(null, null);
+  assert.equal(page.state().context, null);
+});
 
 test('a selected visit preserves the raw legacy ID and a separate minimal matching context', () => {
   const page = harness();
