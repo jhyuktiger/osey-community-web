@@ -60,8 +60,8 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   const topicAnimation = useRef<Animation | null>(null);
   const lastWrittenUrl = useRef<string | null>(null);
   const { readIds, storageAvailable } = useReadingProgress();
-  const { lastVisitedId } = useAcademyResume();
-  const resume = selectAcademyResume(lastVisitedId, readIds);
+  const { lastVisitedId, context } = useAcademyResume();
+  const resume = selectAcademyResume(lastVisitedId, readIds, context);
   const resumeId = resume.mode === 'resume' ? resume.primaryId : null;
   const readCount = readIds.length;
   const returnTo = academyListReturnTarget({ q: query, category });

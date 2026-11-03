@@ -13,7 +13,7 @@ const result = (source: string, extra = {}): SearchResult => ({ id: 'test', kind
 function marked(preview: NonNullable<ReturnType<typeof createSearchPreview>>) { return preview.ranges.map(range => preview.text.slice(range.start, range.end)); }
 
 test('body-only actual catalog query shows its matching original sentence and keeps result order', () => {
-  assert.deepEqual(searchContent(index, '중도').map(item => item.id), ['guide-staking-terms', 'guide-staking-howto', 'lesson-04', 'faq-15']);
+  assert.deepEqual(searchContent(index, '중도').map(item => item.id), ['page-site-help-videos', 'guide-staking-terms', 'guide-staking-howto', 'lesson-04', 'faq-15']);
   const preview = createSearchPreview(index.find(item => item.id === 'guide-staking-howto')!, '중도');
   assert.ok(preview);
   assert.equal(preview.text, '제7장 6번은 만기 전 중도 해지가 불가능하다고 명시합니다.');
@@ -24,7 +24,7 @@ test('body-only actual catalog query shows its matching original sentence and ke
 });
 
 test('catalog aliases and conjunctions rank actual published node content consistently', () => {
-  const expected = ['page-nodes', 'guide-node-purchase', 'guide-node-conditions', 'lesson-05', 'faq-7', 'faq-9', 'faq-10', 'faq-11', 'guide-node-basics', 'guide-computing-power', 'faq-12', 'faq-17', 'guide-botchain-carypact', 'guide-oneai-overview', 'guide-signup-guide', 'guide-update-check', 'guide-market-connection', 'guide-return-pool', 'guide-reward-weights', 'guide-reading-sources', 'lesson-02', 'lesson-03', 'faq-3'];
+  const expected = ['page-nodes', 'guide-node-purchase', 'guide-node-conditions', 'lesson-05', 'faq-7', 'faq-9', 'faq-10', 'faq-11', 'guide-node-basics', 'guide-computing-power', 'faq-12', 'faq-17', 'page-site-help-videos', 'guide-botchain-carypact', 'guide-oneai-overview', 'guide-signup-guide', 'guide-update-check', 'guide-market-connection', 'guide-return-pool', 'guide-reward-weights', 'guide-reading-sources', 'lesson-02', 'lesson-03', 'faq-3'];
   assert.deepEqual(searchContent(index, 'node').map(item => item.id), expected);
   assert.deepEqual(searchContent(index, '노드').map(item => item.id), expected);
   assert.deepEqual(searchContent(index, '노드 explorer').map(item => item.id), ['page-nodes', 'guide-node-basics', 'guide-node-purchase', 'lesson-05', 'guide-oneai-overview']);

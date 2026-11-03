@@ -11,7 +11,7 @@ const index = createSearchIndex({ guides, lessons, faqs });
 
 test('a body-only node search opens the reading summary while preserving its original excerpt and result order', () => {
   const results = searchContent(index, '현금 수익률');
-  assert.deepEqual(results.map(item => item.id), ['faq-11', 'guide-node-basics', 'guide-update-check', 'guide-reward-weights', 'lesson-05']);
+  assert.deepEqual(results.map(item => item.id), ['faq-11', 'page-site-help-videos', 'guide-node-basics', 'guide-update-check', 'guide-reward-weights', 'lesson-05']);
   const node = results.find(item => item.id === 'lesson-05')!;
   assert.equal(node.href, '/academy/05#lesson-summary');
   assert.match(createSearchPreview(node, '현금 수익률')?.text || '', /컴퓨팅 파워 비율은 현금 수익률이 아닙니다/);

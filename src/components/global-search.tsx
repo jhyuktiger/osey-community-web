@@ -14,6 +14,7 @@ import { SearchRelatedTopics } from './search-related-topics';
 import { ResultCount } from '@/i18n/search-count-components';
 import { createSearchIndex, searchContent, relatedSearches, type SearchResult } from '@/lib/global-search';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
+import { siteHelpDestinationHref } from '@/lib/site-help-video-navigation';
 import './global-search.css';
 
 const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides });
@@ -30,7 +31,9 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const navigating = useRef(false);
   const currentPath = useRef('');
   const pathname = usePathname();
+  const previousPath = useRef(pathname);
   currentPath.current = pathname;
+  const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -77,6 +80,13 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     navigating.current = true;
     dialog.current?.close();
     if (item.kind === 'FAQ' && pathname === '/support') window.dispatchEvent(new CustomEvent('odyssey:focus-faq', { detail: item.id }));
+    if (item.id === 'page-site-help-videos' && siteHelpDestinationHref(pathname, item.href).startsWith('#')) {
+      // Native dialog.close restores its opener. Give this accepted same-page
+      // destination focus before Support's hash handler observes that button.
+      const target = document.getElementById('site-help-videos');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }
 
   useEffect(() => {
@@ -102,7 +112,12 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       window.removeEventListener('odyssey:open-search', requestedSearch);
     };
   });
-  useEffect(() => { dialog.current?.close(); }, [pathname]);
+  useEffect(() => { setReady(true); }, []);
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    dialog.current?.close();
+    previousPath.current = pathname;
+  }, [pathname]);
   useEffect(() => {
     const restore = (event: PopStateEvent) => {
       const ticket = ++generation.current;
@@ -147,7 +162,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   }, [active, open, selected?.id]);
 
   return <>
-    <button ref={toggle} type="button" className="icon-button global-search-toggle" aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
+    <button ref={toggle} type="button" className="icon-button global-search-toggle" disabled={!ready} aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
     <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onClose={() => {
       setOpen(false);
       if (!navigating.current) clearReturn();
@@ -189,7 +204,8 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           const Icon = icons[item.kind];
           const kind = item.courseLabel || (item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind);
           const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
-          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={item.href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
+          const href = item.id === 'page-site-help-videos' ? siteHelpDestinationHref(pathname, item.href) : item.href;
+          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
       {selected?.readingHref && selected.videoHref && <nav className="global-search-learning-actions" aria-label="선택한 학습 자료" aria-describedby={`search-result-${selected.id}`}>

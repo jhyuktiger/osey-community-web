@@ -98,7 +98,7 @@
   border-left: 1px solid var(--line);
 }
 .mobileProjectLinks a { min-width: 0; align-items: center; gap: 8px; }
-.mobileProjectLinks a:first-child { grid-column: 1 / -1; }
+.mobileProjectLinks a:nth-child(-n+2) { grid-column: 1 / -1; }
 
 .inner :global(.desktop-nav) a.bitcoinLink:hover,
 .inner :global(.desktop-nav) a.bitcoinLink[aria-current="page"] {

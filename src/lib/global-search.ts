@@ -7,6 +7,7 @@ import type { BitcoinStudyGuide } from '../data/bitcoin-study.ts';
 import { beginnerLearningSummaries } from '../data/beginner-learning-summary.ts';
 import { nodeLearningSummary } from '../data/node-learning-summary.ts';
 import { glossary } from '../data/glossary.ts';
+import { helpVideos, siteHelpVideoSeries } from '../data/site-help-videos.ts';
 import { questionSearchTopic, relatedSearchTopics, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
@@ -21,6 +22,13 @@ const pages: SearchResult[] = [
   { id: 'page-staking', kind: '페이지', title: '스테이킹 이해하기', description: 'ODS 활용과 기간별 조건 안내', href: '/staking', text: 'ODS 스테이킹 자유형 30일 90일 180일 360일 기간 조건' },
   { id: 'page-guides', kind: '페이지', title: '자료·가이드', description: '주제별 가이드를 찾고 원문 자료로 이동하기', href: '/guides', text: '자료 가이드 자료실 라이브러리 원문 문서 북마크 나중에 읽기' },
   { id: 'page-support', kind: '페이지', title: '도움말·문의', description: '자주 묻는 질문과 문의 준비', href: '/support', text: '도움말 자료 커뮤니티 지원 FAQ 자주 묻는 질문 문의 도움' },
+  {
+    id: 'page-site-help-videos', kind: '페이지', title: '사이트 이용 영상',
+    description: '사용법 7편을 선택한 언어의 영상으로 볼 수 있어요.', href: '/support#site-help-videos',
+    // Index the seven authored topics once, rather than each localized recording.
+    text: siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]).join(' '),
+    sources: siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]),
+  },
 ];
 
 function sectionSources(section: GuideSection): string[] {

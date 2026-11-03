@@ -17,7 +17,7 @@ const defaultOutput = fileURLToPath(new URL('../private-reports/project-navigati
 const output = path.resolve(process.env.TEST_REPORT_DIR || defaultOutput);
 const desktopSelector = 'details[data-project-navigation="desktop"]';
 const mobileSelector = 'section[data-project-navigation="mobile"]';
-const childRoutes = ['/about', '/nodes', '/staking'];
+const childRoutes = ['/start', '/about', '/nodes', '/staking'];
 const primaryRoutes = ['/academy', '/academy/bitcoin', '/guides', '/support'];
 const readKey = 'odyssey-osey-reading-progress-v1';
 const bookmarkKey = 'odyssey-osey-saved-guides-v1';
@@ -162,13 +162,13 @@ for (const locale of locales) {
       for (const key of ['Enter', 'Space']) {
         await openProject(page, key);
         await pressKey(page, 'Tab');
-        assert.equal(await linkTo(details, locale, '/about').evaluate(element => element === document.activeElement), true, 'Tab reaches the first Project destination');
+        assert.equal(await linkTo(details, locale, '/start').evaluate(element => element === document.activeElement), true, 'Tab reaches the beginner starting point first');
         await pressKey(page, 'Escape');
         await projectClosed(page);
         assert.equal(await details.locator('summary').evaluate(element => element === document.activeElement), true, 'Escape returns focus to Project');
       }
       await openProject(page);
-      await page.locator('main h1').first().click();
+      await page.locator('main h1').first().click({ position: { x: 1, y: 1 } });
       await projectClosed(page);
       await openProject(page, 'Enter');
       await linkTo(details, locale, '/staking').focus();

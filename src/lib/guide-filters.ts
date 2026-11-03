@@ -1,4 +1,4 @@
-import { withLegacySearchKeywords } from '../i18n/search-intents.ts';
+import { questionSearchTopic, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 import type { Guide } from '../data/content.ts';
 import { matchesQuery, searchableSections } from './search.ts';
 
@@ -15,6 +15,8 @@ export const clearedFilter = { stage: 'all', topic: 'all', recent: false, saved:
 
 export function filterGuides(catalog: readonly Guide[], state: GuideFilters, today: number | null, savedIds: readonly string[] = []): Guide[] {
   const saved = new Set(savedIds);
+  const topic = questionSearchTopic(state.q);
+  const intendedIds: readonly string[] = topic ? searchTopicIds[topic] : [];
   const filtered = catalog.filter(guide => {
     if (state.saved && !saved.has(guide.id)) return false;
     if (state.stage !== 'all' && guide.stage !== state.stage) return false;
@@ -23,7 +25,7 @@ export function filterGuides(catalog: readonly Guide[], state: GuideFilters, tod
       const elapsed = today === null ? NaN : today - Date.parse(`${guide.updatedAt}T00:00:00+09:00`);
       if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > 30 * 24 * 60 * 60 * 1000) return false;
     }
-    return matchesQuery(withLegacySearchKeywords([guide.title, guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), state.q);
+    return intendedIds.includes(`guide-${guide.id}`) || matchesQuery(withLegacySearchKeywords([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), state.q);
   });
   if (state.sort === 'updated') filtered.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   if (state.sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
