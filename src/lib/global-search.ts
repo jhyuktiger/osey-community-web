@@ -122,7 +122,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
   ];
 }
 
-export function searchContent(index: SearchResult[], query: string): SearchResult[] {
+export function searchContent(index: SearchResult[], query: string, limit: number | null = 24): SearchResult[] {
   const normalized = normalizeQuery(query.slice(0, 160));
   if (!normalized) return index.filter(item => item.kind === '페이지');
   const boundedQuery = query.slice(0, 160);
@@ -135,7 +135,8 @@ export function searchContent(index: SearchResult[], query: string): SearchResul
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
       + normalized.split(' ').filter(token => findQueryToken(title, token) !== -1).length;
   };
-  return index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id)))).sort((a, b) => rank(b) - rank(a)).slice(0, 24).map(item => {
+  const ranked = index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id)))).sort((a, b) => rank(b) - rank(a));
+  return (limit === null ? ranked : ranked.slice(0, Number.isSafeInteger(limit) && limit > 0 ? limit : 24)).map(item => {
     if (!item.readingHref) return item;
     // Body excerpts describe the reading summary; episode and visible-title
     // searches retain the corresponding published video as their first step.

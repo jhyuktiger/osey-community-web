@@ -12,8 +12,8 @@ const labels: Record<SiteLocale, string> = {
   vi: 'Đọc bản tóm tắt đã dịch',
 };
 
-export function SummaryJump({ locale }: { locale: SiteLocale }) {
-  return <a className={styles.link} href="#lesson-summary" lang={locale}>
+export function SummaryJump({ locale, videoFragment }: { locale: SiteLocale; videoFragment?: string }) {
+  return <a className={styles.link} href="#lesson-summary" lang={locale} data-academy-summary-video={videoFragment}>
     {labels[locale]}<ArrowDown size={16} aria-hidden="true" />
   </a>;
 }

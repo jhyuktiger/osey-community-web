@@ -31,7 +31,7 @@ export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage
     <div className={`${styles.header}${compactTitle ? ` ${styles.compactHeader}` : ''}`} data-video-header>
       <p className={`${styles.title}${compactTitle ? ` ${styles.episode}` : ''}`} data-video-title>{compactTitle ? <>EP.{episodeLabel}{shortTitle && <span className={styles.topic}>{shortTitle}</span>}</> : title}</p>
       {(originalLanguage || durationSeconds) && <p className={styles.language}>{originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={originalLanguage} kind="video" id={languageLabelId} />}{originalLanguage && durationSeconds && <span aria-hidden="true"> · </span>}<AcademyVideoDuration locale="ko" seconds={durationSeconds} className={styles.duration} plain={Boolean(originalLanguage)} /></p>}
-      <SummaryJump locale="ko" />
+      <SummaryJump locale="ko" videoFragment={episodeLabel ? `#video-${episodeLabel}` : undefined} />
     </div>
     <div className={`youtube-player ${styles.frame}`} data-video-frame><YouTubeEmbed key={id} videoId={id} title={title} describedBy={originalLanguage ? languageLabelId : undefined} /></div>
     {navigation}

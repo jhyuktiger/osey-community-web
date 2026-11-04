@@ -9,6 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
+import { academyLessonSearchText } from '@/lib/academy-search';
 import { getPublishedLessons, getPublishedVideos } from '@/lib/academy-videos';
 import { useReadingProgress } from './use-reading-progress';
 import { useAcademyResume } from './use-academy-resume';
@@ -99,7 +100,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     lastWrittenUrl.current = `${returnTo}${window.location.hash}`;
     window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
   }, [returnTo, initialized]);
-  const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery([lesson.title, lesson.subtitle, lesson.videoTitle || '', ...publishedVideos.filter(video => video.lessonId === lesson.id).flatMap(video => [video.title, video.summary || '']), ...lesson.points, lesson.summary].join(' '), query));
+  const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery(academyLessonSearchText(lesson, publishedVideos), query));
   useEffect(() => {
     const intent = pendingTopic.current;
     pendingTopic.current = null;

@@ -1,7 +1,15 @@
 import type { SiteLocale } from './locales';
 import { faqCountLabel, guideCountSummaryParts, guideFilterNote, guideRecoveryCountLabel, resultCountLabel, viewResultsLabel } from './search-count-labels';
+import { searchExpansionLabels } from './search-expansion-labels';
 
 type CountProps = { locale: SiteLocale; count: number };
+
+export function SearchWindowCount({ locale, count, total }: CountProps & { total: number }) {
+  return searchExpansionLabels[locale].shown(count, total);
+}
+
+export function SearchMoreLabel({ locale }: { locale: SiteLocale }) { return searchExpansionLabels[locale].more; }
+export function SearchAllResultsLabel({ locale }: { locale: SiteLocale }) { return searchExpansionLabels[locale].all; }
 
 export function ViewResultsLabel({ locale, count }: CountProps) {
   return viewResultsLabel(locale, count);

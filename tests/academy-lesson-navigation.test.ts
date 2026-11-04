@@ -56,6 +56,29 @@ test('history can select both same-page video fragments without retaining the la
   assert.deepEqual(getAcademyLessonNavigation('06', '#video-05-1', false, primary.videoKey), supplement);
 });
 
+test('a summary jump remembers the clicked player even when manual scrolling leaves the other video in the URL', () => {
+  for (const inLearningPath of [false, true]) {
+    const primary = getAcademyLessonNavigation('06', '#video-05', inLearningPath);
+    const supplementSummary = getAcademyLessonNavigation('06', '#lesson-summary', inLearningPath, primary.videoKey, '#video-05-1');
+    assert.deepEqual(supplementSummary, { mode: 'reading', videoKey: '06-1' });
+    assert.deepEqual(getAcademyLessonNavigation('06', '#lesson-summary', inLearningPath, supplementSummary.videoKey), supplementSummary);
+
+    const supplement = getAcademyLessonNavigation('06', '#video-05-1', inLearningPath);
+    const primarySummary = getAcademyLessonNavigation('06', '#lesson-summary', inLearningPath, supplement.videoKey, '#video-05');
+    assert.deepEqual(primarySummary, { mode: 'reading', videoKey: '06' });
+    assert.deepEqual(getAcademyLessonNavigation('06', '#video-05-1', inLearningPath, primarySummary.videoKey), supplement);
+  }
+});
+
+test('summary source intent accepts only an exact published player from the current lesson', () => {
+  for (const source of ['#video-06', '#video-05-1-extra', '#video-%30%35-1', '06-1', '', null, {}, { videoKey: '06-1' }]) {
+    assert.deepEqual(getAcademyLessonNavigation('06', '#lesson-summary', false, '06', source), { mode: 'reading', videoKey: '06' });
+  }
+  assert.deepEqual(getAcademyLessonNavigation('03', '#lesson-summary', false, '03', '#video-05-1'), { mode: 'reading', videoKey: '03' });
+  assert.deepEqual(getAcademyLessonNavigation('06', '#video-05', false, '06-1', '#video-05-1'), { mode: 'video', videoKey: '06' });
+  assert.deepEqual(getAcademyLessonNavigation('unknown', '#lesson-summary', false, null, '#video-05-1'), { mode: 'reading', videoKey: null });
+});
+
 test('unrelated fragments keep guide08 on its own video and unknown guides remain reading-only', () => {
   assert.deepEqual(getAcademyLessonNavigation('08', '#video-07', false, '07'), { mode: 'video', videoKey: '08' });
   assert.deepEqual(getAcademyLessonNavigation('unknown', '#video-08', false, '08'), { mode: 'reading', videoKey: null });

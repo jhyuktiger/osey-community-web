@@ -10,6 +10,8 @@
 .count { margin-bottom: 30px; font-size: 14px; }
 .results { display: grid; gap: 32px; }
 .list { list-style: none; margin: 0; padding: 0; }
+.more { display: flex; justify-content: center; }
+.more button { max-width: 100%; }
 .list li { border-bottom: 1px solid var(--line); }
 .result { display: flex; align-items: flex-start; gap: 14px; padding: 18px 12px; min-height: 76px; overflow-wrap: anywhere; }
 .result > svg { margin-top: 4px; color: var(--muted); }

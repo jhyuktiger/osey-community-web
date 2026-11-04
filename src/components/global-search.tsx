@@ -11,7 +11,7 @@ import { bitcoinLessons } from '@/data/bitcoin-academy';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from './search-empty-actions';
 import { SearchRelatedTopics } from './search-related-topics';
-import { ResultCount } from '@/i18n/search-count-components';
+import { ResultCount, SearchAllResultsLabel } from '@/i18n/search-count-components';
 import { createSearchIndex, searchContent, relatedSearches, type SearchResult } from '@/lib/global-search';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import { siteHelpDestinationHref } from '@/lib/site-help-video-navigation';
@@ -37,7 +37,8 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const results = searchContent(index, query);
+  const allResults = searchContent(index, query, null);
+  const results = allResults.slice(0, 24);
   const selected = results[active];
   const related = results.length ? [] : relatedSearches(index, query);
 
@@ -198,7 +199,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           document.getElementById(`search-result-${selected.id}`)?.click();
         }
       }} />{query && <button type="button" className="icon-button" aria-label="통합 검색어 지우기" onClick={() => { clearReturn(); setQuery(''); setActive(0); input.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}</div>
-      <p className="global-search-count" role="status">{query.trim() ? <ResultCount locale="ko" count={results.length} top={results.length === 24} /> : '처음이라면, 여기서 시작하세요.'}</p>
+      <p className="global-search-count" role="status">{query.trim() ? <ResultCount locale="ko" count={results.length} top={allResults.length > results.length} /> : '처음이라면, 여기서 시작하세요.'}</p>
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
         {results.map(item => {
           const Icon = icons[item.kind];
@@ -208,6 +209,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
+      {allResults.length > results.length && <div className="global-search-all-results"><Link href={`/search?${new URLSearchParams({ q: query }).toString()}`} data-search-all-results onNavigate={() => { if (selected) prepareNavigation(selected); }}><SearchAllResultsLabel locale="ko" /><ArrowUpRight size={16} aria-hidden="true" /></Link></div>}
       {selected?.readingHref && selected.videoHref && <nav className="global-search-learning-actions" aria-label="선택한 학습 자료" aria-describedby={`search-result-${selected.id}`}>
         <span>선택한 학습 자료</span>
         <div><Link href={selected.readingHref} onNavigate={() => prepareNavigation(selected)} data-search-reading-link="">학습 요약 읽기</Link><Link href={selected.videoHref} onNavigate={() => prepareNavigation(selected)} data-search-video-link="">영상 보기</Link></div>
