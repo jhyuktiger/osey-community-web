@@ -28,6 +28,18 @@
   margin-top: 0;
 }
 
+.frame .scroll[data-compact] table {
+  min-width: 0;
+}
+
+.frame .scroll[data-compact] thead th {
+  white-space: normal;
+}
+
+.frame .scroll[data-compact] tbody th {
+  min-width: 0;
+}
+
 .edges::before,
 .edges::after {
   position: absolute;

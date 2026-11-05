@@ -15,6 +15,7 @@
 .terminal { grid-column: 2; padding-block: 10px; }
 .terminal p { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .terminal a { display: inline-flex; min-height: 44px; line-height: 1.7; }
+.terminalActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
 .beginner .next { padding: 16px 20px; border-radius: 7px; background: var(--soft); }
 .beginner .next .direction { color: var(--blue); }
 .beginner .next:hover { background: var(--cream); }

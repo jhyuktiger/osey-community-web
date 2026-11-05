@@ -46,6 +46,15 @@ function GuideUrlRestore({ restore }: { restore: () => void }) {
   return null;
 }
 
+function initialSearchDraft(input: HTMLInputElement | null): string | null {
+  if (!input) return null;
+  // A native edit can finish empty, matching the SSR value. A detached clone
+  // retains the input's dirty-value flag without touching its live caret/IME.
+  const probe = input.cloneNode() as HTMLInputElement;
+  probe.defaultValue = input.value === '' ? ' ' : '';
+  return probe.value !== probe.defaultValue ? input.value.slice(0, 160) : null;
+}
+
 export function GuideLibrary() {
   const [state, setState] = useState<LibraryState>(defaults);
   const [desktopResultsAction, setDesktopResultsAction] = useState(false);
@@ -62,27 +71,39 @@ export function GuideLibrary() {
   const searchRef = useRef<HTMLInputElement>(null);
   const activeConditionsRef = useRef<HTMLDivElement>(null);
   const resultCountRef = useRef<HTMLParagraphElement>(null);
-  const lastWrittenUrl = useRef<string | null>(null);
+  const lastAppliedUrl = useRef<string | null>(null);
   const returnTo = guideListReturnTarget(state);
-  const restore = useCallback(() => setState(stateFromUrl()), []);
+  const restore = useCallback(() => {
+    lastAppliedUrl.current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    setState(stateFromUrl());
+  }, []);
   const restoreNavigation = useCallback(() => {
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    // Router echoes from our last write can arrive after the next input edit.
-    if (currentUrl !== lastWrittenUrl.current) restore();
+    // Initial Suspense restoration and our own URL echoes can arrive after
+    // a newer input edit. Only a different destination should replace it.
+    if (currentUrl !== lastAppliedUrl.current) restore();
   }, [restore]);
 
-  useEffect(() => {
-    restore();
+  useLayoutEffect(() => {
+    const draft = initialSearchDraft(searchRef.current);
+    lastAppliedUrl.current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const restored = stateFromUrl();
+    // Adopt native typing before any passive URL/storage effects rerender the
+    // controlled input. The URL still supplies every untouched filter.
+    setState(draft === null ? restored : { ...restored, q: draft });
     setToday(Date.now());
     setInitialized(true);
+  }, []);
+
+  useEffect(() => {
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, [restore]);
 
   useEffect(() => {
     if (!initialized) return;
-    lastWrittenUrl.current = `${returnTo}${window.location.hash}`;
-    window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
+    lastAppliedUrl.current = `${returnTo}${window.location.hash}`;
+    window.history.replaceState(externalHistoryData(window.history.state), '', lastAppliedUrl.current);
   }, [returnTo, initialized]);
 
   useEffect(() => {

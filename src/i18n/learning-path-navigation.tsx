@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { getLearningPathContext, type LearningPathStep, type LearningReference, type LearningTopic } from '../lib/learning-path-context';
 import type { LearningContentTitle } from './topic-learning';
-import type { SiteLocale } from './locales';
+import { localePath, type SiteLocale } from './locales';
 import { learningPathLabels } from './learning-path-labels';
 import { topicLearningLabels } from './topic-learning-labels';
 import styles from './learning-path-navigation.module.css';
@@ -74,7 +74,10 @@ function ContextNavigation(props: NavigationProps) {
         <span><span className={styles.direction}>{sequenceLabels.next}</span><strong>{title(context.next)}</strong></span><ArrowRight size={18} aria-hidden="true" />
       </Link> : <div className={styles.terminal} data-learning-path-terminal>
         <p>{sequenceLabels.terminal}</p>
-        <Link href={context.finishHref} className={context.topic === 'overview' ? 'button' : 'text-link'} data-learning-path-finish>{sequenceLabels.finish}<ArrowRight size={17} aria-hidden="true" /></Link>
+        <div className={styles.terminalActions}>
+          <Link href={context.finishHref} className={context.topic === 'overview' ? 'button' : 'text-link'} data-learning-path-finish>{sequenceLabels.finish}<ArrowRight size={17} aria-hidden="true" /></Link>
+          {context.topic === 'overview' && <Link href={`${localePath('/academy', props.locale)}#curriculum-title`} className="text-link" data-learning-path-more>{labels.overview.more}<ArrowRight size={17} aria-hidden="true" /></Link>}
+        </div>
       </div>}
     </div>
   </nav>;

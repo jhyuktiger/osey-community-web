@@ -5,7 +5,7 @@ import styles from './guide-table.module.css';
 
 type Overflow = { left: boolean; right: boolean };
 
-export function GuideTable({ children, label }: { children: ReactNode; label: string }) {
+export function GuideTable({ children, label, compact = false }: { children: ReactNode; label: string; compact?: boolean }) {
   const regionRef = useRef<HTMLDivElement>(null);
   const hintId = useId();
   const [overflow, setOverflow] = useState<Overflow>({ left: false, right: false });
@@ -61,7 +61,7 @@ export function GuideTable({ children, label }: { children: ReactNode; label: st
       <span>{direction} 스크롤해 나머지 열을 확인하세요.</span>
     </div>}
     <div className={styles.edges} data-overflow-left={overflow.left || undefined} data-overflow-right={overflow.right || undefined}>
-      <div ref={regionRef} className={`guide-table-scroll ${styles.scroll}`} role="region" tabIndex={0} aria-label={label} aria-describedby={hasOverflow ? hintId : undefined}>
+      <div ref={regionRef} className={`guide-table-scroll ${styles.scroll}`} data-compact={compact || undefined} role="region" tabIndex={0} aria-label={label} aria-describedby={hasOverflow ? hintId : undefined}>
         {children}
       </div>
     </div>

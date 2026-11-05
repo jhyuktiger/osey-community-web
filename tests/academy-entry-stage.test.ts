@@ -133,3 +133,22 @@ test('the same page updates introductory labels when URL context changes and SSR
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.equal(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1], ordinaryTitle);
 });
+
+// An unprefixed or context-carrying destination would strand translated readers
+// or keep them in the three-part path instead of opening the full curriculum.
+test('only the final introductory step offers an unfiltered locale-specific full curriculum while retaining its checklist', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
+    const fixture = await lessonFixture(locale);
+    const prefix = locale === 'ko' ? '' : `/${locale}`;
+    const html = await fixture.render('05', 'learning=overview');
+    const nav = navigation(html) ?? '';
+    const more = nav.match(/<a\b[^>]*data-learning-path-more[^>]*>[\s\S]*?<\/a>/)?.[0];
+    assert.ok(more, `${locale}: terminal overview offers further learning`);
+    assert.ok(more.includes(`href="${prefix}/academy#curriculum-title"`), `${locale}: opens the full unfiltered curriculum`);
+    assert.ok(nav.includes(`href="${prefix}/start#participation-checklist"`), `${locale}: retains the primary checklist action`);
+    if (locale !== 'ko') assert.doesNotMatch(text(more), /[가-힣]/);
+    for (const [id, query] of [['01', 'learning=overview'], ['02', 'learning=overview'], ['05', ''], ['05', 'learning=nodes']]) {
+      assert.doesNotMatch(await fixture.render(id, query), /data-learning-path-more/, `${locale}: ${id}?${query}`);
+    }
+  }
+});
