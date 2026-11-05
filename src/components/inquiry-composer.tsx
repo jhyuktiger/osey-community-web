@@ -6,9 +6,9 @@ import { ChevronDown, X } from 'lucide-react';
 import { LucianIcon } from '@/i18n/lucian-icon';
 import { createInquiryMailto } from '@/lib/inquiry-email';
 import { externalHistoryData } from '@/lib/history-state';
-import { composeInquiryBody, inquiryContextFromSearch, type InquiryContext } from '@/lib/inquiry-context';
+import { composeInquiryBody, inquiryContextFromSearch, isSamePageInquirySearchHandoff, withoutInquiryContext, type InquiryContext } from '@/lib/inquiry-context';
 import { InquiryNavigationGuard } from '@/i18n/inquiry-navigation-guard';
-import { forgetInquiryDraft, inquiryDraftMemoryKey, recallInquiryDraft, rememberInquiryDraft } from '@/i18n/inquiry-draft-memory';
+import { excludeInquiryReference, forgetInquiryDraft, inquiryDraftMemoryKey, inquiryReferenceExcluded, recallInquiryDraft, rememberInquiryDraft } from '@/i18n/inquiry-draft-memory';
 import { InquiryInputFeedback, InquiryRecipient, InquiryScopeGuidance } from '@/i18n/inquiry-input-assistance';
 import { INQUIRY_INPUT_LIMITS, inquiryPasteExceedsLimit, type InquiryInputField } from '@/lib/inquiry-input-limits';
 import { useCopyFeedback } from './use-copy-feedback';
@@ -113,21 +113,28 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
   const dirty = ready && (subject !== defaultSubject(topic) || body.length > 0 || situation.length > 0);
   dirtyRef.current = dirty;
   function updateContext() {
-    const search = window.location.search;
+    let search = window.location.search;
     if (lastContextSearch.current === search) return;
-    const key = inquiryDraftMemoryKey(document.documentElement.lang, search);
+    let key = inquiryDraftMemoryKey(document.documentElement.lang, search);
+    if (inquiryReferenceExcluded(key)) {
+      search = withoutInquiryContext(search);
+      key = inquiryDraftMemoryKey(document.documentElement.lang, search);
+      window.history.replaceState(externalHistoryData(window.history.state), '', `${window.location.pathname}${search}${window.location.hash}`);
+    }
     // Other browsing parameters do not replace the active inquiry binding.
     if (key && key === draftMemoryKey.current && lastContextSearch.current !== null) {
       lastContextSearch.current = search;
+      setContext(inquiryContextFromSearch(search));
       return;
     }
+    const keepWrittenDraft = dirtyRef.current && lastContextSearch.current !== null && isSamePageInquirySearchHandoff(`${window.location.pathname}${lastContextSearch.current}`, `${window.location.pathname}${search}${window.location.hash}`);
     if (ready) rememberInquiryDraft(draftMemoryKey.current, latestDraft.current);
     draftMemoryKey.current = key;
     lastContextSearch.current = search;
     setPasteBlocked({ subject: false, body: false, situation: false });
     setErrors({ subject: false, body: false });
     const next = inquiryContextFromSearch(search);
-    const saved = recallInquiryDraft(key);
+    const saved = keepWrittenDraft ? latestDraft.current : recallInquiryDraft(key);
     const restored = saved && topics.includes(saved.topic) ? saved : null;
     const nextTopic = restored?.topic ?? (next && topics.includes(next.topic) ? next.topic : initialTopic);
     contextFocusPending.current = Boolean(next && next.id !== context?.id && window.location.hash === '#inquiry');
@@ -155,10 +162,10 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
     setContext(null);
     resetCopy();
     const url = new URL(window.location.href);
-    url.searchParams.delete('inquiry');
+    url.search = withoutInquiryContext(url.search);
     // Excluding a reference moves this draft to its new binding and removes the
     // old copy, so history cannot resurrect a reference the writer excluded.
-    forgetInquiryDraft(draftMemoryKey.current);
+    excludeInquiryReference(draftMemoryKey.current);
     draftMemoryKey.current = inquiryDraftMemoryKey(document.documentElement.lang, url.search);
     rememberInquiryDraft(draftMemoryKey.current, latestDraft.current);
     lastContextSearch.current = url.search;
@@ -201,9 +208,9 @@ export function InquiryComposer({ email, topics }: { email: string; topics: stri
           {errors.subject && <p className={styles.error} id="inquiry-subject-error">이메일 제목을 입력하세요.</p>}
         </details>
         {context && <div className={styles.reference} data-inquiry-context>
-          <details key={context.id} className={styles.referenceDetails} data-inquiry-context-details>
-            <summary><span><span className={styles.referenceLabel}>{context.videoUrl ? '함께 전달할 영상' : context.selection ? '함께 전달할 선택 조건' : '함께 전달할 참고 자료'}</span><span className={styles.referenceTitle}>{context.title}</span></span><ChevronDown size={16} aria-hidden="true" /></summary>
-            <div className={styles.referenceContent}><a href={context.sourceHref}>{context.title}</a><p className={styles.referenceHint}>{context.videoUrl ? '영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.' : context.selection ? '선택한 조건과 안내 페이지 주소가 이메일·복사 문구에 포함됩니다.' : '이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.'}</p></div>
+          <details key={context.searchQuery ?? context.id} className={styles.referenceDetails} data-inquiry-context-details>
+            <summary><span><span className={styles.referenceLabel}>{context.searchQuery ? '함께 전달할 검색어' : context.videoUrl ? '함께 전달할 영상' : context.selection ? '함께 전달할 선택 조건' : '함께 전달할 참고 자료'}</span><span className={styles.referenceTitle}>{context.title}</span></span><ChevronDown size={16} aria-hidden="true" /></summary>
+            <div className={styles.referenceContent}><a href={context.returnHref ?? context.sourceHref} data-inquiry-reference-link>{context.title}</a><p className={styles.referenceHint}>{context.searchQuery ? '이 검색어가 이메일·복사 문구에 포함됩니다.' : context.videoUrl ? '영상 제목·회차, 학습 페이지 주소와 YouTube 주소가 이메일·복사 문구에 포함됩니다.' : context.selection ? '선택한 조건과 안내 페이지 주소가 이메일·복사 문구에 포함됩니다.' : '이 자료의 제목과 경로가 이메일·복사 문구에 포함됩니다.'}</p></div>
           </details>
           <button type="button" aria-label="참고 자료 제외" title="참고 자료 제외" data-inquiry-context-remove onClick={removeContext}><X size={18} aria-hidden="true" /></button>
         </div>}

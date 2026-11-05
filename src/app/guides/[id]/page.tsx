@@ -22,7 +22,7 @@ import { GuideLearningVisit } from '@/components/guide-learning-visit';
 import { GuideReturnLink } from '@/components/guide-return-link';
 import { GuideTable } from '@/components/guide-table';
 import { sharedOpenGraph } from '@/lib/site-metadata';
-import { inquiryContextHref } from '@/lib/inquiry-context';
+import { InquiryContextLink } from '@/components/inquiry-context-link';
 import { ReadingTimeLabel } from '@/i18n/quantity-label-components';
 import { SiteHelpVideo } from '@/components/site-help-video';
 import '@/components/library.css';
@@ -60,7 +60,7 @@ export default async function GuidePage({ params }: Props) {
       <aside className="source-note guide-source" id="guide-source" tabIndex={-1} aria-labelledby="guide-source-title"><Info size={20} aria-hidden="true" /><div><h2 id="guide-source-title">출처와 확인 상태</h2><p>{guide.source}</p><GuideSourcePdfLink id={guide.id} locale="ko" />{headquartersGuidePages[id] && <SourcePdfLink resourceId="headquarters-qa" page={headquartersGuidePages[id]} label="본사 Q&A · 2026년 10월 기준 원문" />}{nodePolicyGuideIds.includes(guide.id) && <div className="guide-source-links"><a href={nodeBenefitPolicy.sourceHref} target="_blank" rel="noopener noreferrer">노드 혜택 조정 시행 연기 공지 원문 <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only">한국어 JPEG 이미지 · 새 탭에서 열림</span></a><br /><a href={nodeBenefitPolicy.originalNotice.sourceHref} target="_blank" rel="noopener noreferrer">2026.10.16 노드 혜택 조정 공고 원문 <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only">새 탭에서 열림</span></a></div>}{guide.links && <div className="guide-source-links">{guide.links.map(link => <ExternalResource key={link.url} href={link.url}>{link.label}</ExternalResource>)}</div>}</div></aside>
       <RelatedFaqs guideId={id} />
       {guide.related && <section className="guide-related" id="guide-related" tabIndex={-1} aria-labelledby="guide-related-title"><p className="eyebrow">RELATED GUIDES</p><h2 id="guide-related-title">관련 가이드</h2><RelatedGuideLink id={guide.related} currentId={guide.id} /></section>}
-      <p className="guide-inquiry"><Link className="text-link" href={inquiryContextHref(`guide-${guide.id}`)}>이 안내에 관해 문의하기<ArrowUpRight size={16} aria-hidden="true" /></Link></p>
+      <p className="guide-inquiry"><InquiryContextLink className="text-link" id={`guide-${guide.id}`}>이 안내에 관해 문의하기<ArrowUpRight size={16} aria-hidden="true" /></InquiryContextLink></p>
       <LearningPathNavigation kind="guide" id={id} locale="ko" lessons={lessonTitles} guides={guideTitles} /><div className="guide-bottom"><LearningPathReturn kind="guide" id={id} locale="ko" fallback={<GuideReturnLink guideId={id} className="resource-link"><ArrowLeft size={18} aria-hidden="true" />자료실로 돌아가기</GuideReturnLink>} /><ShareButton /></div>
     </article>
   </div>;

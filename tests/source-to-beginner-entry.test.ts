@@ -41,6 +41,7 @@ async function guideFixture(locale: SiteLocale = 'ko') {
       // reading/return navigation render their actual production components.
       if (id === 'next/navigation') return {
         usePathname: () => pathname, useSearchParams: () => search,
+        useRouter: () => ({ push: () => { throw new Error('SSR cannot initiate navigation'); } }),
         notFound: () => { throw new Error('Unexpected missing guide'); },
       };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);

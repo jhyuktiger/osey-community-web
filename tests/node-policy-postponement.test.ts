@@ -33,7 +33,7 @@ async function fixture() {
     const module = { exports: {} as Record<string, unknown> };
     cache.set(file, module.exports);
     vm.runInNewContext(code, { process, URL, URLSearchParams, module, exports: module.exports, require: (id: string) => {
-      if (id === 'next/navigation') return { usePathname: () => '/nodes', useSearchParams: () => new URLSearchParams() };
+      if (id === 'next/navigation') return { usePathname: () => '/nodes', useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => { throw new Error('SSR cannot initiate navigation'); } }) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
       const resolved = [target, `${target}.tsx`, `${target}.ts`, `${target}.json`].find(candidate => existsSync(candidate));

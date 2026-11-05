@@ -2584,5 +2584,8 @@
   "온체인 거래는 비트코인의 기본 블록체인에 기록하는 거래입니다. 이전에 받은 금액을 사용하고 상대방에게 줄 금액과 거스름돈 등을 새로 지정합니다. 수수료는 송금액의 일정 비율로 정해지지 않고, 거래 데이터의 가상 크기(vB), 선택한 수수료율(sat/vB), 블록 공간의 수요에 영향을 받습니다.": "Transaksi on-chain dicatat pada blockchain dasar Bitcoin. Transaksi memakai jumlah yang diterima sebelumnya dan menetapkan keluaran baru untuk penerima, kembalian, dan lainnya. Biaya bukan persentase tetap dari jumlah kiriman. Ukuran virtual transaksi (vB), tarif yang dipilih (sat/vB), dan permintaan ruang blok berpengaruh.",
   "BOT Chain·CaryPact·ODYSSEY의 역할": "Tiga nama untuk memahami ekosistem",
   "ODS 발행과 보상 구조": "Model ekonomi: struktur dan ketentuan",
-  "발표자료의 사업 계획": "Tahap berikutnya dalam materi presentasi"
+  "발표자료의 사업 계획": "Tahap berikutnya dalam materi presentasi",
+  "검색어:": "Kata pencarian:",
+  "함께 전달할 검색어": "Kata pencarian yang disertakan",
+  "이 검색어가 이메일·복사 문구에 포함됩니다.": "Kata pencarian ini akan disertakan dalam email dan pesan yang disalin."
 }

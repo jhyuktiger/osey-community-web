@@ -4,8 +4,9 @@ import nodes from '../data/nodes.json' with { type: 'json' };
 import { lessons } from '../data/academy.ts';
 import { getPublishedVideos } from './academy-videos.ts';
 import { resolveFaq } from '../data/faq-catalog.ts';
+import { getLearningTopicForContent } from '../i18n/learning-path-context.ts';
 
-export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string; selection?: boolean };
+export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string; selection?: boolean; searchQuery?: string; returnHref?: string };
 
 const stakingPeriods = [
   { days: 0, label: '자유형' }, { days: 30, label: '30일' }, { days: 90, label: '90일' },
@@ -49,21 +50,105 @@ export function resolveInquiryContext(value: unknown): InquiryContext | null {
   return { id: value, title: guide.title, topic, sourceHref: `/guides/${guide.id}` };
 }
 
-export function inquiryContextFromSearch(search: string): InquiryContext | null {
-  if (search.length > 4096) return null;
-  const entries = search.replace(/^\?/, '').split('&').filter(entry => new URLSearchParams(entry).has('inquiry'));
-  // Do not decode identifiers: generated handoffs use only literal ASCII, once.
-  return entries.length === 1 && entries[0].startsWith('inquiry=') ? resolveInquiryContext(entries[0].slice(8)) : null;
+function literalParameter(search: string, name: string): string | null {
+  const entries = search.replace(/^\?/, '').split('&').filter(entry => new URLSearchParams(entry).has(name));
+  return entries.length === 1 && entries[0].startsWith(`${name}=`) ? entries[0].slice(name.length + 1) : null;
 }
 
-export function inquiryContextHref(id: string): string {
+function boundedSearchQuery(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const query = value.replace(/[\u0000-\u001f\u007f-\u009f\s]+/g, ' ').trim().slice(0, 160).replace(/[\uD800-\uDBFF]$/, '');
+  return query ? query.toWellFormed() : null;
+}
+
+export function inquirySearchHref(value: unknown): string {
+  const query = boundedSearchQuery(value);
+  return query ? `/support?${new URLSearchParams({ inquiry_q: query })}#inquiry` : '/support#inquiry';
+}
+
+function contentReference(context: InquiryContext) {
+  if (context.id.startsWith('guide-')) return { kind: 'guide' as const, id: context.id.slice(6) };
+  if (context.id.startsWith('video-')) return { kind: 'lesson' as const, id: context.id.slice(6, 8) };
+  return null;
+}
+
+function validAnchor(context: InquiryContext, anchor: string): boolean {
+  const reference = contentReference(context);
+  if (reference?.kind === 'guide') {
+    const count = guides.find(guide => guide.id === reference.id)?.sections.length ?? 0;
+    return /^section-[1-9]\d*$/.test(anchor) && Number(anchor.slice(8)) <= count;
+  }
+  return reference?.kind === 'lesson' && (anchor === 'lesson-summary' || context.sourceHref.endsWith(`#${anchor}`));
+}
+
+function withReturnContext(context: InquiryContext, search: string): InquiryContext {
+  const reference = contentReference(context);
+  if (!reference) return context;
+  const params = new URLSearchParams(search);
+  const topic = literalParameter(search, 'inquiry_learning');
+  const anchor = literalParameter(search, 'inquiry_anchor');
+  // Return tokens are literal, singular and tied to this published content. A
+  // malformed token drops the whole optional return context, never the source.
+  if (params.has('inquiry_learning') && (!topic || !getLearningTopicForContent(topic, reference.kind, reference.id)) || params.has('inquiry_anchor') && (!anchor || !validAnchor(context, anchor))) return context;
+  if (!topic && !anchor) return context;
+  const path = context.sourceHref.split(/[?#]/, 1)[0];
+  return { ...context, returnHref: `${path}${topic ? `?learning=${topic}` : ''}${anchor ? `#${anchor}` : ''}` };
+}
+
+export function inquiryContextFromSearch(search: string): InquiryContext | null {
+  if (search.length > 4096) return null;
+  const params = new URLSearchParams(search);
+  if (params.has('inquiry_q')) {
+    if (params.has('inquiry')) return null;
+    const raw = literalParameter(search, 'inquiry_q');
+    if (raw === null) return null;
+    try {
+      const query = boundedSearchQuery(decodeURIComponent(raw.replace(/\+/g, ' ')));
+      return query ? { id: 'search-query', title: query, topic: '', sourceHref: `/search?${new URLSearchParams({ q: query })}`, searchQuery: query } : null;
+    } catch { return null; }
+  }
+  // Do not decode identifiers: generated handoffs use only literal ASCII, once.
+  const context = resolveInquiryContext(literalParameter(search, 'inquiry'));
+  return context ? withReturnContext(context, search) : null;
+}
+
+export function inquiryContextHref(id: string, current?: string): string {
   const context = resolveInquiryContext(id);
-  return context ? `/support?inquiry=${context.id}#inquiry` : '/support#inquiry';
+  if (!context) return '/support#inquiry';
+  const params = new URLSearchParams({ inquiry: context.id });
+  if (current && current.length <= 4096 && current.startsWith('/') && !current.startsWith('//') && !/[\\\u0000-\u001f\u007f]/.test(current) && !/%(?![\da-f]{2})/i.test(current)) {
+    const url = new URL(current, 'https://osey.app');
+    const reference = contentReference(context);
+    const expectedPath = context.sourceHref.split(/[?#]/, 1)[0];
+    if (reference && url.origin === 'https://osey.app' && url.pathname === expectedPath && current.split(/[?#]/, 1)[0] === expectedPath) {
+      const topic = literalParameter(url.search, 'learning');
+      if (topic && getLearningTopicForContent(topic, reference.kind, reference.id)) params.set('inquiry_learning', topic);
+      const anchor = url.hash.slice(1);
+      if (validAnchor(context, anchor)) params.set('inquiry_anchor', anchor);
+    }
+  }
+  return `/support?${params}#inquiry`;
+}
+
+/** A same-page search reference is metadata; attaching it keeps the written draft. */
+export function isSamePageInquirySearchHandoff(current: string, destination: string): boolean {
+  try {
+    const from = new URL(current, 'https://osey.app');
+    const to = new URL(destination, 'https://osey.app');
+    return from.origin === to.origin && from.pathname === to.pathname && /^(?:\/(?:en|zh-CN|ja|es|id|vi))?\/support\/?$/.test(to.pathname) && to.hash === '#inquiry' && Boolean(inquiryContextFromSearch(to.search)?.searchQuery);
+  } catch { return false; }
+}
+
+export function withoutInquiryContext(search: string): string {
+  const params = new URLSearchParams(search);
+  for (const key of ['inquiry', 'inquiry_q', 'inquiry_learning', 'inquiry_anchor']) params.delete(key);
+  return params.size ? `?${params}` : '';
 }
 
 /** Reference metadata is separate from, and never written into, the user's editable text. */
 export function composeInquiryBody(body: string, situation: string, context: InquiryContext | null): string {
   const message = situation.trim() ? `${body}\n\n상세 상황:\n${situation}` : body;
+  if (context?.searchQuery) return `${message}\n\n검색어: ${context.searchQuery}`;
   if (context?.videoUrl) {
     const referenceLabel = '참고 영상:';
     const pageLabel = '학습 페이지:';

@@ -4,7 +4,7 @@ import { academyReadingMinutes } from '@/lib/academy-time';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyReadingLabel } from '@/i18n/learning-count-labels';
 import { AcademyVideoConnection } from '@/i18n/academy-video-connection';
-import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
@@ -20,6 +20,7 @@ import { AcademyListRestore } from './academy-list-restore';
 import { AcademyLessonIdentity } from './academy-lesson-identity';
 import { academyListReturnTarget, getAcademyReturnTarget } from '@/lib/academy-return';
 import { externalHistoryData } from '@/lib/history-state';
+import { initialSearchDraft } from '@/lib/initial-search-draft';
 import './academy-progress.css';
 import styles from './academy-rows.module.css';
 import emptyStyles from './academy-empty-actions.module.css';
@@ -59,7 +60,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   const resultList = useRef<HTMLDivElement>(null);
   const pendingTopic = useRef<{ category: string; query: string } | null>(null);
   const topicAnimation = useRef<Animation | null>(null);
-  const lastWrittenUrl = useRef<string | null>(null);
+  const lastAppliedUrl = useRef<string | null>(null);
   const { readIds, storageAvailable } = useReadingProgress();
   const { lastVisitedId, context } = useAcademyResume();
   const resume = selectAcademyResume(lastVisitedId, readIds, context);
@@ -79,6 +80,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   };
   const restore = useCallback(() => {
     cancelTopicTransition();
+    lastAppliedUrl.current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     const target = getAcademyReturnTarget(`${window.location.pathname}${window.location.search}`);
     const params = new URLSearchParams(target.split('?')[1]);
     setQuery(params.get('q') || '');
@@ -86,19 +88,30 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   }, [cancelTopicTransition]);
   const restoreNavigation = useCallback(() => {
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    // Ignore our router echo while a newer local input edit is being committed.
-    if (currentUrl !== lastWrittenUrl.current) restore();
+    // Initial Suspense restoration and our own URL echoes must not replace a
+    // newer native draft or local edit with the same destination's old query.
+    if (currentUrl !== lastAppliedUrl.current) restore();
   }, [restore]);
-  useEffect(() => {
-    restore();
+  useLayoutEffect(() => {
+    lastAppliedUrl.current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    // New client mounts already received their destination params. Only the
+    // original SSR input can contain native typing from before hydration.
+    if (readyOnMount) return;
+    const draft = initialSearchDraft(search.current);
+    const target = getAcademyReturnTarget(`${window.location.pathname}${window.location.search}`);
+    const params = new URLSearchParams(target.split('?')[1]);
+    setQuery(draft === null ? params.get('q') || '' : draft);
+    setCategory(params.get('category') || '전체');
     setInitialized(true);
+  }, [readyOnMount]);
+  useEffect(() => {
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, [restore]);
   useEffect(() => {
     if (!initialized) return;
-    lastWrittenUrl.current = `${returnTo}${window.location.hash}`;
-    window.history.replaceState(externalHistoryData(window.history.state), '', lastWrittenUrl.current);
+    lastAppliedUrl.current = `${returnTo}${window.location.hash}`;
+    window.history.replaceState(externalHistoryData(window.history.state), '', lastAppliedUrl.current);
   }, [returnTo, initialized]);
   const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery(academyLessonSearchText(lesson, publishedVideos), query));
   useEffect(() => {

@@ -3,6 +3,7 @@
 import {useEffect,useRef} from 'react';
 import type {SiteLocale} from './locales';
 import {markNavigationBlocked} from './navigation-outcome';
+import {isSamePageInquirySearchHandoff} from '../lib/inquiry-context';
 import styles from './inquiry-navigation-guard.module.css';
 
 const copy:Record<SiteLocale,{title:string;description:string;stay:string;leave:string}>={
@@ -71,6 +72,7 @@ export function InquiryNavigationGuard({dirty,locale,onDiscard}:{dirty:boolean;l
     return;
    }
    if(url.origin===location.origin&&url.pathname===location.pathname&&url.search===location.search)return;
+   if(isSamePageInquirySearchHandoff(location.href,url.href))return;
    markNavigationBlocked(event);event.preventDefault();event.stopImmediatePropagation();
    const source=event.detail===0&&document.activeElement instanceof HTMLElement?document.activeElement:anchor;
    ask(()=>{if(anchor.isConnected)anchor.click();},source);

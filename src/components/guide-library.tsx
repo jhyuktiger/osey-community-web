@@ -16,6 +16,7 @@ import { GuideResultLink } from '@/components/guide-result-link';
 import { GuideListRestore } from '@/components/guide-list-restore';
 import { guideListReturnTarget } from '@/lib/guide-return';
 import { externalHistoryData } from '@/lib/history-state';
+import { initialSearchDraft } from '@/lib/initial-search-draft';
 import { guideResultsScrollTarget } from '@/lib/guide-results-viewport';
 import { faqSearchHref } from '@/lib/faq-search-query';
 import { GuideToolsReturn } from '@/i18n/guide-tools-return';
@@ -44,15 +45,6 @@ function GuideUrlRestore({ restore }: { restore: () => void }) {
   const query = useSearchParams().toString();
   useEffect(() => { restore(); }, [query, restore]);
   return null;
-}
-
-function initialSearchDraft(input: HTMLInputElement | null): string | null {
-  if (!input) return null;
-  // A native edit can finish empty, matching the SSR value. A detached clone
-  // retains the input's dirty-value flag without touching its live caret/IME.
-  const probe = input.cloneNode() as HTMLInputElement;
-  probe.defaultValue = input.value === '' ? ' ' : '';
-  return probe.value !== probe.defaultValue ? input.value.slice(0, 160) : null;
 }
 
 export function GuideLibrary() {

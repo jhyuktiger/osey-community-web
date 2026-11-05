@@ -169,6 +169,8 @@ test('the real locale compiler resolves translated context and prefixes only tru
       const root = path.join(directory, locale);
       await fs.mkdir(path.join(root, 'data'), { recursive: true });
       await fs.mkdir(path.join(root, 'lib'));
+      await fs.mkdir(path.join(root, 'i18n'));
+      await fs.copyFile('src/i18n/learning-path-context.ts', path.join(root, 'i18n', 'learning-path-context.ts'));
       await fs.writeFile(path.join(root, 'data', 'guides.json'), JSON.stringify(translateData(guides, locale, dictionary)));
       await fs.writeFile(path.join(root, 'data', 'faqs.json'), JSON.stringify(translateData(faqs, locale, dictionary)));
       const headquarters = JSON.parse(await fs.readFile('src/data/headquarters-faqs.json', 'utf8'));
@@ -189,6 +191,17 @@ test('the real locale compiler resolves translated context and prefixes only tru
       assert.equal(node.sourceHref, `/${locale}/guides/node-basics`);
       assert.equal(compiled.inquiryContextHref('guide-node-basics'), `/${locale}/support?inquiry=guide-node-basics#inquiry`);
       assert.ok(compiled.composeInquiryBody('Question', '', node).includes(`https://osey.app/${locale}/guides/node-basics`));
+      const handoff = compiled.inquiryContextHref('guide-node-basics', `/${locale}/guides/node-basics?learning=nodes&private=excluded#section-2`);
+      assert.equal(handoff, `/${locale}/support?inquiry=guide-node-basics&inquiry_learning=nodes&inquiry_anchor=section-2#inquiry`);
+      const returned = compiled.inquiryContextFromSearch(new URL(handoff, 'https://osey.app').search);
+      assert.equal(returned.returnHref, `/${locale}/guides/node-basics?learning=nodes#section-2`);
+      assert.equal(returned.sourceHref, `/${locale}/guides/node-basics`);
+      assert.ok(!compiled.composeInquiryBody('Question', '', returned).includes('learning='));
+      assert.equal(compiled.inquiryContextHref('guide-node-basics', '/guides/node-basics?learning=nodes#section-2'), `/${locale}/support?inquiry=guide-node-basics#inquiry`, 'another locale cannot supply stale return context');
+      assert.equal(compiled.inquirySearchHref(' unknown & query '), `/${locale}/support?inquiry_q=unknown+%26+query#inquiry`);
+      const search = compiled.inquiryContextFromSearch('?inquiry_q=unknown+%26+query');
+      assert.equal(search.sourceHref, `/${locale}/search?q=unknown+%26+query`);
+      assert.equal(compiled.composeInquiryBody('Authored text', '', search), `Authored text\n\n${dictionary['검색어:']} unknown & query`);
       for (const [id, title, topic, url] of [
         ['01', '오디세이, 어떤 프로젝트인가요? | EP.01', '프로젝트', 'https://www.youtube.com/shorts/lgdE_U85d4I'],
         ['05', '노드, 도대체 뭘 사는 걸까요? | EP.02', '노드', 'https://www.youtube.com/shorts/ZnJChR1Oc10'],
