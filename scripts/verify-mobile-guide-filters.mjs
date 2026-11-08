@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+const guideCount = JSON.parse(await fs.readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8')).length;
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/mobile-guide-filters');
 const browser = await launchBrowser();
@@ -38,7 +39,7 @@ try {
       assert.equal(await toggle().getAttribute('aria-controls'), 'guide-filter-panel');
       assert.equal(await panel().isVisible(), false);
       assert.equal(await page.getByRole('button', { name: '저장한 가이드만', exact: true }).isVisible(), false);
-      assert.equal(await page.locator('.library-guide').count(), 19);
+      assert.equal(await page.locator('.library-guide').count(), guideCount);
       const bounds = await toggle().boundingBox();
       assert.ok(bounds.height >= 44, `${width}px disclosure target needs at least 44px height`);
       const results = await page.locator('.library-results-area').boundingBox();
@@ -87,7 +88,7 @@ try {
     await page.waitForFunction(() => new URL(location.href).searchParams.get('stage') === null);
     assert.match(await toggle().getAttribute('aria-label'), /0개 선택/);
     assert.ok(await page.locator('.library-guide').count() > 0);
-    assert.ok(await page.locator('.library-guide').count() < 19, 'Filter reset retains the node search');
+    assert.ok(await page.locator('.library-guide').count() < guideCount, 'Filter reset retains the node search');
     assert.equal(await page.locator('#guide-search').inputValue(), 'node');
     assert.equal(await page.locator('#guide-sort').inputValue(), 'title');
     assert.ok(await page.locator('.library-reset').isDisabled());
@@ -140,7 +141,7 @@ try {
       assert.equal(await summary.isVisible(), true, 'native disclosure is discoverable without JavaScript');
       assert.equal(await summary.evaluate(element => element.closest('details')?.open), false, 'server-rendered mobile disclosure starts closed');
       assert.equal(await body.isVisible(), false);
-      assert.equal(await fallback.locator('.library-guide').count(), 19, 'closed filters do not hide readable guides');
+      assert.equal(await fallback.locator('.library-guide').count(), guideCount, 'closed filters do not hide readable guides');
       await summary.focus();
       await pressKey(fallback, 'Enter');
       assert.equal(await summary.evaluate(element => element.closest('details')?.open), true, 'keyboard opens the native disclosure without JavaScript');

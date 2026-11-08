@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey } from './browser-engine.mjs';
+const guideCount = JSON.parse(await fs.readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8')).length;
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3001';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/search-saved-portrait/library-browser');
 const browser = await launchBrowser();
@@ -42,7 +43,7 @@ try {
  await page.waitForFunction(() => document.activeElement?.id === 'guide-search');
  assert.equal(await shortcut(page).count(), 0);
  await page.getByRole('button', {name:'전체 자료 보기',exact:true}).click();
- assert.equal(await page.locator('.library-guide').count(), 19);
+ assert.equal(await page.locator('.library-guide').count(), guideCount);
  const source = await context.newPage(); await go(source);
  await source.evaluate(key => localStorage.setItem(key, '["wallet-check"]'), key);
  await shortcut(page).waitFor();
@@ -70,7 +71,7 @@ try {
  assert.equal(await summary.isVisible(),true,'no-JS filters have a visible native entry');
  assert.equal(await summary.evaluate(element=>element.closest('details')?.open),false);
  assert.equal(await fallback.locator('#guide-filter-panel').isVisible(),false);
- assert.equal(await fallback.locator('.library-guide').count(),19);
+ assert.equal(await fallback.locator('.library-guide').count(),guideCount);
  await summary.focus(); await pressKey(fallback,'Enter');
  assert.equal(await summary.evaluate(element=>element.closest('details')?.open),true,'keyboard reveals no-JS filters');
  assert.equal(await fallback.getByRole('button',{name:'저장한 가이드만',exact:true}).isVisible(),true);

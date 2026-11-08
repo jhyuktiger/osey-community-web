@@ -161,7 +161,7 @@ test('the real locale compiler resolves translated context and prefixes only tru
   const { tmpdir } = await import('node:os');
   const { translateSource, translateData } = await import('../scripts/localize-source.mjs');
   const directory = await fs.mkdtemp(path.join(tmpdir(), 'inquiry-locales-'));
-  const dependencyFiles = ['src/lib/inquiry-context.ts', 'src/data/academy.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts', 'src/data/faq-catalog.ts'];
+  const dependencyFiles = ['src/lib/inquiry-context.ts', 'src/data/academy.ts', 'src/data/stockfi.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts', 'src/data/faq-catalog.ts'];
   const sources = await Promise.all(dependencyFiles.map(async file => ({ file, source: await fs.readFile(file, 'utf8') })));
   try {
     for (const locale of ['en', 'zh-CN', 'ja', 'es', 'id', 'vi']) {

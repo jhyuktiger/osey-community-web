@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {launchBrowser,navigateDocument,assertDocumentResponse} from './browser-engine.mjs';
 import {guideCountSummary,viewResultsLabel,selectedFilterCountLabel,resultCountLabel,faqCountLabel} from '../src/i18n/search-count-labels.ts';
+const guideCount = JSON.parse(await fs.readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8')).length;
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3003';
 const output=path.resolve(process.env.TEST_REPORT_DIR||'test-results/inquiry-guard-filter-counts/counts');
 const results=[],errors=[];
@@ -14,10 +15,10 @@ try{
   const page=await context.newPage();page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));
   const prefix=locale==='ko'?'':`/${locale}`;
   try{
-   for(const [query,count] of [['?saved=1',1],['?saved=1&q=unmatched-zzzzz',0],['',19]]){
+   for(const [query,count] of [['?saved=1',1],['?saved=1&q=unmatched-zzzzz',0],['',guideCount]]){
     await assertDocumentResponse(await navigateDocument(page,base+prefix+'/guides'+query,{waitUntil:'networkidle'}));
     await page.waitForFunction(count=>document.querySelectorAll('.library-guide').length===count,count);
-    assert.equal(await page.locator('#guide-results-count').innerText(),guideCountSummary(locale,count,19));
+    assert.equal(await page.locator('#guide-results-count').innerText(),guideCountSummary(locale,count,guideCount));
     const toggle=page.locator('#guide-filter-toggle');await toggle.click();
     assert.equal(await toggle.getAttribute('aria-label'),selectedFilterCountLabel(locale,query?1:0));
     assert.equal(await page.locator('#guide-filter-panel > button').last().innerText(),viewResultsLabel(locale,count));

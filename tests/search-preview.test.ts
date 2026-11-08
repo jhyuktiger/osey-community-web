@@ -25,8 +25,14 @@ test('body-only actual catalog query shows its matching original sentence and ke
 
 test('catalog aliases and conjunctions rank actual published node content consistently', () => {
   const expected = ['page-nodes', 'guide-node-purchase', 'guide-node-conditions', 'lesson-05', 'faq-7', 'faq-9', 'faq-10', 'faq-11', 'guide-node-basics', 'guide-computing-power', 'faq-12', 'faq-17', 'page-site-help-videos', 'guide-botchain-carypact', 'guide-oneai-overview', 'guide-signup-guide', 'guide-update-check', 'guide-market-connection', 'guide-return-pool', 'guide-reward-weights', 'guide-reading-sources', 'lesson-02', 'lesson-03', 'faq-3'];
-  assert.deepEqual(searchContent(index, 'node').map(item => item.id), expected);
-  assert.deepEqual(searchContent(index, '노드').map(item => item.id), expected);
+  const all = searchContent(index, 'node', null).map(item => item.id);
+  assert.deepEqual(searchContent(index, '노드', null).map(item => item.id), all);
+  // Newly published body matches may enter the first batch. Preserve relative
+  // ranking and discoverability of earlier content across the complete result set.
+  const previous = new Set(expected);
+  assert.deepEqual(all.filter(id => previous.has(id)), expected);
+  assert.ok(all.includes('guide-stockfi-overview'));
+  assert.deepEqual(searchContent(index, 'node').map(item => item.id), all.slice(0, 24));
   assert.deepEqual(searchContent(index, '노드 explorer').map(item => item.id), ['page-nodes', 'guide-node-basics', 'guide-node-purchase', 'lesson-05', 'guide-oneai-overview']);
   const allocation = index.find(item => item.id === 'lesson-03')!;
   const preview = createSearchPreview(allocation, '노드');

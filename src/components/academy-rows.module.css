@@ -109,3 +109,5 @@
     min-height: 44px;
   }
 }
+
+.lessonCopy .readingUpdate { margin-top: 6px; color: var(--ink); font-size: 14px; line-height: 1.6; }

@@ -13,8 +13,8 @@ test('node comparison contains node decisions and source help belongs to updates
   assert.deepEqual(ids({ stage: 'nodes' }), ['node-basics', 'node-conditions']);
   assert.deepEqual(ids({ stage: 'updates' }), ['update-check', 'reading-sources']);
 });
-test('saved filtering intersects the actual catalog topic and preserves all 19 identities', () => {
-  assert.equal(catalog.length, 19);
-  assert.equal(new Set(catalog.map(guide => guide.id)).size, 19);
+test('saved filtering intersects the actual catalog topic and preserves every published identity', () => {
+  assert.deepEqual(ids({}), catalog.map(guide => guide.id));
+  assert.equal(new Set(catalog.map(guide => guide.id)).size, catalog.length);
   assert.deepEqual(ids({ topic: 'wallet', saved: true }, ['signup-guide', 'node-basics']), ['signup-guide']);
 });

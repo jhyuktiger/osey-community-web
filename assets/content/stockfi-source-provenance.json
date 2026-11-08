@@ -1,0 +1,68 @@
+{
+  "checkedAt": "2026-11-08",
+  "scope": "Editorial explanation based on public issuer material; not verification of custody, legal rights, live trading, investment performance, or audit status.",
+  "sources": [
+    {
+      "url": "https://stockfi.notion.site/",
+      "title": "美股链 StockFi｜从一支股票开始，连接两个资本世界",
+      "originalLanguage": "zh-CN",
+      "checkedAt": "2026-11-08",
+      "textSha256": "c0a5e2777cc8801cc7d50873bcda2ad1866b11bb1c22dcab14bf8e7aee071bbc"
+    },
+    {
+      "url": "https://stockfi.pro/#/",
+      "title": "StockFi · MEME 生态",
+      "originalLanguage": "zh-CN",
+      "checkedAt": "2026-11-08",
+      "textSha256": "31121cb6435d3a90774eca7ef9d39f0e3a945af69f5a6257e772fbcb2d6d9f55"
+    },
+    {
+      "url": "https://www.globenewswire.com/de/news-release/2026/11/06/3397674/0/en/stockfi-announces-phased-launch-of-u-s-stock-tokenization-platform-on-bsc-bridging-traditional-equities-with-the-meme-ecosystem.html",
+      "publisher": "StockFi (issuer-supplied press release carried by GlobeNewswire)",
+      "originalLanguage": "en",
+      "publishedAt": "2026-11-06",
+      "checkedAt": "2026-11-08"
+    }
+  ],
+  "claims": [
+    {
+      "topic": "network and product positioning",
+      "sourceIndexes": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "topic": "shares versus stock tokens versus MEMECOIN",
+      "sourceIndexes": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "topic": "MEMECOIN ownership does not mean owning listed-company stock",
+      "sourceIndexes": [
+        1
+      ]
+    },
+    {
+      "topic": "trading pairs planned; dual staking later; pair is not a fixed-ratio redemption",
+      "sourceIndexes": [
+        1
+      ]
+    },
+    {
+      "topic": "November2026 community-node/burn program; first stock offering and dual staking planned Q1 2027",
+      "sourceIndexes": [
+        2
+      ]
+    }
+  ],
+  "excluded": [
+    "The unrelated stockfi.net domain was not used.",
+    "No StockFi token address, ticker, return rate, custody provider, legal entitlement, or partnership was inferred.",
+    "No change to existing EP.08 video metadata or V5/FBAC explanation."
+  ]
+}

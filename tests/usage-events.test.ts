@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isUsageEvent, usageRoute } from '../src/i18n/usage-events.ts';
+import { isUsageEvent, usageRoute, usageGuideIds } from '../src/i18n/usage-events.ts';
+import guides from '../src/data/guides.json' with { type: 'json' };
+
+test('the fixed public guide route list stays in sync when a guide is published', () => {
+  assert.deepEqual([...usageGuideIds].sort(), guides.map(guide => guide.id).sort());
+  assert.deepEqual(usageRoute('/en/guides/stockfi-overview'), { target: '/guides/stockfi-overview', locale: 'en' });
+  assert.equal(usageRoute('/guides/stockfi-overview?q=private'), null);
+});
 
 test('route normalization keeps public canonical IDs and locale without accepting arbitrary or queried paths', () => {
   for (const [path, target, locale] of [['/', '/', 'ko'], ['/en', '/', 'en'], ['/zh-CN/guides/node-basics', '/guides/node-basics', 'zh-CN'], ['/ja/academy/05', '/academy/05', 'ja']]) assert.deepEqual(usageRoute(path), { target, locale });

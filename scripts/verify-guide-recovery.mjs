@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+const guideCount = JSON.parse(await fs.readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8')).length;
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/guide-recovery');
 const browser = await launchBrowser();
@@ -42,7 +43,7 @@ try {
     await goto('/guides?q=no-match-zzzz&stage=start&topic=nodes&recent=1');
     assert.equal(await page.locator('[data-recover-filter]').count(), 0);
     await page.getByRole('button', { name: '전체 자료 보기', exact: true }).click();
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
     assert.equal(new URL(page.url()).search, '');
   });
   await check('saved filter can recover an empty local collection without losing a typed query', async () => {
@@ -71,18 +72,18 @@ try {
     assert.ok(await page.getByText('아직 저장한 자료가 없어요.', { exact: true }).isVisible());
     assert.equal(new URL(page.url()).searchParams.get('saved'), '1');
     await toggle.click();
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
   });
   await check('URL saved state is validated and browser history restores filters', async () => {
     await goto('/guides?saved=false&stage=unknown&topic=unknown');
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
     assert.equal(await page.getByRole('button', { name: '저장한 가이드만', exact: true }).getAttribute('aria-pressed'), 'false');
     await page.evaluate(() => { history.pushState(history.state, '', '/guides?saved=1&q=node'); dispatchEvent(new PopStateEvent('popstate')); });
     await page.waitForFunction(() => document.querySelector('.library-saved')?.getAttribute('aria-pressed') === 'true');
     assert.equal(await page.locator('.library-guide').count(), 0);
     await page.goBack();
     await page.waitForFunction(() => document.querySelector('.library-saved')?.getAttribute('aria-pressed') === 'false');
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
   });
   await check('mobile and dark layouts stay accessible with meaningful recovery and bookmarked rows', async () => {
     for (const width of [320, 390, 768, 1440]) {
@@ -98,7 +99,7 @@ try {
         if ((width === 390 || width === 1440) && theme === 'light') await page.screenshot({ path: path.join(output, `guide-recovery-${width}.png`), fullPage: true });
       }
       await goto('/guides?view=grid');
-      assert.equal(await page.locator('[data-guide-bookmark]').count(), 19);
+      assert.equal(await page.locator('[data-guide-bookmark]').count(), guideCount);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     }
   });

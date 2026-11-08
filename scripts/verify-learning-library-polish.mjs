@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { launchBrowser, navigateDocument, assertDocumentResponse, pressKey } from './browser-engine.mjs';
+const guideCount = JSON.parse(await fs.readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8')).length;
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3001';
 const output=process.env.TEST_REPORT_DIR||'test-results/learning-library-polish/local-chrome';
 const baseline=process.env.TEST_BASELINE==='1';
@@ -42,7 +43,7 @@ try{
     assert.ok(!(await page.locator('.academy-resume').innerText()).includes('8편 읽음'));assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).length,readKey),7);await overflow(page);
    });
    await check(`${width}: library controls, metadata and bookmark stay readable and usable`,async()=>{
-    await goto(page,'/guides');await toolbar(page,width);assert.equal(await page.locator('.library-guide').count(),19);
+    await goto(page,'/guides');await toolbar(page,width);assert.equal(await page.locator('.library-guide').count(),guideCount);
     const article=page.locator('.library-guide').first(),kind=article.locator('.library-guide-kind');
     if(width<=600){assert.equal(await kind.isVisible(),false);const meta=await article.locator('.library-guide-meta').evaluate(e=>parseFloat(getComputedStyle(e).fontSize));assert.ok(meta>=12.8,'date and reading time remain legible');
      const heights=await page.locator('.library-list .library-guide').evaluateAll(es=>es.slice(0,8).map(e=>e.getBoundingClientRect().height));const average=heights.reduce((a,b)=>a+b,0)/heights.length;measurements.push({width,rowHeights:heights,average});assert.ok(average<(width===390?245:280),'compact rows retain readable content');
@@ -51,7 +52,7 @@ try{
     await page.locator('#guide-sort').focus();await pressKey(page,'Tab');assert.equal(await page.getByRole('button',{name:'목록으로 보기',exact:true}).evaluate(e=>e===document.activeElement),true);await pressKey(page,'Tab');assert.equal(await page.getByRole('button',{name:'카드로 보기',exact:true}).evaluate(e=>e===document.activeElement),true);
     await pressKey(page,'Enter');await page.waitForFunction(()=>document.querySelector('.library-results')?.classList.contains('library-grid'));await overflow(page);await page.getByRole('button',{name:'목록으로 보기',exact:true}).click();
     const mark=page.locator('.library-guide').first().locator('[data-guide-bookmark]');assert.ok((await mark.innerText()).includes('나중에 읽기'));assert.ok((await mark.boundingBox()).height>=44);await mark.click();assert.equal(await mark.getAttribute('aria-pressed'),'true');
-    await page.locator('#guide-search').fill('node');await page.waitForFunction(()=>new URL(location.href).searchParams.get('q')==='node');const english=await page.locator('.library-guide').evaluateAll(es=>es.map(e=>e.dataset.guideId));assert.ok(english.length>0&&english.length<19);await page.locator('#guide-search').fill('노드');await page.waitForFunction(()=>new URL(location.href).searchParams.get('q')==='노드');assert.deepEqual(await page.locator('.library-guide').evaluateAll(es=>es.map(e=>e.dataset.guideId)),english);await page.selectOption('#guide-sort','title');await page.waitForFunction(()=>new URL(location.href).searchParams.get('sort')==='title');assert.equal(new URL(page.url()).searchParams.get('q'),'노드');await overflow(page);
+    await page.locator('#guide-search').fill('node');await page.waitForFunction(()=>new URL(location.href).searchParams.get('q')==='node');const english=await page.locator('.library-guide').evaluateAll(es=>es.map(e=>e.dataset.guideId));assert.ok(english.length>0&&english.length<guideCount);await page.locator('#guide-search').fill('노드');await page.waitForFunction(()=>new URL(location.href).searchParams.get('q')==='노드');assert.deepEqual(await page.locator('.library-guide').evaluateAll(es=>es.map(e=>e.dataset.guideId)),english);await page.selectOption('#guide-sort','title');await page.waitForFunction(()=>new URL(location.href).searchParams.get('sort')==='title');assert.equal(new URL(page.url()).searchParams.get('q'),'노드');await overflow(page);
    });
    await context.close();
   }
@@ -61,7 +62,7 @@ try{
    await page.addStyleTag({content:'html{font-size:200% !important}'});await page.selectOption('#guide-sort','updated');await overflow(page);const sortText=await page.locator('#guide-sort').evaluate(e=>{const s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');c.font=s.font;return{available:e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),needed:c.measureText(e.selectedOptions[0].text).width};});assert.ok(sortText.available>=sortText.needed,'enlarged selected sort label must remain readable');measurements.push({width:320,textScale:200,sortText});for(const control of await page.locator('#guide-sort,.library-view button').all())assert.ok(await control.isVisible());await page.locator('#guide-filter-toggle').click();const recent=page.locator('#guide-filter-panel .library-recent');assert.ok(await recent.isVisible());const recentBox=await recent.boundingBox();assert.ok(recentBox.width>=44&&recentBox.height>=44);await page.screenshot({path:`${output}/guides-320-text200.png`});await context.close();
   });
   await check('no JavaScript: guide list retains titles, dates and bookmark guidance',async()=>{
-   const context=await browser.newContext({viewport:{width:320,height:900},javaScriptEnabled:false}),page=await context.newPage();await goto(page,'/guides');assert.equal(await page.locator('.library-guide h3').count(),19);assert.equal(await page.locator('.library-guide time:visible').count(),19);await toolbar(page,320);await context.close();
+   const context=await browser.newContext({viewport:{width:320,height:900},javaScriptEnabled:false}),page=await context.newPage();await goto(page,'/guides');assert.equal(await page.locator('.library-guide h3').count(),guideCount);assert.equal(await page.locator('.library-guide time:visible').count(),guideCount);await toolbar(page,320);await context.close();
   });
   assert.deepEqual(errors,[]);
  }

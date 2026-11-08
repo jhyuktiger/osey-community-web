@@ -27,6 +27,8 @@ export const guideSourcePages: Readonly<Record<string, GuideSourceCitation | nul
   // A general V5 reference accompanies the policy notice; it cites no V5 page.
   'update-check': null,
   'market-connection': { ranges: [{ from: 16, to: 16, viewerFrom: 16 }, { from: 39, to: 39, viewerFrom: 39 }, { from: 48, to: 54, viewerFrom: 48 }] },
+  // StockFi is documented by its own public materials, not by the V5 slides.
+  'stockfi-overview': null,
   'issuance-supply': { ranges: [{ from: 36, to: 36, viewerFrom: 36 }] },
   'computing-power': { ranges: [{ from: 36, to: 36, viewerFrom: 36 }, { from: 39, to: 39, viewerFrom: 39 }] },
   'return-pool': { ranges: [{ from: 36, to: 36, viewerFrom: 36 }] },

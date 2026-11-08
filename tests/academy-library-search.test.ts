@@ -100,6 +100,14 @@ test('Academy teaching text excludes hidden fields and false quiz alternatives',
   assert.ok(text.includes(nodeLearningSummary.scope), 'the actual caution stays in the indexed explanation');
 });
 
+test('a StockFi search enters the added reading rather than the older video or summary', async () => {
+  const library = await libraryRenderer();
+  const result = library.render('StockFi');
+  assert.deepEqual(result.ids, ['08']);
+  assert.match(result.html, /href="\/academy\/08\?from=[^"]+#stockfi-update"/);
+  assert.ok(result.html.includes('StockFi: 미국 주식과 온체인 시장'));
+});
+
 test('all seven authored locale pipelines search translated explanations and preserve reading state and return queries', async () => {
   const bodyQueries = {
     ko: ['탐험가', '외국어'],

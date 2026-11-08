@@ -1,3 +1,5 @@
+import { ProjectReadingUpdate } from '@/components/project-reading-update';
+import { stockfiReadingUpdate } from '@/data/stockfi';
 import { LatestAcademyVideoLink } from '@/components/latest-academy-video-link';
 import { AcademyBrowse } from '@/i18n/academy-browse';
 import type { Metadata } from 'next';
@@ -33,6 +35,7 @@ export default function Academy() {
       <div className="academy-brand-visual"><OseyPortraitImage sizes="(max-width: 760px) 100vw, 510px" /></div>
     </section>
     <SiteHelpVideo kind="academy-learning" locale="ko" />
+    <ProjectReadingUpdate update={stockfiReadingUpdate} />
     <AcademyLibrary />
     <PublishedVideoList id="academy-published-videos" className={styles.publishedVideos} showLatest channelUrl={participation.youtubeChannelUrl} />
     <section className="academy-channel section">

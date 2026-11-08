@@ -21,5 +21,6 @@ export function academyLessonSearchText(lesson: Lesson, videos: readonly Publish
     lesson.title, lesson.subtitle, lesson.videoTitle || '',
     ...videos.filter(video => video.lessonId === lesson.id).flatMap(video => [video.title, video.summary || '']),
     ...lesson.points, lesson.summary, ...introduction,
+    ...(lesson.readingUpdates || []).flatMap(update => [update.title, update.text]),
   ].filter((text): text is string => typeof text === 'string' && text.length > 0).join(' ');
 }

@@ -47,5 +47,5 @@ test('actual guide search preserves bilingual aliases, visible tables and no sch
   assert.deepEqual(ids('노드'), ids('node'));
   assert.ok(ids('node explorer').includes('node-basics'));
   assert.deepEqual(ids('headers'), []);
-  assert.equal(filterGuides(guides, defaults, today).length, 19);
+  assert.deepEqual(filterGuides(guides, defaults, today).map(guide => guide.id), guides.map((guide: Guide) => guide.id));
 });

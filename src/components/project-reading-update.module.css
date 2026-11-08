@@ -1,0 +1,24 @@
+.update {
+  min-width: 0;
+  margin-block: 36px;
+  padding-block: 28px;
+  border-block: 1px solid var(--line);
+  scroll-margin-top: 140px;
+}
+
+.update .meta,
+.update .note {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.update .meta { margin: 0 0 12px; }
+.update h2 { margin: 0 0 16px; font-size: clamp(23px, 2.4vw, 29px); }
+.update > p { max-width: 70ch; }
+.update a { min-height: 44px; }
+.update:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
+
+@media (max-width: 760px) {
+  .update { margin-block: 28px; padding-block: 24px; scroll-margin-top: 110px; }
+}

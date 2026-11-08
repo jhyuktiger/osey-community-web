@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { assertDocumentResponse, launchBrowser, pressKey, navigateDocument } from './browser-engine.mjs';
 
+const guideCount = JSON.parse(await fs.readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8')).length;
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/guide-return');
 const browser = await launchBrowser();
@@ -114,7 +115,7 @@ try {
     await page.goForward();
     await page.waitForFunction(() => document.querySelector('.guide-breadcrumb a')?.getAttribute('href') === '/guides');
     await page.locator('.guide-breadcrumb a').click(); await ready();
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
     assert.equal(new URL(page.url()).search, '');
   });
   await check('same-page library navigation synchronizes filters with the destination URL', async () => {
@@ -122,11 +123,11 @@ try {
     await page.locator('footer a[href="/guides"]').click();
     await page.waitForURL(url => url.pathname === '/guides' && url.search === '');
     await ready();
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
     await page.goBack(); await ready('node');
     assert.equal(await page.locator('.library-guide').count(), 3);
     await page.goForward(); await ready();
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
     await page.locator('#guide-search').fill('wallet');
     await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'wallet');
     assert.equal(await page.locator('#guide-search').inputValue(), 'wallet');
@@ -143,7 +144,7 @@ try {
     assert.deepEqual(await page.evaluate(() => ({ marker: history.state.guideVerification, router: history.state.__NA, tree: JSON.stringify(history.state.__PRIVATE_NEXTJS_INTERNALS_TREE.tree) })), { marker: 'keep', router: true, tree });
     await page.locator('footer a[href="/guides"]').click();
     await page.waitForURL(url => url.pathname === '/guides' && url.search === ''); await ready();
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
     await page.goBack(); await ready('node');
     await page.goForward(); await ready();
   });
@@ -155,7 +156,7 @@ try {
     await page.locator('#global-search-dialog a[href="/guides/node-basics"]').click();
     await page.waitForSelector('.guide-detail h1');
     await page.locator('.guide-breadcrumb a').click(); await ready();
-    assert.equal(await page.locator('.library-guide').count(), 19);
+    assert.equal(await page.locator('.library-guide').count(), guideCount);
     assert.equal(new URL(page.url()).search, '');
   });
   await check('keyboard search clearing restores focus to the remaining input', async () => {

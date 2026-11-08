@@ -5,11 +5,13 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import guides from '../src/data/guides.json' with { type: 'json' };
+import rawGuides from '../src/data/guides.json' with { type: 'json' };
 import type { Guide } from '../src/data/content.ts';
+import { stockfiReadingUpdate } from '../src/data/stockfi.ts';
 import { lessons } from '../src/data/academy.ts';
 
 const require = createRequire(import.meta.url);
+const guides = rawGuides as Guide[];
 
 // Exercise the actual About route. Unrelated imported controls do not contribute
 // text to the product rows; only their rendering boundary is omitted.
@@ -25,6 +27,7 @@ async function aboutTokenRow() {
   vm.runInNewContext(code, { module, exports: module.exports, require: (id: string) => {
     if (id.endsWith('.css')) return {};
     if (id === '@/lib/indexing-policy') return { indexingMetadata: () => ({}) };
+    if (id === '@/data/stockfi') return { stockfiReadingUpdate };
     if (id.startsWith('@/components/')) return new Proxy({}, { get: () => () => null });
     return require(id);
   } });

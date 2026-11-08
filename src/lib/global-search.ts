@@ -94,6 +94,15 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
         sources: [...introduction, ...(lesson.videoTitle ? [lesson.videoTitle] : []), ...lesson.points, lesson.summary],
       };
     }),
+    // Later reading updates have their own destination and never inherit the
+    // existing episode's title, video badge, or episode-number search token.
+    ...content.lessons.flatMap(lesson => (lesson.readingUpdates || []).map(update => {
+      const href = `/academy/${lesson.id}#${update.id}`;
+      return { id: `lesson-${lesson.id}-${update.id}`, kind: 'Academy' as const,
+        title: update.title, description: update.text, href, readingHref: href,
+        text: [update.title, update.text].join(' '), sources: [update.title, update.text],
+      };
+    })),
     ...getPublishedVideos(content.lessons).filter(video => video.key !== video.lessonId).map(video => {
       const lesson = content.lessons.find(item => item.id === video.lessonId)!;
       return { id: `video-${video.key}`, kind: 'Academy' as const, title: video.title,

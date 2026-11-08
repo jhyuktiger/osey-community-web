@@ -156,8 +156,9 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     <div ref={resultList} className="lesson-list" data-academy-results>{results.map(lesson => {
       const isResume = lesson.id === resumeId;
       const videoEpisode = publishedEpisodes.get(lesson.id);
+      const matchingUpdate = query.trim() ? lesson.readingUpdates?.find(update => matchesQuery(`${update.title} ${update.text}`, query)) : undefined;
       return <article key={lesson.id} data-lesson-id={lesson.id} data-resume-lesson={isResume ? lesson.id : undefined} className={`${styles.lessonRow}${isResume ? ` ${styles.resumeRow}` : ''}`}>
-        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[`lesson-time-${lesson.id}`, isResume ? `lesson-resume-${lesson.id}` : null, videoEpisode ? `lesson-video-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
+        <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} readingAnchor={matchingUpdate?.id} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[`lesson-time-${lesson.id}`, isResume ? `lesson-resume-${lesson.id}` : null, videoEpisode ? `lesson-video-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
           <AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity>
           <div className={styles.lessonCopy}>
             <div className="lesson-meta">
@@ -166,7 +167,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
               {isResume && <span id={`lesson-resume-${lesson.id}`} className={styles.resumeBadge}><BookOpen size={13} aria-hidden="true" />최근 학습</span>}
             </div>
             <AcademyLessonIdentity id={lesson.id} part="title"><h3 id={`lesson-title-${lesson.id}`}>{lesson.title}</h3></AcademyLessonIdentity>
-            <p>{lesson.subtitle}</p>
+            <p>{lesson.subtitle}</p>{lesson.readingUpdates?.map(update => <p key={update.id} className={styles.readingUpdate}>{update.title}</p>)}
             {videoEpisode && <AcademyVideoConnection locale="ko" episode={videoEpisode} episodeLabels={publishedVideos.filter(video => video.lessonId === lesson.id).map(video => video.episodeLabel)} id={`lesson-video-${lesson.id}`} className={styles.videoConnection} />}
           </div>
           <div className="lesson-availability"><AcademyReadingTime locale="ko" minutes={academyReadingMinutes(lesson)} id={`lesson-time-${lesson.id}`} className={styles.readingTime} />{lesson.youtubeUrl && lesson.videoOriginalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={lesson.videoOriginalLanguage} kind="video" id={`lesson-language-${lesson.id}`} />}<span className={`text-link ${styles.readingCue}`}><BookOpen size={15} aria-hidden="true" />학습 가이드 읽기<ArrowUpRight size={17} aria-hidden="true" /></span></div>

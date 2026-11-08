@@ -9,7 +9,7 @@ export function AcademyReadingEntry({ id }: { id: string }) {
     let frame = 0;
     let navigationFrame = 0;
     const pathname = window.location.pathname;
-    const targets = new Map(Array.from(document.querySelectorAll<HTMLElement>('#lesson-summary, [data-supplementary-video], [data-academy-video-anchor]'), target => [
+    const targets = new Map(Array.from(document.querySelectorAll<HTMLElement>('#lesson-summary, [data-supplementary-video], [data-academy-video-anchor], [data-project-reading-update]'), target => [
       `#${target.id}`, { target, previousMargin: target.style.scrollMarginBlockStart },
     ]));
     if (!targets.size) return;
