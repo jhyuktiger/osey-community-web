@@ -48,7 +48,15 @@ export function buildFaqCatalog(legacy: readonly LegacyFaq[], edited: readonly S
   return [...answers, ...siteHelp];
 }
 
-export const faqs = buildFaqCatalog(legacyFaqs, headquartersQuestions as SiteFaq[], legacyTargets);
+// Notice 005 updates BOT distribution timing only. Keep the supplied October
+// Q&A unchanged and retain its separate ODS and other benefit explanations.
+const currentQuestions = (headquartersQuestions as SiteFaq[]).map(item => item.id !== 'qa-node-benefit-start' ? item : {
+  ...item,
+  a: '2026년 11월 8일 공지 ODYSSEY[2026]005호는 11월 15일까지 청약한 노드의 BOT 컴퓨팅 파워를 11월 16일 일괄 지급하고, 11월 17일부터 보상을 산출한다고 안내합니다. 이후에는 5일 단위 청약 구간별로 종료 다음 날 지급하고 그다음 날부터 보상을 산출합니다.',
+  detail: '11월 8일 공지의 표는 12월 10일 청약분까지 안내합니다. BOT 지급일과 보상 산출 시작일은 서로 다르며, 이 일정은 현금 출금일이나 수익 보장을 뜻하지 않습니다. 전체 구간은 컴퓨팅 파워 가이드에서 확인하세요.' + '\n\n' + '2026년 10월 본사 Q&A의 기존 설명: ' + item.a + ' ' + (item.detail || ''),
+  aliases: [...item.aliases, 'BOT 지급 일정', 'BOT 컴퓨팅 파워 지급 일정', '11월 15일', '11월 16일', '11월 17일', '2026.11.16', '2026.11.17', 'ODYSSEY[2026]005'],
+});
+export const faqs = buildFaqCatalog(legacyFaqs, currentQuestions, legacyTargets);
 const byId = new Map(faqs.flatMap(item => [item.id, ...(item.legacyIds || [])].map(id => [id, item] as const)));
 
 /** Browser fragments and inquiry parameters may only name published answers. */

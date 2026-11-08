@@ -21,9 +21,16 @@ test('withdrawal titles precede incidental answer mentions while each tier keeps
   const results = prioritizeFaqSearchResults(eligible(faqs, '출금'), '출금');
   assert.deepEqual(results.map(faq => faq.id), [
     'qa-reward-withdrawal', 'qa-staking-principal-release', 'faq-18',
+    // Notice 005 explains that BOT timing is separate from cash withdrawal;
+    // this answer-body match belongs after the direct withdrawal questions.
+    'qa-node-benefit-start',
     'qa-circuit-breaker', 'qa-faq-05-07', 'qa-staking-reward-funding',
     'qa-faq-07-01', 'qa-faq-07-07', 'qa-faq-08-04', 'faq-16',
   ]);
+  const scheduleAnswer = results.find(faq => faq.id === 'qa-node-benefit-start')!;
+  assert.equal(matchesQuery(scheduleAnswer.q, '출금'), false);
+  assert.equal(scheduleAnswer.aliases.some(alias => matchesQuery(alias, '출금')), false);
+  assert.equal(matchesQuery(scheduleAnswer.detail || '', '출금'), true);
 });
 
 test('blank queries preserve browse order and frozen inputs retain their object identities', () => {

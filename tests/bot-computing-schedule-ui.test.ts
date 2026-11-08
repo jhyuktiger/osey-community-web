@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { createElement, type ComponentType, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { SiteLocale } from '../src/i18n/locales.ts';
+
+const require = createRequire(import.meta.url);
+const root = fileURLToPath(new URL('../', import.meta.url));
+const componentFile = path.join(root, 'src/components/bot-computing-schedule-notice.tsx');
+const sourceHref = '/sources/odyssey-notice-005-bot-computing-schedule-2026-11-08.jpg';
+const locales: SiteLocale[] = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
+const expectedRows = [
+  [null, '2026-11-15', '2026-11-16', '2026-11-17'],
+  ['2026-11-16', '2026-11-20', '2026-11-21', '2026-11-22'],
+  ['2026-11-21', '2026-11-25', '2026-11-26', '2026-11-27'],
+  ['2026-11-26', '2026-11-30', '2026-12-01', '2026-12-02'],
+  ['2026-12-01', '2026-12-05', '2026-12-06', '2026-12-07'],
+  ['2026-12-06', '2026-12-10', '2026-12-11', '2026-12-12'],
+] as const;
+
+async function fixture() {
+  assert.ok(existsSync(componentFile), 'the BOT schedule notice can be rendered by public pages');
+  const { loadBindings, transformSync } = require('next/dist/build/swc');
+  await loadBindings();
+  const cache = new Map<string, Record<string, unknown>>();
+  const load = (file: string): Record<string, unknown> => {
+    if (file.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
+    if (cache.has(file)) return cache.get(file)!;
+    const source = readFileSync(file, 'utf8');
+    if (file.endsWith('.json')) return JSON.parse(source);
+    const { code } = transformSync(source, {
+      filename: file,
+      jsc: { parser: { syntax: 'typescript', tsx: file.endsWith('.tsx') }, transform: { react: { runtime: 'automatic' } }, target: 'es2022' },
+      module: { type: 'commonjs' },
+    });
+    const module = { exports: {} as Record<string, unknown> };
+    cache.set(file, module.exports);
+    vm.runInNewContext(code, { process, URL, URLSearchParams, module, exports: module.exports, require: (id: string) => {
+      if (id === 'next/navigation') return { usePathname: () => '/nodes', useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => { throw new Error('SSR cannot initiate navigation'); } }) };
+      if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
+      const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
+      const resolved = [target, `${target}.tsx`, `${target}.ts`, `${target}.json`].find(candidate => existsSync(candidate));
+      assert.ok(resolved, `Resolve real dependency ${id}`);
+      return load(resolved);
+    } });
+    return module.exports;
+  };
+  return load;
+}
+
+type NoticeProps = { locale: SiteLocale; id?: string; compact?: boolean; foldSchedule?: boolean };
+
+// A shifted cutoff, missing row, or payout substituted for rewards would misstate the source.
+test('seven-language schedule renders every supplied date and an inclusive first cutoff', async () => {
+  const load = await fixture();
+  const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
+  for (const locale of locales) {
+    const html = renderToStaticMarkup(createElement(Notice, { locale }));
+    const rows = [...html.matchAll(/<tr\b[^>]*data-subscription-end[^>]*>[\s\S]*?<\/tr>/gu)];
+    assert.equal(rows.length, 6, locale);
+    for (let index = 0; index < expectedRows.length; index++) {
+      const [start, end, distributed, rewards] = expectedRows[index];
+      const row = rows[index][0];
+      if (start) assert.ok(row.includes(`data-subscription-start="${start}"`), `${locale}: subscription start`);
+      else assert.doesNotMatch(row, /data-subscription-start/u, `${locale}: no invented first start date`);
+      assert.ok(row.includes(`data-subscription-end="${end}"`), `${locale}: subscription end`);
+      assert.ok(row.includes(`data-distributed-at="${distributed}"`), `${locale}: distribution`);
+      assert.ok(row.includes(`data-rewards-from="${rewards}"`), `${locale}: rewards`);
+      assert.match(row, new RegExp(`<td[^>]*data-bot-distribution[^>]*>[\\s\\S]*?<time dateTime="${distributed}"`, 'u'));
+      assert.match(row, new RegExp(`<td[^>]*data-bot-rewards[^>]*>[\\s\\S]*?<time dateTime="${rewards}"`, 'u'));
+    }
+    assert.match(html, /dateTime="2026-11-08"/u, `${locale}: publication date is explicit`);
+    assert.match(html, /ODYSSEY\[2026\]005/u, `${locale}: document identity`);
+    assert.match(html, /<caption[^>]*>[\s\S]*?2026/u, `${locale}: dates have an explicit year`);
+    const source = html.match(/<a\b[^>]*data-bot-schedule-source[^>]*>[\s\S]*?<\/a>/u)?.[0] ?? '';
+    assert.ok(source.includes(`href="${sourceHref}"`), `${locale}: supplied image`);
+    assert.match(source, /target="_blank"/u);
+    assert.match(html, /data-media-language="ko"/u);
+    assert.match(html, /JPEG/u);
+    assert.doesNotMatch(html, /25%|20%|2026-11-01/u, `${locale}: benefit-rate history stays in its own notice`);
+    if (locale === 'ko') assert.match(rows[0][0], /11월 15일<\/time>까지/u);
+    else assert.doesNotMatch(html.replace(/<[^>]*>/gu, ''), /[가-힣]/u, locale);
+  }
+});
+
+// A compact entry must send the visitor to the complete schedule in their language.
+test('compact summaries keep first dates visible and link to the localized canonical schedule', async () => {
+  const load = await fixture();
+  const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
+  for (const locale of locales) {
+    const html = renderToStaticMarkup(createElement(Notice, { locale, compact: true }));
+    assert.doesNotMatch(html, /<table/u);
+    for (const date of ['2026-11-15', '2026-11-16', '2026-11-17']) assert.ok(html.includes(`dateTime="${date}"`), locale);
+    assert.ok(html.includes(`href="${locale === 'ko' ? '' : `/${locale}`}/nodes#bot-computing-schedule"`), locale);
+    assert.match(html, /data-bot-schedule-source/u);
+  }
+});
+
+// Folding keeps the page concise without requiring client JavaScript to read the evidence.
+test('folded full schedule is a native disclosure with all rows rendered on the server', async () => {
+  const load = await fixture();
+  const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
+  const html = renderToStaticMarkup(createElement(Notice, { locale: 'ko', foldSchedule: true }));
+  const details = html.match(/<details\b[^>]*data-bot-schedule-disclosure[^>]*>[\s\S]*?<\/details>/u)?.[0] ?? '';
+  assert.ok(details, 'native disclosure exists');
+  assert.doesNotMatch(details.split('>')[0], /\bopen/u);
+  assert.match(details, /<summary/u);
+  assert.equal((details.match(/data-subscription-end=/gu) ?? []).length, 6);
+  assert.match(html, /id="bot-computing-schedule"[^>]*tabindex="-1"/u);
+});
+
+// Missing an actual route consumer would leave the accurate notice undiscoverable.
+test('nodes, relevant guides, academy 05 and the FAQ answer expose one correctly scoped schedule', async () => {
+  const load = await fixture();
+  const Nodes = load(path.join(root, 'src/app/nodes/page.tsx')).default as ComponentType;
+  const nodes = renderToStaticMarkup(createElement(Nodes));
+  assert.equal((nodes.match(/id="bot-computing-schedule"/gu) ?? []).length, 1);
+  assert.match(nodes, /data-bot-schedule-disclosure/u);
+  assert.match(nodes, /id="node-policy"/u, 'the historical benefit-rate comparison remains present');
+
+  const Guide = load(path.join(root, 'src/app/guides/[id]/page.tsx')).default as (props: { params: Promise<{ id: string }> }) => Promise<ReactNode>;
+  for (const id of ['node-basics', 'node-purchase', 'computing-power', 'node-conditions', 'rewards-and-withdrawals']) {
+    const html = renderToStaticMarkup(await Guide({ params: Promise.resolve({ id }) }));
+    assert.equal((html.match(/data-bot-computing-schedule=/gu) ?? []).length, 1, id);
+    if (id === 'computing-power') assert.match(html, /data-bot-schedule-table/u);
+    else assert.match(html, /data-bot-schedule-compact/u);
+  }
+  const unrelated = renderToStaticMarkup(await Guide({ params: Promise.resolve({ id: 'oneai-overview' }) }));
+  assert.doesNotMatch(unrelated, /data-bot-computing-schedule/u);
+
+  const Academy = load(path.join(root, 'src/app/academy/[id]/page.tsx')).default as (props: { params: Promise<{ id: string }> }) => Promise<ReactNode>;
+  const lesson = renderToStaticMarkup(await Academy({ params: Promise.resolve({ id: '05' }) }));
+  assert.equal((lesson.match(/data-bot-computing-schedule=/gu) ?? []).length, 1);
+
+  const Faq = load(path.join(root, 'src/components/faq-panel.tsx')).FaqPanel as ComponentType;
+  const faq = renderToStaticMarkup(createElement(Faq));
+  const answer = faq.match(/<details\b[^>]*id="qa-node-benefit-start"[\s\S]*?<\/details>/u)?.[0] ?? '';
+  assert.match(answer, /<\/summary>[\s\S]*?data-bot-computing-schedule/u, 'the schedule belongs to the answer, not the question preview');
+  assert.equal((faq.match(/data-bot-computing-schedule=/gu) ?? []).length, 1);
+});

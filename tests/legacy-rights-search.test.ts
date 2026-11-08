@@ -20,12 +20,18 @@ const cases: [string, string[]][] = [
   ['권익', previousGuides], ['노드 권익', previousGuides],
   ['DAO 권익', ['node-purchase', 'node-conditions']],
   ['주식 권익', ['market-connection', 'reward-weights', 'node-conditions']],
-  ['컴퓨팅 파워 권익', ['node-basics', 'computing-power', 'reward-weights', 'node-conditions']],
+  // Notice 005 adds computing-power timing to the existing node-purchase guide.
+  ['컴퓨팅 파워 권익', ['node-basics', 'node-purchase', 'computing-power', 'reward-weights', 'node-conditions']],
 ];
 for (const [query, expected] of cases) {
   test(`legacy keyword keeps actual guide destinations: ${query}`, () => {
     assert.deepEqual(searchContent(index, query).filter(item => item.kind === '가이드').map(item => item.id.replace(/^guide-/, '')).sort(), [...expected].sort());
     assert.deepEqual(filterGuides(guides, { ...filter, q: query }, null).map(item => item.id).sort(), [...expected].sort());
+    if (query === '컴퓨팅 파워 권익') {
+      assert.deepEqual(searchContent(index, query).filter(item => item.kind === '가이드').map(item => item.id), [
+        'guide-computing-power', 'guide-node-basics', 'guide-node-purchase', 'guide-reward-weights', 'guide-node-conditions',
+      ], 'the computing-power title retains first priority and body matches retain catalog order');
+    }
   });
 }
 test('legacy keywords keep unknown, numeric, negative and episode qualifiers strict', () => {

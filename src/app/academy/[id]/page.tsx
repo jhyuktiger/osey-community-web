@@ -19,6 +19,7 @@ import { AcademyVideoNavigation } from '@/components/academy-video-navigation';
 import { AcademyLessonFooter } from '@/components/academy-lesson-footer';
 import { AcademySummaryVideoReturn } from '@/components/academy-summary-video-return';
 import { NodeLearningSummary } from '@/components/node-learning-summary';
+import { BotComputingScheduleNotice } from '@/components/bot-computing-schedule-notice';
 import { BeginnerLearningSummary } from '@/components/beginner-learning-summary';
 import { RelatedFaqs } from '@/components/related-faqs';
 import { SourcePdfLink } from '@/components/source-pdf-link';
@@ -76,7 +77,7 @@ export default async function LessonPage({params}:{params:Promise<{id:string}>})
       <VideoPlayer episodeLabel={video.episodeLabel} shortTitle={video.shortTitle} navigation={<AcademyVideoNavigation id={video.key} />} durationSeconds={video.durationSeconds} url={video.youtubeUrl} title={video.title} aspect={video.aspect} originalLanguage={video.originalLanguage} languageLabelId={`video-original-language-${video.episodeLabel}`} inquiryHref={inquiry ? inquiryContextHref(inquiry.id) : undefined} />
       {video.summary && <p className={supplementalStyles.summary}>{video.summary}</p>}
     </section>;
-  })}<div className="lesson-body"><article className="reading"><LessonReadingHeading id={id} title={readingTitle} locale="ko"><AcademySummaryVideoReturn id={id} videos={lessonVideos} /></LessonReadingHeading>{id==='05' ? <NodeLearningSummary /> : beginnerSummary ? <><BeginnerLearningSummary id={id} summary={beginnerSummary} /><details className={beginnerStyles.details} data-technical-details><summary>자료의 상세 설명</summary><div>{beginnerSummary.detailNotes?.map(note => <p key={note} data-beginner-detail-note>{note}</p>)}<ol className="key-points">{lesson.points.map((point,i)=><li key={point}><span>0{i+1}</span>{point}</li>)}</ol><p>{lesson.summary}</p>{id==='01' && <section className={introductionStyles.questions} aria-labelledby="introduction-questions-title" data-academy-introduction-questions>
+  })}<div className="lesson-body"><article className="reading"><LessonReadingHeading id={id} title={readingTitle} locale="ko"><AcademySummaryVideoReturn id={id} videos={lessonVideos} /></LessonReadingHeading>{id==='05' ? <><NodeLearningSummary /><BotComputingScheduleNotice locale="ko" id="academy-bot-computing-schedule" compact /></> : beginnerSummary ? <><BeginnerLearningSummary id={id} summary={beginnerSummary} /><details className={beginnerStyles.details} data-technical-details><summary>자료의 상세 설명</summary><div>{beginnerSummary.detailNotes?.map(note => <p key={note} data-beginner-detail-note>{note}</p>)}<ol className="key-points">{lesson.points.map((point,i)=><li key={point}><span>0{i+1}</span>{point}</li>)}</ol><p>{lesson.summary}</p>{id==='01' && <section className={introductionStyles.questions} aria-labelledby="introduction-questions-title" data-academy-introduction-questions>
       <h2 id="introduction-questions-title">프로젝트별 역할</h2>
       <p className="small-note">공개 자료·V5 발표자료와 본사 Q&A(2026년 10월 기준)를 대조한 내용이며, 영상 대본은 아닙니다.</p>
       <h3>BOT Chain의 기반 기술</h3>

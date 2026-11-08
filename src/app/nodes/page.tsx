@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { NodesPanel } from '@/components/nodes-panel';
 import { SiteHelpVideo } from '@/components/site-help-video';
 import { NodePolicyNotice } from '@/components/node-policy-notice';
+import { BotComputingScheduleNotice } from '@/components/bot-computing-schedule-notice';
 import { TermHelp } from '@/components/term-help';
 import { PageIntro, SourceNote, GuideLink, ButtonLink } from '@/components/ui';
 import '@/components/participation.css';
@@ -24,6 +25,7 @@ export default function NodesPage() {
       <a href="#node-comparison-title">선택한 노드 비교</a>
     </nav>
     <SiteHelpVideo kind="node-comparison" locale="ko" />
+    <BotComputingScheduleNotice locale="ko" foldSchedule />
     <NodePolicyNotice foldSource />
     <details id="node-reference-details" className={styles.reference} data-disclosure-motion>
       <summary id="node-reference-summary"><span>비교 기준·용어·원문</span><ChevronDown size={17} aria-hidden="true" data-disclosure-chevron /></summary>

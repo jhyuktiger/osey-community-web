@@ -18,6 +18,7 @@ import { FaqCount } from '@/i18n/search-count-components';
 import { questionSearchTopic, searchTopicIds, withLegacySearchKeywords } from '@/i18n/search-intents';
 import { FaqPolicyLine } from '@/i18n/faq-policy-line';
 import { nodeBenefitPolicy } from '@/data/node-policy';
+import { BotComputingScheduleNotice } from './bot-computing-schedule-notice';
 import './action-feedback.css';
 import './disclosure-motion.css';
 import styles from './headquarters-questions.module.css';
@@ -174,7 +175,8 @@ export function FaqPanel() {
           <ChevronDown size={19} aria-hidden="true" data-disclosure-chevron />
         </summary>
         <div className={`faq-answer ${styles.detail}`} data-disclosure-body>
-          {faq.detail && <p>{faq.detail}</p>}
+          {faq.detail && faq.detail.split(/\n\s*\n/u).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          {faq.id === 'qa-node-benefit-start' && <BotComputingScheduleNotice locale="ko" id="faq-bot-computing-schedule" compact showPreview={false} />}
           {!!faq.sources.length && <div className={styles.sources}>
             <p>본사 자료 · 2026.10 기준</p>
             <ul>{faq.sources.map(source => <li key={`${source.chapter}-${source.number}-${source.page}`}>
