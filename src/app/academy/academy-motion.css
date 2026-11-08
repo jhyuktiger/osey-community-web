@@ -14,6 +14,16 @@
   animation-timing-function: ease-out;
 }
 
+/* Reading links land below the intro. A snapshot without a visible counterpart
+   must not leave floating text over that destination. Keep new text readable. */
+::view-transition-old(.academy-lesson-share):only-child,
+::view-transition-new(.academy-lesson-share):only-child {
+  animation: none;
+}
+
+::view-transition-old(.academy-lesson-share):only-child { opacity: 0; }
+::view-transition-new(.academy-lesson-share):only-child { opacity: 1; }
+
 :root:has([data-academy-motion])::view-transition {
   pointer-events: none;
 }
