@@ -17,7 +17,7 @@ export function ProjectGuideLink({ guideId, className, children }: { guideId: st
     window.addEventListener('popstate', update); window.addEventListener('hashchange', update); window.addEventListener('pageshow', update);
     return () => { window.removeEventListener('popstate', update); window.removeEventListener('hashchange', update); window.removeEventListener('pageshow', update); };
   }, [guideId]);
-  return <Link href={href} className={className} data-project-guide-entry onFocus={refresh} onPointerDown={refresh} onMouseEnter={refresh} onNavigate={event => {
+  return <Link href={href} prefetch={false} className={className} data-project-guide-entry onFocus={refresh} onPointerDown={refresh} onMouseEnter={refresh} onNavigate={event => {
     const next = currentHref();
     if (next !== href) { event.preventDefault(); router.push(next); }
   }}>{children}</Link>;

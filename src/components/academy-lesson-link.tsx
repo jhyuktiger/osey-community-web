@@ -11,7 +11,7 @@ type Props = { id: string; children: ReactNode; className?: string; intent?: Aca
 
 export function AcademyLessonLink({ id, children, className, intent = 'page', videoKey, prefetchPolicy }: Props) {
   const FallbackLink = prefetchPolicy === 'intent' ? IntentLink : Link;
-  return <Suspense fallback={<FallbackLink href={academyResultHref(id, null, intent, null, videoKey)} className={className}>{children}</FallbackLink>}>
+  return <Suspense fallback={<FallbackLink {...(prefetchPolicy === 'intent' ? {} : { prefetch: false })} href={academyResultHref(id, null, intent, null, videoKey)} className={className}>{children}</FallbackLink>}>
     <AcademyLessonTarget id={id} className={className} intent={intent} videoKey={videoKey} prefetchPolicy={prefetchPolicy}>{children}</AcademyLessonTarget>
   </Suspense>;
 }
@@ -41,5 +41,5 @@ function AcademyLessonTarget({ id, children, className, intent, videoKey, prefet
     }}>{children}</a>;
   }
   const TargetLink = prefetchPolicy === 'intent' ? IntentLink : Link;
-  return <TargetLink ref={ref} href={href} className={className} onNavigate={rememberNavigation}>{children}</TargetLink>;
+  return <TargetLink {...(prefetchPolicy === 'intent' ? {} : { prefetch: false })} ref={ref} href={href} className={className} onNavigate={rememberNavigation}>{children}</TargetLink>;
 }

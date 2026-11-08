@@ -15,6 +15,7 @@
 - Controlled navigation RSC rejection reproduced the exact ten-error URL set/stack: RSC failure → browser fallback → unloading → speculative HEAD work rejected by WebKit. Native return alone still emitted five unrelated speculative HEAD errors, so that incomplete candidate was rejected.
 - A separate exact-flow run committed the Academy URL/DOM but retained the guide's bottom-clamped scroll position through ten seconds. It had no transport errors. Avoiding this cached SPA-fragment path is part of the return fix.
 - The first application candidate passed both degraded-request viewports, but fast Tab→Enter still reproduced one unload error through the preceding inquiry link's focus warming. Disable auxiliary warming as well. Chrome history restored the correct URL/filter/fragment geometry while focus was on body; respect browser-owned history focus rather than imposing the explicit-click focus contract on it.
+- Architectural follow-up: guide-only suppression is insufficient for a complete round trip. Published16e007e passed the original return cases, but the extended WebKit native-Back case reproduced three errors from Academy automatic01/08/StockFi prefetch. The complete case had only four HEAD paths:01,03,08 and the StockFi guide. Apply the same cold default to participating Academy result/resume/default lesson links and the project-guide entry. Keep explicit intent opt-ins and shared-transition markup.
 
 ## Constraints and review focus
 
@@ -29,6 +30,8 @@
 - [ ] Create `scripts/verify-safari-reading-return.mjs`; observe the current release fail the degraded-request/error-free return contract before editing the application.
 - [ ] In `src/components/guide-return-link.tsx`, render the accepted project-origin return as an ordinary anchor. Keep normal/checklist return handlers and fallback destinations, using `IntentLink` for their existing client navigation.
 - [ ] Set `prefetch={false}` without changing hrefs/classes/handlers in `footer.tsx`, `related-guide-link.tsx` and `inquiry-context-link.tsx`. The header's existing intent loading remains unchanged. Do not add UA detection or global fetch/error interception.
+- [ ] Disable automatic loading in `academy-result-link.tsx`, `academy-resume.tsx`, `project-guide-link.tsx` and the default branch of `academy-lesson-link.tsx`. Preserve explicit `prefetchPolicy="intent"`, IDs, labels, return callbacks, query handling and transition identities.
+- [ ] Update the existing600ms motion check to delay a real post-click payload instead of waiting for intentionally removed hover prefetch. Retain its reading/navigation/frame assertions and verify the cached shared-title/number pairs.
 - [ ] Confirm the controlled regression passes for desktop/mobile Chrome/WebKit, filtered list cycles, native history, keyboard activation, saved/read state and all established seven-language StockFi flows.
 - [ ] Run `npm run build:release`; inspect changed navigation/screens and record actual results and causal limits.
 - [ ] Commit only task files, push the existing deployment branch and verify fresh public PC/mobile normal and degraded-request flows. Preserve historical untracked folders.

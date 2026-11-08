@@ -52,7 +52,7 @@ const page = await context.newPage();
 page.setDefaultTimeout(8000);
 await fs.mkdir(output, { recursive: true });
 const filtered = '/academy?q=%EA%B3%84%ED%9A%8D&category=%EC%82%AC%EC%97%85+%EA%B5%AC%EC%83%81';
-const titles = { '01': '오디세이, 어떤 프로젝트인가요?', '02': 'OneAI는 무엇을 만들까요?', '03': 'ODS는 어떻게 만들어지고 배분될까?', '07': 'AI 사업과 글로벌 확장 구상', '08': '미국 주식과 FBAC, 어떤 계획일까요?' };
+const titles = { '01': '오디세이, 어떤 프로젝트인가요?', '02': 'OneAI, 어떤 서비스를 이용할 수 있을까요?', '03': 'ODS는 어떻게 만들어지고 배분될까?', '07': '오디세이의 AI 사업은 어디까지 확장될까요?', '08': '오디세이가 바라보는 글로벌 비전' };
 async function step(name, run) { currentStep = name; return run(); }
 async function settled(tab = page) {
   if (scriptlessPages.has(tab)) return;
@@ -206,13 +206,14 @@ try {
     await page.goForward(); await ready('계획');
   });
   await check('list/detail share only the chosen episode number and title in 180–240ms', async () => {
+    const filteredPair = '/academy?' + new URLSearchParams({ q: 'FBAC', category: '사업 구상' });
     for (const width of [390, 1440]) for (const id of ['01', '02', '08']) {
       await page.setViewportSize({ width, height: 844 });
-      const query = id === '08' ? '계획' : '';
-      await goto(id === '08' ? filtered : '/academy'); await ready(query);
+      const query = id === '08' ? 'FBAC' : '';
+      await goto(id === '08' ? filteredPair : '/academy'); await ready(query);
       const row = page.locator(`[data-lesson-id="${id}"]`);
       await row.locator('a').scrollIntoViewIfNeeded();
-      const target = id === '08' ? filtered : '/academy';
+      const target = id === '08' ? filteredPair : '/academy';
       // Shared pairs require a complete cached route, not just an idle prefetch request.
       // Prime through the real UI without injecting cache data or replacing server responses.
       await step(`prime ${width}px lesson ${id}`, async () => {
@@ -237,7 +238,7 @@ try {
       currentStep = `assert ${width}px lesson ${id} list pair`;
       const listSample = supported ? await sharedPair(id) : { frames: [], unsupported: true };
       transitionSamples.push({ id, width, direction: 'list', ...listSample });
-      assert.equal(await page.locator('.lesson-list article').count(), id === '08' ? 2 : 8);
+      assert.equal(await page.locator('.lesson-list article').count(), id === '08' ? 1 : 8);
     }
     assert.equal(transitionSamples.length, 12, 'all six cached list/detail pairs are measured in both directions');
     // Stories 03–07 remain ordinary routes during this limited pilot.
@@ -271,21 +272,21 @@ try {
         await route.continue();
       });
       tab = await cold.newPage();
-      await tab.exposeBinding('recordAcademyColdClick', () => {
-        clickedAt = Date.now(); pendingAtClick = held.filter(record => record.releasedAt === null).length; signalClick();
+      await tab.exposeBinding('recordAcademyColdClick', (_source, at) => {
+        clickedAt = at; pendingAtClick = held.filter(record => record.requestedAt < at && (record.releasedAt === null || record.releasedAt >= at)).length; signalClick();
       });
       await goto('/academy', tab); await ready('', tab);
       await tab.evaluate(() => document.addEventListener('click', event => {
-        if (event.target.closest('a')?.getAttribute('href')?.startsWith('/academy/02?')) window.recordAcademyColdClick();
+        if (event.target.closest('a')?.getAttribute('href')?.startsWith('/academy/02?')) window.recordAcademyColdClick(Date.now());
       }, { once: true, capture: true }));
       await tab.locator('[data-lesson-id="02"] a').scrollIntoViewIfNeeded();
-      await tab.locator('[data-lesson-id="02"] a').hover();
+      const click = tab.locator('[data-lesson-id="02"] a').click();
       let deadline;
-      try { await Promise.race([requested, new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('cold payload did not start within 8000ms')), 8000); })]); }
+      try { await Promise.all([click, Promise.race([requested, new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('cold payload did not start within 8000ms')), 8000); })])]); }
       finally { clearTimeout(deadline); }
-      await tab.locator('[data-lesson-id="02"] a').click(); await lessonReady('02', '/academy', tab); await settled(tab);
-      assert.ok(pendingAtClick > 0, 'the real measured click occurred with a route payload pending');
-      assert.ok(held.some(record => record.requestedAt <= clickedAt && record.releasedAt >= clickedAt + 600), JSON.stringify({ clickedAt, pendingAtClick, held }));
+      await lessonReady('02', '/academy', tab); await settled(tab);
+      assert.equal(pendingAtClick, 0, 'the real measured click occurred before any route payload was prefetched');
+      assert.ok(held.length > 0 && held.every(record => record.requestedAt >= clickedAt && record.releasedAt >= record.requestedAt + 600), JSON.stringify({ clickedAt, pendingAtClick, held }));
       const frames = await tab.evaluate(() => window.__academyTransitions.flat());
       assert.ok(frames.filter(frame => frame.duration > 0).every(frame => /academy-(number|title)-02/.test(frame.pseudo)), JSON.stringify(frames));
       assert.ok(frames.filter(frame => frame.duration > 0).every(frame => frame.duration >= 180 && frame.duration <= 240), JSON.stringify(frames));
