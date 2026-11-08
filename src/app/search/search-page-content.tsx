@@ -7,6 +7,8 @@ import { ArrowUpRight, BookOpen, Compass, GraduationCap, MessageCircle, Search }
 import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { bitcoinLessons } from '@/data/bitcoin-academy';
+import { SearchResultRestore } from '@/components/search-result-restore';
+import { getSearchReturnTarget, searchResultHref, rememberSearchPosition } from '@/lib/search-return';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from '@/components/search-empty-actions';
 import { SearchRelatedTopics } from '@/components/search-related-topics';
@@ -19,6 +21,8 @@ const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoin
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
 
 export function SearchPageContent({ query, ready, shown = SEARCH_RESULT_BATCH }: { query: string; ready: boolean; shown?: number }) {
+  const searchTarget = ready && typeof window !== 'undefined'
+    ? getSearchReturnTarget(`${window.location.pathname}${window.location.search}${window.location.hash}`) : null;
   const allResults = searchContent(index, query, null);
   const results = allResults.slice(0, shown);
   const related = results.length ? [] : relatedSearches(index, query);
@@ -48,6 +52,13 @@ export function SearchPageContent({ query, ready, shown = SEARCH_RESULT_BATCH }:
     nextResult.current = null;
   }, [query, shown]);
 
+  function rememberResult(link: HTMLAnchorElement | null) {
+    if (!link) return;
+    const target = getSearchReturnTarget(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+    if (!target) return;
+    rememberSearchPosition({ id: link.id, href: link.getAttribute('href') || '', target, scrollY: window.scrollY, offset: link.getBoundingClientRect().top });
+  }
+
   function showMore() {
     const next = allResults[results.length];
     if (!next) return;
@@ -73,7 +84,7 @@ export function SearchPageContent({ query, ready, shown = SEARCH_RESULT_BATCH }:
       <label htmlFor="search-page-query">가이드·학습·질문 통합 검색</label>
       <div className={styles.field}><Search size={20} aria-hidden="true" /><input ref={input} id="search-page-query" name="q" type="search" defaultValue={query} maxLength={160} autoComplete="off" placeholder="노드, 가입, 스테이킹…" /><button type="submit" className="button small">검색</button></div>
     </form>
-    <p className={styles.count} role="status">{query.trim() ? <SearchWindowCount locale="ko" count={results.length} total={allResults.length} /> : '처음이라면, 여기서 시작하세요.'}</p>
+    <p id="search-page-results-status" tabIndex={-1} className={styles.count} role="status">{query.trim() ? <SearchWindowCount locale="ko" count={results.length} total={allResults.length} /> : '처음이라면, 여기서 시작하세요.'}</p>
     <div className={styles.results}>
       {!!results.length && <ul className={styles.list} aria-label="통합 검색 결과" data-search-total={allResults.length}
         onFocusCapture={event => { focusedResult.current = event.target instanceof HTMLElement ? event.target : null; }}
@@ -81,10 +92,11 @@ export function SearchPageContent({ query, ready, shown = SEARCH_RESULT_BATCH }:
         const Icon = icons[item.kind];
         const kind = item.courseLabel || (item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind);
         const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
-        return <li key={item.id}><Link id={`search-page-result-${item.id}`} href={item.href} prefetch={ready ? null : false} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{kind}</span>{destination && <> · <span className={styles.destination}>{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></Link>{item.readingHref && item.videoHref && <nav className={styles.actions} aria-label="선택한 학습 자료" aria-describedby={`search-page-result-${item.id}`}><Link href={item.readingHref} prefetch={ready ? null : false} data-search-reading-link="">학습 요약 읽기</Link><Link href={item.videoHref} prefetch={ready ? null : false} data-search-video-link="">영상 보기</Link></nav>}</li>;
+        return <li key={item.id}><Link id={`search-page-result-${item.id}`} href={searchResultHref(item.href, searchTarget)} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}`) as HTMLAnchorElement | null)} prefetch={ready ? null : false} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{kind}</span>{destination && <> · <span className={styles.destination}>{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></Link>{item.readingHref && item.videoHref && <nav className={styles.actions} aria-label="선택한 학습 자료" aria-describedby={`search-page-result-${item.id}`}><Link id={`search-page-result-${item.id}-reading`} href={item.readingHref} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}-reading`) as HTMLAnchorElement | null)} prefetch={ready ? null : false} data-search-reading-link="">학습 요약 읽기</Link><Link id={`search-page-result-${item.id}-video`} href={item.videoHref} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}-video`) as HTMLAnchorElement | null)} prefetch={ready ? null : false} data-search-video-link="">영상 보기</Link></nav>}</li>;
       })}</ul>}
       {results.length < allResults.length && <div className={styles.more}><button ref={moreButton} type="button" className="button secondary" data-search-more disabled={!ready} onClick={showMore}><SearchMoreLabel locale="ko" /></button></div>}
       {!results.length && <div className={styles.empty}><BookOpen size={24} aria-hidden="true" /><h2>일치하는 내용을 찾지 못했어요</h2><p>짧은 단어로 다시 검색해 보세요.</p><SearchRelatedTopics choices={related} /><Link href="/search" className="text-link">검색 초기화<ArrowUpRight size={18} aria-hidden="true" /></Link><SearchEmptyActions query={query} /></div>}
     </div>
+    <SearchResultRestore ready={ready} query={query} shown={shown} />
   </>;
 }

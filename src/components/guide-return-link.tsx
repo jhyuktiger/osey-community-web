@@ -6,6 +6,8 @@ import { Suspense, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { getChecklistReturnTarget } from '@/lib/participation-checklist';
 import { getGuideReturnTarget, requestGuideListRestore } from '@/lib/guide-return';
+import { getSearchGuideReturn, requestSearchRestore } from '@/lib/search-return';
+import { SearchReturnLabel } from '@/i18n/search-return-label';
 import { getProjectGuideReturn } from '@/lib/project-guide-return';
 
 export function GuideReturnLink({ children, className, guideId }: { children: ReactNode; className?: string; guideId?: string }) {
@@ -36,6 +38,8 @@ function GuideReturnTarget({ children, className, guideId }: { children: ReactNo
     // Let the browser restore it without a cached Flight response or SPA scroll.
     return <a href={project.href} className={className} data-project-guide-return={project.kind}><ArrowLeft size={17} aria-hidden="true" />{label}</a>;
   }
+  const searchTarget = rawSearch === null ? null : getSearchGuideReturn(guideId, rawSearch);
+  if (searchTarget) return <Link href={searchTarget} className={className} data-search-return="" onNavigate={() => requestSearchRestore(guideId, window.location.search)}><ArrowLeft size={17} aria-hidden="true" /><SearchReturnLabel locale="ko" /></Link>;
   const from = search.get('from');
   const target = getGuideReturnTarget(from);
   return <Link href={target} className={className} onNavigate={() => {

@@ -50,6 +50,26 @@ type NavigationProps = LocalizedContextProps & {
   guides: readonly LearningContentTitle[];
 };
 
+export function LearningPathCompletion(props: NavigationProps & { fallback: ReactNode }) {
+  return <Suspense fallback={props.fallback}><ContextCompletion {...props} /></Suspense>;
+}
+
+function ContextCompletion(props: NavigationProps & { fallback: ReactNode }) {
+  const context = useLearningPath(props);
+  if (!context) return props.fallback;
+  const labels = learningPathLabels[props.locale];
+  const sequenceLabels = context.topic === 'overview' ? labels.overview : labels;
+  if (!context.next) return <Link href={context.finishHref} data-learning-path-completion={context.topic}>
+    <strong>{sequenceLabels.finish}</strong><ArrowRight size={18} aria-hidden="true" />
+  </Link>;
+  const next = context.next;
+  const topicLabels = topicLearningLabels[props.locale];
+  const title = (next.kind === 'lesson' ? props.lessons : props.guides).find(item => item.id === next.id)?.title ?? (next.kind === 'lesson' ? topicLabels.lesson : topicLabels.guide);
+  return <><p>{sequenceLabels.next}</p><Link href={next.href} data-learning-path-completion={context.topic}>
+    <strong>{title}</strong><ArrowRight size={18} aria-hidden="true" />
+  </Link></>;
+}
+
 export function LearningPathNavigation(props: NavigationProps) {
   return <Suspense fallback={null}><ContextNavigation {...props} /></Suspense>;
 }

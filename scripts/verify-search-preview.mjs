@@ -29,26 +29,36 @@ try {
       const guide = page.locator('#search-result-guide-staking-howto');
       assert.equal(await guide.count(), 1);
       await page.screenshot({ path: path.join(output, `${name}-before-assert.png`) });
-      assert.equal(await page.locator('html').getAttribute('data-theme'), theme === 'dark' ? 'dark' : null);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
       assert.equal(await guide.locator('[data-search-preview] mark').first().textContent(), '중도');
-      assert.match(await guide.locator('[data-search-preview]').textContent(), /중도 해제/);
-      assert.equal(await page.locator('#global-search-results a').count(), 2);
+      assert.match(await guide.locator('[data-search-preview]').textContent(), /중도 해지/);
+      assert.deepEqual(await page.locator('#global-search-results a').evaluateAll(items => items.map(item => item.id)), ['search-result-qa-staking-principal-release', 'search-result-page-site-help-videos', 'search-result-guide-staking-terms', 'search-result-guide-staking-howto', 'search-result-lesson-04']);
       await noOverflow(page);
       assert.equal(await page.locator('#global-search-dialog').evaluate(item => item.scrollWidth <= item.clientWidth), true);
       assert.equal(await guide.locator('[data-search-preview]').evaluate(item => getComputedStyle(item).fontSize), '14px');
       await page.screenshot({ path: path.join(output, `${name}-dialog.png`) });
       await pressKey(page, 'ArrowDown');
-      assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), 'search-result-faq-15');
-      await pressKey(page, 'Enter'); await page.waitForURL(`${base}/support#faq-15`);
-      await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-15 summary'));
+      assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), 'search-result-page-site-help-videos');
+      await pressKey(page, 'ArrowUp');
+      assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), 'search-result-qa-staking-principal-release');
+      await pressKey(page, 'Enter'); await page.waitForURL(`${base}/support#qa-staking-principal-release`);
+      await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-staking-principal-release summary'));
       await page.goBack({ waitUntil: 'networkidle' });
       await page.waitForFunction(() => document.querySelector('#global-search-dialog')?.open);
       assert.equal(await page.locator('#global-search-input').inputValue(), '중도');
-      assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), 'search-result-faq-15');
+      assert.equal(await page.locator('#global-search-input').getAttribute('aria-activedescendant'), 'search-result-qa-staking-principal-release');
       await pressKey(page, 'Escape');
       await goto(page, '/search?q=%EC%A4%91%EB%8F%84');
       await page.waitForFunction(() => document.querySelector('main [data-search-preview] mark')?.textContent === '중도');
-      assert.equal(await page.locator('main .search-page-result').count(), 2);
+      assert.deepEqual(await page.locator('main .search-page-result').evaluateAll(items => items.map(item => item.id)), ['search-page-result-qa-staking-principal-release', 'search-page-result-page-site-help-videos', 'search-page-result-guide-staking-terms', 'search-page-result-guide-staking-howto', 'search-page-result-lesson-04']);
+      for (const id of ['staking-terms', 'staking-howto']) {
+        const href = new URL(await page.locator(`#search-page-result-guide-${id}`).getAttribute('href'), base);
+        assert.equal(href.pathname, `/guides/${id}`);
+        assert.deepEqual([...href.searchParams.keys()], ['from']);
+        assert.equal(href.searchParams.get('from'), '/search?q=%EC%A4%91%EB%8F%84');
+      }
+      const reading = new URL(await page.locator('#search-page-result-lesson-04').getAttribute('href'), base);
+      assert.equal(reading.pathname, '/academy/04'); assert.equal(reading.hash, '#lesson-summary');
       await noOverflow(page); await page.screenshot({ path: path.join(output, `${name}-full.png`) });
     });
     await check(`${name}: aliases, conjunction, empty and malicious input`, async () => {
@@ -62,7 +72,7 @@ try {
       assert.equal(await page.locator('#global-search-results a').count(), 0);
       assert.equal(await page.locator('#global-search-results img, #global-search-results script').count(), 0);
       await page.getByRole('button', { name: '통합 검색어 지우기', exact: true }).click();
-      assert.equal(await page.locator('#global-search-results a').count(), 7);
+      assert.equal(await page.locator('#global-search-results a').count(), 10);
       assert.equal(await page.locator('[data-search-preview]').count(), 0);
       await pressKey(page, 'Escape');
       await goto(page, '/search?q=no-match-zzzz');
@@ -70,9 +80,9 @@ try {
       await page.waitForURL(`${base}/search`);
       const resetSnapshot = () => page.evaluate(() => ({ time: performance.now(), url: location.pathname + location.search, query: document.querySelector('#search-page-query')?.value, count: document.querySelectorAll('main .search-page-result').length }));
       const resetBefore = await resetSnapshot();
-      await page.waitForFunction(() => document.querySelectorAll('main .search-page-result').length === 7);
+      await page.waitForFunction(() => document.querySelectorAll('main .search-page-result').length === 10);
       await fs.writeFile(path.join(output, `${name}-reset-timeline.json`), JSON.stringify({ before: resetBefore, after: await resetSnapshot() }, null, 2));
-      assert.equal(await page.locator('main .search-page-result').count(), 7);
+      assert.equal(await page.locator('main .search-page-result').count(), 10);
     });
     await context.close();
   }
@@ -105,12 +115,12 @@ try {
       assert.ok(Math.abs(await page.locator('#global-search-results').evaluate(item => item.scrollTop) - scroll) < 3);
     } finally { await context.close(); }
   });
-  await check('native static search keeps seven real page links without JavaScript', async () => {
+  await check('native static search keeps ten real page links without JavaScript', async () => {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
     const page = await context.newPage();
     try {
       await goto(page, '/search?q=%EC%A4%91%EB%8F%84');
-      assert.deepEqual(await page.locator('main .search-page-result').evaluateAll(items => items.map(item => item.getAttribute('href'))), ['/start', '/about', '/academy', '/nodes', '/staking', '/guides', '/support']);
+      assert.deepEqual(await page.locator('main .search-page-result').evaluateAll(items => items.map(item => item.getAttribute('href'))), ['/start', '/about', '/academy', '/nodes', '/staking', '/guides', '/support', '/support#site-help-videos', '/academy/bitcoin', '/academy/bitcoin/resources']);
       assert.equal(await page.locator('[data-search-preview]').count(), 0);
       await noOverflow(page);
     } finally { await context.close(); }

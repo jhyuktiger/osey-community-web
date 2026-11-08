@@ -16,7 +16,30 @@ page.on('pageerror', error => errors.push(error.message));
 await fs.mkdir(output, { recursive: true });
 const input = target => target.locator('#search-page-query');
 const links = target => target.locator('main .search-page-result');
-const hrefs = target => links(target).evaluateAll(items => items.map(item => item.getAttribute('href')));
+const resultIds = target => links(target).evaluateAll(items => items.map(item => item.id));
+const starterDestinations = ['/start', '/about', '/academy', '/nodes', '/staking', '/guides', '/support', '/support#site-help-videos', '/academy/bitcoin', '/academy/bitcoin/resources'];
+async function assertDestination(target, id, pathname, hash = '') {
+  const result = target.locator(`#search-page-result-${id}`);
+  assert.equal(await result.count(), 1, id);
+  const destination = new URL(await result.getAttribute('href'), base);
+  assert.equal(destination.pathname, pathname, id);
+  assert.equal(destination.hash, hash, id);
+}
+async function assertGuideOrigins(target) {
+  const current = new URL(target.url());
+  const source = new URLSearchParams();
+  if (current.searchParams.has('q')) source.set('q', current.searchParams.get('q'));
+  if (current.searchParams.has('shown')) source.set('shown', current.searchParams.get('shown'));
+  const expected = `${current.pathname}${source.size ? `?${source}` : ''}`;
+  const guides = await links(target).evaluateAll(items => items.filter(item => item.id.startsWith('search-page-result-guide-')).map(item => ({ id: item.id, href: item.getAttribute('href') })));
+  assert.ok(guides.length > 0, 'The query contains a guide result whose origin can be checked');
+  for (const guide of guides) {
+    const destination = new URL(guide.href, base);
+    assert.equal(destination.pathname, `/guides/${guide.id.slice('search-page-result-guide-'.length)}`);
+    assert.deepEqual([...destination.searchParams.keys()], ['from']);
+    assert.deepEqual(destination.searchParams.getAll('from'), [expected], guide.id);
+  }
+}
 async function goto(target, route) {
   const response = await navigateDocument(target, `${base}${route}`, { waitUntil: 'networkidle' });
   await assertDocumentResponse(response, route);
@@ -37,7 +60,7 @@ try {
         const target = await delayed.newPage();
         await target.route('**/*', async route => {
           if (route.request().resourceType() === 'script') await scriptsReady;
-          await route.continue();
+          await route.fallback();
         });
         await target.goto(`${base}${route}`, { waitUntil: 'commit' });
         await input(target).fill('노드');
@@ -53,7 +76,8 @@ try {
         await input(target).press('Enter');
         await target.waitForURL(url => url.searchParams.get('q') === '노드');
         await target.waitForLoadState('networkidle');
-        assert.ok((await hrefs(target)).includes('/guides/node-basics'));
+        await assertDestination(target, 'guide-node-basics', '/guides/node-basics');
+        await assertGuideOrigins(target);
       } finally { releaseScripts(); await delayed.close(); }
     }
   });
@@ -64,7 +88,8 @@ try {
     try {
       for (const route of ['/search', '/search?q=node', '/search?q=no-match-zzzz']) {
         await goto(target, route);
-        assert.equal(await links(target).count(), 7, 'static HTML must retain one seven-link starter catalog for every query');
+        assert.equal(await links(target).count(), 10, 'static HTML retains the current ten-link starter catalog for every query');
+        assert.deepEqual(await links(target).evaluateAll(items => items.map(item => item.getAttribute('href'))), starterDestinations);
         assert.equal(await input(target).inputValue(), '', 'static HTML cannot claim that a URL query has been applied');
         assert.ok(await target.getByText('검색은 JavaScript가 켜진 브라우저에서 사용할 수 있어요. 아래 주요 페이지에서 원하는 내용을 살펴보세요.', { exact: true }).isVisible());
         assert.deepEqual(await target.locator('[id]').evaluateAll(items => items.map(item => item.id).filter((id, i, all) => all.indexOf(id) !== i)), []);
@@ -74,23 +99,29 @@ try {
   await check('direct and refreshed URL queries retain all four result kinds and bilingual aliases', async () => {
     await goto(page, '/search?q=node');
     assert.equal(await input(page).inputValue(), 'node');
-    const english = await hrefs(page);
-    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.locator('.search-result-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);
-    for (const href of ['/nodes', '/guides/node-basics', '/academy/05', '/support#faq-9']) assert.ok(english.includes(href), href);
+    const english = await resultIds(page);
+    await assertGuideOrigins(page);
+    for (const kind of ['페이지', '가이드', '학습', '질문']) assert.ok(await page.locator('.search-result-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);
+    await assertDestination(page, 'page-nodes', '/nodes');
+    await assertDestination(page, 'guide-node-basics', '/guides/node-basics');
+    await assertDestination(page, 'lesson-05', '/academy/05', '#video-02');
+    await assertDestination(page, 'qa-node-price-supply', '/support', '#qa-node-price-supply');
     await page.reload({ waitUntil: 'networkidle' });
-    assert.deepEqual(await hrefs(page), english);
+    assert.deepEqual(await resultIds(page), english);
+    await assertGuideOrigins(page);
     await goto(page, `/search?q=${encodeURIComponent('노드')}`);
-    assert.deepEqual(await hrefs(page), english);
+    assert.deepEqual(await resultIds(page), english);
+    await assertGuideOrigins(page);
     assert.ok(await links(page).count() <= 24);
   });
   await check('native GET form, edited reset, back and forward keep query and results in sync', async () => {
     await goto(page, '/search');
-    assert.equal(await links(page).count(), 7);
+    assert.equal(await links(page).count(), 10);
     await input(page).fill('오디세이, 어떤 프로젝트인가요?');
     await page.getByRole('button', { name: '검색', exact: true }).click();
     await page.waitForURL(url => url.pathname.replace(/\/$/, '') === '/search' && url.searchParams.get('q') === '오디세이, 어떤 프로젝트인가요?');
     await page.waitForLoadState('networkidle');
-    assert.equal(await page.locator('main a[href="/academy/01"]').count(), 1);
+    await assertDestination(page, 'lesson-01', '/academy/01', '#video-01');
     await input(page).fill('no-match-zzzz');
     await input(page).press('Enter');
     await page.waitForURL(url => url.searchParams.get('q') === 'no-match-zzzz');
@@ -98,7 +129,7 @@ try {
     assert.equal(await links(page).count(), 0);
     await page.goBack({ waitUntil: 'networkidle' });
     assert.equal(await input(page).inputValue(), '오디세이, 어떤 프로젝트인가요?');
-    assert.equal(await page.locator('main a[href="/academy/01"]').count(), 1);
+    await assertDestination(page, 'lesson-01', '/academy/01', '#video-01');
     await page.goForward({ waitUntil: 'networkidle' });
     assert.equal(await input(page).inputValue(), 'no-match-zzzz');
     await input(page).fill('edited query');
@@ -106,7 +137,7 @@ try {
     await page.waitForURL(url => url.pathname.replace(/\/$/, '') === '/search' && !url.search);
     await page.waitForFunction(() => document.querySelector('#search-page-query')?.value === '');
     assert.equal(await input(page).inputValue(), '');
-    assert.equal(await links(page).count(), 7);
+    assert.equal(await links(page).count(), 10);
   });
   await check('URL input remains bounded and escaped and repeated q keeps original empty-query behavior', async () => {
     const unsafe = '<img src=x onerror=alert(1)>';
@@ -118,17 +149,17 @@ try {
     assert.equal(await input(page).getAttribute('maxlength'), '160');
     await goto(page, '/search?q=node&q=staking');
     assert.equal(await input(page).inputValue(), '');
-    assert.equal(await links(page).count(), 7);
+    assert.equal(await links(page).count(), 10);
     await goto(page, '/search?q=%20%20');
-    assert.equal(await links(page).count(), 7);
+    assert.equal(await links(page).count(), 10);
     assert.ok(await page.getByRole('status').filter({ hasText: '처음이라면, 여기서 시작하세요.' }).isVisible());
   });
   await check('FAQ result navigation opens the real answer and keyboard focus', async () => {
     await goto(page, `/search?q=${encodeURIComponent('오디세이와 OneAI는 어떤 관계인가요?')}`);
-    await page.locator('main a[href="/support#faq-1"]').click();
-    await page.waitForURL(`${base}/support#faq-1`);
-    await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
-    assert.equal(await page.locator('#faq-1').evaluate(item => item.open), true);
+    await page.locator('#search-page-result-qa-project-structure').click();
+    await page.waitForURL(`${base}/support#qa-project-structure`);
+    await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-project-structure summary'));
+    assert.equal(await page.locator('#qa-project-structure').evaluate(item => item.open), true);
   });
   await check('mobile and desktop light/dark search stay accessible without overflow or runtime errors', async () => {
     for (const theme of ['light', 'dark']) for (const width of [320, 390, 1440]) {
