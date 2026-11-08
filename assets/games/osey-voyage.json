@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "id": "osey-voyage",
+  "title": "출항! 오세이호",
+  "entry": "/game",
+  "source": {
+    "fileCount": 23,
+    "totalBytes": 9624149,
+    "index": {
+      "path": "index.html",
+      "bytes": 4092568,
+      "sha256": "20adb9346146e1d70c320c9c9c3bc7dd6bd2723289ca73d2ca0b8df86066cff6"
+    },
+    "audio": [
+      {
+        "path": "audio/bgm_bangkok.mp3",
+        "bytes": 601005,
+        "sha256": "fa5c7acbd0571d797de79b9e10f4264aac85f95af099e996a2a9c7a923335232"
+      },
+      {
+        "path": "audio/bgm_dubai.mp3",
+        "bytes": 601005,
+        "sha256": "6ad8e30f1347a9173617eecab4516f8a36e4bc856441a914d274a701aa60931d"
+      },
+      {
+        "path": "audio/bgm_newyork.mp3",
+        "bytes": 601005,
+        "sha256": "1d83ecee6c3772a434f88b0437c3f1127c4d010a7092e384a4b3fd27f08977a2"
+      },
+      {
+        "path": "audio/bgm_paris.mp3",
+        "bytes": 601005,
+        "sha256": "017ba12e6684d11a8dd667d9db4a7e85aa92f3dbc6588865b87d7be01362fba4"
+      },
+      {
+        "path": "audio/bgm_rio.mp3",
+        "bytes": 601005,
+        "sha256": "d4e286bd162e71edbfade59ca9b2cf92588911e86765fbea53139b3698bfa4eb"
+      },
+      {
+        "path": "audio/bgm_rome.mp3",
+        "bytes": 601005,
+        "sha256": "1a135144300c6c64ab519a6e0c11d5073e8fe3ce07de2801ae2afd7ea5781c62"
+      },
+      {
+        "path": "audio/bgm_seoul.mp3",
+        "bytes": 601005,
+        "sha256": "dd23074cfb8194232c2f5ffd864d84d7be9c0147adeb44e3c9d95dee4a044486"
+      },
+      {
+        "path": "audio/bgm_title.mp3",
+        "bytes": 601005,
+        "sha256": "cb430fcd50c650bdf5538c45421ce83a2d4a29ed945383be99b55acfd8d68ce6"
+      },
+      {
+        "path": "audio/bgm_tokyo.mp3",
+        "bytes": 601005,
+        "sha256": "e17eb823ae86c408b4a1185b31aefb86d8ebe162591184c3fc20f37fd1bddcdf"
+      },
+      {
+        "path": "audio/sfx_bad.mp3",
+        "bytes": 7254,
+        "sha256": "22bd5075fb4419e04359570a5daad5b3447941f34416477ce720071c8f1af011"
+      },
+      {
+        "path": "audio/sfx_bonus.mp3",
+        "bytes": 9762,
+        "sha256": "6acb649bc243a9027ba39d8e0939de920b893c6cdb96506c7b4e726b835be66e"
+      },
+      {
+        "path": "audio/sfx_clear.mp3",
+        "bytes": 46413,
+        "sha256": "6eec481307241ee3e1957331ce1cf16910bf017341afa9232533272f1d392a4e"
+      },
+      {
+        "path": "audio/sfx_done.mp3",
+        "bytes": 9449,
+        "sha256": "6a3c89723a18adac8655d23813e9cf00e80a507866751662a160acf2cbdb9ad7"
+      },
+      {
+        "path": "audio/sfx_good.mp3",
+        "bytes": 4433,
+        "sha256": "6f3b90eda265ad1431c029965da8933ac3d2e48c26dabb868c14fa2bff82b429"
+      },
+      {
+        "path": "audio/sfx_hazard.mp3",
+        "bytes": 5374,
+        "sha256": "0c1ebaf5aacb04eb83f29ac480ad8c543eebb80b4b377e7f687298c3eb63e592"
+      },
+      {
+        "path": "audio/sfx_horn.mp3",
+        "bytes": 6314,
+        "sha256": "44246ab4b845068f7d2a6054af4f54b58880be93ebb82bcb72b2167f15410b5f"
+      },
+      {
+        "path": "audio/sfx_hurt.mp3",
+        "bytes": 5687,
+        "sha256": "89b81ef6926c02bc67fa1c8ad8657eb67cb121ef5a62b9fc81eb120dd62bfc8f"
+      },
+      {
+        "path": "audio/sfx_paper.mp3",
+        "bytes": 5374,
+        "sha256": "9d9146a9013dd7874e83cc1f732e7c1e3e1adba2b6f7797a41f6efdb61facd12"
+      },
+      {
+        "path": "audio/sfx_popup.mp3",
+        "bytes": 5060,
+        "sha256": "9c3b8386f53eb5a2e0764e3f5dc53245e08fe49c15c067dcc6b11bd4ad8ff83d"
+      },
+      {
+        "path": "audio/sfx_slice.mp3",
+        "bytes": 6669,
+        "sha256": "1bc998a1e31a6c3f58176e2744de488398036d7877eee0927eed31033640cf55"
+      },
+      {
+        "path": "audio/sfx_star.mp3",
+        "bytes": 7568,
+        "sha256": "7f572aece951875c0147f3fad8aa59c406bdf398f6c5fb2330b3b733af79cabc"
+      },
+      {
+        "path": "audio/sfx_tap.mp3",
+        "bytes": 3179,
+        "sha256": "ea8fa5e7ebe1e2f10150ebdee53c265439a3d462a41a2a89e623c488e3db4f28"
+      }
+    ]
+  },
+  "distributed": {
+    "fileCount": 25,
+    "totalBytes": 9632944,
+    "files": [
+      {
+        "path": "public/game/audio/bgm_bangkok.mp3",
+        "bytes": 601005,
+        "sha256": "fa5c7acbd0571d797de79b9e10f4264aac85f95af099e996a2a9c7a923335232"
+      },
+      {
+        "path": "public/game/audio/bgm_dubai.mp3",
+        "bytes": 601005,
+        "sha256": "6ad8e30f1347a9173617eecab4516f8a36e4bc856441a914d274a701aa60931d"
+      },
+      {
+        "path": "public/game/audio/bgm_newyork.mp3",
+        "bytes": 601005,
+        "sha256": "1d83ecee6c3772a434f88b0437c3f1127c4d010a7092e384a4b3fd27f08977a2"
+      },
+      {
+        "path": "public/game/audio/bgm_paris.mp3",
+        "bytes": 601005,
+        "sha256": "017ba12e6684d11a8dd667d9db4a7e85aa92f3dbc6588865b87d7be01362fba4"
+      },
+      {
+        "path": "public/game/audio/bgm_rio.mp3",
+        "bytes": 601005,
+        "sha256": "d4e286bd162e71edbfade59ca9b2cf92588911e86765fbea53139b3698bfa4eb"
+      },
+      {
+        "path": "public/game/audio/bgm_rome.mp3",
+        "bytes": 601005,
+        "sha256": "1a135144300c6c64ab519a6e0c11d5073e8fe3ce07de2801ae2afd7ea5781c62"
+      },
+      {
+        "path": "public/game/audio/bgm_seoul.mp3",
+        "bytes": 601005,
+        "sha256": "dd23074cfb8194232c2f5ffd864d84d7be9c0147adeb44e3c9d95dee4a044486"
+      },
+      {
+        "path": "public/game/audio/bgm_title.mp3",
+        "bytes": 601005,
+        "sha256": "cb430fcd50c650bdf5538c45421ce83a2d4a29ed945383be99b55acfd8d68ce6"
+      },
+      {
+        "path": "public/game/audio/bgm_tokyo.mp3",
+        "bytes": 601005,
+        "sha256": "e17eb823ae86c408b4a1185b31aefb86d8ebe162591184c3fc20f37fd1bddcdf"
+      },
+      {
+        "path": "public/game/audio/sfx_bad.mp3",
+        "bytes": 7254,
+        "sha256": "22bd5075fb4419e04359570a5daad5b3447941f34416477ce720071c8f1af011"
+      },
+      {
+        "path": "public/game/audio/sfx_bonus.mp3",
+        "bytes": 9762,
+        "sha256": "6acb649bc243a9027ba39d8e0939de920b893c6cdb96506c7b4e726b835be66e"
+      },
+      {
+        "path": "public/game/audio/sfx_clear.mp3",
+        "bytes": 46413,
+        "sha256": "6eec481307241ee3e1957331ce1cf16910bf017341afa9232533272f1d392a4e"
+      },
+      {
+        "path": "public/game/audio/sfx_done.mp3",
+        "bytes": 9449,
+        "sha256": "6a3c89723a18adac8655d23813e9cf00e80a507866751662a160acf2cbdb9ad7"
+      },
+      {
+        "path": "public/game/audio/sfx_good.mp3",
+        "bytes": 4433,
+        "sha256": "6f3b90eda265ad1431c029965da8933ac3d2e48c26dabb868c14fa2bff82b429"
+      },
+      {
+        "path": "public/game/audio/sfx_hazard.mp3",
+        "bytes": 5374,
+        "sha256": "0c1ebaf5aacb04eb83f29ac480ad8c543eebb80b4b377e7f687298c3eb63e592"
+      },
+      {
+        "path": "public/game/audio/sfx_horn.mp3",
+        "bytes": 6314,
+        "sha256": "44246ab4b845068f7d2a6054af4f54b58880be93ebb82bcb72b2167f15410b5f"
+      },
+      {
+        "path": "public/game/audio/sfx_hurt.mp3",
+        "bytes": 5687,
+        "sha256": "89b81ef6926c02bc67fa1c8ad8657eb67cb121ef5a62b9fc81eb120dd62bfc8f"
+      },
+      {
+        "path": "public/game/audio/sfx_paper.mp3",
+        "bytes": 5374,
+        "sha256": "9d9146a9013dd7874e83cc1f732e7c1e3e1adba2b6f7797a41f6efdb61facd12"
+      },
+      {
+        "path": "public/game/audio/sfx_popup.mp3",
+        "bytes": 5060,
+        "sha256": "9c3b8386f53eb5a2e0764e3f5dc53245e08fe49c15c067dcc6b11bd4ad8ff83d"
+      },
+      {
+        "path": "public/game/audio/sfx_slice.mp3",
+        "bytes": 6669,
+        "sha256": "1bc998a1e31a6c3f58176e2744de488398036d7877eee0927eed31033640cf55"
+      },
+      {
+        "path": "public/game/audio/sfx_star.mp3",
+        "bytes": 7568,
+        "sha256": "7f572aece951875c0147f3fad8aa59c406bdf398f6c5fb2330b3b733af79cabc"
+      },
+      {
+        "path": "public/game/audio/sfx_tap.mp3",
+        "bytes": 3179,
+        "sha256": "ea8fa5e7ebe1e2f10150ebdee53c265439a3d462a41a2a89e623c488e3db4f28"
+      },
+      {
+        "path": "public/game/index.html",
+        "bytes": 2841,
+        "sha256": "29c0ba5af09ad0c0f394245a4c88683f76954ca80e533962c22bdb60765fe616"
+      },
+      {
+        "path": "public/game/player.html",
+        "bytes": 4093401,
+        "sha256": "9a3cb68d9834805708b7052c9e35d56cd2ad0f98d3adca65fb1749fc930f236e"
+      },
+      {
+        "path": "public/game/runtime.js",
+        "bytes": 5121,
+        "sha256": "257f45edbfe5c9438429c44f82766d752b7b2de75e6a2b6553dd98db3d3f54e9"
+      }
+    ]
+  },
+  "patches": [
+    "Original user package remains unchanged; all 22 MP3 files are copied byte for byte.",
+    "Static wrapper supplies a safe-area top bar, seven-language site exits, loading/retry states and a trusted same-origin srcdoc player without weakening frame-denial headers.",
+    "Copied player adds /game/ base URL, noindex metadata, allowlisted initial language, validated language/readiness bridge using document base origin, and same-tab localized Academy exit.",
+    "Copied player uses scrollable overlays and wrapping sound/easy controls to keep original game UI reachable at narrow and landscape sizes.",
+    "Escape closes the language sheet or pauses an active round; game art, embedded media, sounds, gameplay, storage keys and postcard output remain preserved."
+  ]
+}

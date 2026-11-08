@@ -18,14 +18,14 @@ const output = path.resolve(process.env.TEST_REPORT_DIR || defaultOutput);
 const desktopSelector = 'details[data-project-navigation="desktop"]';
 const mobileSelector = 'section[data-project-navigation="mobile"]';
 const childRoutes = ['/start', '/about', '/nodes', '/staking'];
-const primaryRoutes = ['/academy', '/academy/bitcoin', '/guides', '/support'];
+const primaryRoutes = ['/academy', '/academy/bitcoin', '/guides', '/game', '/support'];
 const readKey = 'odyssey-osey-reading-progress-v1';
 const bookmarkKey = 'odyssey-osey-saved-guides-v1';
 const tests = [], results = [], errors = [], measurements = [], blockedRequests = [];
 const browser = await launchBrowser();
 await fs.mkdir(output, { recursive: true });
 
-const routeFor = (locale, route = '') => `${locale === 'ko' ? '' : `/${locale}`}${route}` || '/';
+const routeFor = (locale, route = '') => route === '/game' ? '/game' : `${locale === 'ko' ? '' : `/${locale}`}${route}` || '/';
 const linkTo = (region, locale, route) => region.locator(`a[href="${routeFor(locale, route)}"]`);
 const check = (name, run) => tests.push({ name, run });
 
@@ -156,7 +156,7 @@ for (const locale of locales) {
       const details = page.locator(desktopSelector);
       assert.equal(await details.count(), 1, 'Desktop groups About, Nodes and Staking under one Project entry');
       const primary = await page.locator('.desktop-nav').evaluate(element => [...element.children].filter(child => child.matches('a, details')).map(child => child.tagName === 'A' ? new URL(child.href).pathname : 'Project'));
-      assert.deepEqual(primary, ['Project', ...primaryRoutes.map(route => routeFor(locale, route))], 'The five primary entries are Project, Academy, Bitcoin, Guides and Support');
+      assert.deepEqual(primary, ['Project', ...primaryRoutes.map(route => routeFor(locale, route))], 'The primary entries are Project, Academy, Bitcoin, Guides, Game and Support');
       assert.equal(await details.getAttribute('aria-current'), null, 'The non-navigating parent is not announced as a current page');
       assert.equal(await details.locator('summary').getAttribute('aria-current'), null);
       for (const key of ['Enter', 'Space']) {

@@ -1,18 +1,32 @@
+import { oseyGameHref, oseyGameLocale } from '../i18n/osey-game.ts';
 import { addSearchOrigin, exactSearchURL, searchOriginDetail, searchOriginTarget, type SearchDetailReturn } from '../i18n/search-origin.ts';
 export type { SearchDetailReturn } from '../i18n/search-origin.ts';
 const searchPath = '/search';
 const localePrefix = searchPath.slice(0, -7);
 const POSITION_KEY = 'oseySearchSelectionV1';
+const GAME_RESULT_ID = 'search-page-result-page-game';
+const gameHref = oseyGameHref(oseyGameLocale(searchPath));
 type Candidate = { id: string; href: string };
 export type SearchPosition = Candidate & { target: string; scrollY: number; offset: number };
 type SearchRestore = SearchPosition | (Candidate & { target: string }) | { target: string; id: null };
 let lastSelection: SearchPosition | null = null;
 let pending: SearchPosition | SearchDetailReturn | null = null;
 let listening = false;
+let navigationChecked = false;
 let restoreVersion = 0;
 const restoreListeners = new Set<() => void>();
 export function subscribeSearchRestore(notify: () => void) {
   restoreListeners.add(notify);
+  if (typeof window !== 'undefined') {
+    listenForBack();
+    if (!navigationChecked) {
+      navigationChecked = true;
+      try {
+        const navigation = window.performance?.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+        if (navigation?.type === 'back_forward') recoverGamePosition();
+      } catch { /* Navigation timing is optional; persisted pageshow still works. */ }
+    }
+  }
   return () => { restoreListeners.delete(notify); };
 }
 export const searchRestoreSnapshot = () => restoreVersion;
@@ -50,14 +64,23 @@ function internalDestination(value: string) {
 function parsePosition(value: unknown): SearchPosition | null {
   if (!value || typeof value !== 'object') return null;
   const { id, href, target, scrollY, offset } = value as Record<string, unknown>;
-  if (typeof id !== 'string' || !/^search-page-result-[a-z0-9-]{1,160}$/u.test(id) || typeof href !== 'string' || !internalDestination(href) || typeof target !== 'string' || getSearchReturnTarget(target) !== target || typeof scrollY !== 'number' || !Number.isFinite(scrollY) || scrollY < 0 || scrollY > 100000 || typeof offset !== 'number' || !Number.isFinite(offset) || Math.abs(offset) > 10000) return null;
+  if (typeof id !== 'string' || !/^search-page-result-[a-z0-9-]{1,160}$/u.test(id) || typeof href !== 'string' || (id === GAME_RESULT_ID ? href !== gameHref : !internalDestination(href)) || typeof target !== 'string' || getSearchReturnTarget(target) !== target || typeof scrollY !== 'number' || !Number.isFinite(scrollY) || scrollY < 0 || scrollY > 100000 || typeof offset !== 'number' || !Number.isFinite(offset) || Math.abs(offset) > 10000) return null;
   return { id, href, target, scrollY, offset };
 }
 function currentTarget() { return getSearchReturnTarget(`${window.location.pathname}${window.location.search}${window.location.hash}`); }
+/** A standalone game may replace this document, losing the outgoing listener. */
+function recoverGamePosition() {
+  const saved = parsePosition(window.history.state?.[POSITION_KEY]);
+  if (!saved || saved.id !== GAME_RESULT_ID || saved.target !== currentTarget()) return;
+  if (JSON.stringify(pending) === JSON.stringify(saved)) return;
+  pending = saved;
+  notifyRestore();
+}
 function listenForBack() {
   if (listening) return;
   listening = true;
-  // Install while choosing a result, so the event survives the search unmount.
+  // Install on subscription as well as selection: full-document Back starts fresh.
+  window.addEventListener('pageshow', event => { if (event.persisted) recoverGamePosition(); });
   window.addEventListener('popstate', event => {
     const saved = parsePosition(event.state?.[POSITION_KEY]);
     pending = saved?.target === currentTarget() ? saved : null;

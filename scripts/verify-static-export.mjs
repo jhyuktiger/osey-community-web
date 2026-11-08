@@ -33,6 +33,28 @@ const config = JSON.parse(await fs.readFile('wrangler.jsonc', 'utf8'));
 checkPresenceConfig(config);
 assert.equal(config.assets.html_handling, 'drop-trailing-slash');
 assert.equal(config.assets.not_found_handling, '404-page');
+// The standalone game is a static, first-party package. Verify its exact
+// reviewed bytes, including audio, without publishing source provenance.
+const gameManifest = JSON.parse(await fs.readFile('assets/games/osey-voyage.json', 'utf8'));
+assert.equal(gameManifest.entry, '/game');
+assert.equal(gameManifest.source.audio.length, 22);
+assert.equal(gameManifest.distributed.files.length, gameManifest.distributed.fileCount);
+const gamePaths = gameManifest.distributed.files.map(asset => {
+  assert.ok(asset.path.startsWith('public/game/'), `Scoped game asset: ${asset.path}`);
+  return asset.path.slice('public/'.length);
+});
+assert.deepEqual(files.filter(entry => entry.file.startsWith('game/')).map(entry => entry.file).sort(), [...gamePaths].sort(), 'Only the reviewed game package is exported');
+for (const asset of gameManifest.distributed.files) {
+  const exported = await fs.readFile(path.join(output, asset.path.slice('public/'.length)));
+  assert.equal(exported.length, asset.bytes, `Game export size: ${asset.path}`);
+  assert.equal(createHash('sha256').update(exported).digest('hex'), asset.sha256, `Game export bytes: ${asset.path}`);
+  assert.deepEqual(exported, await fs.readFile(asset.path), `Reviewed public game bytes: ${asset.path}`);
+}
+for (const audio of gameManifest.source.audio) {
+  const exported = await fs.readFile(path.join(output, 'game', audio.path));
+  assert.equal(createHash('sha256').update(exported).digest('hex'), audio.sha256, `Original game audio retained: ${audio.path}`);
+}
+assert.ok(!files.some(entry => entry.file.includes('osey-voyage.json')), 'Game provenance remains private');
 const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
 for (const asset of [...homeProvenance.outputs, homeProvenance.motion.output]) {
   assert.ok(asset.file.startsWith('public/brand/'), `Public home media path: ${asset.file}`);

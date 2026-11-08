@@ -11,6 +11,7 @@ import { helpVideos, siteHelpVideoSeries } from '../data/site-help-videos.ts';
 import { questionSearchTopic, relatedSearchTopics, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 import { withStockfiGuideAliases } from '../data/stockfi.ts';
 import { readingUpdateSearchText } from './academy-search.ts';
+import { oseyGameLocale, oseyGameSearchEntry } from '../i18n/osey-game.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
 export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
@@ -31,6 +32,7 @@ const pages: SearchResult[] = [
     text: siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]).join(' '),
     sources: siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]),
   },
+  { ...oseyGameSearchEntry(oseyGameLocale('/search')), kind: '페이지' },
 ];
 
 function sectionSources(section: GuideSection): string[] {

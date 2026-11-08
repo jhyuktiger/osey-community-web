@@ -11,6 +11,7 @@ import { SiteHelpVideo } from '@/components/site-help-video';
 import { AcademyResume } from '@/components/academy-resume';
 import { BitcoinCourseNav } from '@/components/bitcoin-course-nav';
 import { PublishedVideoList } from '@/components/published-video-list';
+import { OseyGameEntry } from '@/i18n/osey-game-entry';
 import { ExternalResource } from '@/components/ui';
 import { lessons } from '@/data/academy';
 import { getPublishedVideos } from '@/lib/academy-videos';
@@ -38,6 +39,7 @@ export default function Academy() {
     <ProjectReadingUpdate update={stockfiReadingUpdate} />
     <AcademyLibrary />
     <PublishedVideoList id="academy-published-videos" className={styles.publishedVideos} showLatest channelUrl={participation.youtubeChannelUrl} />
+    <OseyGameEntry locale="ko" />
     <section className="academy-channel section">
       <div>
 

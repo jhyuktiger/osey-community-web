@@ -119,7 +119,7 @@ test('the installed seven-locale compiler keeps strict current-language search a
     const source = translateSource(readFileSync(path.join(root, file), 'utf8'), { locale, file, dictionary: {} });
     const { code } = swc.transformSync(source, { filename: file, jsc: { parser: { syntax: 'typescript' }, target: 'es2022' }, module: { type: 'commonjs' } });
     const module = { exports: {} as Model };
-    vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => id.endsWith('search-origin.ts') ? require('../src/i18n/search-origin.ts') : require(id) });
+    vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => id.endsWith('search-origin.ts') ? require('../src/i18n/search-origin.ts') : id.endsWith('osey-game.ts') ? require('../src/i18n/osey-game.ts') : require(id) });
     const prefix = locale === 'ko' ? '' : `/${locale}`;
     const result = module.exports.searchResultHref(`${prefix}/guides/node-basics`, `${prefix}/search?q=node&shown=48`);
     assert.equal(result, `${prefix}/guides/node-basics?${new URLSearchParams({ from: `${prefix}/search?q=node&shown=48` })}`);
@@ -311,4 +311,57 @@ test('fresh detail returns use only the exact current published result and expos
     f.navigate(actualHref); f.model.requestSearchDetailRestore(f.location.pathname, f.location.search, f.location.hash); f.navigate(target);
     assert.deepEqual(f.model.takeSearchRestore(target, []), { target, id: null });
   }
+});
+
+test('standalone game recording accepts only its exact current-language result identity', async t => {
+  const f = await fixture(t);
+  f.navigate('/search?q=game');
+  const game = { id: 'search-page-result-page-game', href: '/game?lang=ko', target: '/search?q=game', scrollY: 640, offset: 180 };
+  f.model.rememberSearchPosition(game);
+  assert.deepEqual(f.history.state.oseySearchSelectionV1, game);
+  assert.deepEqual(f.history.state.__PRIVATE_NEXTJS_INTERNALS_TREE, { tree: ['original'] });
+  for (const change of [
+    { id: 'search-page-result-page-about' }, { href: '/game?lang=en' }, { href: '/game?lang=ko&from=%2Fsearch' },
+    { href: '/game?lang=ko#player' }, { href: '/game/?lang=ko' }, { href: '//evil.test/game?lang=ko' },
+  ]) {
+    delete f.history.state.oseySearchSelectionV1;
+    f.model.rememberSearchPosition({ ...game, ...change });
+    assert.equal(f.history.state.oseySearchSelectionV1, undefined, JSON.stringify(change));
+  }
+});
+
+test('cold full-document Back recovers the game result once while ordinary load and refresh do not', async t => {
+  const f = await fixture(t);
+  f.navigate('/search?q=game');
+  const game = { id: 'search-page-result-page-game', href: '/game?lang=ko', target: '/search?q=game', scrollY: 640, offset: 180 };
+  for (const navigationType of ['navigate', 'reload', 'back_forward']) {
+    f.history.state.oseySearchSelectionV1 = game;
+    Object.assign(f.browser, { performance: { getEntriesByType: () => [{ type: navigationType }] } });
+    const fresh: Model = await import(`../src/lib/search-return.ts?game-cold=${++instance}`);
+    const unsubscribe = fresh.subscribeSearchRestore(() => {});
+    const restored = fresh.takeSearchRestore(game.target, [{ id: game.id, href: game.href }]);
+    assert.deepEqual(restored, navigationType === 'back_forward' ? game : null, navigationType);
+    assert.equal(fresh.takeSearchRestore(game.target, [{ id: game.id, href: game.href }]), null, 'A consumed marker cannot refocus a later visit');
+    assert.equal(f.history.state.marker, 'preserve');
+    unsubscribe();
+  }
+});
+
+test('persisted pageshow restores only a saved exact game result and leaves regular search returns unchanged', async t => {
+  const f = await fixture(t);
+  f.navigate('/search?q=game');
+  const game = { id: 'search-page-result-page-game', href: '/game?lang=ko', target: '/search?q=game', scrollY: 640, offset: 180 };
+  const unsubscribe = f.model.subscribeSearchRestore(() => {});
+  f.history.state.oseySearchSelectionV1 = game;
+  const pageshow = f.listeners.get('pageshow') as ((event: { persisted: boolean }) => void) | undefined;
+  pageshow?.({ persisted: false });
+  assert.equal(f.model.takeSearchRestore(game.target, [{ id: game.id, href: game.href }]), null);
+  pageshow?.({ persisted: true });
+  assert.deepEqual(f.model.takeSearchRestore(game.target, [{ id: game.id, href: game.href }]), game);
+  pageshow?.({ persisted: true });
+  assert.equal(f.model.takeSearchRestore(game.target, [{ id: game.id, href: game.href }]), null);
+  f.navigate(target); f.history.state.oseySearchSelectionV1 = selected;
+  pageshow?.({ persisted: true });
+  assert.equal(f.model.takeSearchRestore(target, candidates), null, 'Existing same-document detail returns still require their own popstate or explicit action');
+  unsubscribe();
 });

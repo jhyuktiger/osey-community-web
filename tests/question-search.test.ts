@@ -141,7 +141,7 @@ test('native plain questions find actual localized sources in all six translated
   try {
     for (const [locale, queries] of Object.entries(questions)) {
       const dictionary = JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
-      for (const file of [...sources, 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts']) {
+      for (const file of [...sources, 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/osey-game.ts']) {
         const target = join(directory, locale, file);
         await mkdir(dirname(target), { recursive: true });
         const source = readFileSync(file, 'utf8');

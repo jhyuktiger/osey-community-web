@@ -104,3 +104,13 @@ test('header verification joins all matching rules and keeps placeholders within
   assert.equal(value(headers, '/sources/nested/source.pdf'), 'noindex, nofollow');
   assert.equal(value(headers, '/not-sources/file.pdf'), null);
 });
+
+test('standalone directory documents keep their canonical noindex header without changing frame or page permissions', () => {
+  const headers = createStaticHeaders(base, [...htmlFiles, 'game/index.html', 'game/player.html'], 'https://osey.app', 'public-guides');
+  for (const route of ['/game', '/game/index', '/game/player']) {
+    assert.equal(value(headers, route), 'noindex, nofollow', route);
+    assert.equal(value(headers, route, 'X-Frame-Options'), 'DENY', route);
+  }
+  assert.equal(value(headers, '/academy'), null, 'the existing Academy indexing decision stays independent');
+  assert.ok(headers.split('\n').filter(line => line && !line.startsWith(' ')).length <= 100);
+});

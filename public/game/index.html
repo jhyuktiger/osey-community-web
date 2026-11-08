@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#172333">
+<base href="/game/">
+<title>출항! 오세이호 | OSEY</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{display:flex;flex-direction:column;background:#172333;color:#172333;font-family:"Avenir Next","Apple SD Gothic Neo","Noto Sans KR",sans-serif}.bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:calc(4px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));background:#fffefa;border-bottom:1px solid #dcdfdc}.bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border-radius:8px;color:#1755e8;text-decoration:none;font-size:14px;font-weight:650;white-space:nowrap}.bar a:hover{background:#edf1f8}.bar a:focus-visible,button:focus-visible{outline:3px solid #1755e8;outline-offset:-3px}.bar h1{margin:0;font-size:16px;font-weight:650;text-align:center}.region{flex:1;min-height:0;position:relative}iframe{display:block;width:100%;height:100%;border:0;background:#120c08}.load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#f8f7f3;text-align:center}.load p{max-width:30em;margin:0;line-height:1.6;font-size:17px}.load button{min-height:44px;padding:10px 22px;border:0;border-radius:10px;background:#1755e8;color:#fff;font:inherit;font-weight:650;cursor:pointer}[hidden]{display:none!important}noscript{position:absolute;inset:52px 0 0;z-index:3;background:#fffefa;padding:24px;text-align:center}noscript p{line-height:1.6}noscript a{color:#1755e8}@media(max-width:600px){.bar h1{display:none}}@media(max-width:340px){.bar{gap:0}.bar a{padding:0 7px;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="bar"><a id="homeLink" href="/">OSEY 홈</a><h1 id="gameTitle">출항! 오세이호</h1><a id="academyLink" href="/academy">OSEY 아카데미</a></header>
+<main class="region" aria-label="OSEY game"><iframe id="gameFrame" title="출항! 오세이호" allow="web-share"></iframe><div class="load" id="loadScreen"><p id="gameStatus" role="status" aria-live="polite">오세이호를 준비하고 있어요.</p><button id="gameRetry" type="button" hidden>다시 시도</button></div></main>
+<noscript><p>게임을 시작하려면 JavaScript를 켜 주세요.<br>Enable JavaScript to play.</p><a href="/game/player.html?lang=ko">게임 화면 열기 · Open game</a></noscript>
+<script type="module">import { mountGame } from '/game/runtime.js'; mountGame(document, window);</script>
+</body>
+</html>

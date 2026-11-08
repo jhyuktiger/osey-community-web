@@ -16,6 +16,14 @@ export function createStaticHeaders(baseHeaders, files, siteUrl = '', mode = '')
     const rule = route.replace(/^\/(?:en|zh-CN|ja|es|id|vi)(?=\/)/, '/:language');
     if (rules.has(rule) && rules.get(rule) !== allowed) throw new Error(`Conflicting locale headers: ${rule}`);
     rules.set(rule, allowed);
+    // Static directory documents are served at their parent by the existing
+    // drop-trailing-slash asset policy (game/index.html becomes /game).
+    if (route.endsWith('/index')) {
+      const canonical = route.slice(0, -6) || '/';
+      const canonicalAllowed = indexingMetadata(stripLocale(canonical), siteUrl, mode).robots.index;
+      if (rules.has(canonical) && rules.get(canonical) !== canonicalAllowed) throw new Error(`Conflicting directory headers: ${canonical}`);
+      rules.set(canonical, canonicalAllowed);
+    }
   }
   // Approved pages already declare index/follow in their exact HTML metadata and
   // sitemap. Only excluded routes need a response-level restriction. Never use
