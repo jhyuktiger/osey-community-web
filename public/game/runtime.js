@@ -112,13 +112,13 @@ export function makePlayerDocument(source, language) {
   return source.replace(/<head>/i, '<head>' + script);
 }
 export const gameCopy = {
-  ko: { title: '출항! 오세이호', home: 'OSEY 홈', academy: 'OSEY 아카데미', loading: '오세이호를 준비하고 있어요.', error: '게임을 불러오지 못했어요. 다시 시도해 주세요.', retry: '다시 시도' },
-  en: { title: 'Set Sail! OSEY', home: 'OSEY Home', academy: 'OSEY Academy', loading: 'Getting the OSEY ready.', error: 'The game could not load. Please try again.', retry: 'Try again' },
-  zh: { title: '起航！OSEY号', home: 'OSEY 首页', academy: 'OSEY 学院', loading: '正在准备 OSEY 号。', error: '游戏加载失败，请重试。', retry: '重试' },
-  ja: { title: '出航！オセイ号', home: 'OSEY ホーム', academy: 'OSEY アカデミー', loading: 'オセイ号を準備しています。', error: 'ゲームを読み込めませんでした。もう一度お試しください。', retry: 'もう一度試す' },
-  es: { title: '¡Zarpamos! OSEY', home: 'Inicio OSEY', academy: 'Academia OSEY', loading: 'Preparando el OSEY.', error: 'No se pudo cargar el juego. Inténtalo de nuevo.', retry: 'Reintentar' },
-  id: { title: 'Berlayar! OSEY', home: 'Beranda OSEY', academy: 'Akademi OSEY', loading: 'Menyiapkan kapal OSEY.', error: 'Game tidak dapat dimuat. Silakan coba lagi.', retry: 'Coba lagi' },
-  vi: { title: 'Ra khơi! OSEY', home: 'Trang chủ OSEY', academy: 'Học viện OSEY', loading: 'Đang chuẩn bị tàu OSEY.', error: 'Không tải được trò chơi. Vui lòng thử lại.', retry: 'Thử lại' },
+  ko: { title: '출항! 오세이호', home: '사이트 홈', academy: 'OSEY 아카데미', loading: '오세이호를 준비하고 있어요.', error: '게임을 불러오지 못했어요. 다시 시도해 주세요.', retry: '다시 시도' },
+  en: { title: 'Set Sail! OSEY', home: 'Website home', academy: 'OSEY Academy', loading: 'Getting the OSEY ready.', error: 'The game could not load. Please try again.', retry: 'Try again' },
+  zh: { title: '起航！OSEY号', home: '网站首页', academy: 'OSEY 学院', loading: '正在准备 OSEY 号。', error: '游戏加载失败，请重试。', retry: '重试' },
+  ja: { title: '出航！オセイ号', home: 'サイトのホーム', academy: 'OSEY アカデミー', loading: 'オセイ号を準備しています。', error: 'ゲームを読み込めませんでした。もう一度お試しください。', retry: 'もう一度試す' },
+  es: { title: '¡Zarpamos! OSEY', home: 'Inicio del sitio', academy: 'Academia OSEY', loading: 'Preparando el OSEY.', error: 'No se pudo cargar el juego. Inténtalo de nuevo.', retry: 'Reintentar' },
+  id: { title: 'Berlayar! OSEY', home: 'Beranda situs', academy: 'Akademi OSEY', loading: 'Menyiapkan kapal OSEY.', error: 'Game tidak dapat dimuat. Silakan coba lagi.', retry: 'Coba lagi' },
+  vi: { title: 'Ra khơi! OSEY', home: 'Trang chủ web', academy: 'Học viện OSEY', loading: 'Đang chuẩn bị tàu OSEY.', error: 'Không tải được trò chơi. Vui lòng thử lại.', retry: 'Thử lại' },
 };
 
 const exitCopy = {
