@@ -4,13 +4,16 @@ import { oseyGameCopy } from './osey-game';
 import { OseyGameLink } from './osey-game-link';
 import styles from './osey-game-entry.module.css';
 
-export function OseyGameEntry({ locale, compact = false }: { locale: SiteLocale; compact?: boolean }) {
+export function OseyGameHeroLink({ locale }: { locale: SiteLocale }) {
   const text = oseyGameCopy(locale);
-  if (compact) return <div className={styles.compact} data-osey-game-entry="compact">
-    <OseyGameLink locale={locale} className={styles.compactLink}>
-      <Gamepad2 size={17} aria-hidden="true" /><span><strong>{text.title}</strong><span>{text.category}</span></span><ArrowUpRight size={16} aria-hidden="true" />
-    </OseyGameLink>
-  </div>;
+  return <OseyGameLink locale={locale} className={styles.heroLink} data-osey-game-entry="hero" aria-label={`${text.navigation} · ${text.title}`} title={text.title}>
+    <span className={styles.heroCircle} aria-hidden="true"><Gamepad2 size={25} /></span>
+    <span className={styles.heroLabel}>{text.navigation}</span>
+  </OseyGameLink>;
+}
+
+export function OseyGameEntry({ locale }: { locale: SiteLocale }) {
+  const text = oseyGameCopy(locale);
   return <section className={styles.card} data-osey-game-entry="card" aria-labelledby="osey-game-title">
     <Gamepad2 size={24} aria-hidden="true" />
     <div className={styles.copy}><p>{text.category}</p><h2 id="osey-game-title">{text.title}</h2><p>{text.description}</p></div>

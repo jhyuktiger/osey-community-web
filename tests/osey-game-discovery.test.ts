@@ -107,11 +107,14 @@ test('all seven generated menus and home shortcuts use native anchors and the ma
       assert.ok(desktop.indexOf(expected) < desktop.indexOf(`${page.prefix}/support`));
     }
     const home = page.render('src/app/page.tsx');
-    const game = home.match(/<div\b[^>]*data-osey-game-entry="compact"[\s\S]*?<\/div>/)?.[0];
+    const game = home.match(/<a\b[^>]*data-osey-game-entry="hero"[\s\S]*?<\/a>/)?.[0];
     assert.ok(game, locale);
     assert.ok(game.includes(`href="${expected}"`), locale);
     assert.doesNotMatch(game, /data-next-link|<(?:img|video|audio|iframe)\b/);
-    assert.ok(home.indexOf('id="home-stockfi"') < home.indexOf('data-osey-game-entry="compact"'));
+    const actions = home.match(/<div class="hero-actions">[\s\S]*?data-osey-game-entry="hero"/)?.[0];
+    assert.ok(actions?.includes(`href="${page.prefix}/about"`), locale);
+    assert.equal((home.match(/data-osey-game-entry="hero"/g) || []).length, 1, locale);
+    assert.ok(home.indexOf('data-osey-game-entry="hero"') < home.indexOf('id="home-stockfi"'));
     if (locale !== 'ko') assert.doesNotMatch(game, /[가-힣]/);
   }
 });

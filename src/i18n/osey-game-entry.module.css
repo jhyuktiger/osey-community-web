@@ -1,20 +1,66 @@
-.compact { min-width: 0; margin-top: 8px; }
-.compactLink {
-  display: flex;
+.heroLink {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  width: fit-content;
-  max-width: 100%;
-  min-height: 44px;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 56px;
+  max-width: 104px;
+  height: 56px;
+  border-radius: 8px;
   color: var(--blue);
-  font-size: 14px;
-  line-height: 1.6;
 }
-.compactLink > span { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
-.compactLink strong { font-weight: 600; overflow-wrap: anywhere; }
-.compactLink > span > span { color: var(--muted); overflow-wrap: anywhere; }
-.compactLink:hover strong,
-.compactLink:focus-visible strong { text-decoration: underline; text-underline-offset: 4px; }
+.heroCircle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--paper);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--blue) 18%, transparent);
+  transition: transform 180ms var(--ease);
+}
+.heroCircle::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--blue);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  animation: gameSignal 2.4s var(--ease) 2;
+}
+.heroLabel {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  width: max-content;
+  max-width: 104px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.heroLink:hover .heroCircle { transform: translateY(-2px); }
+.heroLink:active .heroCircle { transform: scale(.96); }
+.heroLink:hover .heroLabel,
+.heroLink:focus-visible .heroLabel { text-decoration: underline; text-underline-offset: 4px; }
+@keyframes gameSignal {
+  0%, 100% { opacity: 0; transform: scale(.94); }
+  35% { opacity: .38; }
+  85% { opacity: 0; transform: scale(1.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroCircle { transition: none; }
+  .heroCircle::before { animation: none; }
+  .heroLink:hover .heroCircle,
+  .heroLink:active .heroCircle { transform: none; }
+}
 .card {
   display: flex;
   align-items: center;
