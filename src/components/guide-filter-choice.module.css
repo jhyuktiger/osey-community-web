@@ -2,6 +2,11 @@
   display: none;
 }
 
+.choice .desktop button:disabled {
+  cursor: default;
+  opacity: .6;
+}
+
 @media (max-width: 900px) {
   .choice .desktop {
     display: none;

@@ -19,7 +19,7 @@ export function GuideFilterChoice({ name, label, options, value, ready, onChange
       {Object.entries(options).map(([key, option]) => <option key={key} value={key}>{option}</option>)}
     </select>
     <div className={`library-options ${styles.desktop}`}>
-      {Object.entries(options).map(([key, option]) => <button type="button" key={key} aria-pressed={value === key} onClick={() => onChange(key)}>{option}</button>)}
+      {Object.entries(options).map(([key, option]) => <button type="button" key={key} aria-pressed={value === key} disabled={!ready} onClick={() => onChange(key)}>{option}</button>)}
     </div>
   </fieldset>;
 }

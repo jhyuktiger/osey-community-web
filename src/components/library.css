@@ -28,7 +28,7 @@
 .library-filters legend { padding: 20px 0 0; font-size: .78rem; font-weight: 650; color: var(--muted); }
 .library-options { display: flex; flex-direction: column; gap: 3px; }
 .library-options button { min-height: 44px; padding: 10px 12px; text-align: left; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font: inherit; font-size: .86rem; cursor: pointer; transition: color 160ms ease, background 160ms ease; }
-.library-options button:hover { background: var(--soft); color: var(--ink); }
+.library-options button:hover:where(:enabled) { background: var(--soft); color: var(--ink); }
 .library-options button[aria-pressed='true'] { background: var(--soft); color: var(--blue); font-weight: 650; }
 .library-filter-note { border-top: 1px solid var(--line); margin: 28px 0 0; padding-top: 20px; color: var(--muted); font-size: .8125rem; line-height: 1.8; }
 .library-results-area { min-width: 0; }

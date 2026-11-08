@@ -1,4 +1,6 @@
 import { SiteHelpLibraryLink } from '@/components/site-help-library-link';
+import { guides } from '@/data/content';
+import { GuideCatalogLinkLabel } from '@/i18n/guide-catalog-labels';
 import { LatestAcademyVideoLink } from '@/components/latest-academy-video-link';
 import { HomeStockFiShortcut } from '@/components/home-stockfi-shortcut';
 import type { Metadata } from 'next';
@@ -41,6 +43,6 @@ export default function Home() {
           ['공식 사이트·자료 확인', '자료의 설명과 현재 서비스 적용 조건을 함께 확인하세요.', '/support#official-links'],
         ].map(([title, description, href]) => <li key={href}><Link href={href}><h3>{title}<ArrowUpRight size={18} aria-hidden="true" /></h3><p>{description}</p></Link></li>)}
       </ul>
-    </section><section className="section reading-links"><div><h2>참여 전에 읽어보세요</h2><p>참여 조건을 충분히 읽고 이해한 뒤 판단하세요.</p></div><div><GuideLink id="wallet-check" /><GuideLink id="node-conditions" /><GuideLink id="rewards-and-withdrawals" /><IntentLink href="/guides" className="resource-link"><span>19개 가이드 전체 보기</span><ArrowUpRight size={18} aria-hidden="true" /></IntentLink></div></section><CommunityContact /></div>
+    </section><section className="section reading-links"><div><h2>참여 전에 읽어보세요</h2><p>참여 조건을 충분히 읽고 이해한 뒤 판단하세요.</p></div><div><GuideLink id="wallet-check" /><GuideLink id="node-conditions" /><GuideLink id="rewards-and-withdrawals" /><IntentLink href="/guides" className="resource-link"><span><GuideCatalogLinkLabel locale="ko" count={guides.length} /></span><ArrowUpRight size={18} aria-hidden="true" /></IntentLink></div></section><CommunityContact /></div>
   </div>;
 }
