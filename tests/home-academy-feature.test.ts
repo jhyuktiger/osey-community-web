@@ -58,13 +58,17 @@ async function homeFixture(locale: SiteLocale = 'ko') {
     return module.exports;
   };
   const Home = load(path.join(root, 'src/app/page.tsx')).default as ComponentType;
-  return (next: State) => {
+  const renderComponent = (relative: string, name: string, props: Record<string, unknown> = {}) => {
+    const Component = load(path.join(root, relative))[name] as ComponentType<Record<string, unknown>>;
+    return renderToStaticMarkup(createElement(Component, props));
+  };
+  return Object.assign((next: State) => {
     state = next;
     const html = renderToStaticMarkup(createElement(Home));
     const feature = html.match(/<a\b[^>]*class="[^"]*hero-feature[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0];
     assert.ok(feature, 'The initial HTML contains the existing large Academy link');
     return { html, feature, recent: html.match(/<a\b[^>]*class="[^"]*home-recent-learning[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0] };
-  };
+  }, { renderComponent });
 }
 
 test('the existing large home card and compact link agree on the selected introductory destination', async () => {
@@ -80,7 +84,7 @@ test('the existing large home card and compact link agree on the selected introd
   }
 });
 
-test('fresh and unavailable-storage home keep the original first lesson and portrait in server HTML', async () => {
+test('fresh and unavailable-storage home keep the first lesson and approved still image without loading motion in server HTML', async () => {
   const render = await homeFixture();
   for (const storageAvailable of [true, false]) {
     const { feature, recent } = render({ lastVisitedId: null, readIds: [], storageAvailable });
@@ -88,11 +92,69 @@ test('fresh and unavailable-storage home keep the original first lesson and port
     assert.ok(feature.includes('오디세이, 어떤 프로젝트인가요?'));
     assert.ok(feature.includes('한 손을 펼쳐 학습을 안내하는 오세이'));
     assert.equal((feature.match(/<img\b/g) ?? []).length, 1);
+    assert.match(feature, /osey-home-academy-v3(?:\.webp|%2Ewebp)/);
+    assert.doesNotMatch(feature, /osey-academy-guide-seal-v2/);
+    assert.doesNotMatch(feature, /<video\b|osey-home-academy-v3-loop\.mp4/);
+    assert.doesNotMatch(feature, /<(?:button|input|select|textarea)\b/, 'The learning link has no nested interactive controls');
     assert.equal(recent, undefined);
   }
   const inMemory = render({ lastVisitedId: '04', readIds: ['01'], storageAvailable: false });
   assert.ok(inMemory.feature.includes('href="/academy/04#lesson-summary"'));
   assert.ok(inMemory.recent?.includes('href="/academy/04#lesson-summary"'));
+});
+
+test('portrait variants keep the new home still separate from the approved Academy and Bitcoin images', async () => {
+  const render = await homeFixture();
+  for (const [variant, source] of [
+    ['home', 'osey-home-academy-v3.webp'],
+    ['academy', 'osey-academy-guide-seal-v2.webp'],
+    ['bitcoin', 'osey-academy-bitcoin-v2.webp'],
+  ]) {
+    const html = render.renderComponent('src/components/osey-feature-image.tsx', 'OseyPortraitImage', { variant });
+    assert.equal((html.match(/<img\b/g) ?? []).length, 1, variant);
+    assert.ok(html.includes(source), `${variant} selects its own approved source`);
+    assert.ok(html.includes('alt="한 손을 펼쳐 학습을 안내하는 오세이"'));
+  }
+});
+
+test('static home portrait sizes never replace the Academy or Bitcoin source mappings', async () => {
+  const { default: imageLoader } = await import('../src/lib/static-image-loader.ts');
+  for (const [src, width, expected] of [
+    ['/brand/osey-home-academy-v3.webp', 320, '/brand/static/osey-home-academy-v3-640.webp'],
+    ['/brand/osey-home-academy-v3.webp', 640, '/brand/static/osey-home-academy-v3-640.webp'],
+    ['/brand/osey-home-academy-v3.webp', 641, '/brand/static/osey-home-academy-v3-1086.webp'],
+    ['/brand/osey-home-academy-v3.webp', 1920, '/brand/static/osey-home-academy-v3-1086.webp'],
+    ['/brand/osey-academy-guide-seal-v2.webp', 640, '/brand/static/osey-academy-guide-seal-v2-640.webp'],
+    ['/brand/osey-academy-guide-seal-v2.webp', 1086, '/brand/static/osey-academy-guide-seal-v2-1086.webp'],
+    ['/brand/osey-academy-bitcoin-v2.webp', 640, '/brand/static/osey-academy-bitcoin-v2-640.webp'],
+    ['/brand/osey-academy-bitcoin-v2.webp', 1086, '/brand/static/osey-academy-bitcoin-v2-1086.webp'],
+  ] as const) assert.equal(imageLoader({ src, width }), expected);
+});
+
+test('motion controls expose the matching pause and play action in all seven languages', async () => {
+  for (const [locale, pause, play] of [
+    ['ko', '오세이 사진 움직임 일시 정지', '오세이 사진 움직임 재생'],
+    ['en', 'Pause OSEY portrait animation', 'Play OSEY portrait animation'],
+    ['zh-CN', '暂停 OSEY 人像动画', '播放 OSEY 人像动画'],
+    ['ja', 'OSEYのポートレートの動きを一時停止', 'OSEYのポートレートの動きを再生'],
+    ['es', 'Pausar la animación del retrato de OSEY', 'Reproducir la animación del retrato de OSEY'],
+    ['id', 'Jeda animasi potret OSEY', 'Putar animasi potret OSEY'],
+    ['vi', 'Tạm dừng chuyển động của ảnh OSEY', 'Phát chuyển động của ảnh OSEY'],
+  ] as const) {
+    const render = await homeFixture(locale);
+    for (const [paused, label] of [[false, pause], [true, play]] as const) {
+      const motion = {
+        wrapperRef: { current: null }, frameRef: { current: null }, videoRef: { current: null },
+        videoId: 'portrait-motion', canLoad: true, paused, ready: true, position: { top: 20, right: 12 },
+        fail() {}, onPlaying() {}, onEmptied() {}, toggle() {},
+      };
+      const html = render.renderComponent('src/components/home-portrait-motion.tsx', 'HomePortraitMotionControl', { motion, locale });
+      assert.match(html, /<button\b[^>]*type="button"/);
+      assert.ok(html.includes(`aria-label="${label}"`), `${locale}: correct available action`);
+      assert.ok(html.includes('aria-controls="portrait-motion"'));
+      assert.doesNotMatch(html, /<a\b|<img\b/);
+    }
+  }
 });
 
 test('home guide and completion cards have accurate destinations without stale lesson video metadata', async () => {

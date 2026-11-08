@@ -13,7 +13,7 @@ const out=process.env.TEST_REPORT_DIR||`test-results/beginner-flow/${baseline?'b
 await fs.mkdir(out,{recursive:true});
 const browser=await launchBrowser(),results=[],errors=[],images=[];
 let activeCase='setup';
-const provenance=JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json','utf8'));
+const provenance=JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json','utf8'));
 async function fixture(width=390,scheme='light',js=true){
  const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce',javaScriptEnabled:js});
  await protectThemeFixture(context);const page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push({case:activeCase,url:page.url(),message:e.message}));return{context,page};

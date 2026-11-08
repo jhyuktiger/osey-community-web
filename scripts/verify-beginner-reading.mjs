@@ -18,7 +18,7 @@ async function reload(page){await waitForDocumentRequests(page);await page.reloa
 try{
  if(baseline){await check('natural overview resume retains its chosen sequence',async()=>{const f=await fixture();try{await go(f.page,'/academy/02?learning=overview#lesson-summary');await go(f.page,'/');const recent=f.page.locator('.home-recent-learning');await recent.waitFor();assert.equal(await recent.getAttribute('href'),'/academy/02?learning=overview#lesson-summary');}finally{await close(f);}});}
  else{
- const provenance=JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json','utf8'));
+ const provenance=JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json','utf8'));
  const matrix=(process.env.TEST_LOCALES||'ko,en,zh-CN,ja,es,id').split(',').map(locale=>({locale,width:390,scheme:'light'}));
  if(!process.env.TEST_LOCALES)matrix.push({locale:'ko',width:1440,scheme:'light'},{locale:'ko',width:1440,scheme:'dark'},{locale:'ko',width:390,scheme:'dark'},{locale:'es',width:320,scheme:'light'},{locale:'id',width:320,scheme:'light'});
  for(const{locale,width,scheme}of matrix)await check(`${locale}@${width}-${scheme}: plain content and topic-aware continuation`,async()=>{

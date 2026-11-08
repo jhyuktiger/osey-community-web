@@ -28,7 +28,7 @@ function expectedPresence(locale, active) {
     id: `${shown}${active < 100 ? '+' : ''} sedang menjelajah`,
   }[locale];
 }
-const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
+const provenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
 const baseline = process.env.TEST_BASELINE_REPORT ? JSON.parse(await fs.readFile(process.env.TEST_BASELINE_REPORT, 'utf8')).measurements : [];
 const results = [], errors = [], measurements = [];
 await fs.mkdir(output, { recursive: true });

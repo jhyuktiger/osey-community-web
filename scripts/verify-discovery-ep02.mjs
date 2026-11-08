@@ -133,7 +133,8 @@ try {
           assert.equal((await link.locator('h3').innerText()).trim(), '노드, 도대체 뭘 사는 걸까요? | EP.02');
           assert.ok((await link.boundingBox()).height >= 44, 'New episode shortcut keeps a comfortable touch target');
           const image = page.locator(imageSelector);
-          assert.match(new URL(await image.getAttribute('src'), base).pathname, /^\/brand\/(?:static\/)?osey-academy-guide-seal-v2(?:-(?:640|1086))?\.webp$/, 'Approved portrait or its existing responsive variant is retained');
+          const approvedSource = route ? /^\/brand\/(?:static\/)?osey-academy-guide-seal-v2(?:-(?:640|1086))?\.webp$/ : /^\/brand\/(?:static\/)?osey-home-academy-v3(?:-(?:640|1086))?\.webp$/;
+          assert.match(new URL(await image.getAttribute('src'), base).pathname, approvedSource, 'Each route retains its own approved portrait source');
           await image.scrollIntoViewIfNeeded();
           await page.waitForFunction(selector => {
             const image = document.querySelector(selector);

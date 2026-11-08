@@ -13,9 +13,12 @@ import { LucianIcon } from '@/i18n/lucian-icon';
 import { useAcademyResume } from './use-academy-resume';
 import { useReadingProgress } from './use-reading-progress';
 import { OseyFeatureImage } from './osey-feature-image';
+import { HomePortraitMotionControl, useHomePortraitMotion } from './home-portrait-motion';
+import portraitStyles from './osey-feature-image.module.css';
 import styles from '@/app/page.module.css';
 
 export function HomeAcademyFeature({ locale = 'ko' }: { locale?: SiteLocale }) {
+  const portraitMotion = useHomePortraitMotion();
   const { lastVisitedId, context } = useAcademyResume();
   const { readIds } = useReadingProgress();
   const target = selectHomeAcademyContinuation(lastVisitedId, readIds, context);
@@ -35,7 +38,8 @@ export function HomeAcademyFeature({ locale = 'ko' }: { locale?: SiteLocale }) {
     : target.kind === 'checklist' ? '처음 알아보기 3편 읽음' : '8편 읽음';
   const episode = lesson?.youtubeUrl && lesson.videoEpisode ? String(lesson.videoEpisode).padStart(2, '0') : null;
 
-  return <Link className={`hero-feature ${styles.learningFeature}`} href={target.href}
+  return <div className={portraitStyles.homeCard} ref={portraitMotion.wrapperRef} data-home-portrait-card>
+  <Link className={`hero-feature ${styles.learningFeature}`} href={target.href}
     aria-labelledby="home-academy-action home-academy-title" aria-describedby={episode && lesson?.videoOriginalLanguage ? 'home-video-language' : undefined}
     data-learning-resume={selection.topic} data-home-academy-kind={target.kind} data-home-academy-mode={selection.mode}>
     <div className="feature-topline"><span>OSEY ACADEMY</span><span>{position}</span></div>
@@ -53,6 +57,8 @@ export function HomeAcademyFeature({ locale = 'ko' }: { locale?: SiteLocale }) {
         {lesson.videoOriginalLanguage && <> · <MediaLanguageLabel locale={locale} sourceLanguage={lesson.videoOriginalLanguage} kind="video" id="home-video-language" /></>}
       </span>}
     </div>
-    <OseyFeatureImage />
-  </Link>;
+    <OseyFeatureImage motion={portraitMotion} />
+  </Link>
+  <HomePortraitMotionControl motion={portraitMotion} locale={locale} />
+  </div>;
 }

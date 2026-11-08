@@ -50,7 +50,7 @@ try {
           const portrait = page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이');
           assert.equal(await portrait.count(), 1, 'One approved portrait');
           assert.equal(await portrait.evaluate(image => getComputedStyle(image).objectFit), 'contain', 'Guide image retains the whole generated canvas');
-          assert.match(await portrait.evaluate(image => image.currentSrc), /osey-academy-guide-seal-v2/);
+          assert.match(await portrait.evaluate(image => image.currentSrc), /osey-home-academy-v3/);
           assert.equal(await page.locator('.hero-feature').getAttribute('href'), '/academy/01');
           assert.equal(await page.locator('.hero-feature h2').count(), 1, 'One lesson title');
           if (width <= 760) {

@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "asset": "OSEY homepage Academy portrait v3",
+  "privateOriginal": "assets/brand/osey-home-academy-v3-generated.png",
+  "width": 1586,
+  "height": 992,
+  "bytes": 2003424,
+  "sha256": "76a2573933ca952fbeaef7d0c512eac9f767836b4ef1156f9e7a0a58ac57fb44",
+  "tool": "Built-in ChatGPT image_gen.imagegen; exact underlying model version not exposed",
+  "toolOutput": "/Users/jktiger/.codex/generated_images/01a129bf-b0d0-7660-99da-cd1cab92b5e0/exec-cf9dced2-d34e-4287-8b61-c523c3396e41.png",
+  "reference": {
+    "file": "assets/brand/osey-academy-guide-gesture-v1-reference.png",
+    "width": 1584,
+    "height": 2816,
+    "bytes": 5669686,
+    "sha256": "919e6f2df4578eaa56397281f05f26b7667689757a2c48b1bc5aaaa95d07a0d2"
+  },
+  "insert": {
+    "file": "assets/brand/odyssey-academy-seal-solid-source.png",
+    "width": 4514,
+    "height": 4268,
+    "bytes": 555892,
+    "sha256": "f78287c92d541d1417df65737a4cc7c539b505390a238812e4b4da215b6900c8"
+  },
+  "prompt": {
+    "file": "assets/brand/osey-home-academy-v3-prompt.txt",
+    "bytes": 2756,
+    "sha256": "5c26f55495a1d61af495066bfdb63a521fe3c9a355e0491093e20087ed726df9",
+    "text": "Use case: identity-preserve / photorealistic-natural. Asset: a completely newly rendered premium studio photograph for the OSEY Academy homepage card, landscape 16:10 composition, as high resolution and photographic detail as possible.\nReference image 1 is ONLY the approved identity and wardrobe reference of the adult fictional OSEY brand presenter. Preserve her recognizable face shape, eye spacing, warm brown eyes, straight dark brown long hair with airy bangs, black thin rectangular eyeglasses, gentle confident expression and black sleeveless thin-strap top. Do not turn her into a different model. Reference image 2 is ONLY the exact official circular blue ODYSSEY ACADEMY seal design.\nCreate the entire scene freshly and coherently, not by painting over an existing presenter composite. The woman is seated in a poised natural educational-presenter pose in the right half of the frame, shown from full head to waist. Her right arm extends comfortably toward the left side of the image, with one anatomically correct open palm facing upward. The entire hand and all five fingers and the elbow are fully visible and natural. Center one small elegant circular Academy seal upright just above and resting lightly on her palm. The seal is a smooth thin matte ivory disc, with the exact blue emblem printed on its flat front, sharp regular circle, readable correct lettering ODYSSEY and ACADEMY, sailboat/book/branches/stars matching reference 2. Appropriate seal diameter about 16% of total image width, proportional to the hand, with restrained realistic contact shadow. Keep it well away from the face and torso. No irregular embossed textures or warped circular edges.\nBackground: quiet warm beige/ivory seamless studio, tasteful spacious composition. Lighting: large soft editorial key light, gentle natural falloff, soft fill, true-to-life skin texture and individual strands of hair. Crisp refined eyes and glasses with subtle physically plausible reflections; no harsh glare. Mood: warm, approachable, capable education host; restrained premium editorial photography. The image must blend into the established cream-and-blue OSEY site.\nFraming: comfortable headroom and side margins for the complete head, extended hand and emblem, no cropped fingers. Keep the subject and seal readable at a small responsive website card size. Single continuous photograph with consistent perspective, depth and lighting. No added titles, captions, watermarks, interface, decorative sparkles, neon, flares, exaggerated glow, busy ornaments, extra symbols, extra jewelry, plastic-smooth skin, exaggerated anatomy or oversharpened edges. No other people. This is a static photographic master for a later gentle animation; keep background calm and uncomplicated."
+  },
+  "outputs": [
+    {
+      "file": "public/brand/osey-home-academy-v3.webp",
+      "width": 1586,
+      "height": 992,
+      "bytes": 79892,
+      "sha256": "307c34af95c891fcb43b0fec80e889b2030224bfa0c0ab707ef6c60d7a442072"
+    },
+    {
+      "file": "public/brand/static/osey-home-academy-v3-640.webp",
+      "width": 640,
+      "height": 400,
+      "bytes": 16518,
+      "sha256": "1bb71e54b7d21f74cb2eedbea1cd1a09696591e8e713029b06ae580e0407a19f"
+    },
+    {
+      "file": "public/brand/static/osey-home-academy-v3-1086.webp",
+      "width": 1086,
+      "height": 679,
+      "bytes": 42906,
+      "sha256": "b1c8c96669364eb6006a3e5259e66f398eb76eafa66ce537efcd65df763376c7"
+    }
+  ],
+  "motion": {
+    "model": "Grok Imagine Video 1.5 Lite",
+    "modelId": "grok_video_v15_lite",
+    "jobId": "d8cda04f-e128-4ef4-8733-1f2962e6fc02",
+    "credits": 5,
+    "original": {
+      "file": "assets/brand/osey-home-academy-v3-motion-original.mp4",
+      "width": 1200,
+      "height": 752,
+      "fps": "24/1",
+      "frames": 121,
+      "duration": 5.041667,
+      "durationSeconds": 5.041667,
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "audioStreams": 1,
+      "streamCount": 3,
+      "bytes": 1871140,
+      "sha256": "dc6502d0d8afbe51e57bed40bc2b83da84ffbcff323e4d73b206ee902f432b56"
+    },
+    "prompt": {
+      "file": "assets/brand/osey-home-academy-v3-motion-prompt.txt",
+      "bytes": 1076,
+      "sha256": "883565ee9dd91257e812955acf823ca8783344884ac8840326f8f3d08de25e90",
+      "text": "Animate this exact photographic first frame as a calm premium educational website portrait. Static locked-off camera and unchanged composition. The presenter keeps eye contact with the viewer, makes one soft natural blink near the middle, and has barely perceptible relaxed breathing; a warm subtle closed-mouth smile stays consistent. Her raised open palm remains steady. The small circular ODYSSEY ACADEMY plaque stays perfectly rigid, centered on the palm, with the exact original printed blue lettering and emblem, no change to letters, shape, size or orientation. Preserve her face identity, glasses, hairline, black outfit, all five fingers and background. No talking, lip movement, waving, head turns, hand gestures, camera movement, zoom, flicker, warping or morphing. No added elements, subtitles, particles, music or voice. Begin and end in closely matched relaxed poses so the result can form a gentle seamless loop. Motion amplitude is extremely restrained: only the blink and tiny breathing. Photorealistic natural skin, hair, hands and light throughout. Silent."
+    },
+    "output": {
+      "file": "public/brand/osey-home-academy-v3-loop.mp4",
+      "width": 1088,
+      "height": 682,
+      "fps": "24/1",
+      "frames": 240,
+      "duration": 10,
+      "durationSeconds": 10,
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "audioStreams": 0,
+      "streamCount": 1,
+      "bytes": 843405,
+      "sha256": "2e993e2fa102b3e5004d9a858e3ddb7d2229c9384a253d68261de62803ac985e"
+    },
+    "gif": {
+      "file": "output/imagegen/osey-home-academy-v3-loop.gif",
+      "width": 640,
+      "height": 401,
+      "fps": "25/2",
+      "frames": 120,
+      "duration": 10,
+      "durationSeconds": 10,
+      "codec": "gif",
+      "pixelFormat": "bgra",
+      "audioStreams": 0,
+      "streamCount": 1,
+      "bytes": 9375733,
+      "sha256": "50683fcb040a2895a9005e11cf2e74150ff7e6a9fdf9a1100404e1f7f85d583b",
+      "averageFramesPerSecond": 12.0,
+      "frameTimingNote": "Generated at 12fps: 120 frames over 10 seconds. GIF centisecond delays alternate; ffprobe reports nominal avg_frame_rate 25/2."
+    }
+  },
+  "nativeImageGeneration": {
+    "tool": "Built-in ChatGPT image_gen.imagegen",
+    "underlyingModelVersion": null,
+    "modelVersionNote": "The native tool does not expose its exact underlying model version; no native 2.6 model claim is made.",
+    "toolOutput": "/Users/jktiger/.codex/generated_images/01a129bf-b0d0-7660-99da-cd1cab92b5e0/exec-cf9dced2-d34e-4287-8b61-c523c3396e41.png",
+    "output": {
+      "file": "assets/brand/osey-home-academy-v3-generated.png",
+      "width": 1586,
+      "height": 992,
+      "bytes": 2003424,
+      "sha256": "76a2573933ca952fbeaef7d0c512eac9f767836b4ef1156f9e7a0a58ac57fb44"
+    },
+    "identityReference": {
+      "file": "assets/brand/osey-academy-guide-gesture-v1-reference.png",
+      "width": 1584,
+      "height": 2816,
+      "bytes": 5669686,
+      "sha256": "919e6f2df4578eaa56397281f05f26b7667689757a2c48b1bc5aaaa95d07a0d2"
+    },
+    "exactSealReference": {
+      "file": "assets/brand/odyssey-academy-seal-solid-source.png",
+      "width": 4514,
+      "height": 4268,
+      "bytes": 555892,
+      "sha256": "f78287c92d541d1417df65737a4cc7c539b505390a238812e4b4da215b6900c8"
+    },
+    "prompt": {
+      "file": "assets/brand/osey-home-academy-v3-prompt.txt",
+      "bytes": 2756,
+      "sha256": "5c26f55495a1d61af495066bfdb63a521fe3c9a355e0491093e20087ed726df9",
+      "text": "Use case: identity-preserve / photorealistic-natural. Asset: a completely newly rendered premium studio photograph for the OSEY Academy homepage card, landscape 16:10 composition, as high resolution and photographic detail as possible.\nReference image 1 is ONLY the approved identity and wardrobe reference of the adult fictional OSEY brand presenter. Preserve her recognizable face shape, eye spacing, warm brown eyes, straight dark brown long hair with airy bangs, black thin rectangular eyeglasses, gentle confident expression and black sleeveless thin-strap top. Do not turn her into a different model. Reference image 2 is ONLY the exact official circular blue ODYSSEY ACADEMY seal design.\nCreate the entire scene freshly and coherently, not by painting over an existing presenter composite. The woman is seated in a poised natural educational-presenter pose in the right half of the frame, shown from full head to waist. Her right arm extends comfortably toward the left side of the image, with one anatomically correct open palm facing upward. The entire hand and all five fingers and the elbow are fully visible and natural. Center one small elegant circular Academy seal upright just above and resting lightly on her palm. The seal is a smooth thin matte ivory disc, with the exact blue emblem printed on its flat front, sharp regular circle, readable correct lettering ODYSSEY and ACADEMY, sailboat/book/branches/stars matching reference 2. Appropriate seal diameter about 16% of total image width, proportional to the hand, with restrained realistic contact shadow. Keep it well away from the face and torso. No irregular embossed textures or warped circular edges.\nBackground: quiet warm beige/ivory seamless studio, tasteful spacious composition. Lighting: large soft editorial key light, gentle natural falloff, soft fill, true-to-life skin texture and individual strands of hair. Crisp refined eyes and glasses with subtle physically plausible reflections; no harsh glare. Mood: warm, approachable, capable education host; restrained premium editorial photography. The image must blend into the established cream-and-blue OSEY site.\nFraming: comfortable headroom and side margins for the complete head, extended hand and emblem, no cropped fingers. Keep the subject and seal readable at a small responsive website card size. Single continuous photograph with consistent perspective, depth and lighting. No added titles, captions, watermarks, interface, decorative sparkles, neon, flares, exaggerated glow, busy ornaments, extra symbols, extra jewelry, plastic-smooth skin, exaggerated anatomy or oversharpened edges. No other people. This is a static photographic master for a later gentle animation; keep background calm and uncomplicated."
+    }
+  },
+  "motionGeneration": {
+    "provider": "Higgsfield",
+    "model": "Grok Imagine Video 1.5 Lite",
+    "modelId": "grok_video_v15_lite",
+    "jobId": "d8cda04f-e128-4ef4-8733-1f2962e6fc02",
+    "creditCost": 5,
+    "input": {
+      "file": "assets/brand/osey-home-academy-v3-generated.png",
+      "width": 1586,
+      "height": 992,
+      "bytes": 2003424,
+      "sha256": "76a2573933ca952fbeaef7d0c512eac9f767836b4ef1156f9e7a0a58ac57fb44"
+    },
+    "output": {
+      "file": "assets/brand/osey-home-academy-v3-motion-original.mp4",
+      "width": 1200,
+      "height": 752,
+      "fps": "24/1",
+      "frames": 121,
+      "duration": 5.041667,
+      "durationSeconds": 5.041667,
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "audioStreams": 1,
+      "streamCount": 3,
+      "bytes": 1871140,
+      "sha256": "dc6502d0d8afbe51e57bed40bc2b83da84ffbcff323e4d73b206ee902f432b56"
+    },
+    "prompt": {
+      "file": "assets/brand/osey-home-academy-v3-motion-prompt.txt",
+      "bytes": 1076,
+      "sha256": "883565ee9dd91257e812955acf823ca8783344884ac8840326f8f3d08de25e90",
+      "text": "Animate this exact photographic first frame as a calm premium educational website portrait. Static locked-off camera and unchanged composition. The presenter keeps eye contact with the viewer, makes one soft natural blink near the middle, and has barely perceptible relaxed breathing; a warm subtle closed-mouth smile stays consistent. Her raised open palm remains steady. The small circular ODYSSEY ACADEMY plaque stays perfectly rigid, centered on the palm, with the exact original printed blue lettering and emblem, no change to letters, shape, size or orientation. Preserve her face identity, glasses, hairline, black outfit, all five fingers and background. No talking, lip movement, waving, head turns, hand gestures, camera movement, zoom, flicker, warping or morphing. No added elements, subtitles, particles, music or voice. Begin and end in closely matched relaxed poses so the result can form a gentle seamless loop. Motion amplitude is extremely restrained: only the blink and tiny breathing. Photorealistic natural skin, hair, hands and light throughout. Silent."
+    },
+    "originalAudioNote": "The provider original contains one audio stream and an attached cover image; both are excluded from the public loop."
+  },
+  "processing": {
+    "scope": "Derivative format/loop processing only. Whole canvas preserved, with proportional resize and integer pixel rounding. No crop, face/hand/seal retouch, recolor, composite, distortion, or additional generation.",
+    "image": {
+      "library": "Sharp",
+      "format": "WebP",
+      "quality": 82,
+      "widths": [
+        1586,
+        640,
+        1086
+      ]
+    },
+    "video": {
+      "tool": "ffmpeg version 8.1 Copyright (c) 2000-2026 the FFmpeg developers",
+      "filter": "[0:v:0]scale=1088:-2:flags=lanczos,setsar=1,split=2[f][r];[f]setpts=PTS-STARTPTS[fwd];[r]reverse,trim=start_frame=1:end_frame=120,setpts=PTS-STARTPTS[rev];[fwd][rev]concat=n=2:v=1:a=0,format=yuv420p[v]",
+      "codec": "libx264",
+      "preset": "slow",
+      "crf": 24,
+      "pixelFormat": "yuv420p",
+      "maxWidth": 1088,
+      "audio": "removed; main video stream only",
+      "metadata": "source metadata, chapters, cover image, and encoder tags removed; required MP4 structural tags remain",
+      "faststart": true,
+      "looping": "Forward 0..120, reverse 119..1, 24fps; 240 frames / 10 seconds. Duplicate turn/end frames omitted."
+    },
+    "gif": {
+      "role": "Separate downloadable private artifact; not public homepage payload",
+      "width": 640,
+      "fps": 12,
+      "maxColors": 256,
+      "filter": "[0:v:0]fps=12,scale=640:-1:flags=lanczos,split[g][p];[p]palettegen=max_colors=256:stats_mode=diff[palette];[g][palette]paletteuse=dither=sierra2_4a:diff_mode=rectangle[v]",
+      "infiniteLoop": true
+    }
+  },
+  "privateQaImages": [
+    {
+      "file": "output/imagegen/osey-home-academy-v3-loop-contact-sheet.jpg",
+      "width": 1440,
+      "height": 900,
+      "bytes": 72431,
+      "sha256": "c6a540ef244b341e23b20aa88220579043363b7be81d2094e46214a7bea99b1c"
+    },
+    {
+      "file": "output/imagegen/osey-home-academy-v3-loop-first.png",
+      "width": 1088,
+      "height": 682,
+      "bytes": 387364,
+      "sha256": "4e959e32044d6b64ec512b0dc881058468e5daf67defae9ac7d80ed08c656654"
+    },
+    {
+      "file": "output/imagegen/osey-home-academy-v3-loop-last.png",
+      "width": 1088,
+      "height": 682,
+      "bytes": 437195,
+      "sha256": "4512f491aa567e1b21c248858c3a68c28f4172aa89660a78ef20b2a94dc8652f"
+    }
+  ],
+  "checks": {
+    "approvedInputHashesUnchanged": true,
+    "proportionalWholeCanvasWebp": true,
+    "publicLoopHasOneVideoStreamAndNoAudio": true,
+    "publicLoopSourceMetadataRemoved": true,
+    "publicLoopInitialSuggestedSizeTargetBytes": 614400,
+    "publicLoopMeetsInitialSuggestedSizeTarget": false,
+    "publicLoopAcceptedSizeLimitBytes": 1048576,
+    "publicLoopWithinAcceptedSizeLimit": true,
+    "acceptedQualityDecision": "Retained the accepted 843405-byte CRF24 loop below 1MiB; no additional quality variants."
+  }
+}

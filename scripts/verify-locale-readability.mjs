@@ -27,6 +27,7 @@ const latinTableLocales = ['en', 'es', 'id', 'vi'];
 if (scopedRoutes) assert.ok(scopedRoutes.every(route => routes.includes(route)), 'Scoped routes must be in the normal matrix');
 if (scopedWidths) assert.ok(scopedWidths.every(width => Number.isInteger(width) && width >= 320 && width <= 1920), 'Valid scoped viewport widths');
 const portrait = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
+const homePortrait = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
 const checkedAssets = new Map();
 const results = [], measurements = [], runtimeErrors = [], transportErrors = [], requestFailures = [], requestDiagnostics = [];
 const blocked = [], apiAttempts = [], mutationAttempts = [], blockedRequests = new WeakSet();
@@ -231,7 +232,8 @@ async function approvedPortrait(page) {
   const value = await image.evaluate(element => ({ src: element.currentSrc, loaded: element.complete && element.naturalWidth > 0, objectFit: getComputedStyle(element).objectFit }));
   assert.ok(value.loaded, 'Approved portrait loads');
   assert.equal(value.objectFit, 'contain', 'Portrait retains the full approved canvas');
-  const selected = portrait.outputs.find(asset => new URL(value.src).pathname === asset.file.replace(/^public/, ''));
+  const approved = await page.locator('.feature-image img').count() ? homePortrait : portrait;
+  const selected = approved.outputs.find(asset => new URL(value.src).pathname === asset.file.replace(/^public/, ''));
   assert.ok(selected, `Portrait uses an approved source: ${value.src}`);
   if (!checkedAssets.has(value.src)) {
     const response = await page.context().request.get(value.src);

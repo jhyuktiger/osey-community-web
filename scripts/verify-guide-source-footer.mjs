@@ -429,11 +429,12 @@ try {
       assert.equal(await page.evaluate(key => localStorage.getItem(key), readingKey), '["01"]'); await read.click();
       assert.equal(await page.evaluate(key => localStorage.getItem(key), readingKey), '[]');
       const provenance = JSON.parse(await fs.readFile(new URL('../assets/brand/osey-academy-guide-seal-v2-provenance.json', import.meta.url)));
+      const homeProvenance = JSON.parse(await fs.readFile(new URL('../assets/brand/osey-home-academy-v3-provenance.json', import.meta.url)));
       const images = [];
       for (const [route, selector] of [['/', '.feature-image img'], ['/academy', '.academy-brand-visual img']]) {
         await go(page, 'ko', route);
         const image = page.locator(selector); await image.evaluate(element => element.decode());
-        const src = await image.evaluate(element => element.currentSrc), asset = provenance.outputs.find(entry => new URL(src).pathname === entry.file.replace(/^public/u, ''));
+        const src = await image.evaluate(element => element.currentSrc), asset = (route === '/' ? homeProvenance : provenance).outputs.find(entry => new URL(src).pathname === entry.file.replace(/^public/u, ''));
         assert.ok(asset, `Approved image resource ${src}`);
         const response = await context.request.get(src); assert.equal(response.status(), 200);
         const hash = createHash('sha256').update(await response.body()).digest('hex'); assert.equal(hash, asset.sha256);

@@ -29,6 +29,7 @@ const [durationSources, provenance, ...messageData] = await Promise.all([
   fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8').then(JSON.parse),
   ...localeNames.filter(locale => locale !== 'ko').map(locale => fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8').then(JSON.parse)),
 ]);
+const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
 const evidence = durationSources.items.find(item => item.videoId === 'j_dO-7a8OSY');
 const content = {
   ...lessons.find(lesson => lesson.id === '07'),
@@ -196,7 +197,7 @@ async function portrait(context, page, config, route) {
   const image = page.locator(route === '/' ? '.feature-image img' : '.academy-brand-visual img');
   await image.evaluate(element => element.decode());
   const src = await image.evaluate(element => element.currentSrc);
-  const selected = provenance.outputs.find(output => new URL(src).pathname === output.file.replace(/^public/, ''));
+  const selected = (route === '/' ? homeProvenance : provenance).outputs.find(output => new URL(src).pathname === output.file.replace(/^public/, ''));
   assert.ok(selected, 'Browser retains an approved portrait source');
   assert.equal(new URL(src).origin, origin);
   const response = await context.request.get(src, { headers: { DNT: '1', 'Sec-GPC': '1' }, maxRedirects: 0 });

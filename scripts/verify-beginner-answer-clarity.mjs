@@ -255,7 +255,7 @@ try {
       await page.locator('[data-learning-path-next]').click(); await page.waitForURL('**/academy/02?learning=overview#lesson-summary');
       await go(page, '/guides?q=node'); const save = page.locator('.library-guide button').first(); await save.click(); assert.equal(await save.getAttribute('aria-pressed'), 'true');
       await go(page, '/'); const image = page.locator('[data-home-academy] img'); await image.evaluate(node => node.decode());
-      const src = await image.evaluate(node => node.currentSrc), provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
+      const src = await image.evaluate(node => node.currentSrc), provenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
       const expected = provenance.outputs.find(item => new URL(src).pathname === item.file.replace(/^public/u, '')); assert.ok(expected);
       assert.equal(createHash('sha256').update(await (await context.request.get(src)).body()).digest('hex'), expected.sha256);
     } finally { await close(f); }

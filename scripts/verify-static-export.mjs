@@ -33,11 +33,20 @@ const config = JSON.parse(await fs.readFile('wrangler.jsonc', 'utf8'));
 checkPresenceConfig(config);
 assert.equal(config.assets.html_handling, 'drop-trailing-slash');
 assert.equal(config.assets.not_found_handling, '404-page');
+const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
+for (const asset of [...homeProvenance.outputs, homeProvenance.motion.output]) {
+  assert.ok(asset.file.startsWith('public/brand/'), `Public home media path: ${asset.file}`);
+  const exported = path.join(output, asset.file.slice('public/'.length));
+  const bytes = await fs.readFile(exported);
+  assert.equal(bytes.length, asset.bytes, `Home media export size: ${asset.file}`);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256, `Home media export matches approved provenance: ${asset.file}`);
+  assert.deepEqual(bytes, await fs.readFile(asset.file), `Home media export retains public bytes: ${asset.file}`);
+}
 for (const file of ['brand/osey-white-shirt-front.webp', 'brand/osey-white-shirt-open.webp', 'brand/osey-academy-ivory-v2.jpg', 'brand/osey-academy-guide-gesture-v1.webp', 'brand/static/osey-academy-guide-gesture-v1-640.webp', 'brand/static/osey-academy-guide-gesture-v1-1086.webp', 'brand/osey-academy-guide-seal-v2.webp', 'brand/static/osey-academy-guide-seal-v2-640.webp', 'brand/static/osey-academy-guide-seal-v2-1086.webp', 'brand/osey-academy-bitcoin-v1.webp', 'brand/static/osey-academy-bitcoin-v1-640.webp', 'brand/static/osey-academy-bitcoin-v1-1086.webp', 'brand/osey-academy-bitcoin-v2.webp', 'brand/static/osey-academy-bitcoin-v2-640.webp', 'brand/static/osey-academy-bitcoin-v2-1086.webp']) {
   const hash = data => createHash('sha256').update(data).digest('hex');
   assert.equal(hash(await fs.readFile(path.join(output, file))), hash(await fs.readFile(path.join('public', file))), `Approved original bytes: ${file}`);
 }
-assert.ok(!files.some(entry => /osey-white-shirt-open-source|osey-academy-guide-(?:gesture-v1|seal-v2)-(?:reference|generated|prompt)|osey-academy-bitcoin-v[12]-(?:generated|prompt)|provenance/.test(entry.file)), 'Private portrait source excluded');
+assert.ok(!files.some(entry => /osey-white-shirt-open-source|osey-academy-guide-(?:gesture-v1|seal-v2)-(?:reference|generated|prompt)|osey-academy-bitcoin-v[12]-(?:generated|prompt)|osey-home-academy-v3-(?:generated|prompt|motion-original|motion-prompt|loop\.gif|loop-(?:contact-sheet|first|last))|provenance/.test(entry.file)), 'Private portrait sources, prompts, motion original and GIF excluded');
 const helpVideoSources = JSON.parse(await fs.readFile('assets/video/site-help-videos.json', 'utf8'));
 for (const video of helpVideoSources.videos) {
   for (const [asset, expected] of [[video.publicFile, video.sha256], [video.poster, video.posterSha256]]) {
@@ -48,12 +57,24 @@ for (const video of helpVideoSources.videos) {
 }
 const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 assert.doesNotMatch(html, /\/_next\/image\?/);
-assert.match(html, /brand\/static\/osey-academy-guide-seal-v2-/);
+assert.match(html, /brand\/static\/osey-home-academy-v3-/);
 const academyHtml = await fs.readFile(path.join(output, 'academy.html'), 'utf8');
 for (const page of [html, academyHtml]) {
   assert.equal((page.match(/alt="한 손을 펼쳐 학습을 안내하는 오세이"/g) || []).length, 1, 'One active gesture image per page');
-  assert.match(page, /brand\/static\/osey-academy-guide-seal-v2-/);
   assert.doesNotMatch(page, /\/_next\/image\?/);
+}
+assert.match(academyHtml, /brand\/static\/osey-academy-guide-seal-v2-/);
+for (const locale of LOCALES) {
+  const prefix = locale === 'ko' ? '' : `${locale}/`;
+  const home = await fs.readFile(path.join(output, locale === 'ko' ? 'index.html' : `${locale}.html`), 'utf8');
+  const academy = await fs.readFile(path.join(output, `${prefix}academy.html`), 'utf8');
+  const bitcoin = await fs.readFile(path.join(output, `${prefix}academy/bitcoin.html`), 'utf8');
+  assert.equal((home.match(/<img\b[^>]*osey-home-academy-v3[^>]*>/g) || []).length, 1, `${locale}: one approved home image`);
+  assert.doesNotMatch(home, /<img\b[^>]*osey-academy-guide-seal-v2/);
+  assert.doesNotMatch(home, /<(?:video|source)\b[^>]*src="[^"]*osey-home-academy-v3-loop\.mp4/, `${locale}: no motion request in server HTML`);
+  assert.match(academy, /<img\b[^>]*osey-academy-guide-seal-v2/, `${locale}: Academy keeps its approved seal portrait`);
+  assert.match(bitcoin, /<img\b[^>]*osey-academy-bitcoin-v2/, `${locale}: Bitcoin keeps its approved portrait`);
+  for (const page of [academy, bitcoin]) assert.doesNotMatch(page, /osey-home-academy-v3/);
 }
 assert.match(html, /https:\/\/osey\.app\/brand\/osey-academy-ivory-v2\.jpg/);
 const approved = indexablePaths(process.env.SITE_URL, process.env.SITE_INDEXING);

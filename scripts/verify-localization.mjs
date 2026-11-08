@@ -19,7 +19,8 @@ try{
      await go(page,prefix+route);assert.equal(await page.locator('html').getAttribute('lang'),locale);
      await fit(page);const body=await page.locator('main').innerText();assert.doesNotMatch(body,/[가-힣]/,'No unlocalized Korean main text');
      assert.ok(await page.locator('main h1').count()>0);assert.ok((await page.locator('main h1').innerText()).trim());
-     if(!route){assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),`https://osey.app${prefix}`);assert.equal(await page.locator('link[rel=alternate][hreflang]').count(),8);assert.equal(await page.locator('img[src*="osey-academy-guide-seal-v2"]').count(),1);}
+     if(!route){assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),`https://osey.app${prefix}`);assert.equal(await page.locator('link[rel=alternate][hreflang]').count(),8);assert.equal(await page.locator('img[src*="osey-home-academy-v3"]').count(),1);}
+     if(route==='/academy')assert.equal(await page.locator('.academy-brand-visual img[src*="osey-academy-guide-seal-v2"]').count(),1);
     }
     await go(page,prefix);await page.screenshot({path:path.join(output,`${locale}-home-${width}.png`)});
     await go(page,prefix+'/academy');await page.screenshot({path:path.join(output,`${locale}-academy-${width}.png`)});

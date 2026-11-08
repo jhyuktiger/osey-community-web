@@ -24,6 +24,7 @@ const episodeLabels = { ko: '에피소드 2', en: 'Episode 2', 'zh-CN': '第2集
 const readingKey = 'odyssey-osey-reading-progress-v1';
 const savedKey = 'odyssey-osey-saved-guides-v1';
 const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
+const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, source) => locale === 'ko' ? source : dictionaries[locale]?.[source] || source;
 const results = [], errors = [], portraits = [], privacyRequests = [];
@@ -119,7 +120,7 @@ async function assertPortrait(context, page, locale, route) {
   assert.equal(await image.count(), 1);
   await image.evaluate(element => element.decode());
   const currentSrc = await image.evaluate(element => element.currentSrc);
-  const selected = provenance.outputs.find(entry => new URL(currentSrc).pathname === entry.file.replace(/^public/, ''));
+  const selected = (route === '/' ? homeProvenance : provenance).outputs.find(entry => new URL(currentSrc).pathname === entry.file.replace(/^public/, ''));
   assert.ok(selected, `Browser selects an exact approved portrait variant: ${currentSrc}`);
   const response = await context.request.get(currentSrc);
   assert.equal(response.status(), 200);

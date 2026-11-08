@@ -25,6 +25,8 @@ const photoHashes = {
   '/brand/static/osey-academy-guide-seal-v2-640.webp': 'b51f53cb82cec892c9f31003264ab4685be98c69ff2f7725c1b641952637504b',
   '/brand/static/osey-academy-guide-seal-v2-1086.webp': '94b94c375864ef1b47d86140acebb2334472ad8a600f2d3707eaca1c1e64b822',
 };
+const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
+const homePhotoHashes = Object.fromEntries(homeProvenance.outputs.map(asset => [asset.file.replace(/^public/, ''), asset.sha256]));
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(l => l !== 'ko').map(async l => [l, JSON.parse(await fs.readFile(`src/i18n/messages/${l}.json`, 'utf8'))])));
 const translate = (locale, value) => locale === 'ko' ? value : dictionaries[locale]?.[value] || value;
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
@@ -148,11 +150,12 @@ async function identityAndPhoto(page, locale, route) {
   const image = page.locator(route === '/' ? '.feature-image img' : '.academy-brand-visual img');
   await image.evaluate(e => e.decode());
   const src = await image.evaluate(e => e.currentSrc), pathname = new URL(src).pathname;
-  assert.ok(photoHashes[pathname], 'The approved OSEY photo is selected');
+  const approvedHashes = route === '/' ? homePhotoHashes : photoHashes;
+  assert.ok(approvedHashes[pathname], 'The route-specific approved OSEY photo is selected');
   const bytes = await page.evaluate(async url => [...new Uint8Array(await (await fetch(url)).arrayBuffer())], src);
-  assert.equal(createHash('sha256').update(Buffer.from(bytes)).digest('hex'), photoHashes[pathname], 'The served photo bytes retain the approved hash');
+  assert.equal(createHash('sha256').update(Buffer.from(bytes)).digest('hex'), approvedHashes[pathname], 'The served photo bytes retain the approved hash');
   assert.equal(await image.evaluate(e => getComputedStyle(e).objectFit), 'contain');
-  photos.push({ locale, route, src, sha256: photoHashes[pathname] });
+  photos.push({ locale, route, src, sha256: approvedHashes[pathname] });
   if (locale === 'ko') await capture(page.locator(route === '/' ? '.feature-image' : '.academy-brand-visual'), `${route === '/' ? 'home' : 'academy'}-${page.viewportSize().width}-approved-photo`);
   await fit(page); await unchangedState(page);
 }

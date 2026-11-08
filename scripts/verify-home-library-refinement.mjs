@@ -338,7 +338,7 @@ try {
     const card = page.locator('.hero-feature'); await iconState(card, 'book');
     const image = card.locator('img'); await image.evaluate(element => element.decode());
     const src = await image.evaluate(element => element.currentSrc);
-    const outputs = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8')).outputs;
+    const outputs = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8')).outputs;
     const approved = outputs.find(item => new URL(src).pathname === item.file.replace(/^public/u, '')); assert.ok(approved, 'Rendered home photo uses an approved file');
     // Browser request, same DNT/GPC context, rather than an unaudited API fetch.
     detail.photo = await page.evaluate(async src => {

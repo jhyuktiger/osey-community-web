@@ -6,3 +6,44 @@
   object-fit: contain;
   object-position: center;
 }
+
+.homeCard {
+  position: relative;
+  min-width: 0;
+}
+
+.motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.motion[data-ready=true] { opacity: 1; }
+
+.motionControl {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.motionControl:hover { background: var(--soft); }
+.motionControl:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion, .motionControl { display: none; }
+}

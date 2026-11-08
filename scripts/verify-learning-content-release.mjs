@@ -20,6 +20,7 @@ const readingKey = 'odyssey-osey-reading-progress-v1';
 const savedKey = 'odyssey-osey-saved-guides-v1';
 const guides = JSON.parse(await fs.readFile('src/data/guides.json', 'utf8'));
 const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json', 'utf8'));
+const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
 const dictionaries = Object.fromEntries(await Promise.all(locales.filter(locale => locale !== 'ko').map(async locale => [locale, JSON.parse(await fs.readFile(`src/i18n/messages/${locale}.json`, 'utf8'))])));
 const translated = (locale, text) => locale === 'ko' ? text : dictionaries[locale]?.[text] || text;
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
@@ -209,7 +210,7 @@ async function portrait(context, page, locale, route) {
   const image = page.locator(route === '/' ? '.hero-feature .feature-image img' : '.academy-brand-visual img');
   await image.evaluate(element => element.decode());
   const src = await image.evaluate(element => element.currentSrc);
-  const approved = provenance.outputs.find(item => new URL(src).pathname === item.file.replace(/^public/, ''));
+  const approved = (route === '/' ? homeProvenance : provenance).outputs.find(item => new URL(src).pathname === item.file.replace(/^public/, ''));
   assert.ok(approved, `Approved portrait selected: ${src}`);
   const response = await context.request.get(src);
   assert.equal(response.status(), 200);

@@ -287,17 +287,19 @@ try {
     try { await go(f.page, 'ko', route); await policy(f.page, 'ko', 320, 'nojs', route); }
     finally { await closeFixture(f); }
   });
-  await check('approved seal-over-palm photo bytes and fallback stay unchanged on home and Academy', async () => {
+  await check('route-specific approved home and Academy photo bytes and fallback stay intact', async () => {
     const provenance = JSON.parse(await fs.readFile('assets/brand/osey-academy-guide-seal-v2-provenance.json'));
-    for (const entry of provenance.outputs) assert.equal(hash(await fs.readFile(entry.file)), entry.sha256);
+    const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json'));
+    for (const entry of [...provenance.outputs, ...homeProvenance.outputs]) assert.equal(hash(await fs.readFile(entry.file)), entry.sha256);
     for (const route of ['/', '/academy']) {
+      const activeProvenance = route === '/' ? homeProvenance : provenance;
       const f = await fixture(390);
       let before;
       try {
         await go(f.page, 'ko', route);
         const selector = route === '/' ? '.feature-image' : '.academy-brand-visual', frame = f.page.locator(selector), image = frame.locator('img');
         await image.evaluate(img => img.decode());
-        const src = await image.evaluate(img => img.currentSrc), selected = provenance.outputs.find(entry => new URL(src).pathname === entry.file.replace(/^public/u, ''));
+        const src = await image.evaluate(img => img.currentSrc), selected = activeProvenance.outputs.find(entry => new URL(src).pathname === entry.file.replace(/^public/u, ''));
         assert.ok(selected, 'Exact approved photo output is used');
         assert.equal(hash(await (await f.context.request.get(src)).body()), selected.sha256);
         assert.equal(await image.evaluate(img => getComputedStyle(img).objectFit), 'contain');
@@ -308,7 +310,7 @@ try {
       const failed = await fixture(390);
       try {
         let intercepted = 0;
-        await failed.context.route(/osey-academy-guide-seal-v2/u, route => { intercepted++; return route.abort(); });
+        await failed.context.route(url => activeProvenance.outputs.some(entry => url.pathname === entry.file.replace(/^public/u, '')), request => { intercepted++; return request.abort(); });
         await go(failed.page, 'ko', route);
         const selector = route === '/' ? '.feature-image' : '.academy-brand-visual', frame = failed.page.locator(selector), image = frame.locator('img');
         await failed.page.waitForFunction(selector => document.querySelector(`${selector} img`)?.getAttribute('src')?.includes('osey-brand.webp'), selector);
