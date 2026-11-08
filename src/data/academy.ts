@@ -1,6 +1,6 @@
 import type { MediaLanguage } from '@/i18n/media-language';
 import { stockfiReadingUpdate } from './stockfi.ts';
-export type LessonReadingUpdate = { id: string; title: string; text: string; guideId: string; publishedAt: string };
+export type LessonReadingUpdate = { id: string; title: string; text: string; guideId: string; publishedAt: string; aliases?: readonly string[] };
 export type SupplementaryVideo = { key: string; episodeLabel: string; videoEpisode: number; title: string; shortTitle?: string; durationSeconds?: number; youtubeUrl: string; aspect: 'portrait' | 'landscape'; originalLanguage?: MediaLanguage; summary?: string };
 export type Lesson = { id: string; title: string; subtitle: string; category: string; points: string[]; summary: string; guides: string[]; pages: string; youtubeUrl: string | null; videoTitle?: string; videoShortTitle?: string; videoDurationSeconds?: number; videoEpisode?: number; videoAspect?: 'portrait' | 'landscape'; videoOriginalLanguage?: MediaLanguage; supplementaryVideos?: SupplementaryVideo[]; readingUpdates?: LessonReadingUpdate[] };
 // Reading IDs and saved progress retain the supplied eight-topic outline.

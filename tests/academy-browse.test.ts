@@ -34,6 +34,7 @@ async function academyMarkup(locale: SiteLocale = 'ko') {
       if (id.endsWith('.css')) return {};
       if (id === 'next/navigation') return {
         useSearchParams: () => new URLSearchParams(),
+        useRouter: () => ({ push: () => { throw new Error('SSR cannot initiate navigation'); } }),
         usePathname: () => locale === 'ko' ? '/academy' : `/${locale}/academy`,
       };
       if (id.startsWith('@/') || id.startsWith('.')) {

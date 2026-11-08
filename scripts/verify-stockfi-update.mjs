@@ -180,7 +180,9 @@ async function standardFlow(page, locale, width, theme) {
     const update = page.locator('[data-project-reading-update]');
     assert.equal(await update.count(), 1);
     const action = update.locator('a');
-    assert.equal(await action.getAttribute('href'), localized(locale, '/guides/stockfi-overview'));
+    const readingHref = new URL(await action.getAttribute('href'), base);
+    assert.equal(readingHref.pathname, localized(locale, '/guides/stockfi-overview'));
+    assert.equal(readingHref.searchParams.get('reading_origin'), route.slice(1));
     assert.ok(await action.isVisible());
     if (locale !== 'ko') assert.doesNotMatch(await update.innerText(), /[가-힣]/u);
     await fit(page, `${route}-update`, '[data-project-reading-update]');
@@ -241,7 +243,11 @@ async function standardFlow(page, locale, width, theme) {
   await page.waitForURL(url => url.pathname === localized(locale, '/academy/08') && url.hash === '#stockfi-update');
   await ready(page, locale);
   await clearance(page, '#stockfi-update'); await fit(page, 'lesson-reading-update', '#stockfi-update');
-  assert.equal(await page.locator('#stockfi-update a').getAttribute('href'), localized(locale, '/guides/stockfi-overview'));
+  const readingHref = new URL(await page.locator('#stockfi-update a').getAttribute('href'), base);
+  assert.equal(readingHref.pathname, localized(locale, '/guides/stockfi-overview'));
+  assert.equal(readingHref.searchParams.get('reading_origin'), 'lesson-08');
+  assert.equal(readingHref.searchParams.get('reading_list'), '1');
+  assert.equal(readingHref.searchParams.get('reading_q'), 'StockFi');
   assert.equal(await page.locator('#stockfi-update a[href*="#video-"]').count(), 0);
   assert.equal(await page.locator('#stockfi-update > p').count(), 3, 'The update retains its date, description and separate-video note');
   if (capture) await screenshot(page, 'reading-update');

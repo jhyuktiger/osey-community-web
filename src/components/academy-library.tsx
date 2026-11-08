@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Search, BookOpen, Check } from 'lucide-react';
 import { lessons } from '@/data/academy';
 import { matchesQuery } from '@/lib/search';
-import { academyLessonSearchText } from '@/lib/academy-search';
+import { academyLessonSearchText, readingUpdateSearchText } from '@/lib/academy-search';
 import { getPublishedLessons, getPublishedVideos } from '@/lib/academy-videos';
 import { useReadingProgress } from './use-reading-progress';
 import { useAcademyResume } from './use-academy-resume';
@@ -156,7 +156,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     <div ref={resultList} className="lesson-list" data-academy-results>{results.map(lesson => {
       const isResume = lesson.id === resumeId;
       const videoEpisode = publishedEpisodes.get(lesson.id);
-      const matchingUpdate = query.trim() ? lesson.readingUpdates?.find(update => matchesQuery(`${update.title} ${update.text}`, query)) : undefined;
+      const matchingUpdate = query.trim() ? lesson.readingUpdates?.find(update => matchesQuery(readingUpdateSearchText(update), query)) : undefined;
       return <article key={lesson.id} data-lesson-id={lesson.id} data-resume-lesson={isResume ? lesson.id : undefined} className={`${styles.lessonRow}${isResume ? ` ${styles.resumeRow}` : ''}`}>
         <AcademyResultLink className={`lesson-link ${styles.lessonLink}`} id={lesson.id} returnTo={returnTo} readingAnchor={matchingUpdate?.id} aria-labelledby={`lesson-title-${lesson.id}`} aria-describedby={[`lesson-time-${lesson.id}`, isResume ? `lesson-resume-${lesson.id}` : null, videoEpisode ? `lesson-video-${lesson.id}` : null, lesson.youtubeUrl && lesson.videoOriginalLanguage ? `lesson-language-${lesson.id}` : null].filter(Boolean).join(" ") || undefined}>
           <AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity>

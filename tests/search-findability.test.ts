@@ -70,7 +70,7 @@ test('site tutorial titles and purposes lead to one existing library destination
 test('all six localized builds retain tutorial discovery and guide question intent with local destinations', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'osey-findability-search-'));
   const sources = [
-    'src/lib/global-search.ts', 'src/lib/guide-filters.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
+    'src/lib/global-search.ts', 'src/lib/academy-search.ts', 'src/data/stockfi.ts', 'src/lib/guide-filters.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
     'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts',
     'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts',
   ];

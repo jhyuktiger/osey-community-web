@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ProjectGuideLink } from './project-guide-link';
 import { ArrowUpRight } from 'lucide-react';
 import type { LessonReadingUpdate } from '@/data/academy';
 import styles from './project-reading-update.module.css';
@@ -9,6 +9,6 @@ export function ProjectReadingUpdate({ update, separateFromVideo = false }: { up
     <h2 id={`${update.id}-title`}>{update.title}</h2>
     <p>{update.text}</p>
     {separateFromVideo && <p className={styles.note}>기존 EP.08 영상과 별도로 추가한 읽을거리입니다.</p>}
-    <Link className="text-link" href={`/guides/${update.guideId}`}>StockFi 구조와 공개 일정 읽기<ArrowUpRight size={17} aria-hidden="true" /></Link>
+    <ProjectGuideLink className="text-link" guideId={update.guideId}>StockFi 구조와 공개 일정 읽기<ArrowUpRight size={17} aria-hidden="true" /></ProjectGuideLink>
   </section>;
 }

@@ -13,7 +13,7 @@ import { LucianIcon } from '@/i18n/lucian-icon';
 import { createThemePreference, THEME_PREFERENCE_KEY, type Theme, type ThemeMode } from '@/lib/theme-preference';
 import { getActiveNavigationHref } from '@/lib/header-active-navigation';
 
-const projectNavigation = [['/start', '처음 시작하기'], ['/about', '프로젝트 소개'], ['/nodes', '노드'], ['/staking', '스테이킹']] as const;
+const projectNavigation = [['/start', '처음 시작하기'], ['/about', '프로젝트 소개'], ['/nodes', '노드'], ['/staking', '스테이킹'], ['/guides/stockfi-overview', 'StockFi 소개']] as const;
 const navigation = [['/', '홈'], ['/academy', 'OSEY Academy'], ['/academy/bitcoin', '비트코인'], ['/guides', '자료·가이드'], ['/support', '도움말·문의']] as const;
 const navigationHrefs = [...projectNavigation.map(([href]) => href), ...navigation.map(([href]) => href), '/dashboard'];
 export function Header() {
@@ -170,7 +170,7 @@ export function Header() {
       <Link href="/" onNavigate={() => selectMenuPage('/')} aria-current={currentHref === '/' ? 'page' : undefined}>홈<ArrowUpRight size={18} aria-hidden="true" /></Link>
       <section className={styles.mobileProject} data-project-navigation="mobile" data-project-active={projectActive ? 'true' : undefined} aria-labelledby="mobile-project-heading">
         <h2 id="mobile-project-heading" className={styles.mobileProjectHeading}>프로젝트</h2>
-        <div className={styles.mobileProjectLinks}>{projectNavigation.map(([href, label]) => <Link key={href} href={href} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>
+        <div className={styles.mobileProjectLinks}>{projectNavigation.map(([href, label]) => <Link key={href} href={href} data-project-stockfi={href === '/guides/stockfi-overview' ? '' : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>
       </section>
       {navigation.slice(1).map(([href, label]) => <Link key={href} href={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<SiteHelpLibraryLink className={styles.tutorialLink} data-menu-help-library onNavigate={() => selectMenuPage('/support#site-help-videos')}>사이트 이용 영상<ArrowUpRight size={18} aria-hidden="true" /></SiteHelpLibraryLink><Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={currentHref === '/dashboard' ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} /></nav>}
     </header>

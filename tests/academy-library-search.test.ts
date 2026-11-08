@@ -108,6 +108,27 @@ test('a StockFi search enters the added reading rather than the older video or s
   assert.ok(result.html.includes('StockFi: 미국 주식과 온체인 시장'));
 });
 
+test('StockFi aliases keep the exact query and added-reading anchor in each compiled Academy library', async () => {
+  for (const locale of locales) {
+    const library = await libraryRenderer(locale);
+    const queries = locale === 'ko' ? ['스톡파이', '스톡 파이', '미국주식', '미국 주식'] : ['StockFi', library.text('미국주식')];
+    for (const alias of queries) {
+      assert.ok(alias, `${locale}: an authored alias exists`);
+      const exactQuery = `  ${alias}  `;
+      const result = library.render(exactQuery);
+      assert.ok(result.ids.includes('08'), `${locale}: ${alias}`);
+      if (alias === 'StockFi' || locale === 'ko') assert.deepEqual(result.ids, ['08'], `${locale}: specific StockFi alias`);
+      const href = result.html.match(/href="([^"]+#stockfi-update)"/)?.[1].replaceAll('&amp;', '&');
+      assert.ok(href, `${locale}: enter the matching update, not the older summary`);
+      const target = new URL(href, 'https://osey.test');
+      assert.equal(target.pathname, `${locale === 'ko' ? '' : `/${locale}`}/academy/08`);
+      assert.equal(new URL(target.searchParams.get('from')!, 'https://osey.test').searchParams.get('q'), exactQuery);
+      assert.deepEqual(library.render(`${alias} 99999`).ids, [], `${locale}: unrelated qualifiers remain strict`);
+      assert.ok(!library.render(alias, library.text('ODS·참여')).ids.includes('08'), `${locale}: existing topic restriction remains effective`);
+    }
+  }
+});
+
 test('all seven authored locale pipelines search translated explanations and preserve reading state and return queries', async () => {
   const bodyQueries = {
     ko: ['탐험가', '외국어'],

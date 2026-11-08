@@ -67,7 +67,7 @@ async function homeFixture(locale: SiteLocale = 'ko', server = false) {
     const module = { exports: {} as Record<string, unknown> };
     cache.set(file, module.exports);
     vm.runInNewContext(code, { URL, URLSearchParams, process, module, exports: module.exports, require: (id: string) => {
-      if (id === 'next/navigation') return { usePathname: () => locale === 'ko' ? '/' : `/${locale}`, useSearchParams: () => new URLSearchParams() };
+      if (id === 'next/navigation') return { usePathname: () => locale === 'ko' ? '/' : `/${locale}`, useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => { throw new Error('SSR cannot navigate'); } }) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
       const resolved = [target, `${target}.tsx`, `${target}.ts`].find(candidate => existsSync(candidate));

@@ -9,6 +9,8 @@ import { nodeLearningSummary } from '../data/node-learning-summary.ts';
 import { glossary } from '../data/glossary.ts';
 import { helpVideos, siteHelpVideoSeries } from '../data/site-help-videos.ts';
 import { questionSearchTopic, relatedSearchTopics, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
+import { withStockfiGuideAliases } from '../data/stockfi.ts';
+import { readingUpdateSearchText } from './academy-search.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
 export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
@@ -79,7 +81,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
   const bitcoinResourceById = new Map((content.bitcoinResources || []).map(resource => [resource.id, resource]));
   return [
     ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
-    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
+    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords(withStockfiGuideAliases([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), guide.id), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
     ...content.lessons.map(lesson => {
       const videoEpisode = published.has(lesson) ? lesson.videoEpisode : undefined;
       const readingHref = `/academy/${lesson.id}#lesson-summary`;
@@ -100,7 +102,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
       const href = `/academy/${lesson.id}#${update.id}`;
       return { id: `lesson-${lesson.id}-${update.id}`, kind: 'Academy' as const,
         title: update.title, description: update.text, href, readingHref: href,
-        text: [update.title, update.text].join(' '), sources: [update.title, update.text],
+        text: readingUpdateSearchText(update), sources: [update.title, update.text],
       };
     })),
     ...getPublishedVideos(content.lessons).filter(video => video.key !== video.lessonId).map(video => {

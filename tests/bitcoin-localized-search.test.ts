@@ -13,7 +13,7 @@ import { foreignLocales, translateData, translateSource } from '../scripts/local
 test('all six localized Bitcoin indexes retain course identity, reading anchors and original source metadata', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'osey-bitcoin-search-'));
   const sources = [
-    'src/lib/global-search.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
+    'src/lib/global-search.ts', 'src/lib/academy-search.ts', 'src/data/stockfi.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
     'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts',
     'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts',
   ];
