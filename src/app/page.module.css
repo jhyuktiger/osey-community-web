@@ -1,5 +1,7 @@
 .featureColumn { position: relative; min-width: 0; }
-.helpMobile { display: none; }
+.helpMobile { display: contents; }
+.helpMobile > button,
+.helpMobile > .helpLibraryLink { display: none; }
 .helpDesktop { margin-bottom: 16px; }
 .helpLibraryLink { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; margin-left: auto; color: var(--blue); font-size: 13px; line-height: 1.6; }
 .helpLibraryLink svg { flex-shrink: 0; }
@@ -11,8 +13,9 @@
 .home :global(.home-hero h1 span)::after { content: none; }
 .home :global(.hero-copy h1) { text-wrap: balance; }
 .home :global(.hero-actions) { flex-wrap: wrap; }
-.heroExplore { display: inline-flex; align-items: center; gap: 22px; min-width: 0; max-width: 100%; }
-.heroExplore > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.heroControls { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-bottom: 35px; }
+.heroControls :global(.hero-actions) { margin-bottom: 0; }
+.heroControls :global(.hero-actions > a) { min-width: 0; overflow-wrap: anywhere; }
 
 .lessonAction {
   display: inline-flex;
@@ -285,5 +288,24 @@
 
 @media (max-width: 760px) {
   .helpDesktop { display: none; }
-  .helpMobile { display: block; margin-block: -10px 22px; }
+  .heroControls {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-areas: "primary primary" "help help" "game library";
+    gap: 14px 16px;
+    margin-bottom: 22px;
+  }
+  .home .heroControls :global(.hero-actions) {
+    grid-area: primary;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .heroControls :global(.hero-actions > .button) { padding-inline: 12px; gap: 8px; }
+  .heroControls :global(.hero-actions > .text-link) { justify-content: center; }
+  .heroControls :global(.hero-actions > a > svg) { flex-shrink: 0; }
+  .heroControls :global([data-osey-game-entry="hero"]) { grid-area: game; }
+  .helpMobile > button { display: flex; grid-area: help; }
+  .helpMobile > .helpLibraryLink { display: flex; grid-area: library; min-width: 0; text-align: end; }
 }

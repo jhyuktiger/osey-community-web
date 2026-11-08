@@ -111,8 +111,10 @@ test('all seven generated menus and home shortcuts use native anchors and the ma
     assert.ok(game, locale);
     assert.ok(game.includes(`href="${expected}"`), locale);
     assert.doesNotMatch(game, /data-next-link|<(?:img|video|audio|iframe)\b/);
-    const actions = home.match(/<div class="hero-actions">[\s\S]*?data-osey-game-entry="hero"/)?.[0];
+    const actions = home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0];
+    assert.ok(actions?.includes(`href="${page.prefix}/start"`), locale);
     assert.ok(actions?.includes(`href="${page.prefix}/about"`), locale);
+    assert.doesNotMatch(actions!, /data-osey-game-entry="hero"/, 'The game cannot change the primary start/about row width');
     assert.equal((home.match(/data-osey-game-entry="hero"/g) || []).length, 1, locale);
     assert.ok(home.indexOf('data-osey-game-entry="hero"') < home.indexOf('id="home-stockfi"'));
     if (locale !== 'ko') assert.doesNotMatch(game, /[가-힣]/);
