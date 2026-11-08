@@ -127,7 +127,7 @@
   },
   "distributed": {
     "fileCount": 25,
-    "totalBytes": 10153595,
+    "totalBytes": 10157726,
     "files": [
       {
         "path": "public/game/audio/bgm_bangkok.mp3",
@@ -241,8 +241,8 @@
       },
       {
         "path": "public/game/index.html",
-        "bytes": 4751,
-        "sha256": "8064ffda2e8b78f328b6624f6fa549530322abe9b4c738b3ca9a81178a711f93"
+        "bytes": 8379,
+        "sha256": "df161cade003e51b8c08d7dc76c2bd63a67f0ddbf97e7397f6e5373c20a92698"
       },
       {
         "path": "public/game/player.html",
@@ -251,8 +251,8 @@
       },
       {
         "path": "public/game/runtime.js",
-        "bytes": 15716,
-        "sha256": "e29905527d65002cf7ed4adf700622841408fd8da1ba0f1daa3c82c2d23bbca7"
+        "bytes": 16219,
+        "sha256": "8b8e31a61fcc14f628d0a8c32b63b29ca21c0ad6cedb3d357dc9f98d67364636"
       }
     ]
   },
@@ -266,7 +266,9 @@
     "An active unfinished-round state bridge supports a localized accessible leave dialog, prior-state pause/resume, active-only Back protection and best-effort native reload/close protection; completed-city/star data is not modified.",
     "The copied player keeps its original rules and settings in a scrollable how-to body with a visible Start footer on narrow or short viewports; all approved current-source media and audio are retained byte for byte.",
     "Supplied package3 cruise start backgrounds and failure portrait are selectively integrated; all 45 embedded media references (43 images and 2 videos) match the current source, while the existing shell, mobile Start footer and navigation safeguards remain intact.",
-    "Seven-language Website home and Game start labels distinguish site departure from the internal title screen. Revisit information uses bounded existing completed-port/how-to records, with truthful next-port/postcard counts and an eight-port completion state; reads never erase stored records."
+    "Seven-language Website home and Game start labels distinguish site departure from the internal title screen. Revisit information uses bounded existing completed-port/how-to records, with truthful next-port/postcard counts and an eight-port completion state; reads never erase stored records.",
+    "The compact safe-area game toolbar gives full-language labels persistent Lucide SVG icons, explicit action boundaries and a distinct source-return action; mobile direct/context layouts use two/three equal cells. Localized label updates preserve icon nodes, anchors and original exit guards.",
+    "A toolbar-trigger focus target exists only during the synchronous exit request; cancel restores the actual clicked link even when WebKit resets SVG pointer focus to body. Browser Back and player exits retain their original focus fallback and guard behavior."
   ],
   "previousSources": [
     {

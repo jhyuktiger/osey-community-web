@@ -132,6 +132,13 @@ const exitCopy = {
 };
 for (const language of languages) Object.assign(gameCopy[language], exitCopy[language]);
 
+export function setGameLinkLabel(link, text) {
+  const label = link.querySelector?.('[data-game-label]');
+  if (label) label.textContent = text;
+  else link.textContent = text;
+  link.setAttribute('aria-label', text);
+}
+
 export function mountGame(doc, win) {
   const frame = doc.getElementById('gameFrame');
   const panel = doc.getElementById('loadScreen');
@@ -142,7 +149,7 @@ export function mountGame(doc, win) {
   const keep = doc.getElementById('leaveKeep');
   const leave = doc.getElementById('leaveConfirm');
   let language = normalizeGameLanguage(new URLSearchParams(win.location.search).get('lang'));
-  let attempt = 0, timer, controller, ready = false, lastFocus;
+  let attempt = 0, timer, controller, ready = false, lastFocus, exitTrigger = null;
   let returnContext = null;
   const initialGame = '/game?lang=' + language;
   try {
@@ -164,7 +171,7 @@ export function mountGame(doc, win) {
     pause: () => tellPlayer('osey-game-pause-for-exit'),
     resume: () => tellPlayer('osey-game-resume-after-exit'),
     confirm() {
-      lastFocus = doc.activeElement;
+      lastFocus = exitTrigger?.isConnected ? exitTrigger : doc.activeElement;
       if (dialog.open) return;
       if (typeof dialog.showModal === 'function') { dialog.showModal(); keep.focus(); }
       else if (win.confirm(gameCopy[language].leaveBody)) guard.leave();
@@ -178,16 +185,22 @@ export function mountGame(doc, win) {
   function acceptedClick(event, link) {
     return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && (!link.target || link.target === '_self') && !link.hasAttribute('download');
   }
+  function requestToolbarExit(action, link) {
+    const previous = exitTrigger;
+    exitTrigger = link;
+    try { guard.request(action); }
+    finally { exitTrigger = previous; }
+  }
   for (const key of ['home', 'academy']) {
     const link = doc.getElementById(key + 'Link');
     link.addEventListener('click', event => {
       if (!acceptedClick(event, link)) return;
-      event.preventDefault(); guard.request({ kind: 'href', href: localizedGameLinks(language)[key] });
+      event.preventDefault(); requestToolbarExit({ kind: 'href', href: localizedGameLinks(language)[key] }, link);
     });
   }
   returnLink.addEventListener('click', event => {
     if (!returnContext || !acceptedClick(event, returnLink)) return;
-    event.preventDefault(); guard.request({ kind: 'back' });
+    event.preventDefault(); requestToolbarExit({ kind: 'back' }, returnLink);
   });
   function render() {
     const copy = gameCopy[language], links = localizedGameLinks(language);
@@ -196,10 +209,10 @@ export function mountGame(doc, win) {
     doc.getElementById('gameTitle').textContent = copy.title;
     for (const key of ['home', 'academy']) {
       const link = doc.getElementById(key + 'Link');
-      link.textContent = copy[key]; link.href = links[key];
+      setGameLinkLabel(link, copy[key]); link.href = links[key];
     }
     returnLink.hidden = !returnContext;
-    returnLink.textContent = copy.back;
+    setGameLinkLabel(returnLink, copy.back);
     if (returnContext) returnLink.href = returnContext.from;
     doc.querySelector('.bar').classList.toggle('with-return', !!returnContext);
     doc.getElementById('leaveTitle').textContent = copy.leaveTitle;
