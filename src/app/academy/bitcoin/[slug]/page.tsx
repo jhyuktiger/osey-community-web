@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BitcoinLessonVisit, BitcoinReadToggle } from '@/components/bitcoin-progress';
 import { BitcoinSelfCheck } from '@/components/bitcoin-self-check';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
+import { SearchReturnLink } from '@/components/search-return-link';
 import { ExternalResource } from '@/components/ui';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { bitcoinCourseTitle, bitcoinLessons, bitcoinResources } from '@/data/bitcoin-academy';
@@ -32,7 +33,7 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
   return <div className="container lesson-page" data-bitcoin-article={lesson.id}>
     <BitcoinLessonVisit id={lesson.id} />
     <BitcoinReadingEntry id={lesson.id} />
-    <Link href="/academy/bitcoin" className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{bitcoinCourseTitle}</Link>
+    <SearchReturnLink locale="ko" className="text-link back-link" expectedPathname={`/academy/bitcoin/${slug}`} fallback={<Link href="/academy/bitcoin" className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{bitcoinCourseTitle}</Link>} />
     <div className="lesson-page-intro"><p className="eyebrow">{bitcoinCourseTitle} · {String(index + 1).padStart(2, '0')} / {String(bitcoinLessons.length).padStart(2, '0')} · {lesson.minutes}<span>분</span></p><h1>{lesson.title}</h1><p className="lead">{lesson.summary}</p></div>
     <div className={styles.body}>
       <article className={`reading ${styles.article}`}>

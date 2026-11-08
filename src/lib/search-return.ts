@@ -1,6 +1,5 @@
-import guides from '../data/guides.json' with { type: 'json' };
-
-const guideIds = new Set(guides.map(guide => guide.id));
+import { addSearchOrigin, exactSearchURL, searchOriginDetail, searchOriginTarget, type SearchDetailReturn } from '../i18n/search-origin.ts';
+export type { SearchDetailReturn } from '../i18n/search-origin.ts';
 const searchPath = '/search';
 const localePrefix = searchPath.slice(0, -7);
 const POSITION_KEY = 'oseySearchSelectionV1';
@@ -8,7 +7,7 @@ type Candidate = { id: string; href: string };
 export type SearchPosition = Candidate & { target: string; scrollY: number; offset: number };
 type SearchRestore = SearchPosition | (Candidate & { target: string }) | { target: string; id: null };
 let lastSelection: SearchPosition | null = null;
-let pending: SearchPosition | { target: string; id: string; href: string } | null = null;
+let pending: SearchPosition | SearchDetailReturn | null = null;
 let listening = false;
 let restoreVersion = 0;
 const restoreListeners = new Set<() => void>();
@@ -23,59 +22,29 @@ function notifyRestore() {
   for (const notify of restoreListeners) notify();
 }
 
-function exactURL(value: string) {
-  if (value.length > 4096 || !value.startsWith('/') || value.startsWith('//') || /[\\\u0000-\u001f\u007f-\u009f]/u.test(value) || /%(?![\da-f]{2})/iu.test(value)) return null;
-  try {
-    const url = new URL(value, 'https://osey.app');
-    return url.origin === 'https://osey.app' && value.split(/[?#]/u, 1)[0] === url.pathname ? url : null;
-  } catch { return null; }
-}
-function literalEntries(search: string) {
-  const entries = search.replace(/^\?/, '').split('&').filter(Boolean);
-  try {
-    return entries.map(entry => {
-      const split = entry.indexOf('=');
-      if (split < 0) throw new Error('Missing value');
-      const name = entry.slice(0, split), value = decodeURIComponent(entry.slice(split + 1).replace(/\+/gu, ' '));
-      if (!/^[a-z_]+$/u.test(name) || !value.isWellFormed() || /[\u0000-\u001f\u007f-\u009f]/u.test(value)) throw new Error('Invalid parameter');
-      return [name, value] as const;
-    });
-  } catch { return null; }
-}
-
 /** Search has its own narrow contract; the library validator stays unchanged. */
 export function getSearchReturnTarget(value: string | null): string | null {
-  if (typeof value !== 'string') return null;
-  const url = exactURL(value);
-  if (!url || url.pathname !== searchPath || url.hash) return null;
-  const entries = literalEntries(url.search);
-  if (!entries || entries.some(([key]) => key !== 'q' && key !== 'shown') || new Set(entries.map(([key]) => key)).size !== entries.length) return null;
-  const params = new URLSearchParams(entries as [string, string][]);
-  const query = params.get('q'), shown = params.get('shown');
-  if (query !== null && query.length > 160 || shown !== null && (!/^[1-9]\d{0,4}$/u.test(shown) || Number(shown) < 24 || Number(shown) % 24 !== 0)) return null;
-  const canonical = new URLSearchParams();
-  if (query !== null) canonical.set('q', query);
-  if (shown !== null) canonical.set('shown', shown);
-  return `${searchPath}${canonical.size ? `?${canonical}` : ''}`;
+  return searchOriginTarget(value, searchPath);
 }
 
-/** Only the full-page search's published guide destination carries this origin. */
 export function searchResultHref(href: string, target: string | null): string {
   const from = getSearchReturnTarget(target);
-  if (!from) return href;
-  const id = href.match(/^\/guides\/([a-z0-9-]+)$/u)?.[1];
-  return id && guideIds.has(id) ? `${href}?${new URLSearchParams({ from })}` : href;
+  return from ? addSearchOrigin(href, from) : href;
 }
 
-/** Validate raw spelling before URLSearchParams could normalize encoded aliases. */
+/** The generated locale module accepts only its own search and detail routes. */
+export function getSearchDetailReturn(pathname: string, search: string, hash: string): SearchDetailReturn | null {
+  const detail = searchOriginDetail(pathname, search, hash);
+  return detail && getSearchReturnTarget(detail.target) ? detail : null;
+}
+
+/** Guide compatibility includes TOC/hash navigation after the original result. */
 export function getSearchGuideReturn(guideId: string | undefined, search: string): string | null {
-  if (!guideId || !guideIds.has(guideId) || search.length > 4096 || /[\\\u0000-\u001f\u007f-\u009f]/u.test(search) || /%(?![\da-f]{2})/iu.test(search)) return null;
-  const entries = literalEntries(search);
-  if (!entries || entries.length !== 1 || entries[0][0] !== 'from') return null;
-  return getSearchReturnTarget(entries[0][1]);
+  if (!guideId || !/^[a-z0-9-]+$/u.test(guideId)) return null;
+  return getSearchDetailReturn(`/guides/${guideId}`, search && !search.startsWith('?') ? '?' + search : search, '')?.target || null;
 }
 function internalDestination(value: string) {
-  const url = exactURL(value);
+  const url = exactSearchURL(value);
   return url && url.pathname.startsWith(`${localePrefix}/`) && /^\/(?:about|start|academy|nodes|staking|guides|support|dashboard|search)(?:\/|$)/u.test(url.pathname.slice(localePrefix.length)) ? url : null;
 }
 function parsePosition(value: unknown): SearchPosition | null {
@@ -108,15 +77,20 @@ export function rememberSearchPosition(value: SearchPosition) {
   catch { /* Navigation still works when browser history writes are blocked. */ }
 }
 
-/** A validated explicit return can recover the chosen guide even in a new tab. */
+/** A validated explicit return recovers only an actual matching result action. */
+export function requestSearchDetailRestore(pathname: string, search: string, hash: string) {
+  pending = null;
+  const detail = getSearchDetailReturn(pathname, search, hash);
+  if (!detail || window.location.pathname !== pathname || window.location.search !== search || window.location.hash !== hash) return;
+  pending = lastSelection?.target === detail.target && lastSelection.href === detail.href && detail.resultIds.includes(lastSelection.id)
+    ? lastSelection : detail;
+  notifyRestore();
+}
+
 export function requestSearchRestore(guideId: string | undefined, search: string) {
   pending = null;
-  const target = getSearchGuideReturn(guideId, search);
-  if (!target || window.location.pathname !== `/guides/${guideId}` || window.location.search !== search) return;
-  const href = searchResultHref(`/guides/${guideId}`, target);
-  pending = lastSelection?.target === target && lastSelection.href === `${window.location.pathname}${window.location.search}${window.location.hash}`
-    ? lastSelection : { target, id: `search-page-result-guide-${guideId}`, href };
-  notifyRestore();
+  if (!guideId || !/^[a-z0-9-]+$/u.test(guideId)) return;
+  requestSearchDetailRestore(`/guides/${guideId}`, search, window.location.hash);
 }
 
 /** Consume only a pending action and recheck its identity against real results. */
@@ -137,6 +111,10 @@ export function takeSearchRestore(target: string | null, candidates: readonly Ca
   }
   if (lastSelection && JSON.stringify(lastSelection) === JSON.stringify(restore)) lastSelection = null;
   if (target !== restore.target || currentTarget() !== target) return null;
+  if ('resultIds' in restore) {
+    const found = restore.resultIds.map(id => candidates.find(candidate => candidate.id === id && candidate.href === restore.href)).find(Boolean);
+    return found ? { target, id: found.id, href: found.href } : { target, id: null };
+  }
   const found = candidates.some(candidate => candidate.id === restore.id && candidate.href === restore.href);
   if (found) return restore;
   return 'scrollY' in restore ? null : { target, id: null };

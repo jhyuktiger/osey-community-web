@@ -156,10 +156,13 @@ try {
   });
   await check('FAQ result navigation opens the real answer and keyboard focus', async () => {
     await goto(page, `/search?q=${encodeURIComponent('오디세이와 OneAI는 어떤 관계인가요?')}`);
+    const origin = new URL(page.url());
+    const searchReturn = `${origin.pathname}${origin.searchParams.size ? `?${origin.searchParams}` : ''}`;
     await page.locator('#search-page-result-qa-project-structure').click();
-    await page.waitForURL(`${base}/support#qa-project-structure`);
+    await page.waitForURL(url => url.pathname === '/support' && url.hash === '#qa-project-structure' && url.searchParams.get('from') === searchReturn);
     await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-project-structure summary'));
     assert.equal(await page.locator('#qa-project-structure').evaluate(item => item.open), true);
+    assert.equal(await page.locator('#qa-project-structure [data-search-return]').getAttribute('href'), searchReturn);
   });
   await check('mobile and desktop light/dark search stay accessible without overflow or runtime errors', async () => {
     for (const theme of ['light', 'dark']) for (const width of [320, 390, 1440]) {

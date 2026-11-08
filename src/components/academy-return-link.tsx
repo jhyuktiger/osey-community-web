@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { getAcademyReturnTarget, requestAcademyListRestore } from '@/lib/academy-return';
+import { SearchReturnLink } from './search-return-link';
 
-export function AcademyReturnLink({ children, className }: { children: ReactNode; className?: string }) {
-  return <Suspense fallback={<Link href="/academy" className={className}>{children}</Link>}>
+export function AcademyReturnLink({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
+  const fallback = <Suspense fallback={<Link href="/academy" className={className}>{children}</Link>}>
     <AcademyReturnTarget className={className}>{children}</AcademyReturnTarget>
   </Suspense>;
+  return id ? <SearchReturnLink locale="ko" className={className} expectedPathname={`/academy/${id}`} fallback={fallback} /> : fallback;
 }
 
 function AcademyReturnTarget({ children, className }: { children: ReactNode; className?: string }) {

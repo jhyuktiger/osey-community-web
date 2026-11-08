@@ -1,3 +1,4 @@
+import { exactSearchURL, searchOriginDetail } from './search-origin.ts';
 import { getLearningTopicFromUrl, hasLearningPathContext } from '../lib/learning-path-context.ts';
 
 export const LOCALES = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const;
@@ -25,6 +26,8 @@ export function localePath(pathname: string, locale: SiteLocale): string {
 export function languageHref(current: string, locale: SiteLocale, depth=0): string {
  if (!current.startsWith('/') || current.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(current)) return localePath('/',locale);
  const url=new URL(current,'https://osey.app');
+ const searchURL=exactSearchURL(current);
+ const searchDetail=searchURL&&searchURL.pathname+searchURL.search+searchURL.hash===current?searchOriginDetail(searchURL.pathname,searchURL.search,searchURL.hash):null;
  if(url.origin!=='https://osey.app') return localePath('/',locale);
  // Next's static error shell has no translated detail destination.
  if(['/404','/_not-found'].includes(stripLocale(url.pathname).replace(/\/$/,''))) return localePath('/',locale);
@@ -37,7 +40,8 @@ export function languageHref(current: string, locale: SiteLocale, depth=0): stri
  const from=url.searchParams.get('from');
  if(from&&depth<1){
   const path=stripLocale(from.split('?')[0]);
-  if(path==='/academy'||path==='/guides') url.searchParams.set('from',languageHref(from,locale,depth+1));
+  if(searchDetail) url.searchParams.set('from',languageHref(searchDetail.target,locale,depth+1));
+  else if(path==='/academy'||path==='/guides') url.searchParams.set('from',languageHref(from,locale,depth+1));
   else url.searchParams.delete('from');
  }else if(from)url.searchParams.delete('from');
  return url.pathname+(url.searchParams.size?'?'+url.searchParams.toString():'')+url.hash;

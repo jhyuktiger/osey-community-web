@@ -6,6 +6,11 @@ import test, { type TestContext } from 'node:test';
 import vm from 'node:vm';
 import { translateSource } from '../scripts/localize-source.mjs';
 import { searchResultWindow } from '../src/lib/search-result-window.ts';
+import { lessons } from '../src/data/academy.ts';
+import { bitcoinLessons, bitcoinResources } from '../src/data/bitcoin-academy.ts';
+import { bitcoinStudyGuides } from '../src/data/bitcoin-study.ts';
+import { faqs } from '../src/data/faq-catalog.ts';
+import { createSearchIndex } from '../src/lib/global-search.ts';
 import type { SearchPosition } from '../src/lib/search-return.ts';
 
 type Model = typeof import('../src/lib/search-return.ts');
@@ -39,7 +44,7 @@ test('search return validates a single literal query and bounded result window w
 test('only a published exact guide route gains an unambiguous literal search origin', async t => {
   const { model } = await fixture(t);
   assert.equal(model.searchResultHref('/guides/node-basics', target), href);
-  for (const value of ['/academy/01#lesson-summary', '/guides', '/guides/unknown', '/guides/node-basics?from=%2Fguides', '/guides/%6eode-basics', '//evil.test/guides/node-basics']) assert.equal(model.searchResultHref(value, target), value);
+  for (const value of ['/guides', '/guides/unknown', '/guides/node-basics?from=%2Fguides', '/guides/node-basics?', '/guides/node-basics#', '/guides/%6eode-basics', '//evil.test/guides/node-basics']) assert.equal(model.searchResultHref(value, target), value);
   assert.equal(model.getSearchGuideReturn('node-basics', new URL(href, 'https://osey.app').search), target);
   for (const query of ['from=%2Fsearch&from=%2Fsearch', '%66rom=%2Fsearch', 'from=%2Fsearch&%66rom=%2Fsearch', 'from=%252Fsearch', 'from=%2Fen%2Fsearch', 'from=%2Fsearch&reading_origin=academy', 'from=%2Fsearch&learning=node', 'from=https%3A%2F%2Fevil.test', 'from=%2Fsearch%3Fq%3Da%26q%3Db', 'from=%FF']) assert.equal(model.getSearchGuideReturn('node-basics', query), null, query);
   assert.equal(model.getSearchGuideReturn('unknown', '?from=%2Fsearch'), null);
@@ -114,11 +119,19 @@ test('the installed seven-locale compiler keeps strict current-language search a
     const source = translateSource(readFileSync(path.join(root, file), 'utf8'), { locale, file, dictionary: {} });
     const { code } = swc.transformSync(source, { filename: file, jsc: { parser: { syntax: 'typescript' }, target: 'es2022' }, module: { type: 'commonjs' } });
     const module = { exports: {} as Model };
-    vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => id.endsWith('guides.json') ? require('../src/data/guides.json') : require(id) });
+    vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => id.endsWith('search-origin.ts') ? require('../src/i18n/search-origin.ts') : require(id) });
     const prefix = locale === 'ko' ? '' : `/${locale}`;
     const result = module.exports.searchResultHref(`${prefix}/guides/node-basics`, `${prefix}/search?q=node&shown=48`);
     assert.equal(result, `${prefix}/guides/node-basics?${new URLSearchParams({ from: `${prefix}/search?q=node&shown=48` })}`);
     assert.equal(module.exports.getSearchGuideReturn('node-basics', new URL(result, 'https://osey.app').search), `${prefix}/search?q=node&shown=48`);
+    for (const destination of ['/academy/05#lesson-summary', '/academy/02#video-06', '/academy/06#video-05-1', '/academy/08#stockfi-update', '/academy/bitcoin/wallets-and-keys#bitcoin-summary', '/academy/bitcoin/topics/utxo-and-privacy#topic-summary', '/support#qa-node-price-supply']) {
+      const [pathname, fragment] = destination.split('#');
+      const expected = `${prefix}${pathname}?${new URLSearchParams({ from: `${prefix}/search?q=node&shown=48` })}#${fragment}`;
+      assert.equal(module.exports.searchResultHref(`${prefix}${destination}`, `${prefix}/search?q=node&shown=48`), expected);
+      const detailURL = new URL(expected, 'https://osey.app');
+      assert.equal(module.exports.getSearchDetailReturn(detailURL.pathname, detailURL.search, detailURL.hash)?.target, `${prefix}/search?q=node&shown=48`);
+      assert.equal(module.exports.getSearchDetailReturn(detailURL.pathname, '?from=' + encodeURIComponent(`${locale === 'ko' ? '/en' : ''}/search?q=node`), detailURL.hash), null);
+    }
     assert.equal(module.exports.getSearchReturnTarget(`${prefix}/guides?q=node`), null);
     assert.equal(module.exports.getSearchReturnTarget(`${locale === 'ko' ? '/en' : ''}/search?q=node`), null);
   }
@@ -207,4 +220,95 @@ test('restore subscribers are cleaned up and the server snapshot never changes',
   assert.equal(calls, 1, 'a retained component cleanup removes its notification');
   assert.ok(f.model.searchRestoreSnapshot() > version);
   assert.equal(f.model.searchRestoreServerSnapshot(), 0);
+});
+
+
+test('published detail results carry search origin before their exact reading, video, update, Bitcoin and FAQ fragments', async t => {
+  const { model } = await fixture(t);
+  for (const destination of ['/academy/01#lesson-summary', '/academy/02#video-06', '/academy/06#video-05-1', '/academy/08#stockfi-update', '/academy/bitcoin/wallets-and-keys#bitcoin-summary', '/academy/bitcoin/topics/utxo-and-privacy#topic-summary', '/support#qa-node-price-supply', '/support#faq-3']) {
+    const [pathname, fragment] = destination.split('#');
+    const expected = `${pathname}?from=%2Fsearch%3Fq%3D%25EB%2585%25B8%25EB%2593%259C%26shown%3D48#${fragment}`;
+    assert.equal(model.searchResultHref(destination, target), expected, destination);
+  }
+  for (const destination of ['/academy/02#video-02', '/academy/02#video-06 ', '/academy/05#video-05', '/academy/06#video-05-2', '/academy/08#unknown-update', '/academy/bitcoin/unknown#bitcoin-summary', '/academy/bitcoin/topics/unknown#topic-summary', '/support#faq-1', '/support#qa-missing', '/support#inquiry', '/about', '/academy/bitcoin']) assert.equal(model.searchResultHref(destination, target), destination, destination);
+});
+
+test('general detail return descriptor validates literal current-language origin and exact published fragment', async t => {
+  const { model } = await fixture(t);
+  assert.equal(typeof model.getSearchDetailReturn, 'function');
+  assert.deepEqual(model.getSearchDetailReturn('/academy/06', '?from=%2Fsearch%3Fq%3DVIP%26shown%3D48', '#video-05-1'), {
+    target: '/search?q=VIP&shown=48', href: '/academy/06?from=%2Fsearch%3Fq%3DVIP%26shown%3D48#video-05-1',
+    resultIds: ['search-page-result-video-06-1', 'search-page-result-video-06-1-video'],
+  });
+  for (const [pathname, query, hash] of [
+    ['/academy/06', '?from=%2Fsearch', '#video-06'], ['/support', '?from=%2Fsearch', '#inquiry'], ['/support', '?from=%2Fsearch', '#faq-1'],
+    ['/academy/01', '?%66rom=%2Fsearch', '#lesson-summary'], ['/academy/01', '?from=%2Fsearch&from=%2Fsearch', '#lesson-summary'],
+    ['/academy/01', '?from=%2Fsearch&%66rom=%2Fsearch', '#lesson-summary'], ['/academy/01', '?from=%2Fsearch&learning=overview', '#lesson-summary'],
+    ['/academy/01', '?from=%2Fen%2Fsearch', '#lesson-summary'], ['/academy/01', '?from=%2Fsearch%3F%2571%3Dx', '#lesson-summary'],
+    ['/academy/01', '?from=%2Fsearch', '#%6cesson-summary'], ['/academy/../academy/01', '?from=%2Fsearch', '#lesson-summary'],
+  ]) assert.equal(model.getSearchDetailReturn(pathname, query, hash), null, `${pathname}${query}${hash}`);
+});
+
+test('explicit generalized returns retain exact same-tab main or companion action and use matching hrefs after reload', async t => {
+  const f = await fixture(t);
+  assert.equal(typeof f.model.requestSearchDetailRestore, 'function');
+  const detail = '/academy/05?from=%2Fsearch%3Fq%3D%25EB%2585%25B8%25EB%2593%259C%26shown%3D48#video-02';
+  for (const id of ['search-page-result-lesson-05', 'search-page-result-lesson-05-video']) {
+    const selection = { ...selected, id, href: detail };
+    f.navigate(target); f.model.rememberSearchPosition(selection); f.navigate(detail);
+    f.model.requestSearchDetailRestore(f.location.pathname, f.location.search, f.location.hash); f.navigate(target);
+    assert.deepEqual(f.model.takeSearchRestore(target, [{ id, href: detail }]), selection);
+  }
+  const fresh: Model = await import(`../src/lib/search-return.ts?search-detail-fresh=${++instance}`);
+  f.navigate(detail); fresh.requestSearchDetailRestore(f.location.pathname, f.location.search, f.location.hash); f.navigate(target);
+  assert.deepEqual(fresh.takeSearchRestore(target, [{ id: 'search-page-result-lesson-05-video', href: detail }]), { target, id: 'search-page-result-lesson-05-video', href: detail });
+  f.navigate(detail); fresh.requestSearchDetailRestore(f.location.pathname, f.location.search, f.location.hash); f.navigate(target);
+  assert.deepEqual(fresh.takeSearchRestore(target, [{ id: 'search-page-result-lesson-05', href: detail.replace('#video-02', '#lesson-summary') }, { id: 'search-page-result-lesson-02-video', href: detail }]), { target, id: null });
+  f.navigate('/academy/02?from=%2Fsearch#video-06'); fresh.requestSearchDetailRestore('/academy/05', '?from=%2Fsearch', '#video-02'); f.navigate('/search');
+  assert.equal(fresh.takeSearchRestore('/search', []), null, 'a stale detail component cannot request a different current lesson');
+});
+
+
+test('the compact publication validator matches every actual indexed guide, reading, video, update, Bitcoin and canonical FAQ identity', async t => {
+  const f = await fixture(t);
+  const guides = JSON.parse(readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
+  const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources, bitcoinStudyGuides });
+  for (const item of index.filter(item => !item.id.startsWith('page-'))) {
+    for (const [action, destination] of [['', item.href], ['-reading', item.readingHref], ['-video', item.videoHref]]) {
+      if (!destination) continue;
+      const url = new URL(f.model.searchResultHref(destination, target), 'https://osey.app');
+      const descriptor = f.model.getSearchDetailReturn(url.pathname, url.search, url.hash);
+      assert.equal(descriptor?.target, target, `${item.id}${action}: ${destination}`);
+      const id = `search-page-result-${item.id}${action}`;
+      assert.ok(descriptor!.resultIds.includes(id), id);
+      const actualHref = url.pathname + url.search + url.hash;
+      const selection = { ...selected, id, href: actualHref };
+      f.navigate(target); f.model.rememberSearchPosition(selection); f.navigate(actualHref);
+      f.model.requestSearchDetailRestore(url.pathname, url.search, url.hash); f.navigate(target);
+      assert.deepEqual(f.model.takeSearchRestore(target, [{ id, href: actualHref }]), selection, `${id} retains exact same-tab action`);
+    }
+  }
+});
+
+test('guide TOC changes keep the original guide result and exact coordinates on explicit return', async t => {
+  const f = await fixture(t);
+  f.model.rememberSearchPosition(selected); f.navigate(href + '#section-2');
+  assert.equal(f.model.getSearchDetailReturn(f.location.pathname, f.location.search, f.location.hash)?.href, href);
+  f.model.requestSearchRestore('node-basics', f.location.search); f.navigate(target);
+  assert.deepEqual(f.model.takeSearchRestore(target, candidates), selected);
+});
+
+test('fresh detail returns use only the exact current published result and expose status fallback when translation has no match', async t => {
+  const f = await fixture(t);
+  for (const [destination, id] of [
+    ['/academy/05#lesson-summary', 'lesson-05-reading'], ['/academy/02#video-06', 'lesson-02-video'], ['/academy/06#video-05-1', 'video-06-1'],
+    ['/academy/08#stockfi-update', 'lesson-08-stockfi-update'], ['/academy/bitcoin/wallets-and-keys#bitcoin-summary', 'btc-wallets-and-keys-reading'],
+    ['/academy/bitcoin/topics/utxo-and-privacy#topic-summary', 'btc-topic-utxo-and-privacy-reading'], ['/support#qa-node-price-supply', 'qa-node-price-supply'],
+  ]) {
+    const actualHref = f.model.searchResultHref(destination, target);
+    f.navigate(actualHref); f.model.requestSearchDetailRestore(f.location.pathname, f.location.search, f.location.hash); f.navigate(target);
+    assert.deepEqual(f.model.takeSearchRestore(target, [{ id: 'search-page-result-' + id, href: actualHref }]), { target, id: 'search-page-result-' + id, href: actualHref });
+    f.navigate(actualHref); f.model.requestSearchDetailRestore(f.location.pathname, f.location.search, f.location.hash); f.navigate(target);
+    assert.deepEqual(f.model.takeSearchRestore(target, []), { target, id: null });
+  }
 });

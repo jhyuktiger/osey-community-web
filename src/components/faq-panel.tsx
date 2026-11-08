@@ -13,6 +13,7 @@ import { faqSearchHandoff, faqSearchQuery } from '@/lib/faq-search-query';
 import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '@/lib/faq-browse-state';
 import { GuideLink } from '@/components/ui';
 import { InquiryComposer } from './inquiry-composer';
+import { SearchReturnLink } from './search-return-link';
 import { FaqCount } from '@/i18n/search-count-components';
 import { questionSearchTopic, searchTopicIds, withLegacySearchKeywords } from '@/i18n/search-intents';
 import { FaqPolicyLine } from '@/i18n/faq-policy-line';
@@ -186,6 +187,7 @@ export function FaqPanel() {
           <div className={styles.links}>
             {faq.inquiry ? <Link className="text-link" href={inquiryContextHref(faq.id)}>이메일 문의 안내 보기</Link> : <GuideLink id={faq.related} label="관련 가이드에서 자세히 읽기" />}
             <a className="text-link" href={`#${faq.id}`}>이 질문 주소</a>
+            {isOpen && <SearchReturnLink locale="ko" className="text-link" expectedHash={`#${faq.id}`} />}
           </div>
         </div>
       </details>
