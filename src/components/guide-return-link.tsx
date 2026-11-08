@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { IntentLink as Link } from './intent-link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -32,7 +32,9 @@ function GuideReturnTarget({ children, className, guideId }: { children: ReactNo
   const project = rawSearch === null ? null : getProjectGuideReturn(guideId, rawSearch);
   if (project) {
     const label = project.kind === 'home' ? '홈으로 돌아가기' : project.kind === 'about' ? '프로젝트 소개로 돌아가기' : project.kind === 'academy' ? 'Academy로 돌아가기' : '읽던 StockFi 안내로 돌아가기';
-    return <Link href={project.href} className={className} data-project-guide-return={project.kind}><ArrowLeft size={17} aria-hidden="true" />{label}</Link>;
+    // The validated reading URL already names its destination and fragment.
+    // Let the browser restore it without a cached Flight response or SPA scroll.
+    return <a href={project.href} className={className} data-project-guide-return={project.kind}><ArrowLeft size={17} aria-hidden="true" />{label}</a>;
   }
   const from = search.get('from');
   const target = getGuideReturnTarget(from);

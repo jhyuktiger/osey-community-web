@@ -24,7 +24,7 @@ export function InquiryContextLink({ id, className, children }: { id: string; cl
       window.removeEventListener('pageshow', update);
     };
   }, [id]);
-  return <Link href={href} className={className} data-inquiry-entry onMouseEnter={refresh} onFocus={refresh} onPointerDown={refresh} onNavigate={event => {
+  return <Link prefetch={false} href={href} className={className} data-inquiry-entry onMouseEnter={refresh} onFocus={refresh} onPointerDown={refresh} onNavigate={event => {
     const next = currentHref();
     activateInquiryReference(document.documentElement.lang, new URL(next, window.location.href).search);
     if (next !== href) {
