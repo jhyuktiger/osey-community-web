@@ -43,3 +43,8 @@
   outline: 2px solid var(--blue);
   outline-offset: 4px;
 }
+
+.home { width: 100%; margin-top: 0; padding-block: 9px; color: var(--ink); }
+.home > svg:first-child { color: var(--muted); }
+.home > svg:last-child { margin-left: auto; color: var(--blue); }
+.home .label, .home .language { font-size: 12px; }

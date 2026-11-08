@@ -7,8 +7,7 @@ import styles from './osey-game-entry.module.css';
 export function OseyGameHeroLink({ locale }: { locale: SiteLocale }) {
   const text = oseyGameCopy(locale);
   return <OseyGameLink locale={locale} className={styles.heroLink} data-osey-game-entry="hero" aria-label={`${text.navigation} · ${text.title}`} title={text.title}>
-    <span className={styles.heroCircle} aria-hidden="true"><Gamepad2 size={25} /></span>
-    <span className={styles.heroLabel}>{text.navigation}</span>
+    <span className={styles.heroCircle}><Gamepad2 size={20} aria-hidden="true" /><span className={styles.heroLabel}>{text.navigation}</span></span>
   </OseyGameLink>;
 }
 

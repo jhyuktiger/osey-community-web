@@ -224,7 +224,6 @@
 
 @media (max-width: 760px) {
   .home :global(.home-hero) { padding-top: 32px; }
-  .home :global(.hero-actions) { margin-bottom: 44px; }
   .home :global(.quick-paths) { gap: 0; padding-block: 8px; }
   .home :global(.quick-paths > a),
   .home :global(.quick-paths > a + a) { padding-block: 16px; }

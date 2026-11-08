@@ -1,0 +1,12 @@
+.panel { max-width: 492px; margin-top: 20px; min-width: 0; border-top: 1px solid var(--line); }
+.continuation { padding-block: 12px; border-bottom: 1px solid var(--line); }
+.continuation:not(:has(a, details)) { display: none; }
+.reading:empty, .recent:empty { display: none; }
+.updates { padding-top: 14px; }
+.caption { margin: 0 0 3px; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.6; }
+.updateRows { display: grid; gap: 0; min-width: 0; }
+.updateRows > div { min-width: 0; }
+.resumeCopy { display: grid; min-width: 0; gap: 2px; }
+.resumeAction { color: var(--blue); font-size: 13px; font-weight: 600; line-height: 1.5; }
+.resumeTitle { color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.resumePosition { color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }

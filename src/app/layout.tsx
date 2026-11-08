@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/header';
+import { GameReturnBridge } from '@/components/game-return-bridge';
 import { Footer } from '@/components/footer';
 import { UsageTracker } from '@/i18n/usage-tracker';
 import { Ga4Tracker } from '@/i18n/ga4-tracker';
@@ -34,5 +35,5 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: ga4PrivacyBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: languagePreferenceBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: themePreferenceBootstrap() }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /><PresenceTracker /><UsageTracker /><Ga4Tracker /></body></html>;
+  return <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: ga4PrivacyBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: languagePreferenceBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: themePreferenceBootstrap() }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /><GameReturnBridge /><PresenceTracker /><UsageTracker /><Ga4Tracker /></body></html>;
 }

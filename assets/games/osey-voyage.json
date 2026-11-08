@@ -126,7 +126,7 @@
   },
   "distributed": {
     "fileCount": 25,
-    "totalBytes": 9632944,
+    "totalBytes": 9647885,
     "files": [
       {
         "path": "public/game/audio/bgm_bangkok.mp3",
@@ -240,18 +240,18 @@
       },
       {
         "path": "public/game/index.html",
-        "bytes": 2841,
-        "sha256": "29c0ba5af09ad0c0f394245a4c88683f76954ca80e533962c22bdb60765fe616"
+        "bytes": 4746,
+        "sha256": "3da0c9e09af89767ea6c7ade0cda2a532b870be4466c74e96d8da53fa3e41d8f"
       },
       {
         "path": "public/game/player.html",
-        "bytes": 4093401,
-        "sha256": "9a3cb68d9834805708b7052c9e35d56cd2ad0f98d3adca65fb1749fc930f236e"
+        "bytes": 4095863,
+        "sha256": "8111948358a9068fef641580f101ac5d2cd0209793946ec2803247d89a233065"
       },
       {
         "path": "public/game/runtime.js",
-        "bytes": 5121,
-        "sha256": "257f45edbfe5c9438429c44f82766d752b7b2de75e6a2b6553dd98db3d3f54e9"
+        "bytes": 15695,
+        "sha256": "18d8a9831c92c2687450c1b140f394b670347b18265f0f70e6ee1a5617d07831"
       }
     ]
   },
@@ -260,6 +260,9 @@
     "Static wrapper supplies a safe-area top bar, seven-language site exits, loading/retry states and a trusted same-origin srcdoc player without weakening frame-denial headers.",
     "Copied player adds /game/ base URL, noindex metadata, allowlisted initial language, validated language/readiness bridge using document base origin, and same-tab localized Academy exit.",
     "Copied player uses scrollable overlays and wrapping sound/easy controls to keep original game UI reachable at narrow and landscape sizes.",
-    "Escape closes the language sheet or pauses an active round; game art, embedded media, sounds, gameplay, storage keys and postcard output remain preserved."
+    "Escape closes the language sheet or pauses an active round; game art, embedded media, sounds, gameplay, storage keys and postcard output remain preserved.",
+    "Accepted same-tab site departures retain a bounded tab-local origin; the shell validates referrer, token, language route and age before offering an original-screen return. Direct/new-tab entries keep ordinary site exits.",
+    "An active unfinished-round state bridge supports a localized accessible leave dialog, prior-state pause/resume, active-only Back protection and best-effort native reload/close protection; completed-city/star data is not modified.",
+    "The copied player keeps its original rules and settings in a scrollable how-to body with a visible Start footer on narrow or short viewports; all embedded media and audio are retained byte for byte."
   ]
 }

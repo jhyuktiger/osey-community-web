@@ -43,3 +43,8 @@
   outline-offset: 4px;
   border-radius: 2px;
 }
+
+.home { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; min-height: 44px; padding-block: 6px; }
+.home > span { flex: 1; min-width: 0; }
+.home > svg { color: var(--blue); flex-shrink: 0; }
+.home:hover, .home:focus-visible { text-decoration: underline; text-underline-offset: 4px; }

@@ -186,6 +186,14 @@
   .card{box-sizing:border-box;min-width:0;max-width:100%;flex-shrink:0}
   .togs{flex-wrap:wrap}.togs .tog{min-width:0;flex:1 1 130px;gap:8px}.togs .tog>div{min-width:0;white-space:normal;overflow-wrap:anywhere}
   .pcbig{box-sizing:border-box;max-width:100%;flex-shrink:0}
+  /* Keep the first action visible while the original instructions remain scrollable. */
+  @media (max-width:600px),(max-height:820px){
+    #howto .howto-card{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
+    #howto .howto-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-inline:2px}
+    #howto .howto-body:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
+    #howto .howto-footer{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+    #howto .howto-footer .btn{margin-top:0;min-height:44px}
+  }
 </style>
 </head>
 <body>
@@ -215,8 +223,9 @@
 
 <div id="langSheet" hidden><div class="lsBack"></div><div class="lsPanel" role="dialog" aria-label="Language"><div class="lsGrab"></div><div class="lsTitle">Language · 언어</div><ul id="langList"></ul></div></div>
 
-<div class="ov" id="howto"><div class="card">
-  <h2 data-t="howtoTitle"></h2>
+<div class="ov" id="howto"><div class="card howto-card">
+  <h2 id="howto-title" data-t="howtoTitle"></h2>
+  <div class="howto-body" tabindex="0" role="region" aria-labelledby="howto-title">
   <ol class="steps">
     <li><span class="ico"><img data-k="0" alt=""><img data-k="4" alt=""></span><div data-t="step1"></div></li>
     <li><span class="ico"><img data-k="0" alt=""><span class="down">↓</span></span><div data-t="step2"></div></li>
@@ -228,7 +237,8 @@
   <div class="togs"><div class="tog"><div data-t="easy"></div><button class="sw" id="easy" data-t-aria="easy"></button></div>
   <div class="tog"><div data-t="sound"></div><button class="sw on" id="snd" data-t-aria="sound"></button></div></div>
   <p class="note" style="margin:6px 0 0" data-t="easyNote"></p>
-  <button class="btn" id="go" data-t="startBtn"></button>
+  </div>
+  <div class="howto-footer"><button class="btn" id="go" data-t="startBtn"></button></div>
 </div></div>
 
 <div class="ov" id="clear"><div class="card clear">
@@ -592,6 +602,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause(
 
 let S;
 let easy=false;
+let roundActive=false;
 function reset(){
   S={t:0,phase:'play',fruits:[],bits:[],drops:[],pops:[],trail:[],hearts:5,lost:0,done:0,missed:0,
      order:STAGE.fruits.map(k=>({k})),fill:0,shownFill:0,
@@ -603,7 +614,7 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<1117
 function loseHeart(x,y,msg){
   if(!easy){S.hearts--;S.lost++;S.shake=.35}
   (/고추|소금|chili|salt|辣椒|盐|唐辛子|塩|Chile|Sal|Cabai|Garam|Ớt|Muối/i.test(msg)?sfx.hazard:sfx.hurt)();pop(x,y,msg,'#fff',1.6,'#e5484d');S.hflash=.8;S.mood={k:'sad',t:1.3};try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
-  if(S.hearts<=0){S.phase='over';setTimeout(()=>show('over'),700)}
+  if(S.hearts<=0){S.phase='over';roundActive=false;notifyNavigationState();setTimeout(()=>show('over'),700)}
 }
 
 /* ---------- spawning ---------- */
@@ -707,6 +718,7 @@ function finish(){sfx.clear();setTimeout(()=>{const n=document.querySelectorAll(
   document.getElementById('cMsg').textContent=easy?t('rateEasy'):rate===3?t('rate3'):t('rateLost',S.lost);
   try{const key='osey-rate-'+STAGE.id;if(rate>(+localStorage.getItem(key)||0))localStorage.setItem(key,rate);
     if(stageIdx+1>(+localStorage.getItem('osey-unlocked')||0))localStorage.setItem('osey-unlocked',stageIdx+1);}catch(e){}
+  roundActive=false;notifyNavigationState();
   const $=id=>document.getElementById(id),n=stageIdx+1,nx=STAGES[n];
   $('cTreat').src=STAGE.treat;$('cTreat').alt=STAGE.treatAlt;$('cChip').textContent=t('chip',STAGE.country,STAGE.city);
   $('cTitle').textContent=t('arrived',STAGE.city);$('cPcThumb').src=$('pcBig').src=STAGE.pc;
@@ -920,8 +932,8 @@ function celebrate(cardSel){const c=FX.c||(FX.c=document.getElementById('fx')),g
       g.globalAlpha=al;g.fillStyle=q.c;g.save();g.translate(q.x,q.y);g.rotate(q.r);
       if(q.k==='paper'){g.scale(1,Math.cos(q.t*9+q.r));g.fillRect(-q.w/2,-q.h/2,q.w,q.h)}else{g.beginPath();g.arc(0,0,q.w/2.4,0,7);g.fill()}g.restore()}
     g.globalAlpha=1;FX.p=FX.p.filter(q=>q.t<q.life);if(FX.p.length)requestAnimationFrame(step);else{FX.run=false;g.clearRect(0,0,innerWidth,innerHeight)}};requestAnimationFrame(step)}}
-function show(id){if(id==='clear'||id==='finale')setTimeout(()=>celebrate('#'+id+' .card'),350);setTimeout(fitCards,0);if(['pause','over','clear','pcview','finale','howto','log'].includes(id))sfx.popup();document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));running=id===null||running}
-function start(){reset();music(STAGE.id);{const f=STAGE.fruits.map(k=>NAMES[k]);S.say={t:0,a:t('oseySays',STAGE.city,LANG==='ko'?jo(f[0],'과','와')+' '+f[1]:(/zh|ja/.test(LANG)?f[0]+t('and')+f[1]:f[0]+' '+t('and')+' '+f[1])),b:stageIdx>0?t('stageIntro',stageIdx+1):''};S.hint=0;S.spawnT=4.6;S.spot=1.6}document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));running=true;try{AC&&AC.resume()}catch(e){}}
+function show(id){if(id==='clear'||id==='finale')setTimeout(()=>celebrate('#'+id+' .card'),350);setTimeout(fitCards,0);if(['pause','over','clear','pcview','finale','howto','log'].includes(id))sfx.popup();document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));running=id===null||running;if(id&&id!=='pause')roundActive=false;notifyNavigationState()}
+function start(){reset();music(STAGE.id);{const f=STAGE.fruits.map(k=>NAMES[k]);S.say={t:0,a:t('oseySays',STAGE.city,LANG==='ko'?jo(f[0],'과','와')+' '+f[1]:(/zh|ja/.test(LANG)?f[0]+t('and')+f[1]:f[0]+' '+t('and')+' '+f[1])),b:stageIdx>0?t('stageIntro',stageIdx+1):''};S.hint=0;S.spawnT=4.6;S.spot=1.6}document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));running=true;roundActive=true;notifyNavigationState();try{AC&&AC.resume()}catch(e){}}
 const $=id=>document.getElementById(id);
 $('easy').onclick=e=>{easy=!easy;e.currentTarget.classList.toggle('on',easy)};
 function setSound(on){soundOn=on;try{localStorage.setItem('osey-sound',on?'1':'0')}catch(e){}document.querySelectorAll('#snd,#snd2').forEach(b=>b.classList.toggle('on',on));if(on){music(bgmKey||'title');sfx.press&&sfx.press()}else bgm.pause()}
@@ -937,7 +949,32 @@ document.querySelectorAll('[data-t-alt]').forEach(e=>e.alt=t(e.dataset.tAlt));
 document.querySelectorAll('[data-t-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.tAria)));
 document.title=t('title');
 function updateAcademyExit(){const prefix=LANG==='ko'?'':'/'+(LANG==='zh'?'zh-CN':LANG);$('academyExit').href=prefix+'/academy'}
-function notifyHost(type){if(parent!==window)parent.postMessage({type,language:LANG},new URL(document.baseURI).origin)}
+/* Integration navigation bridge. */
+function notifyHost(type,details={}){if(parent!==window)parent.postMessage({...details,type,language:LANG},new URL(document.baseURI).origin)}
+function notifyNavigationState(){notifyHost('osey-game-state',{active:roundActive})}
+let exitPause=null;
+function handleHostNavigationMessage(event){
+  if(parent===window||event.source!==parent||event.origin!==new URL(document.baseURI).origin)return;
+  const data=event.data;if(!data||typeof data!=='object'||Array.isArray(data))return;
+  if(data.type==='osey-game-pause-for-exit'){
+    if(exitPause)return;
+    exitPause={running,audio:!bgm.paused};running=false;bgm.pause();notifyNavigationState();
+  }else if(data.type==='osey-game-resume-after-exit'){
+    if(!exitPause)return;
+    const previous=exitPause;exitPause=null;
+    running=previous.running&&roundActive;
+    if(running){last=performance.now();if(document.hidden){running=false;show('pause')}}
+    if(previous.audio&&soundOn&&!document.hidden)bgm.play().catch(()=>{});
+    notifyNavigationState();
+  }
+}
+addEventListener('message',handleHostNavigationMessage);
+document.getElementById('academyExit').addEventListener('click',event=>{
+  if(parent===window||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();notifyHost('osey-game-exit-request',{target:'academy'});
+});
+notifyNavigationState();
+/* End integration navigation bridge. */
 function applyLang(lg){if(!Object.hasOwn(LANGS,lg))return;LANG=lg;T=L[LANG];NAMES=T.fruits;try{localStorage.setItem('osey-lang',lg)}catch(_){}
   STAGES.forEach(st=>{const p=T.places[st.id];st.country=p[0];st.city=p[1];st.sights=p[2]});
   document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=t(e.dataset.t));
@@ -1002,7 +1039,7 @@ window.__savePc=savePostcard;
 $('pcSave').onclick=()=>savePostcard();
 $('pcOpen').onclick=()=>openPc(stageIdx,'clear');$('pcClose').onclick=()=>{if(pcBack==='log')renderLog();show(pcBack)};$('pcPlay').onclick=()=>{setStage(pcIdx);start()};
 $('go').onclick=()=>{try{localStorage.setItem('osey-howto-seen','1')}catch(e){}start()};
-$('resume').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));last=performance.now();running=true};
+$('resume').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));last=performance.now();running=true;notifyNavigationState()};
 $('restart').onclick=start;$('again1').onclick=start;$('again2').onclick=start;
 $('toEasy').onclick=()=>{easy=true;$('easy').classList.add('on');start()};
 Promise.all([BGS[0],SHEET,SHEET2,OSEY].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{cutSheet();document.querySelectorAll('img[data-k]').forEach(i=>i.src=sprites[+i.dataset.k].toDataURL());fit();reset();draw();requestAnimationFrame(loop);notifyHost('osey-game-ready')});

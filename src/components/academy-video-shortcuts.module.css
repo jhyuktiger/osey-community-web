@@ -34,3 +34,11 @@
   outline: 2px solid var(--blue);
   outline-offset: 4px;
 }
+
+.homeDisclosure { margin-top: 2px; }
+.homeDisclosure > summary { width: fit-content; min-height: 44px; padding-block: 10px; color: var(--muted); font-size: 13px; line-height: 1.8; cursor: pointer; overflow-wrap: anywhere; }
+.homeLink { width: 100%; padding: 4px 0 10px; font-size: 13px; color: var(--ink); }
+.homeLink .copy { flex: 1; }
+.homeLink > svg { color: var(--muted); }
+.homeLink > svg:last-child { margin-left: auto; color: var(--blue); }
+.homeLink .language { font-size: 12px; }

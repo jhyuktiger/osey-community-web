@@ -97,7 +97,7 @@ test('public HTML excludes indexing and only embeds the player through a trusted
 test('srcdoc player sends readiness and language messages to the inherited site origin', async () => {
   const player = await readFile(new URL('../public/game/player.html', import.meta.url), 'utf8');
   const start = player.indexOf('function notifyHost(');
-  const end = player.indexOf('function applyLang(', start);
+  const end = player.indexOf('function notifyNavigationState(', start);
   assert.ok(start >= 0 && end > start, 'player host bridge must exist');
   const messages: { data: GameMessage; origin: string }[] = [];
   const parent = { postMessage: (data: GameMessage, origin: string) => messages.push({ data, origin }) };

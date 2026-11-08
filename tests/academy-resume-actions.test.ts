@@ -37,10 +37,11 @@ async function renderAction(name: 'AcademyResume' | 'HomeRecentLearning', state:
     const module = { exports: {} as Record<string, unknown> };
     vm.runInNewContext(code, { URL, URLSearchParams, module, exports: module.exports, require: (id: string) => {
       if (Object.hasOwn(bindings, id)) return bindings[id];
-      if (id.endsWith('.css')) return {};
+      if (id.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
       if (id === '@/data/academy') return { lessons: localizedLessons };
       if (id === '@/lib/academy-return') return localizedReturns;
       if (id === '@/lib/academy-resume') return localizedResume;
+      if (id === '@/i18n/home-content-panel') return load('src/i18n/home-content-panel.tsx');
       if (id === '@/i18n/academy-resume-label') return load('src/i18n/academy-resume-label.tsx', {
         './learning-path-context': paths,
         './learning-path-labels': load('src/i18n/learning-path-labels.ts'),

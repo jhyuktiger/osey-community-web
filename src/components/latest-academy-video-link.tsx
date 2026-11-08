@@ -5,11 +5,11 @@ import { MediaLanguageLabel } from '@/i18n/media-language';
 import { AcademyLessonLink } from './academy-lesson-link';
 import styles from './latest-academy-video-link.module.css';
 
-export function LatestAcademyVideoLink() {
+export function LatestAcademyVideoLink({ home = false }: { home?: boolean }) {
   const latest = getPublishedVideos(lessons).at(-1);
   if (!latest) return null;
 
-  return <div data-latest-video-shortcut><AcademyLessonLink id={latest.lessonId} videoKey={latest.key} className={styles.link}>
+  return <div data-latest-video-shortcut><AcademyLessonLink id={latest.lessonId} videoKey={latest.key} className={`${styles.link}${home ? ` ${styles.home}` : ''}`}>
     <Play size={15} aria-hidden="true" />
     <span className="sr-only">{latest.title}</span>
     <span className={styles.copy}>

@@ -101,7 +101,8 @@ test('Home gains one compact reading shortcut after the existing primary hero ac
   assert.ok(shortcut);
   assert.equal((html.match(/id="home-stockfi"/g) || []).length, 1);
   assert.ok(shortcut.includes('href="/guides/stockfi-overview"'));
-  assert.ok(shortcut.includes('새 읽을거리 · StockFi'));
+  assert.ok(shortcut.includes('StockFi 소개'));
+  assert.ok(html.includes('data-home-updates'), 'Reading shortcut belongs to the clearly named new-content group');
   assert.ok(html.indexOf('class="hero-actions"') < html.indexOf('id="home-stockfi"'));
   assert.ok(html.includes('href="/start"') && html.includes('처음 시작하기'));
   assert.ok(html.includes('href="/about"') && html.includes('프로젝트 소개'));
