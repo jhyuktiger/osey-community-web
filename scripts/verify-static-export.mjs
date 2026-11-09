@@ -29,6 +29,14 @@ async function inspect(directory) {
 await inspect(output);
 assert.ok(files.length > 40 && files.length <= 20000);
 for (const file of ['index.html', '404.html', 'search.html', 'academy.html', 'academy/01.html', 'academy/08.html', 'guides/node-basics.html', 'robots.txt', 'sitemap.xml', '_headers', 'academy/01.txt', 'academy/01/__next._tree.txt']) assert.ok(files.some(entry => entry.file === file), `Missing static route/payload: ${file}`);
+// A loader rule that silently stops matching would otherwise ship the original
+// unload race again. Confirm that the browser bundle contains the owned bridge.
+const prefetchBridgeMarker = 'OSEY router prefetch cancelled on document departure';
+let hasPrefetchBridge = false;
+for (const { file } of files.filter(entry => entry.file.startsWith('_next/static/chunks/') && entry.file.endsWith('.js'))) {
+  if ((await fs.readFile(path.join(output, file), 'utf8')).includes(prefetchBridgeMarker)) { hasPrefetchBridge = true; break; }
+}
+assert.ok(hasPrefetchBridge, 'The version-pinned Next prefetch lifecycle bridge must be emitted in browser chunks');
 const config = JSON.parse(await fs.readFile('wrangler.jsonc', 'utf8'));
 checkPresenceConfig(config);
 assert.equal(config.assets.html_handling, 'drop-trailing-slash');
