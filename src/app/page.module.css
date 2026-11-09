@@ -1,7 +1,6 @@
 .featureColumn { position: relative; min-width: 0; }
 .helpMobile { display: contents; }
-.helpMobile > button,
-.helpMobile > .helpLibraryLink { display: none; }
+.helpVideos { display: none; }
 .helpDesktop { margin-bottom: 16px; }
 .helpLibraryLink { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; margin-left: auto; color: var(--blue); font-size: 13px; line-height: 1.6; }
 .helpLibraryLink svg { flex-shrink: 0; }
@@ -12,6 +11,7 @@
 .home :global(.home-hero h1 span) { color: inherit; }
 .home :global(.home-hero h1 span)::after { content: none; }
 .home :global(.hero-copy h1) { text-wrap: balance; }
+.home :global(.hero-lead) { text-wrap: pretty; }
 .home :global(.hero-actions) { flex-wrap: wrap; }
 .heroControls { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-bottom: 35px; }
 .heroControls :global(.hero-actions) { margin-bottom: 0; }
@@ -290,8 +290,8 @@
   .helpDesktop { display: none; }
   .heroControls {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    grid-template-areas: "primary primary" "help help" "game library";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "primary" "tools";
     gap: 14px 16px;
     margin-bottom: 22px;
   }
@@ -305,7 +305,34 @@
   .heroControls :global(.hero-actions > .button) { padding-inline: 12px; gap: 8px; }
   .heroControls :global(.hero-actions > .text-link) { justify-content: center; }
   .heroControls :global(.hero-actions > a > svg) { flex-shrink: 0; }
-  .heroControls :global([data-osey-game-entry="hero"]) { grid-area: game; }
-  .helpMobile > button { display: flex; grid-area: help; }
-  .helpMobile > .helpLibraryLink { display: flex; grid-area: library; min-width: 0; text-align: end; }
+  .helpMobile {
+    display: grid;
+    grid-area: tools;
+    grid-template-columns: minmax(0, 1fr) 56px;
+    align-items: start;
+    gap: 0 12px;
+  }
+  /* Keep a real sizing box: WebKit can retain stale rows through display: contents. */
+  .helpVideos { display: block; grid-column: 1; grid-row: 1; min-width: 0; }
+  .helpVideos > .helpLibraryLink {
+    min-width: 0;
+    margin-left: 0;
+    text-align: start;
+  }
+  .heroControls :global([data-osey-game-entry="hero"]) {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 10px;
+    align-self: start;
+  }
+}
+
+@supports (grid-template-rows: subgrid) {
+  @media (max-width: 760px) {
+    .helpMobile { grid-template-rows: auto auto; align-items: center; }
+    .helpVideos { display: grid; grid-row: 1 / span 2; grid-template-rows: subgrid; }
+    .helpVideos > button { grid-row: 1; }
+    .helpVideos > .helpLibraryLink { grid-row: 2; }
+    .heroControls :global([data-osey-game-entry="hero"]) { margin-top: 0; align-self: center; }
+  }
 }
