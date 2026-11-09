@@ -19,8 +19,16 @@ export function faqSearchHref(value: unknown): string | null {
   return query ? `/support?${new URLSearchParams({ faq_q: query })}#faq` : null;
 }
 
+/** Empty global searches can explicitly enter every FAQ without a new filter. */
+export function faqBrowseAll(search: string): boolean {
+  if (search.length > 4096) return false;
+  const params = new URLSearchParams(search);
+  return !params.has('faq_q') && params.getAll('faq_view').length === 1 && search.replace(/^\?/, '').split('&').includes('faq_view=all');
+}
+
 /** The URL question identifies the entry; later local edits belong to that entry. */
-export function faqSearchHandoff(query: string | null, saved: FaqBrowseState | null, fallback: FaqBrowseState): FaqBrowseState {
+export function faqSearchHandoff(query: string | null, saved: FaqBrowseState | null, fallback: FaqBrowseState, browseAll = false): FaqBrowseState {
+  if (browseAll) return saved?.handoffView === 'all' ? saved : { query: '', category: '전체', openIds: [], originId: null, hashId: null, view: 'all', handoffView: 'all' };
   if (saved && (query === null || saved.handoffQuery === query)) return saved;
   return query === null ? fallback : { ...fallback, query, openIds: [], originId: null, hashId: null, view: 'all', handoffQuery: query };
 }

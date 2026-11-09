@@ -140,5 +140,9 @@ export function takeSearchRestore(target: string | null, candidates: readonly Ca
   }
   const found = candidates.some(candidate => candidate.id === restore.id && candidate.href === restore.href);
   if (found) return restore;
+  // Older entries can name a companion removed because its main card already
+  // opens that destination. Keep both the parent identity and href exact.
+  const parentId = restore.id.replace(/-(?:reading|video)$/, '');
+  if (parentId !== restore.id && candidates.some(candidate => candidate.id === parentId && candidate.href === restore.href)) return { ...restore, id: parentId };
   return 'scrollY' in restore ? null : { target, id: null };
 }

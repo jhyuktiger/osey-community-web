@@ -49,3 +49,9 @@ test('a saved FAQ query handoff identifies later edits without retaining unbound
   assert.deepEqual(parse({ ...base, handoffQuery: 'x'.repeat(200) }), { ...base, handoffQuery: 'x'.repeat(160) });
   for (const handoffQuery of ['', ' ', 9, {}, 'node\u0000wallet']) assert.deepEqual(parse({ ...base, handoffQuery }), base);
 });
+
+test('all-question entry marker preserves its edited state through validated history only', () => {
+  const edited = { query: 'later draft', category: '노드', openIds: ['faq-9'], originId: null, hashId: null, view: 'all' as const };
+  assert.deepEqual(parse({ ...edited, handoffView: 'all' }), { ...edited, handoffView: 'all' });
+  for (const handoffView of ['featured', 'ALL', {}, 1]) assert.deepEqual(parse({ ...edited, handoffView }), edited);
+});

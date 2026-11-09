@@ -47,15 +47,19 @@ async function goto(page, route) {
 
 async function acceptFaqLink(page, actions, prefix, keyboard = false) {
   const faq = actions.locator('a').first();
-  const href = `${prefix}/support?faq_q=zzosey%EC%97%86%EB%8A%94%EC%A7%88%EB%AC%B87391+%26%3F+%23+%2F+%F0%9F%98%80#faq`;
-  assert.equal(await faq.getAttribute('href'), href, 'No-results help keeps one encoded, bounded FAQ question');
-  assert.equal(await actions.locator('a').nth(1).getAttribute('href'), `${prefix}/support#inquiry`, 'Inquiry retains its existing destination');
+  const href = `${prefix}/support?faq_view=all#faq`;
+  assert.equal(await faq.getAttribute('href'), href, 'No-results help opens every FAQ without repeating an unsuccessful filter');
+  const inquiry = new URL(await actions.locator('a').nth(1).getAttribute('href'), origin);
+  assert.equal(inquiry.pathname, `${prefix}/support`);
+  assert.equal(inquiry.hash, '#inquiry');
+  assert.equal(inquiry.searchParams.get('inquiry_q'), query, 'Inquiry retains the original question');
+  assert.deepEqual([...inquiry.searchParams.keys()], ['inquiry_q']);
   if (keyboard) { await faq.focus(); await pressKey(page, 'Enter'); }
   else await faq.click();
   await page.waitForURL(base + href);
-  await page.waitForFunction(expected => document.querySelector('#faq-search')?.value === expected, query);
-  assert.equal(await page.locator('#faq-search').inputValue(), query);
-  assert.equal(await page.locator('.faq-item').count(), 0, 'FAQ searches the carried question');
+  await page.waitForFunction(() => document.querySelector('#faq-search')?.disabled === false && document.querySelector('#faq-search')?.value === '' && document.querySelectorAll('#faq .faq-results .faq-item').length === 90);
+  assert.equal(await page.locator('#faq-search').inputValue(), '');
+  assert.equal(await page.locator('#faq .faq-item').count(), 90, 'FAQ recovery exposes the complete question catalogue');
   assert.equal(await page.locator('#global-search-dialog').evaluate(dialog => dialog.open), false, 'Accepted navigation closes the overlay');
 }
 

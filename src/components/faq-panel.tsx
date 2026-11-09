@@ -9,7 +9,8 @@ import { faqs, faqGroupOrder, resolveFaq, type SiteFaq } from '@/data/faq-catalo
 import { matchesQuery } from '@/lib/search';
 import { prioritizeFaqSearchResults } from '@/lib/faq-search-order';
 import { inquiryContextHref } from '@/lib/inquiry-context';
-import { faqSearchHandoff, faqSearchQuery } from '@/lib/faq-search-query';
+import { faqBrowseAll, faqSearchHandoff, faqSearchQuery } from '@/lib/faq-search-query';
+import { takeFaqBrowseAll } from '@/i18n/faq-browse-intent';
 import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '@/lib/faq-browse-state';
 import { GuideLink } from '@/components/ui';
 import { InquiryComposer } from './inquiry-composer';
@@ -72,6 +73,7 @@ export function FaqPanel() {
     setEnhanced(true);
     const path = window.location.pathname;
     let previousQuery: string | null | undefined;
+    let previousBrowseAll: boolean | undefined;
     const focus = (event?: Event) => {
       if (window.location.pathname !== path) return;
       const id: unknown = event instanceof CustomEvent ? event.detail : window.location.hash.slice(1);
@@ -94,19 +96,22 @@ export function FaqPanel() {
       const saved = parseFaqBrowseState(window.history.state?.[FAQ_BROWSE_STATE_KEY]);
       const hash = window.location.hash.slice(1);
       const urlQuery = faqSearchQuery(window.location.search);
-      const queryChanged = previousQuery !== undefined && previousQuery !== urlQuery;
+      const browseAll = faqBrowseAll(window.location.search);
+      const explicitAll = browseAll && takeFaqBrowseAll(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+      const queryChanged = previousQuery !== undefined && (previousQuery !== urlQuery || previousBrowseAll !== browseAll);
       previousQuery = urlQuery;
+      previousBrowseAll = browseAll;
       // An entry can keep its original FAQ hash while the reader changes
       // filters. Only a new target takes precedence over those later edits.
       if ((saved?.hashId !== hash || (!event && queryChanged)) && focus()) return;
       // Next can echo the initial query after hydration or after a local
       // history write. Neither echo should overwrite an editable draft.
-      if (initialized.current && !event && !queryChanged) return;
+      if (initialized.current && !event && !queryChanged && !explicitAll) return;
       const fallback = initialized.current ? { ...browseRef.current, originId: null, hashId: null } : defaults;
       // Fragment-only navigation has no new question. Keep live edits if a
       // native anchor has not yet acquired its own saved browsing context.
-      const context = saved || (initialized.current && !queryChanged ? fallback : null);
-      const restored = faqSearchHandoff(urlQuery, context, urlQuery ? defaults : fallback);
+      const context = explicitAll ? null : saved || (initialized.current && !queryChanged ? fallback : null);
+      const restored = faqSearchHandoff(urlQuery, context, urlQuery || browseAll ? defaults : fallback, browseAll);
       const next: FaqBrowseState = { ...restored, view: restored.view || 'all' };
       browseRef.current = next;
       setBrowse(next);
@@ -120,12 +125,14 @@ export function FaqPanel() {
     window.addEventListener('popstate', restore);
     window.addEventListener('pageshow', restore);
     window.addEventListener('odyssey:focus-faq', focus);
+    window.addEventListener('odyssey:browse-all-faq', restore);
     return () => {
       navigationRestore.current = () => {};
       window.removeEventListener('hashchange', restore);
       window.removeEventListener('popstate', restore);
       window.removeEventListener('pageshow', restore);
       window.removeEventListener('odyssey:focus-faq', focus);
+      window.removeEventListener('odyssey:browse-all-faq', restore);
     };
   }, []);
   useEffect(() => {

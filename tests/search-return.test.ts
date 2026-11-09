@@ -85,6 +85,17 @@ test('native Back restores the precise reading or video action rather than its p
   }
 });
 
+test('a retired duplicate reading or video action restores its matching main result only', async t => {
+  const f = await fixture(t);
+  for (const [action, href] of [['reading', '/academy/01#lesson-summary'], ['video', '/academy/01#video-01']]) {
+    const selection = { ...selected, id: `search-page-result-lesson-01-${action}`, href };
+    f.model.rememberSearchPosition(selection); f.pop();
+    assert.deepEqual(f.model.takeSearchRestore(target, [{ id: 'search-page-result-lesson-01', href }]), { ...selection, id: 'search-page-result-lesson-01' });
+    f.model.rememberSearchPosition(selection); f.pop();
+    assert.equal(f.model.takeSearchRestore(target, [{ id: 'search-page-result-lesson-01', href: '/academy/02#video-06' }, { id: 'search-page-result-lesson-02', href }]), null, 'same parent and exact destination are both required');
+  }
+});
+
 test('explicit return requires its matching guide origin and degrades safely after reload or a new tab', async t => {
   const f = await fixture(t);
   f.model.rememberSearchPosition(selected); f.navigate(href);

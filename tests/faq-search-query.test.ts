@@ -6,7 +6,7 @@ import { translateSource } from '../scripts/localize-source.mjs';
 
 const api = await import('../src/lib/faq-search-query.ts').catch((error: NodeJS.ErrnoException) => {
   if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
-  return { faqSearchHref: undefined, faqSearchQuery: undefined, faqSearchHandoff: undefined };
+  return { faqSearchHref: undefined, faqSearchQuery: undefined, faqSearchHandoff: undefined, faqBrowseAll: undefined };
 });
 const href = (value: unknown) => {
   assert.equal(typeof api.faqSearchHref, 'function', 'guide questions have a bounded FAQ search destination');
@@ -47,11 +47,31 @@ test('a saved handoff restores later local edits and a new handoff starts a fres
   assert.deepEqual(api.faqSearchHandoff!('node', null, defaults), { ...defaults, query: 'node', view: 'all', handoffQuery: 'node' });
 });
 
+test('explicit all-question entry clears an earlier empty filter while Back keeps later edits', () => {
+  const defaults = { query: '', category: '전체', openIds: [], originId: null, hashId: null, view: 'featured' as const };
+  const saved = { ...defaults, query: '전화 상담', category: '노드', openIds: ['faq-9'], handoffQuery: '전화 상담' };
+  const all = { ...defaults, view: 'all' as const, handoffView: 'all' as const };
+  assert.deepEqual(api.faqSearchHandoff!(null, saved, defaults, true), all);
+  assert.deepEqual(api.faqSearchHandoff!(null, null, defaults, true), all);
+  const edited = { ...all, query: 'later draft', category: '노드', openIds: ['faq-9'] };
+  assert.deepEqual(api.faqSearchHandoff!(null, edited, defaults, true), edited, 'revisiting the same explicit entry restores local edits');
+  assert.deepEqual(api.faqSearchHandoff!(null, saved, defaults), saved, 'ordinary FAQ visits do not clear saved browsing');
+});
+
+test('all-question entry accepts only one literal known view without a competing question', () => {
+  assert.equal(typeof api.faqBrowseAll, 'function');
+  assert.equal(api.faqBrowseAll!('?faq_view=all'), true);
+  assert.equal(api.faqBrowseAll!('?from=%2Fsearch&faq_view=all'), true);
+  for (const search of ['', '?faq_view=featured', '?faq_view=ALL', '?faq_view=all&faq_view=all', '?%66aq_view=all', '?faq_view=%61ll', '?faq_view=all&faq_q=node', '?faq_view=all&faq_q=', `?faq_view=all&x=${'a'.repeat(4096)}`]) assert.equal(api.faqBrowseAll!(search), false, search);
+});
+
 test('the locale compiler prefixes only the support route and keeps the query key and question data intact', async () => {
   const source = readFileSync(new URL('../src/lib/faq-search-query.ts', import.meta.url), 'utf8');
   for (const locale of ['en', 'zh-CN', 'ja', 'es', 'id', 'vi']) {
-    const localized = translateSource(source, { locale, file: 'src/lib/faq-search-query.ts', dictionary: {} });
+    const dictionary = JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
+    const localized = translateSource(source, { locale, file: 'src/lib/faq-search-query.ts', dictionary });
     const translated = await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(localized)).toString('base64')}`);
     assert.equal(translated.faqSearchHref('node & wallet'), `/${locale}/support?faq_q=node+%26+wallet#faq`);
+    assert.equal(translated.faqSearchHandoff(null, null, {}, true).category, dictionary['전체']);
   }
 });

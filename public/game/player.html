@@ -35,7 +35,7 @@
   .ico img{width:36px;height:36px;object-fit:contain;margin:0 -3px}
   .ico.glass::after{content:"";width:24px;height:34px;border-radius:3px 3px 8px 8px;border:2px solid #9fb3c8;background:linear-gradient(transparent 30%,#f2c14e 30%,#e8873a)}
   .togs{display:flex;gap:10px}.togs .tog{flex:1;white-space:nowrap;margin-top:12px;padding:10px 12px;font-size:19px}
-  .togs .sw{width:58px;height:34px}.togs .sw::after{width:26px;height:26px}.togs .sw.on::after{left:28px}
+  .togs .sw{width:58px;height:44px;--switch-track-height:34px}.togs .sw::after{width:26px;height:26px}.togs .sw.on::after{left:28px}
   @media (max-height:760px){
     .card{padding:16px 16px 14px}
     .osey{width:100px;height:100px;margin-top:8px}
@@ -60,9 +60,11 @@
   .tog{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:21px;margin-top:14px;text-align:left;
     background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700}
   .tog small{display:block;font-size:15px;color:var(--muted);font-weight:500}
-  .sw{width:66px;height:38px;border-radius:19px;background:#c4c9cf;position:relative;flex:none;border:0}
-  .sw::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:.2s}
-  .sw.on{background:var(--blue)}.sw.on::after{left:32px}
+  .sw{width:66px;height:44px;--switch-track-height:38px;border-radius:19px;background:transparent;position:relative;flex:none;border:0;padding:0;cursor:pointer}
+  .sw::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--switch-track-height);transform:translateY(-50%);border-radius:999px;background:#c4c9cf}
+  .sw::after{content:"";position:absolute;top:50%;left:4px;width:30px;height:30px;transform:translateY(-50%);border-radius:50%;background:#fff;transition:.2s}
+  .sw:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+  .sw.on::before{background:var(--blue)}.sw.on::after{left:32px}
   .postcard{position:relative;background:#fff;border-radius:10px;padding:6px 6px 4px;margin:8px 0;box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(23,35,51,.18);transform:rotate(-1.5deg)}
   .postcard img{display:block;width:100%;border-radius:6px}
   .pcap{display:flex;align-items:baseline;gap:10px;padding:6px 4px 0;color:var(--ink);text-align:left}
@@ -93,7 +95,7 @@
   .btn{border-radius:14px;box-shadow:none;background:#1755e8}
   .btn:active{background:#0f3fae}
   .btn.sub{background:rgba(255,255,255,.6);border:1px solid rgba(23,85,232,.35);box-shadow:none}
-  .sw{background:rgba(120,120,128,.32)}.sw.on{background:#34c759}
+  .sw::before{background:rgba(120,120,128,.32)}.sw.on::before{background:#34c759}
   .sw::after{box-shadow:0 2px 6px rgba(0,0,0,.2)}
   .osey{border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(23,35,51,.18)}
   .postcard{box-shadow:0 10px 28px rgba(23,35,51,.2)}
@@ -228,6 +230,11 @@
     #start .start-actions{grid-template-columns:minmax(0,1fr)}
     #start .start-actions .btn{grid-column:1/-1;align-self:start;height:auto;line-height:1.4}
   }
+  .howto-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+  .howto-heading h2{flex:1 1 auto;min-width:0;margin:0}
+  .howto-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;padding:8px 10px;border:1px solid rgba(23,85,232,.35);border-radius:10px;background:transparent;color:var(--blue);font:inherit;font-size:15px;font-weight:650;line-height:1.35;cursor:pointer}
+  .howto-back svg{flex:none}.howto-back span{min-width:0;overflow-wrap:anywhere}
+  .howto-back:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   /* Keep the first action visible while the original instructions remain scrollable. */
   @media (max-width:600px),(max-height:820px){
     #howto .howto-card{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
@@ -273,7 +280,7 @@
 <div id="langSheet" hidden><div class="lsBack"></div><div class="lsPanel" role="dialog" aria-modal="true" aria-label="Language"><div class="lsGrab"></div><div class="lsTitle">Language · 언어</div><ul id="langList"></ul></div></div>
 
 <div class="ov" id="howto"><div class="card howto-card">
-  <h2 id="howto-title" data-t="howtoTitle"></h2>
+  <div class="howto-heading"><button class="howto-back" id="howtoBack" type="button" data-home><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg><span data-t="home"></span></button><h2 id="howto-title" data-t="howtoTitle"></h2></div>
   <div class="howto-body" tabindex="0" role="region" aria-labelledby="howto-title">
   <ol class="steps">
     <li><span class="ico"><img data-k="0" alt=""><img data-k="4" alt=""></span><div data-t="step1"></div></li>
@@ -283,8 +290,8 @@
     <li><span class="ico glass"></span><div data-t="step5"></div></li>
   </ol>
   <p class="note" style="margin:8px 0 0" id="firstOrder"></p>
-  <div class="togs"><div class="tog"><div data-t="easy"></div><button class="sw" id="easy" data-t-aria="easy"></button></div>
-  <div class="tog"><div data-t="sound"></div><button class="sw on" id="snd" data-t-aria="sound"></button></div></div>
+  <div class="togs"><div class="tog"><div data-t="easy"></div><button class="sw" id="easy" type="button" data-t-aria="easy" aria-pressed="false"></button></div>
+  <div class="tog"><div data-t="sound"></div><button class="sw on" id="snd" type="button" data-t-aria="sound" aria-pressed="true"></button></div></div>
   <p class="note" style="margin:6px 0 0" data-t="easyNote"></p>
   </div>
   <div class="howto-footer"><button class="btn" id="go" data-t="startBtn"></button></div>
@@ -324,7 +331,7 @@
 <div class="ov" id="pause"><div class="card">
   <h2 data-t="pauseTitle"></h2>
   <p data-t="pauseBody"></p>
-  <div class="tog"><div data-t="sound"></div><button class="sw on" id="snd2" data-t-aria="sound"></button></div>
+  <div class="tog"><div data-t="sound"></div><button class="sw on" id="snd2" type="button" data-t-aria="sound" aria-pressed="true"></button></div>
   <button class="btn" id="resume" data-t="resume"></button>
   <button class="btn sub" id="restart" data-t="restart"></button>
   <button class="btn sub" data-home data-t="home"></button>
@@ -993,8 +1000,9 @@ function celebrate(cardSel){const c=FX.c||(FX.c=document.getElementById('fx')),g
 function show(id){if(id==='clear'||id==='finale')setTimeout(()=>celebrate('#'+id+' .card'),350);setTimeout(fitCards,0);if(['pause','over','clear','pcview','finale','howto','log'].includes(id))sfx.popup();document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));running=id===null||running;if(id&&id!=='pause')roundActive=false;if(id==='start')updateStartProgress();notifyNavigationState()}
 function start(){reset();music(STAGE.id);{const f=STAGE.fruits.map(k=>NAMES[k]);S.say={t:0,a:t('oseySays',STAGE.city,LANG==='ko'?jo(f[0],'과','와')+' '+f[1]:(/zh|ja/.test(LANG)?f[0]+t('and')+f[1]:f[0]+' '+t('and')+' '+f[1])),b:stageIdx>0?t('stageIntro',stageIdx+1):''};S.hint=0;S.spawnT=4.6;S.spot=1.6}document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));running=true;roundActive=true;notifyNavigationState();try{AC&&AC.resume()}catch(e){}}
 const $=id=>document.getElementById(id);
-$('easy').onclick=e=>{easy=!easy;e.currentTarget.classList.toggle('on',easy)};
-function setSound(on){soundOn=on;try{localStorage.setItem('osey-sound',on?'1':'0')}catch(e){}document.querySelectorAll('#snd,#snd2').forEach(b=>b.classList.toggle('on',on));if(on){music(bgmKey||'title');sfx.press&&sfx.press()}else bgm.pause()}
+function setEasy(on){easy=on;const button=$('easy');button.classList.toggle('on',easy);button.setAttribute('aria-pressed',String(easy))}
+setEasy(easy);$('easy').onclick=()=>setEasy(!easy);
+function setSound(on){soundOn=on;try{localStorage.setItem('osey-sound',on?'1':'0')}catch(e){}document.querySelectorAll('#snd,#snd2').forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(soundOn))});if(on){music(bgmKey||'title');sfx.press&&sfx.press()}else bgm.pause()}
 $('snd').onclick=()=>setSound(!soundOn);$('snd2').onclick=()=>setSound(!soundOn);
 try{if(localStorage.getItem('osey-sound')==='0')setSound(false)}catch(e){}
 $('next').onclick=()=>show('howto');
@@ -1070,7 +1078,7 @@ $('langSheet').addEventListener('keydown',e=>{if(e.key!=='Tab'||!langOpen)return
   const target=e.shiftKey&&document.activeElement===first?last:!e.shiftKey&&document.activeElement===last?first:null;
   if(target){e.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}});
 $('langBtn').onclick=openLang;$('langSheet').querySelector('.lsBack').onclick=closeLang;
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('langSheet').hidden){closeLang();return}if(running&&S&&S.phase==='play'){e.preventDefault();running=false;show('pause')}});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('langSheet').hidden){closeLang();return}if($('howto').classList.contains('on')){e.preventDefault();$('howtoBack').click();return}if(running&&S&&S.phase==='play'){e.preventDefault();running=false;show('pause')}});
 $('langNow').textContent=LANGS[LANG];document.documentElement.lang=LANG;updateAcademyExit();
 let unlocked=readCompletedPorts();
 setStage(Math.min(unlocked,STAGES.findLastIndex((x,i)=>ready(i))));
@@ -1097,7 +1105,7 @@ $('fSave').onclick=()=>savePostcard('finale');$('fAlbum').onclick=()=>{renderLog
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{running=false;S&&(S.phase='menu');
   const un=readCompletedPorts();
   if(un>0){$('quick').hidden=false;$('openLog').hidden=false;$('next').classList.add('sub')}
-  setStage(Math.min(un,STAGES.length-1));music('title');show('start')});
+  setStage(Math.min(un,STAGES.length-1));music('title');show('start');if(b.id==='howtoBack')$('next').focus({preventScroll:true})});
 $('nextCity').onclick=()=>{sfx.horn();setStage(stageIdx+1);start()};
 async function savePostcard(kind){
   const fin=kind==='finale',st=STAGES[pcIdx];
@@ -1124,7 +1132,7 @@ $('pcOpen').onclick=()=>openPc(stageIdx,'clear');$('pcClose').onclick=()=>{if(pc
 $('go').onclick=()=>{seen=true;try{localStorage.setItem('osey-howto-seen','1')}catch(e){}start()};
 $('resume').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));last=performance.now();running=true;notifyNavigationState()};
 $('restart').onclick=start;$('again1').onclick=start;$('again2').onclick=start;
-$('toEasy').onclick=()=>{easy=true;$('easy').classList.add('on');start()};
+$('toEasy').onclick=()=>{setEasy(true);start()};
 Promise.all([BGS[0],SHEET,SHEET2,OSEY].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{cutSheet();document.querySelectorAll('img[data-k]').forEach(i=>i.src=sprites[+i.dataset.k].toDataURL());fit();reset();draw();requestAnimationFrame(loop);notifyHost('osey-game-ready')});
 window.__game={get S(){return S},slice:f=>slice(f,0)};
 })();

@@ -1,5 +1,6 @@
 import { exactSearchURL, searchOriginDetail } from './search-origin.ts';
 import { getLearningTopicFromUrl, hasLearningPathContext } from '../lib/learning-path-context.ts';
+import { academyCategoryForLanguage } from './academy-category.ts';
 
 export const LOCALES = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const;
 export type SiteLocale = typeof LOCALES[number];
@@ -34,9 +35,13 @@ export function languageHref(current: string, locale: SiteLocale, depth=0): stri
  // The guide library already uses topic for its independent filter state.
  if(stripLocale(url.pathname).replace(/\/$/,'')==='/start'&&!getLearningTopicFromUrl(current)) url.searchParams.delete('topic');
  if(!hasLearningPathContext(current)) url.searchParams.delete('learning');
+ const categories=url.searchParams.getAll('category');
+ const sourceLocale=LOCALES.find(value=>value!=='ko'&&url.pathname.split('/')[1]===value)??'ko';
+ const category=searchURL&&stripLocale(searchURL.pathname).replace(/\/$/,'')==='/academy'&&categories.length===1
+  ? academyCategoryForLanguage(categories[0],sourceLocale,locale):null;
  url.pathname=localePath(url.pathname,locale);
- // Category labels are localized; do not carry a previous language's label.
- url.searchParams.delete('category');
+ // Translate a known Academy filter; unknown/ambiguous values stay cleared.
+ if(category)url.searchParams.set('category',category);else url.searchParams.delete('category');
  const from=url.searchParams.get('from');
  if(from&&depth<1){
   const path=stripLocale(from.split('?')[0]);
