@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { participation } from '@/data/content';
 import { faqs, faqGroupOrder, resolveFaq, type SiteFaq } from '@/data/faq-catalog';

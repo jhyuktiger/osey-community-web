@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { lessons } from '@/data/academy';
 import { getPublishedVideoNeighbors } from '@/lib/academy-videos';
 import { AcademyLessonLink } from './academy-lesson-link';

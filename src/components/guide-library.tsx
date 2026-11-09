@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, BookOpen, Bookmark, LayoutGrid, List, RotateCcw, Search, X } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';

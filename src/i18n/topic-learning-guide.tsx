@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useId, useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import type { SiteLocale } from './locales';

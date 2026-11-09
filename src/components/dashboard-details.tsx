@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight } from 'lucide-react';
 import { GuideLink } from '@/components/ui';
 export function DashboardDetails() {

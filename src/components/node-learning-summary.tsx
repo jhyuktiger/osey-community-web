@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { nodeLearningSummary as summary } from '@/data/node-learning-summary';
 import { nodeBenefitPolicy as policy } from '@/data/node-policy';

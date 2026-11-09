@@ -1,5 +1,5 @@
 import { ProjectReadingUpdate } from '@/components/project-reading-update';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';

@@ -1,7 +1,7 @@
 import { SourcePdfLink } from '@/components/source-pdf-link';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { PageIntro, ExternalResource } from '@/components/ui';
 import { participationChecklist } from '@/data/participation-checklist';

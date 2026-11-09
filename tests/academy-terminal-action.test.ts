@@ -1,3 +1,4 @@
+import { loadDocumentLink } from './helpers/document-link.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -33,6 +34,7 @@ async function navigation(locale: SiteLocale = 'ko', publications = lessons) {
     });
     const module = { exports: {} as Record<string, unknown> };
     vm.runInNewContext(code, { module, exports: module.exports, require: (id: string) => {
+      if (id === '@/i18n/document-link') return loadDocumentLink();
       if (id.endsWith('.css')) return {};
       if (id === '@/data/academy') return { lessons: publications };
       if (id === '@/lib/academy-videos') return videos;

@@ -1,6 +1,6 @@
 import { bitcoinAllSources } from '@/data/bitcoin-study';
 import { bitcoinSourceReadings } from '@/data/bitcoin-source-reading';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import type { Metadata } from 'next';
 import { ArrowLeft } from 'lucide-react';
 import { ExternalResource } from '@/components/ui';

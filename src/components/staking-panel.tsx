@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { SelectionHighlight } from './selection-highlight';
 import { SourcePdfLink } from './source-pdf-link';

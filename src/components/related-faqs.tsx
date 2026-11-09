@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight } from 'lucide-react';
 import { getRelatedFaqs } from '@/data/faq-catalog';
 import styles from './related-faqs.module.css';

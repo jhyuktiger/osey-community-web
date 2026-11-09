@@ -7,7 +7,7 @@ import { HomeStockFiShortcut } from '@/components/home-stockfi-shortcut';
 import { OseyGameHeroLink } from '@/i18n/osey-game-entry';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { IntentLink } from '@/components/intent-link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, BookOpen, Layers, Compass } from 'lucide-react';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight } from 'lucide-react';
 import { faqSearchHref } from '@/lib/faq-search-query';
 import { inquirySearchHref } from '@/lib/inquiry-context';

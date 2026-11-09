@@ -1,7 +1,7 @@
 'use client';
 import { bitcoinStudyGuides, bitcoinAllSources } from '@/data/bitcoin-study';
 
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, BookOpen, Compass, Gamepad2, GraduationCap, MessageCircle, Search } from 'lucide-react';
 import { faqs, guides } from '@/data/content';

@@ -1,5 +1,5 @@
 import { BitcoinStudyIndex } from '@/components/bitcoin-study-index';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { BitcoinCourseNav } from '@/components/bitcoin-course-nav';

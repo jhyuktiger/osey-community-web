@@ -44,7 +44,7 @@ async function libraryRenderer(locale: SiteLocale = 'ko') {
       if (id === './use-reading-progress') return { useReadingProgress: () => ({ readIds: ['01'], storageAvailable: true }) };
       if (id === './use-academy-resume') return { useAcademyResume: () => ({ lastVisitedId: '05', context: null }) };
       if (id === 'next/navigation') return { useSearchParams: () => params };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, prefetch, onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, prefetch, onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? `src/${id.slice(2)}` : path.posix.normalize(path.posix.join(path.posix.dirname(file), id));
       const resolved = [target, `${target}.ts`, `${target}.tsx`].find(candidate => existsSync(path.join(root, candidate)));

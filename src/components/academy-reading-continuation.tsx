@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowRight } from 'lucide-react';
 import { getAcademyReadingContinuation } from '@/lib/academy-lesson-navigation';
 import { learningPathLabels } from '@/i18n/learning-path-labels';

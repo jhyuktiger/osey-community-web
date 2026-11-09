@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { useState, type ComponentProps } from 'react';
 import { allowsIntentPrefetch } from '@/lib/intent-prefetch';
 

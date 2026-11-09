@@ -1,3 +1,4 @@
+import { loadDocumentLink } from './helpers/document-link.ts';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -25,6 +26,7 @@ async function relatedComponent() {
   });
   const module = { exports: {} as { RelatedFaqs: ComponentType<Context> } };
   vm.runInNewContext(code, { module, exports: module.exports, require: (id: string) => {
+    if (id === '@/i18n/document-link') return loadDocumentLink();
     if (id.endsWith('.css')) return {};
     if (id === '@/data/faq-catalog') return catalog;
     return require(id);

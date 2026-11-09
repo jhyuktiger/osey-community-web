@@ -25,7 +25,7 @@ async function fixture(locale: SiteLocale = 'ko', hydrated = true) {
     vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, window: { location: { get search() { return rawSearch; } } }, require: (id: string) => {
       if (id === 'react' && hydrated && file === 'src/components/guide-return-link.tsx') return { ...require(id), useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot() };
       if (id === 'next/navigation') return { useSearchParams: () => search, useRouter: () => ({ push() { throw new Error('SSR cannot navigate'); } }) };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, onNavigate, prefetch, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, onNavigate, prefetch, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? `src/${id.slice(2)}` : path.posix.normalize(path.posix.join(path.posix.dirname(file), id));
       const resolved = [target, `${target}.ts`, `${target}.tsx`].find(candidate => existsSync(path.join(root, candidate)));

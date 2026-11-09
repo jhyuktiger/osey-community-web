@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowRight } from 'lucide-react';
 import { bitcoinLessons } from '@/data/bitcoin-academy';
 import { selectBitcoinResume } from '@/lib/bitcoin-progress';

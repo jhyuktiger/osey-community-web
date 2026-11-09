@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { lessons } from '@/data/academy';
 import { guides } from '@/data/content';
 import { sourceResources } from '@/data/resources';

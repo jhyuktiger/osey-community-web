@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';

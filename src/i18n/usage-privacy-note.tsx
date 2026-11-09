@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { analyticsCopy } from './analytics-copy';
 import { localePath, type SiteLocale } from './locales';
 

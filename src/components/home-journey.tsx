@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { IntentLink } from './intent-link';
 import styles from './home-journey.module.css';
 

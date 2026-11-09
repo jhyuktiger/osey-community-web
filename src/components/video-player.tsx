@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import type { ReactNode } from 'react';
 import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
 import { MediaLanguageLabel, type MediaLanguage } from '@/i18n/media-language';

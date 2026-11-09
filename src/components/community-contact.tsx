@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight, Globe, Mail, Play } from 'lucide-react';
 import { participation } from '@/data/content';
 import { ExternalResource } from './ui';

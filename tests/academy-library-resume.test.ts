@@ -38,7 +38,7 @@ async function renderLibrary(state: State, locale: SiteLocale = 'ko') {
       if (id === './use-academy-resume') return { useAcademyResume: () => state };
       if (id === './use-reading-progress') return { useReadingProgress: () => ({ readIds: state.readIds, storageAvailable: state.storageAvailable ?? true }) };
       if (id === 'next/navigation') return { useSearchParams: () => new URLSearchParams() };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, prefetch, onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, prefetch, onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
       const resolved = [target, `${target}.tsx`, `${target}.ts`].find(candidate => existsSync(candidate));

@@ -33,7 +33,7 @@ async function fixture({ last = null, read = [], context = null, videoKey = null
       if (id === '@/i18n/academy-time-labels') return { AcademyVideoDuration: () => null };
       if (id === '@/i18n/media-language') return { MediaLanguageLabel: ({ sourceLanguage }: { sourceLanguage: string }) => createElement('span', { 'data-media-language': sourceLanguage }) };
       if (id === './academy-lesson-link') return { AcademyLessonLink: ({ id, videoKey, children, className }: { id: string; videoKey: string; children: ReactNode; className: string }) => createElement('a', { href: academyResultHref(id, null, 'page', null, videoKey), className }, children) };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, ...props }: { children: ReactNode }) => createElement('a', props, children) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, ...props }: { children: ReactNode }) => createElement('a', props, children) };
       if (!id.startsWith('.') && !id.startsWith('@/')) return require(id);
       throw new Error('Unexpected real view dependency: ' + id);
     } });

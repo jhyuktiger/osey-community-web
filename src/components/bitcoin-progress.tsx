@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowRight, BookOpen, Check, CheckCircle2 } from 'lucide-react';
 import { bitcoinLessons } from '@/data/bitcoin-academy';
 import { selectBitcoinResume } from '@/lib/bitcoin-progress';

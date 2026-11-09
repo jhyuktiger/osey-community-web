@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { botComputingSchedule as schedule } from '@/data/bot-computing-schedule';
 import { botComputingScheduleLabels, formatBotScheduleDate } from '@/i18n/bot-computing-schedule-labels';

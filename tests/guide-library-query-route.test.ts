@@ -1,3 +1,4 @@
+import { loadDocumentLink } from './helpers/document-link.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -31,6 +32,7 @@ async function renderLibrary(q: string, locale: SiteLocale = 'ko', saved = false
   // substitute the initialized browser state and unrelated child widgets for SSR.
   vm.runInNewContext(code, { module, exports: module.exports, require: (id: string) => {
     if (id === 'react') return { ...react, useState: (initial: unknown) => react.useState(initial && typeof initial === 'object' && 'q' in initial ? { ...initial, q, saved } : initial) };
+    if (id === '@/i18n/document-link') return loadDocumentLink();
     if (id === 'next/navigation') return { useSearchParams: () => new URLSearchParams() };
     if (id === '@/data/content') return { guides, stages: { all: '전체 단계' }, topics: { all: '전체 주제' } };
     if (id === '@/lib/guide-filters') return filters;

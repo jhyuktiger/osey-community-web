@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowRight } from 'lucide-react';
 import { HomeContinuationCopy } from '@/i18n/home-content-panel';
 import { lessons } from '@/data/academy';

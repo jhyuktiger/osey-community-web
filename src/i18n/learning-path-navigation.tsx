@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, type ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { getLearningPathContext, type LearningPathStep, type LearningReference, type LearningTopic } from '../lib/learning-path-context';

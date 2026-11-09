@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight, ArrowRight, BookOpen, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { guides } from '@/data/content';

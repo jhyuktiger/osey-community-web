@@ -53,7 +53,7 @@ async function fixture(locale: SiteLocale = 'ko') {
         return { ...react, useState: (initial: unknown) => { const pair = react.useState(initial); return [headerState++ === 0 ? mobileOpen : pair[0], pair[1]]; } };
       }
       if (id === 'next/navigation') return { usePathname: () => pathname, useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => { throw new Error('SSR cannot navigate'); } }) };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, prefetch, onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, prefetch, onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
       if (id === 'next/image') return { __esModule: true, default: ({ priority, fill, ...props }: Record<string, unknown>) => createElement('img', props) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);

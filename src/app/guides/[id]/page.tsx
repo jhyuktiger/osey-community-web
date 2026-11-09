@@ -12,7 +12,7 @@ import { RelatedGuideLink } from '@/components/related-guide-link';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowLeft, ArrowUpRight, Info } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';
 import { nodeBenefitPolicy, nodePolicyGuideIds } from '@/data/node-policy';

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import { ArrowUpRight } from 'lucide-react';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { GuideLibrary } from '@/components/guide-library';

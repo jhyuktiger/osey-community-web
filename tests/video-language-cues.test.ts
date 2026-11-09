@@ -48,7 +48,7 @@ async function fixture(locale: SiteLocale, { openDialog = false, recentVideoKey 
       }
       if (id === '@/i18n/use-academy-recent-video') return { useAcademyRecentVideo: () => ({ videoKey: recentVideoKey, storageAvailable: true }) };
       if (id === 'next/navigation') return { usePathname: () => locale === 'ko' ? '/' : `/${locale}`, useSearchParams: () => new URLSearchParams() };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, onNavigate: _onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, onNavigate: _onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
       if (id === 'next/image') return { __esModule: true, default: (props: Record<string, unknown>) => createElement('img', props) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);

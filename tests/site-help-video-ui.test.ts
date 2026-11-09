@@ -32,7 +32,7 @@ async function fixture(locale: SiteLocale = 'ko') {
     cache.set(file, module.exports);
     vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => {
       if (id === 'next/navigation') return { usePathname: () => locale === 'ko' ? '/support' : `/${locale}/support` };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', { ...props, 'data-next-link': '' }, children as never) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', { ...props, 'data-next-link': '' }, children as never) };
       if (id === 'next/image') return { __esModule: true, default: (props: Record<string, unknown>) => createElement('img', props) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);

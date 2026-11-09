@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/document-link';
 import styles from './bitcoin-course-nav.module.css';
 
 export function BitcoinCourseNav({ active }: { active: 'odyssey' | 'bitcoin' }) {

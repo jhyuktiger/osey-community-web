@@ -1,3 +1,4 @@
+import { loadDocumentLink } from './helpers/document-link.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -37,6 +38,7 @@ async function renderAction(name: 'AcademyResume' | 'HomeRecentLearning', state:
     const module = { exports: {} as Record<string, unknown> };
     vm.runInNewContext(code, { URL, URLSearchParams, module, exports: module.exports, require: (id: string) => {
       if (Object.hasOwn(bindings, id)) return bindings[id];
+      if (id === '@/i18n/document-link') return loadDocumentLink();
       if (id.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
       if (id === '@/data/academy') return { lessons: localizedLessons };
       if (id === '@/lib/academy-return') return localizedReturns;
