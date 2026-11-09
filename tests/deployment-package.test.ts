@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { prepareDeployment } from '../scripts/package-deployment.ts';
+import { withDeploymentLock } from '../scripts/deployment-retention.ts';
 
 async function fixture() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'odyssey-deploy-test-'));
@@ -98,5 +99,16 @@ test('deployment package rejects output inside copied trees instead of recursive
     await assert.rejects(prepareDeployment(f.source, path.join(f.source, 'public/deploy')), /output/i);
     await assert.rejects(prepareDeployment(f.source, path.join(f.source, 'src/deploy')), /output/i);
     await assert.rejects(prepareDeployment(f.source, path.join(f.source, 'licenses/deploy')), /output/i);
+  } finally { await fs.rm(f.root, { recursive: true, force: true }); }
+});
+
+test('deployment packaging refuses to create a snapshot while cleanup or another build owns its lock', async () => {
+  const f = await fixture();
+  try {
+    await withDeploymentLock(f.output, async () => {
+      await assert.rejects(prepareDeployment(f.source, f.output), /lock/i);
+      assert.deepEqual((await fs.readdir(f.output)).filter(name => name.startsWith('odyssey-preview-')), []);
+    });
+    assert.ok((await prepareDeployment(f.source, f.output)).directory);
   } finally { await fs.rm(f.root, { recursive: true, force: true }); }
 });

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
 import { parsePresenceResponse } from '../src/i18n/presence-labels.ts';
+import { hasTrackingOptOut } from '../src/i18n/privacy-signals.ts';
 
 type Timer = { at: number; repeat?: number; run: () => void };
 type FetchReply = (signal: AbortSignal) => Promise<Response>;
@@ -15,7 +16,7 @@ type PresenceApi = {
 
 // Run a fresh copy of the actual shared store; substitute only browser I/O and
 // the clock. The production parser, request gates, cache and cleanup all run.
-function harness(options: { dnt?: string; gpc?: boolean; visible?: boolean; online?: boolean; replies?: FetchReply[] } = {}) {
+function harness(options: { dnt?: string; windowDnt?: string; gpc?: boolean; visible?: boolean; online?: boolean; replies?: FetchReply[] } = {}) {
   const source = stripTypeScriptTypes(readFileSync(new URL('../src/i18n/presence-client-store.ts', import.meta.url), 'utf8'))
     .replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '');
   let now = 1_000_000;
@@ -34,6 +35,7 @@ function harness(options: { dnt?: string; gpc?: boolean; visible?: boolean; onli
     return id;
   };
   const browser = {
+    doNotTrack: options.windowDnt,
     setTimeout: (run: () => void, delay: number) => addTimer(run, delay),
     setInterval: (run: () => void, delay: number) => addTimer(run, delay, delay),
     clearInterval: (id: number) => timers.delete(id),
@@ -50,9 +52,9 @@ function harness(options: { dnt?: string; gpc?: boolean; visible?: boolean; onli
     requests.push({ url, init });
     return replies.length ? replies.shift()!(init.signal as AbortSignal) : Response.json({ available: true, active: 101, windowSeconds: 300 });
   };
-  const load = new Function('window', 'document', 'navigator', 'fetch', 'Date', 'AbortController', 'clearTimeout', 'parsePresenceResponse',
+  const load = new Function('window', 'document', 'navigator', 'fetch', 'Date', 'AbortController', 'clearTimeout', 'parsePresenceResponse', 'hasTrackingOptOut',
     `${source}\nreturn {presenceSnapshot, presenceServerSnapshot, subscribePresence, startPresenceTracking};`);
-  const api = load(browser, document, navigator, fetch, { now: () => now }, AbortController, (id: number) => timers.delete(id), parsePresenceResponse) as PresenceApi;
+  const api = load(browser, document, navigator, fetch, { now: () => now }, AbortController, (id: number) => timers.delete(id), parsePresenceResponse, hasTrackingOptOut) as PresenceApi;
   const snapshots: (number | null)[] = [];
   const unsubscribe = api.subscribePresence(() => snapshots.push(api.presenceSnapshot()));
   const stop = api.startPresenceTracking();
@@ -192,7 +194,7 @@ test('a network failure invalidates the prior confirmed cache before a quick vis
 });
 
 test('DNT and global privacy control suppress all optional presence requests and listeners', async () => {
-  for (const options of [{ dnt: '1' }, { gpc: true }]) {
+  for (const options of [{ dnt: '1' }, { dnt: 'yes' }, { dnt: 'YES' }, { windowDnt: '1' }, { windowDnt: 'yes' }, { gpc: true }]) {
     const page = harness(options);
     try {
       page.activity();

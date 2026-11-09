@@ -29,7 +29,7 @@ function fixture() {
     get: () => ({ fetch: (request: Request) => { forwarded = request.clone(); return counter.fetch(request); } }),
   } };
   const post = (body: unknown = { event: 'page_view', target: '/', locale: 'ko' }, headers = {}, suffix = '') => worker.fetch(new Request(`https://osey.app/api/usage${suffix}`, {
-    method: 'POST', headers: { Origin: 'https://osey.app', 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
+    method: 'POST', headers: { Origin: 'https://osey.app', 'CF-Connecting-IP': '192.0.2.1', 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
   }), env);
   return { db, env, post, scheduled: () => scheduled, forwarded: () => forwarded, reload: () => { counter = new PresenceCounter(ctx); }, alarm: () => counter.alarm(), fail: () => { failWrites = true; } };
 }
@@ -44,7 +44,8 @@ test('usage records accepted fixed events in real SQLite across object restarts 
     assert.equal(response.headers.get('access-control-allow-origin'), null);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     const internal = f.forwarded()!;
-    assert.deepEqual([...internal.headers.keys()], ['content-type']);
+    assert.deepEqual([...internal.headers.keys()], ['content-type', 'x-osey-client-key']);
+    assert.match(internal.headers.get('x-osey-client-key')!, /^\d+:[a-f0-9]{64}$/);
     assert.deepEqual(await internal.json(), { event: 'page_view', target: '/', locale: 'ko' });
     f.reload();
     assert.equal((await f.post()).status, 204);
@@ -116,8 +117,8 @@ test('usage cleanup scheduled first never delays the five-minute presence expiry
     const now = Date.UTC(2026, 9, 22, 12);
     Date.now = () => now;
     await f.post();
-    assert.equal(f.scheduled(), Date.UTC(2026, 9, 23));
-    await worker.fetch(new Request('https://osey.app/api/presence', { method: 'POST', headers: { Origin: 'https://osey.app' } }), f.env);
+    assert.equal(f.scheduled(), now + 300_000, 'temporary guard cleanup is earlier than daily aggregate cleanup');
+    await worker.fetch(new Request('https://osey.app/api/presence', { method: 'POST', headers: { Origin: 'https://osey.app', 'CF-Connecting-IP': '192.0.2.1' } }), f.env);
     assert.equal(f.scheduled(), now + 300_000);
     Date.now = () => now + 300_001;
     await f.alarm();

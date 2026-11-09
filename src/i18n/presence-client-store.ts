@@ -1,5 +1,6 @@
 'use client';
 import { parsePresenceResponse } from './presence-labels';
+import { hasTrackingOptOut } from './privacy-signals';
 
 const HEARTBEAT_MS = 180_000;
 const ACTIVE_WINDOW_MS = 300_000;
@@ -19,7 +20,11 @@ function publish(next: number | null) {
 
 export function startPresenceTracking() {
   // Optional activity display: respect the browser's privacy preference.
-  if (navigator.doNotTrack === '1' || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return () => {};
+  if (hasTrackingOptOut({
+    doNotTrack: navigator.doNotTrack,
+    windowDoNotTrack: (window as Window & { doNotTrack?: string }).doNotTrack,
+    globalPrivacyControl: (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl,
+  })) return () => {};
   let stopped = false;
   let lastActivity = Date.now();
   let lastRequest = 0;

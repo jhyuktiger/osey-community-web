@@ -1,4 +1,5 @@
 import { isUsageEvent, type UsageEvent } from '../src/i18n/usage-events.ts';
+import { requestTrackingOptOut } from '../src/i18n/privacy-signals.ts';
 
 export const USAGE_DAILY_CAP = 10_000;
 export const USAGE_BODY_BYTES = 256;
@@ -53,7 +54,7 @@ export async function readUsageRequest(request: Request): Promise<{ status: numb
   const url = new URL(request.url);
   if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') return { status: 403 };
   if (url.search) return { status: 400 };
-  if (request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1') return { status: 204 };
+  if (requestTrackingOptOut(request)) return { status: 204 };
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return { status: 415 };
   if (request.headers.has('Content-Encoding') && request.headers.get('Content-Encoding') !== 'identity') return { status: 415 };
   const length = Number(request.headers.get('Content-Length') ?? 0);

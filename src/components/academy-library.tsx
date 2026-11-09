@@ -19,7 +19,7 @@ import { AcademyResultLink } from './academy-result-link';
 import { AcademyListRestore } from './academy-list-restore';
 import { AcademyLessonIdentity } from './academy-lesson-identity';
 import { academyListReturnTarget, getAcademyReturnTarget } from '@/lib/academy-return';
-import { externalHistoryData } from '@/lib/history-state';
+import { useCatalogUrlState } from '@/i18n/use-catalog-url-state';
 import { initialSearchDraft } from '@/lib/initial-search-draft';
 import './academy-progress.css';
 import styles from './academy-rows.module.css';
@@ -67,6 +67,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
   const resumeId = resume.mode === 'resume' ? resume.primaryId : null;
   const readCount = readIds.length;
   const returnTo = academyListReturnTarget({ q: query, category });
+  const cancelUrlWrite = useCatalogUrlState(returnTo, initialized, url => { lastAppliedUrl.current = url; });
   const cancelTopicTransition = useCallback(() => {
     pendingTopic.current = null;
     topicAnimation.current?.cancel();
@@ -79,13 +80,14 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     setCategory(value);
   };
   const restore = useCallback(() => {
+    cancelUrlWrite();
     cancelTopicTransition();
     lastAppliedUrl.current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     const target = getAcademyReturnTarget(`${window.location.pathname}${window.location.search}`);
     const params = new URLSearchParams(target.split('?')[1]);
     setQuery(params.get('q') || '');
     setCategory(params.get('category') || '전체');
-  }, [cancelTopicTransition]);
+  }, [cancelTopicTransition, cancelUrlWrite]);
   const restoreNavigation = useCallback(() => {
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     // Initial Suspense restoration and our own URL echoes must not replace a
@@ -108,11 +110,6 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, [restore]);
-  useEffect(() => {
-    if (!initialized) return;
-    lastAppliedUrl.current = `${returnTo}${window.location.hash}`;
-    window.history.replaceState(externalHistoryData(window.history.state), '', lastAppliedUrl.current);
-  }, [returnTo, initialized]);
   const results = lessons.filter(lesson => (category === '전체' || lesson.category === category) && matchesQuery(academyLessonSearchText(lesson, publishedVideos), query));
   useEffect(() => {
     const intent = pendingTopic.current;

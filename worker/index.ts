@@ -2,6 +2,7 @@ import { PresenceCapacityError, PresenceLedger, PRESENCE_WINDOW_MS, presenceRequ
 import { UsageAggregates, readUsageRequest, nextUsageCleanup, type UsageStorage } from './usage-core.ts';
 import { isUsageEvent } from '../src/i18n/usage-events.ts';
 import { fetchMediaAsset } from './media-range.ts';
+import { RequestAbuseGuard, networkClientKey, readNetworkClientKey, nextAbuseCleanup } from './abuse-core.ts';
 
 // Narrow structural interfaces for the HTTP Durable Object API. No RPC or secrets.
 interface SqlStorage {
@@ -19,12 +20,16 @@ const responseHeaders = { 'Content-Type': 'application/json', 'Cache-Control': '
 function unavailable(status = 503) {
   return Response.json({ available: false }, { status, headers: { ...responseHeaders, 'Retry-After': '600' } });
 }
+function rateLimited(retryAfter: number) {
+  return new Response(null, { status: 429, headers: { ...responseHeaders, 'Retry-After': String(retryAfter) } });
+}
 
 // A single SQLite-backed object is supported on Workers Free. Static pages bypass it.
 export class PresenceCounter {
   private ledger: PresenceLedger;
   private usage: UsageAggregates;
   private ctx: ObjectState;
+  private abuse = new RequestAbuseGuard();
   constructor(ctx: ObjectState) {
     this.ctx = ctx;
     this.usage = new UsageAggregates(ctx.storage);
@@ -44,17 +49,35 @@ export class PresenceCounter {
       try {
         const event: unknown = await request.json();
         if (!isUsageEvent(event)) return new Response(null, { status: 400, headers: responseHeaders });
-        this.usage.record(event, Date.now());
-        await this.scheduleEarlier(nextUsageCleanup(Date.now()));
+        const now = Date.now();
+        const key = readNetworkClientKey(request, now);
+        if (!key) return unavailable();
+        const retry = this.abuse.take(key, 'usage', now);
+        if (retry) return rateLimited(retry);
+        this.usage.record(event, now);
+        await this.scheduleEarlier(Math.min(nextUsageCleanup(now), nextAbuseCleanup(now)));
         return new Response(null, { status: 204, headers: responseHeaders });
       } catch { return unavailable(); }
     }
     try {
       const now = Date.now();
+      const candidate = request.headers.get('x-presence-token') ?? undefined;
+      const known = this.ledger.has(candidate, now);
+      const networkKey = readNetworkClientKey(request, now);
+      // A valid existing cookie can keep heartbeating in non-edge/local runtimes;
+      // it gets its own bounded allowance. Missing hints never issue new tokens.
+      const key = networkKey ?? (known ? `cookie:${candidate}` : null);
+      if (!key) return unavailable();
+      const requestRetry = this.abuse.take(key, 'presence', now);
+      if (requestRetry) return rateLimited(requestRetry);
+      if (!known) {
+        const newRetry = this.abuse.take(key, 'presence-new', now);
+        if (newRetry) return rateLimited(newRetry);
+      }
       this.expire(now);
-      const entry = this.ledger.touch(request.headers.get('x-presence-token') ?? undefined, now);
+      const entry = this.ledger.touch(candidate, now);
       this.ctx.storage.sql.exec('INSERT INTO active_browsers (token, lastSeen) VALUES (?, ?) ON CONFLICT(token) DO UPDATE SET lastSeen=excluded.lastSeen', entry.token, entry.lastSeen);
-      await this.scheduleEarlier(now + PRESENCE_WINDOW_MS);
+      await this.scheduleEarlier(Math.min(now + PRESENCE_WINDOW_MS, nextAbuseCleanup(now)));
       return Response.json({ available: true, active: entry.active, windowSeconds: 300 }, {
         headers: { ...responseHeaders, 'Set-Cookie': `osey_presence=${entry.token}; Max-Age=300; Path=/api/presence; Secure; HttpOnly; SameSite=Strict` },
       });
@@ -65,10 +88,12 @@ export class PresenceCounter {
     }
   }
   async alarm() {
-    this.expire(Date.now());
-    const retainedUsage = this.usage.prune(Date.now());
-    if (this.ledger.size) await this.ctx.storage.setAlarm(Math.min(Date.now() + PRESENCE_WINDOW_MS, retainedUsage ? nextUsageCleanup(Date.now()) : Infinity));
-    else if (retainedUsage) await this.ctx.storage.setAlarm(nextUsageCleanup(Date.now()));
+    const now = Date.now();
+    this.expire(now);
+    this.abuse.prune(now);
+    const retainedUsage = this.usage.prune(now);
+    const next = Math.min(this.ledger.size ? now + PRESENCE_WINDOW_MS : Infinity, retainedUsage ? nextUsageCleanup(now) : Infinity, this.abuse.size ? nextAbuseCleanup(now) : Infinity);
+    if (Number.isFinite(next)) await this.ctx.storage.setAlarm(next);
   }
 }
 
@@ -80,14 +105,17 @@ export default {
       if (pathname === '/api/usage') {
         const { status, event } = await readUsageRequest(request);
         if (status) return new Response(null, { status, headers: { ...responseHeaders, ...(status === 405 ? { Allow: 'POST' } : {}) } });
-        const internal = new Request('https://presence.internal/usage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(event) });
+        const key = await networkClientKey(request, Date.now());
+        if (!key) return unavailable();
+        const internal = new Request('https://presence.internal/usage', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-osey-client-key': key }, body: JSON.stringify(event) });
         return await env.PRESENCE.get(env.PRESENCE.idFromName('osey-active-browsers-v1')).fetch(internal);
       }
       const status = await presenceRequestStatus(request);
-      if (status) return unavailable(status);
+      if (status) return status === 204 ? new Response(null, { status: 204, headers: responseHeaders }) : unavailable(status);
       const token = readPresenceCookie(request.headers.get('Cookie'));
-      // Forward only the ephemeral token. No IP, referrer, page URL or user text.
-      const internal = new Request('https://presence.internal/heartbeat', { method: 'POST', headers: token ? { 'x-presence-token': token } : {} });
+      const key = await networkClientKey(request, Date.now());
+      // The edge address is hashed here and never forwarded or written to SQL.
+      const internal = new Request('https://presence.internal/heartbeat', { method: 'POST', headers: { ...(token ? { 'x-presence-token': token } : {}), ...(key ? { 'x-osey-client-key': key } : {}) } });
       return await env.PRESENCE.get(env.PRESENCE.idFromName('osey-active-browsers-v1')).fetch(internal);
     } catch { return unavailable(); }
   },

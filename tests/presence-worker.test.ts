@@ -26,7 +26,7 @@ function fixture() {
   }, abort: () => { aborts++; throw new Error('aborted'); } };
   let counter = new PresenceCounter(ctx);
   const env = { ASSETS: { fetch: async () => new Response('static site') }, PRESENCE: { idFromName: () => 'one', get: () => ({ fetch: (request: Request) => counter.fetch(request) }) } };
-  const heartbeat = (cookie?: string) => worker.fetch(new Request('https://osey.app/api/presence', { method: 'POST', headers: { Origin: 'https://osey.app', ...(cookie ? { Cookie: cookie } : {}) } }), env);
+  const heartbeat = (cookie?: string) => worker.fetch(new Request('https://osey.app/api/presence', { method: 'POST', headers: { Origin: 'https://osey.app', 'CF-Connecting-IP': '192.0.2.1', ...(cookie ? { Cookie: cookie } : {}) } }), env);
   return { db, ctx, env, heartbeat, reload: () => { counter = new PresenceCounter(ctx); }, alarm: () => counter.alarm(), getAborts: () => aborts, fail: () => { failWrites = true; } };
 }
 test('actual SQLite-backed handler deduplicates a cookie across reloads and does not disclose identifiers', async () => {

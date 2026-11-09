@@ -15,7 +15,7 @@ import { GuideFilterChoice } from '@/components/guide-filter-choice';
 import { GuideResultLink } from '@/components/guide-result-link';
 import { GuideListRestore } from '@/components/guide-list-restore';
 import { guideListReturnTarget } from '@/lib/guide-return';
-import { externalHistoryData } from '@/lib/history-state';
+import { useCatalogUrlState } from '@/i18n/use-catalog-url-state';
 import { initialSearchDraft } from '@/lib/initial-search-draft';
 import { guideResultsScrollTarget } from '@/lib/guide-results-viewport';
 import { faqSearchHref } from '@/lib/faq-search-query';
@@ -66,10 +66,12 @@ export function GuideLibrary() {
   const resultCountRef = useRef<HTMLParagraphElement>(null);
   const lastAppliedUrl = useRef<string | null>(null);
   const returnTo = guideListReturnTarget(state);
+  const cancelUrlWrite = useCatalogUrlState(returnTo, initialized, url => { lastAppliedUrl.current = url; });
   const restore = useCallback(() => {
+    cancelUrlWrite();
     lastAppliedUrl.current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     setState(stateFromUrl());
-  }, []);
+  }, [cancelUrlWrite]);
   const restoreNavigation = useCallback(() => {
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     // Initial Suspense restoration and our own URL echoes can arrive after
@@ -92,12 +94,6 @@ export function GuideLibrary() {
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, [restore]);
-
-  useEffect(() => {
-    if (!initialized) return;
-    lastAppliedUrl.current = `${returnTo}${window.location.hash}`;
-    window.history.replaceState(externalHistoryData(window.history.state), '', lastAppliedUrl.current);
-  }, [returnTo, initialized]);
 
   useEffect(() => {
     const remember = () => {

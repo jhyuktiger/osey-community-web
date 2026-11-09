@@ -109,8 +109,10 @@
   .tog,.togs .tog{font-size:18px;font-weight:600}
   .btn{font-size:21px;padding:16px 0}.btn.sub{font-size:18px;padding:13px 0}
   /* ---- 도착 화면 ---- */
-  .album{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+  .album{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:10px;text-align:left}
   .album li{position:relative;border-radius:12px;overflow:hidden;background:rgba(23,35,51,.06);aspect-ratio:3/2.35;cursor:pointer;border:0;padding:0;font:inherit}
+  .album-action{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
+  .album-action:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:12px}
   .album img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
   .album .cap{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-size:14px;font-weight:650;color:var(--ink);background:rgba(255,255,255,.85)}
   .album .cap i{font-style:normal;color:#f5a623;font-size:12px;letter-spacing:1px}
@@ -136,13 +138,14 @@
   .lsBack{position:absolute;inset:0;background:rgba(20,24,32,.35);opacity:0;transition:opacity .25s}
   .lsPanel{position:absolute;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 -10px 40px rgba(10,20,40,.25);color:var(--ink)}
   .lsTitle{font-size:14px;font-weight:650;color:var(--muted);padding:4px 20px 8px}
-  #langList{list-style:none;margin:0;padding:0 8px 8px}
+  #langList{list-style:none;margin:0;padding:0 8px 8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
   #langList button{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:19px;padding:15px 14px;border:0;background:none;border-radius:12px;color:var(--ink);cursor:pointer;text-align:left}
   #langList button:active,#langList button:hover{background:rgba(23,85,232,.08)}
   #langList button.cur{color:#1755e8;font-weight:700}#langList button.cur::after{content:'✓';font-weight:800}
   /* 휴대폰·PC 모두 아래에서 올라오는 시트 */
-  .lsPanel{left:50%;bottom:0;width:min(100%,480px);transform:translate(-50%,100%);border-radius:22px 22px 0 0;padding:8px 0 calc(14px + env(safe-area-inset-bottom));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-  .lsGrab{width:40px;height:5px;border-radius:3px;background:rgba(23,35,51,.2);margin:4px auto 10px}
+  .lsPanel{left:50%;bottom:0;width:min(100%,480px);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,100%);border-radius:22px 22px 0 0;padding:8px 0 calc(14px + env(safe-area-inset-bottom));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .lsGrab{width:40px;height:5px;border-radius:3px;background:rgba(23,35,51,.2);margin:4px auto 10px;flex-shrink:0}.lsTitle{flex-shrink:0}
+  #langList button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
   #langSheet.open .lsPanel{transform:translate(-50%,0)}
   #langSheet.open .lsBack{opacity:1}
   .card{position:relative}
@@ -263,7 +266,7 @@
   <button class="btn sub" id="logClose" data-t="back"></button>
 </div></div>
 
-<div id="langSheet" hidden><div class="lsBack"></div><div class="lsPanel" role="dialog" aria-label="Language"><div class="lsGrab"></div><div class="lsTitle">Language · 언어</div><ul id="langList"></ul></div></div>
+<div id="langSheet" hidden><div class="lsBack"></div><div class="lsPanel" role="dialog" aria-modal="true" aria-label="Language"><div class="lsGrab"></div><div class="lsTitle">Language · 언어</div><ul id="langList"></ul></div></div>
 
 <div class="ov" id="howto"><div class="card howto-card">
   <h2 id="howto-title" data-t="howtoTitle"></h2>
@@ -638,7 +641,8 @@ function music(key){if(!soundOn){bgm.pause();return}if(bgmKey===key&&!bgm.paused
 document.addEventListener('touchend',()=>{try{ac()}catch(e){}},{passive:true});
 document.addEventListener('pointerdown',function once(){ac();loadSfx();if(!bgmKey)music('title');document.removeEventListener('pointerdown',once)},{once:true});
 document.addEventListener('click',e=>{if(e.target.closest('button,select,a'))sfx.tap()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause();if(running&&S&&S.phase==='play'){running=false;show('pause')}}else if(soundOn&&bgmKey)bgm.play().catch(()=>{})});
+let visibilityAudio=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){visibilityAudio=!bgm.paused;bgm.pause();if(running&&S&&S.phase==='play'){running=false;show('pause')}}else{const resume=visibilityAudio;visibilityAudio=false;if(resume&&soundOn&&!exitPause)bgm.play().catch(()=>{})}});
 
 /* ---------- state ---------- */
 
@@ -646,17 +650,18 @@ let S;
 let easy=false;
 let roundActive=false;
 function reset(){
-  S={t:0,phase:'play',fruits:[],bits:[],drops:[],pops:[],trail:[],hearts:5,lost:0,done:0,missed:0,
+  S={t:0,phase:'play',fruits:[],births:[],bits:[],drops:[],pops:[],trail:[],hearts:5,lost:0,done:0,missed:0,
      order:STAGE.fruits.map(k=>({k})),fill:0,shownFill:0,
      spawnT:.8,fever:0,feverDone:false,shake:0,hint:4.5,coco:null,endT:0,bad:0};
 }
+function afterRound(delay,callback){const round=S;setTimeout(()=>{if(S===round&&round.phase!=='menu')callback()},delay)}
 const needed=k=>STAGE.fruits.includes(k);
 const ro=w=>{const c=w.charCodeAt(w.length-1)-44032,b=c>=0&&c<11172?c%28:0;return w+(b&&b!==8?'으로':'로')};
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)};
 function loseHeart(x,y,msg){
   if(!easy){S.hearts--;S.lost++;S.shake=.35}
   (/고추|소금|chili|salt|辣椒|盐|唐辛子|塩|Chile|Sal|Cabai|Garam|Ớt|Muối/i.test(msg)?sfx.hazard:sfx.hurt)();pop(x,y,msg,'#fff',1.6,'#e5484d');S.hflash=.8;S.mood={k:'sad',t:1.3};try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
-  if(S.hearts<=0){S.phase='over';roundActive=false;notifyNavigationState();setTimeout(()=>show('over'),700)}
+  if(S.hearts<=0){S.phase='over';roundActive=false;notifyNavigationState();afterRound(700,()=>{if(S.phase==='over')show('over')})}
 }
 
 /* ---------- spawning ---------- */
@@ -681,7 +686,7 @@ function spawnWave(){
   const n=S.fever>0?3:(Math.random()<.25+.3*STAGE.d?2:1);
   for(let i=0;i<n;i++){
     const k=S.fever>0?STAGE.fruits[Math.floor(Math.random()*STAGE.fruits.length)]:pickKind();
-    setTimeout(()=>{if(S.phase==='play')launch(k)},i*260);
+    S.births.push({k,at:S.t+i*.26});
   }
 }
 
@@ -718,6 +723,7 @@ function hitTest(a,b,tap){
   }
   if(S.phase!=='play')return;
   for(const f of S.fruits){
+    if(S.phase!=='play')break;
     if(f.dead)continue;
     if(segDist(a,b,f)<R+(tap?14:4)){slice(f,Math.atan2(b.y-a.y,b.x-a.x)||0);}
   }
@@ -736,7 +742,7 @@ function slice(f,ang){
   splash(f.x,f.y,JUICE[f.k]);
   if(f.hazard){loseHeart(f.x,f.y-90,f.k===14?t('chili'):t('salt'));return}
   if(needed(f.k)){
-    S.done=Math.min(STAGE.goal,S.done+1);S.fill=S.done/STAGE.goal;stroke.push(f.k);(S.fly=S.fly||[]).push({k:f.k,x:f.x,y:f.y,t:0});S.mood={k:'happy',t:.9};setTimeout(()=>{if(S)S.pulse=1},420);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+    S.done=Math.min(STAGE.goal,S.done+1);S.fill=S.done/STAGE.goal;stroke.push(f.k);(S.fly=S.fly||[]).push({k:f.k,x:f.x,y:f.y,t:0});S.mood={k:'happy',t:.9};afterRound(420,()=>S.pulse=1);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
     sfx.good();pop(f.x,f.y-90,'+1','#fff3b0',.8);
     if(!S.feverDone&&S.fill>=.5){S.feverDone=true;S.fever=6;S.spawnT=.3;sfx.win();}
     if(S.done>=STAGE.goal)startCoco();
@@ -748,17 +754,17 @@ function startCoco(){
   S.phase='end';S.fever=0;S.endT=S.t;sfx.done();S.mood={k:'joy',t:9};
   for(const f of S.fruits)if(!f.dead){f.dead=true;splash(f.x,f.y,'rgba(255,255,255,.5)',4)}
   pop(W/2,H*.45,t('serve',STAGE.city),'#fff',2,C.blue);
-  setTimeout(finish,1800);
+  afterRound(1800,finish);
 }
 function crackCoco(){
   const c=S.coco;splash(c.x,c.y,'#ffffff',40);splash(c.x,c.y,'#f3e9d2',30);S.coco.broken=true;sfx.win();
-  S.phase='end';S.endT=S.t;setTimeout(finish,1400);
+  S.phase='end';S.endT=S.t;afterRound(1400,finish);
 }
-function finish(){sfx.clear();setTimeout(()=>{const n=document.querySelectorAll('#cRate i.on').length;for(let i=0;i<n;i++)setTimeout(()=>play('star',.45),i*350)},900);
+function finish(){if(S.phase!=='end'||S.hearts<=0)return;sfx.clear();afterRound(900,()=>{const n=document.querySelectorAll('#cRate i.on').length;for(let i=0;i<n;i++)afterRound(i*350,()=>play('star',.45))});
   const rate=S.lost===0?3:S.lost<=2?2:1;
   document.getElementById('cRate').innerHTML=[0,1,2].map(i=>`<i class="${i<rate?'on':''}">★</i>`).join('');
   document.getElementById('cMsg').textContent=easy?t('rateEasy'):rate===3?t('rate3'):t('rateLost',S.lost);
-  try{const key='osey-rate-'+STAGE.id;if(rate>(+localStorage.getItem(key)||0))localStorage.setItem(key,rate);
+  try{const key='osey-rate-'+STAGE.id;if(rate>getRate(STAGE.id))localStorage.setItem(key,rate);
     if(stageIdx+1>readCompletedPorts())localStorage.setItem('osey-unlocked',stageIdx+1);}catch(e){}
   roundActive=false;notifyNavigationState();
   const $=id=>document.getElementById(id),n=stageIdx+1,nx=STAGES[n];
@@ -779,6 +785,8 @@ function update(dt){
   if(S.fly)for(const q of S.fly)q.t+=dt*2.2;if(S.fly)S.fly=S.fly.filter(q=>q.t<1);S.hflash=Math.max(0,(S.hflash||0)-dt);S.shake=Math.max(0,S.shake-dt);
   if(S.phase==='play'){
     S.spawnT-=dt;if(S.spawnT<=0){spawnWave();S.spawnT=S.fever>0?.75:(1.8-.55*STAGE.d)+Math.random()*.4}
+    for(const birth of S.births)if(birth.at<=S.t)launch(birth.k);
+    S.births=S.births.filter(birth=>birth.at>S.t);
     if(S.fever>0)S.fever-=dt;
   }
   for(const f of S.fruits){
@@ -1025,7 +1033,8 @@ function handleHostNavigationMessage(event){
     const previous=exitPause;exitPause=null;
     running=previous.running&&roundActive;
     if(running){last=performance.now();if(document.hidden){running=false;show('pause')}}
-    if(previous.audio&&soundOn&&!document.hidden)bgm.play().catch(()=>{});
+    if(document.hidden)visibilityAudio=previous.audio;
+    else if(previous.audio&&soundOn)bgm.play().catch(()=>{});
     notifyNavigationState();
   }
 }
@@ -1044,10 +1053,14 @@ function applyLang(lg){if(!Object.hasOwn(LANGS,lg))return;LANG=lg;T=L[LANG];NAME
   document.title=t('title');document.documentElement.lang=LANG;$('langNow').textContent=LANGS[LANG];
   try{const u=new URL(location.href);u.searchParams.set('lang',lg);history.replaceState(null,'',u)}catch(_){}
   setStage(stageIdx);updateStartProgress();updateAcademyExit();notifyHost('osey-game-language');setTimeout(fitCards,0)}
-function openLang(){const sh=$('langSheet');$('langList').innerHTML=Object.entries(LANGS).map(([k,v])=>`<li><button data-l="${k}" class="${k===LANG?'cur':''}">${v}</button></li>`).join('');
+function openLang(){clearTimeout(langCloseTimer);langOpen=true;const sh=$('langSheet');$('langList').innerHTML=Object.entries(LANGS).map(([k,v])=>`<li><button data-l="${k}" class="${k===LANG?'cur':''}">${v}</button></li>`).join('');
   $('langList').querySelectorAll('button').forEach(b=>b.onclick=()=>{applyLang(b.dataset.l);closeLang()});
-  sh.hidden=false;requestAnimationFrame(()=>sh.classList.add('open'))}
-function closeLang(){const sh=$('langSheet');sh.classList.remove('open');setTimeout(()=>sh.hidden=true,300)}
+  sh.hidden=false;requestAnimationFrame(()=>{if(!langOpen)return;sh.classList.add('open');const current=$('langList').querySelector('.cur');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest'})})}
+function closeLang(){langOpen=false;const sh=$('langSheet');sh.classList.remove('open');clearTimeout(langCloseTimer);langCloseTimer=setTimeout(()=>sh.hidden=true,300);$('langBtn').focus({preventScroll:true})}
+let langCloseTimer=0,langOpen=false;
+$('langSheet').addEventListener('keydown',e=>{if(e.key!=='Tab'||!langOpen)return;const buttons=$('langList').querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];
+  const target=e.shiftKey&&document.activeElement===first?last:!e.shiftKey&&document.activeElement===last?first:null;
+  if(target){e.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}});
 $('langBtn').onclick=openLang;$('langSheet').querySelector('.lsBack').onclick=closeLang;
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('langSheet').hidden){closeLang();return}if(running&&S&&S.phase==='play'){e.preventDefault();running=false;show('pause')}});
 $('langNow').textContent=LANGS[LANG];document.documentElement.lang=LANG;updateAcademyExit();
@@ -1055,13 +1068,13 @@ let unlocked=readCompletedPorts();
 setStage(Math.min(unlocked,STAGES.findLastIndex((x,i)=>ready(i))));
 const getUn=readCompletedPorts;
 updateStartProgress();
-const getRate=id=>{try{return +localStorage.getItem('osey-rate-'+id)||0}catch(e){return 0}};
+const getRate=id=>{try{const rate=Number(localStorage.getItem('osey-rate-'+id));return Number.isInteger(rate)&&rate>=0&&rate<=3?rate:0}catch(e){return 0}};
 function renderLog(){
   const un=getUn(),got=Math.min(un,STAGES.length);
   $('albumNote').textContent=got>=STAGES.length?t('finaleChip')+' · 8 / 8':t('albumNote',got);$('openFinale').hidden=got<STAGES.length;
   $('logList').innerHTML=STAGES.map((st,i)=>{
-    if(i<un){const r=getRate(st.id);return `<li data-pc="${i}"><img src="${st.pc}" alt="${st.city}"><span class="cap">${st.city}<i>${'★'.repeat(r)}${'☆'.repeat(3-r)}</i></span></li>`}
-    if(i===un)return `<li class="next" data-play="${i}"><span class="empty"><b>${st.city}</b>${t('nextPort')}<span class="go">${t('sail')}</span></span></li>`;
+    if(i<un){const r=getRate(st.id);return `<li><button type="button" class="album-action" data-pc="${i}" aria-label="${st.city}"><img src="${st.pc}" alt=""><span class="cap">${st.city}<i>${'★'.repeat(r)}${'☆'.repeat(3-r)}</i></span></button></li>`}
+    if(i===un)return `<li class="next"><button type="button" class="album-action" data-play="${i}" aria-label="${st.city}"><span class="empty"><b>${st.city}</b>${t('nextPort')}<span class="go">${t('sail')}</span></span></button></li>`;
     return `<li class="lock"><span class="empty"><b class="lk"></b>${t('lockedPort',i+1)}</span></li>`}).join('');
   $('logList').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openPc(+b.dataset.pc,'log'));
   $('logList').querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{setStage(+b.dataset.play);start()});

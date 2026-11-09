@@ -1,3 +1,5 @@
+import { requestTrackingOptOut } from '../src/i18n/privacy-signals.ts';
+
 export const PRESENCE_WINDOW_MS = 300_000;
 export const PRESENCE_HEARTBEAT_MS = 180_000;
 export type PresenceRecord = { token: string; lastSeen: number };
@@ -14,6 +16,10 @@ export class PresenceLedger {
     this.capacity = capacity;
   }
   get size() { return this.records.size; }
+  has(candidate: string | undefined, now: number): candidate is string {
+    const lastSeen = candidate ? this.records.get(candidate) : undefined;
+    return lastSeen !== undefined && lastSeen > now - PRESENCE_WINDOW_MS && lastSeen <= now;
+  }
   prune(now: number) {
     const expired: string[] = [];
     for (const [token, lastSeen] of this.records) {
@@ -38,6 +44,7 @@ export async function presenceRequestStatus(request: Request): Promise<number> {
   if (request.method !== 'POST') return 405;
   const url = new URL(request.url);
   if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') return 403;
+  if (requestTrackingOptOut(request)) return 204;
   if (url.search || Number(request.headers.get('Content-Length') ?? 0) > 0) return 400;
   if (request.body) {
     const reader = request.body.getReader();
