@@ -108,6 +108,7 @@ assert.ok(parseStaticHeaderRules(headerText).length <= 100, 'Cloudflare accepts 
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
   const page = await fs.readFile(path.join(output, entry.file), 'utf8');
+  assert.equal(staticHeaderValue(headerText, route, 'Cache-Control'), 'public, max-age=0, must-revalidate, no-transform', `Document freshness and edge transformation policy: ${route}`);
   const expectedRobots = approved.includes(stripLocale(route)) ? 'index, follow' : 'noindex, nofollow';
   assert.ok(page.includes(`<meta name="robots" content="${expectedRobots}"`), `Indexing metadata: ${route}`);
   if (approved.includes(stripLocale(route))) {

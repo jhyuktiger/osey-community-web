@@ -114,3 +114,38 @@ test('standalone directory documents keep their canonical noindex header without
   assert.equal(value(headers, '/academy'), null, 'the existing Academy indexing decision stays independent');
   assert.ok(headers.split('\n').filter(line => line && !line.startsWith(' ')).length <= 100);
 });
+
+test('public documents retain immediate revalidation and disallow edge HTML transformation in every language', () => {
+  const files = [...htmlFiles, 'game/index.html', 'game/player.html', 'new-section/nested/article.html'];
+  const headers = createStaticHeaders(base, files, 'https://osey.app', 'public-guides');
+  const expected = 'public, max-age=0, must-revalidate, no-transform';
+  for (const file of files) {
+    const route = file === 'index.html' ? '/' : '/' + file.slice(0, -5);
+    assert.equal(value(headers, route, 'Cache-Control'), expected, route);
+    assert.equal(value(headers, '/' + file, 'Cache-Control'), expected, `raw HTML: ${file}`);
+  }
+  assert.equal(value(headers, '/game', 'Cache-Control'), expected);
+  assert.equal(value(headers, '/missing/deep/not-a-page', 'Cache-Control'), expected, 'unknown HTML 404 responses need the same protection');
+  assert.ok(headerModel.parseStaticHeaderRules(headers).length <= 100);
+});
+
+test('public static assets retain default freshness while immutable chunks retain their sole long cache value', () => {
+  const headers = createStaticHeaders(base, [...htmlFiles, 'game/index.html', 'game/player.html'], 'https://osey.app', 'public-guides');
+  assert.equal(value(headers, '/_next/static/chunks/app.js', 'Cache-Control'), 'public, max-age=31536000, immutable');
+  for (const route of ['/media/tutorial.mp4', '/brand/static/portrait.webp', '/brand/motion.mp4', '/sources/notice.pdf', '/game/audio/bgm_seoul.mp3']) {
+    assert.equal(value(headers, route, 'Cache-Control'), 'public, max-age=0, must-revalidate, no-transform', route);
+  }
+});
+
+test('header removal clears prior matching values before the current rule adds its replacement', () => {
+  const headers = '/*\n  Cache-Control: public, max-age=0\n\n/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n  ! Cache-Control\n';
+  assert.equal(value(headers, '/_next/static/chunk.js', 'Cache-Control'), 'public, max-age=31536000, immutable');
+  assert.equal(value(headers, '/unknown/deep', 'Cache-Control'), 'public, max-age=0');
+});
+
+test('a header-only removal is case insensitive and leaves unrelated values intact', () => {
+  const headers = '/*\n  X-Test: global\n  X-Keep: retained\n\n/remove\n  ! x-test\n';
+  assert.equal(value(headers, '/remove', 'X-Test'), null);
+  assert.equal(value(headers, '/remove', 'X-Keep'), 'retained');
+  assert.equal(value(headers, '/other', 'X-Test'), 'global');
+});

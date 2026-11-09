@@ -44,6 +44,12 @@ export function parseStaticHeaderRules(text) {
       rules.push(current);
       continue;
     }
+    const removal = line.trim().match(/^!\s*([^:\s]+)$/);
+    if (removal) {
+      if (!current) throw new Error(`Unsupported static header line: ${line}`);
+      current.headers.push([removal[1].toLowerCase(), null]);
+      continue;
+    }
     const header = line.trim().match(/^([^:\s]+):\s*(.*)$/);
     if (!current || !header) throw new Error(`Unsupported static header line: ${line}`);
     current.headers.push([header[1].toLowerCase(), header[2]]);
@@ -66,7 +72,13 @@ function matchesPath(pattern, pathname) {
 
 /** Resolve our emitted _headers using Cloudflare's cumulative matching rules. */
 export function staticHeaderValue(headers, pathname, name) {
-  const values = parseStaticHeaderRules(headers).filter(rule => matchesPath(rule.pattern, pathname))
-    .flatMap(rule => rule.headers.filter(([key]) => key === name.toLowerCase()).map(([, value]) => value));
+  const key = name.toLowerCase();
+  let values = [];
+  for (const rule of parseStaticHeaderRules(headers).filter(rule => matchesPath(rule.pattern, pathname))) {
+    // Cloudflare removes before adding within each matching rule, regardless
+    // of line order. A reset must not leave a second max-age on hashed chunks.
+    if (rule.headers.some(([name, value]) => name === key && value === null)) values = [];
+    values.push(...rule.headers.filter(([name, value]) => name === key && value !== null).map(([, value]) => value));
+  }
   return values.length ? values.join(', ') : null;
 }
