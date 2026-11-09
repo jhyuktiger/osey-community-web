@@ -12,7 +12,8 @@ import type { SiteLocale } from '../src/i18n/locales.ts';
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const componentFile = path.join(root, 'src/components/bot-computing-schedule-notice.tsx');
-const sourceHref = '/sources/odyssey-notice-005-bot-computing-schedule-2026-11-08.jpg';
+const sourceHref = '/sources/odyssey-notice-005-bot-distribution-global-2026-11-08.png';
+const pendingCycles = '표 이후 집계·지급 주기는 본사 확인 후 안내합니다.';
 const locales: SiteLocale[] = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
 const expectedRows = [
   [null, '2026-11-15', '2026-11-16', '2026-11-17'],
@@ -56,7 +57,7 @@ async function fixture() {
 type NoticeProps = { locale: SiteLocale; id?: string; compact?: boolean; foldSchedule?: boolean };
 
 // A shifted cutoff, missing row, or payout substituted for rewards would misstate the source.
-test('seven-language schedule renders every supplied date and an inclusive first cutoff', async () => {
+test('seven-language schedule renders the six supplied rows and revised original source', async () => {
   const load = await fixture();
   const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
   for (const locale of locales) {
@@ -81,10 +82,27 @@ test('seven-language schedule renders every supplied date and an inclusive first
     assert.ok(source.includes(`href="${sourceHref}"`), `${locale}: supplied image`);
     assert.match(source, /target="_blank"/u);
     assert.match(html, /data-media-language="ko"/u);
-    assert.match(html, /JPEG/u);
+    assert.match(html, /PNG/u);
     assert.doesNotMatch(html, /25%|20%|2026-11-01/u, `${locale}: benefit-rate history stays in its own notice`);
-    if (locale === 'ko') assert.match(rows[0][0], /11월 15일<\/time>까지/u);
+    assert.doesNotMatch(html, /2026-12-(?:1[3-9]|2\d|3[01])/u, `${locale}: no extrapolated dates`);
+    if (locale === 'ko') assert.match(rows[0][0], /11월 15일<\/time>\s*이전/u);
     else assert.doesNotMatch(html.replace(/<[^>]*>/gu, ''), /[가-힣]/u, locale);
+  }
+});
+
+// The revised notice uses purchase/recognition and revenue-sharing terms. Its
+// ambiguous recurrence sentence must not become a promise in the public UI.
+test('Korean schedule keeps the source wording and defers the unconfirmed cadence', async () => {
+  const load = await fixture();
+  const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
+  for (const props of [{}, { compact: true }, { foldSchedule: true }]) {
+    const html = renderToStaticMarkup(createElement(Notice, { locale: 'ko', ...props }));
+    const text = html.replace(/<[^>]*>/gu, '');
+    for (const label of ['노드 구매(인정) 기간', 'BOT 연산력 지급일', 'BOT 수익 배분 시작일']) assert.ok(text.includes(label), label);
+    assert.match(text, /11월 15일\s*이전/u);
+    assert.doesNotMatch(text, /11월\s*15일(?:까지|을?\s*포함)|마감일\s*포함/u, 'no inclusive first-cutoff claim');
+    assert.doesNotMatch(text, /(?:5일\s*단위|매\s*5일|5일마다|매주\s*(?:5일|월요일)|매\s*월요일)/u, 'no promised five-day or Monday recurrence');
+    if (!('compact' in props)) assert.ok(text.includes(pendingCycles), 'the public note defers confirmation until headquarters clarifies');
   }
 });
 
