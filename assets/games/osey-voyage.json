@@ -127,7 +127,7 @@
   },
   "distributed": {
     "fileCount": 25,
-    "totalBytes": 10157726,
+    "totalBytes": 10158306,
     "files": [
       {
         "path": "public/game/audio/bgm_bangkok.mp3",
@@ -246,8 +246,8 @@
       },
       {
         "path": "public/game/player.html",
-        "bytes": 4601547,
-        "sha256": "27ef16d684d8c509649eb696c26a9301599f405003bdf4df12cdcfbef521db40"
+        "bytes": 4602127,
+        "sha256": "3b64752c2befbb72349a4436b49de749a6584ca109409e96298a4508f0ee4f3d"
       },
       {
         "path": "public/game/runtime.js",
@@ -268,7 +268,8 @@
     "Supplied package3 cruise start backgrounds and failure portrait are selectively integrated; all 45 embedded media references (43 images and 2 videos) match the current source, while the existing shell, mobile Start footer and navigation safeguards remain intact.",
     "Seven-language Website home and Game start labels distinguish site departure from the internal title screen. Revisit information uses bounded existing completed-port/how-to records, with truthful next-port/postcard counts and an eight-port completion state; reads never erase stored records.",
     "The compact safe-area game toolbar gives full-language labels persistent Lucide SVG icons, explicit action boundaries and a distinct source-return action; mobile direct/context layouts use two/three equal cells. Localized label updates preserve icon nodes, anchors and original exit guards.",
-    "A toolbar-trigger focus target exists only during the synchronous exit request; cancel restores the actual clicked link even when WebKit resets SVG pointer focus to body. Browser Back and player exits retain their original focus fallback and guard behavior."
+    "A toolbar-trigger focus target exists only during the synchronous exit request; cancel restores the actual clicked link even when WebKit resets SVG pointer focus to body. Browser Back and player exits retain their original focus fallback and guard behavior.",
+    "The title-screen logo pair moves to the top-left beside the wrapping language control, the introductory story is centered, and the Korean subtitle reads 과일주스와 함께하는 오디세이 세계여행. Original media, audio, translations, gameplay and stored records remain unchanged."
   ],
   "previousSources": [
     {
