@@ -1,11 +1,32 @@
 import { lessons } from '../data/academy.ts';
 import { getPublishedVideos } from './academy-videos.ts';
 import { externalHistoryData } from './history-state.ts';
+import type { LearningPathContext, LearningPathStep, LearningTopic } from './learning-path-context.ts';
+import { localePath, type SiteLocale } from '../i18n/locales.ts';
 
 export type AcademyLessonNavigation = { mode: 'video' | 'reading'; videoKey: string | null };
 export const ACADEMY_FRAGMENT_EVENT = 'odyssey:academy-fragment';
 export const ACADEMY_SUMMARY_SOURCE_KEY = 'odysseyAcademySummaryV1';
 export type AcademySummarySource = { url: string; lessonId: string; videoFragment: string };
+export type AcademyReadingContinuation = { topic: LearningTopic | null; next: LearningPathStep | null; finishHref: string };
+
+/** Reading signposts use the selected path; publication order belongs to video navigation. */
+export function getAcademyReadingContinuation(
+  id: string,
+  navigation: AcademyLessonNavigation,
+  context: LearningPathContext | null,
+  locale: SiteLocale = 'ko',
+): AcademyReadingContinuation | null {
+  const index = lessons.findIndex(lesson => lesson.id === id);
+  if (navigation.mode !== 'reading' || index < 0) return null;
+  if (context) return { topic: context.topic, next: context.next, finishHref: context.finishHref };
+  const next = lessons[index + 1];
+  return {
+    topic: null,
+    next: next ? { kind: 'lesson', id: next.id, href: `${localePath(`/academy/${next.id}`, locale)}#lesson-summary` } : null,
+    finishHref: `${localePath('/start', locale)}#participation-checklist`,
+  };
+}
 
 /** A saved source belongs only to this exact summary history entry and lesson. */
 export function parseAcademySummarySource(value: unknown, id: string, url: string): AcademySummarySource | null {

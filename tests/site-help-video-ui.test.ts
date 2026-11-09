@@ -32,7 +32,7 @@ async function fixture(locale: SiteLocale = 'ko') {
     cache.set(file, module.exports);
     vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => {
       if (id === 'next/navigation') return { usePathname: () => locale === 'ko' ? '/support' : `/${locale}/support` };
-      if (id === 'next/link') return { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', props, children as never) };
+      if (id === 'next/link') return { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', { ...props, 'data-next-link': '' }, children as never) };
       if (id === 'next/image') return { __esModule: true, default: (props: Record<string, unknown>) => createElement('img', props) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
@@ -85,9 +85,8 @@ test('existing walkthrough and wallet launchers retain their original titles wit
   }
 });
 
-test('site entry launchers describe their actual language recording and poster before loading any video', async () => {
-  const titles = { ko: ['사이트 이용 방법', '사이트 이용법'], en: ['Check sources and original documents', 'Check sources and original documents'], 'zh-CN': ['查看来源与原始文档', '查看来源与原始文档'], ja: ['出典と原文を確認する', '出典と原文を確認する'], es: ['Consultar fuentes y documentos originales', 'Consultar fuentes y documentos originales'], id: ['Periksa sumber dan dokumen asli', 'Periksa sumber dan dokumen asli'], vi: ['Kiểm tra nguồn và tài liệu gốc', 'Kiểm tra nguồn và tài liệu gốc'] };
-  const durations = { ko: '0:22', en: '0:22', 'zh-CN': '0:22', ja: '0:24', es: '0:23', id: '0:23', vi: '0:20' };
+test('site entry launchers offer the same written orientation without claiming a recording or loading a poster', async () => {
+  const titles = { ko: '사이트 이용법', en: 'Using this site', 'zh-CN': '网站使用指南', ja: 'サイトの使い方', es: 'Cómo usar el sitio', id: 'Panduan situs', vi: 'Hướng dẫn sử dụng' };
   for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
     const load = await fixture(locale);
     const components = load(path.join(root, 'src/components/site-help-video.tsx'));
@@ -96,12 +95,30 @@ test('site entry launchers describe their actual language recording and poster b
     for (const thumbnail of [false, true]) {
       const html = renderToStaticMarkup(createElement(Help, { kind: 'entry', locale }, createElement(Launcher, { thumbnail })));
       assert.match(html, new RegExp(`data-help-video-kind="${locale === 'ko' ? 'walkthrough' : 'source-check'}"`), locale);
-      assert.ok(html.includes(titles[locale][Number(thumbnail)]), locale);
-      assert.ok(html.includes(durations[locale]), locale);
-      assert.match(html, new RegExp(`data-media-language="${locale}"`), locale);
-      if (thumbnail) assert.ok(html.includes(locale === 'ko' ? '/media/site-walkthrough-v1.webp' : `/media/usage-source-check-${locale}-v2.webp`), locale);
-      assert.doesNotMatch(html, /<video\b|<iframe\b|\.mp4/);
+      assert.ok(html.includes(titles[locale]), locale);
+      assert.match(html, /data-help-entry-launcher/);
+      assert.doesNotMatch(html, /<video\b|<iframe\b|<img\b|\.mp4|\.webp|data-media-language=|data-video-duration-seconds=/);
       assert.equal((html.match(/data-help-video-dialog/g) || []).length, 1);
+      if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, locale);
     }
+  }
+});
+
+test('the common first-use guide offers the same three localized destinations without claiming a video language', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
+    const load = await fixture(locale);
+    const Guide = load(path.join(root, 'src/components/site-help-entry-guide.tsx')).SiteHelpEntryGuide as ComponentType<{ locale: SiteLocale; pathname: string }>;
+    const prefix = locale === 'ko' ? '' : `/${locale}`;
+    const html = renderToStaticMarkup(createElement(Guide, { locale, pathname: prefix || '/' }));
+    const hrefs = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(hrefs, [`${prefix}/start#start-overview-title`, `${prefix}/academy/01?learning=overview#lesson-summary`, `${prefix}/start#participation-checklist`], locale);
+    assert.equal((html.match(/data-help-entry-step=/g) || []).length, 3, locale);
+    assert.doesNotMatch(html, /<video\b|<iframe\b|\.mp4|data-media-language=/, 'a written orientation is not relabeled as audio');
+    if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, locale);
+
+    const samePage = renderToStaticMarkup(createElement(Guide, { locale, pathname: `${prefix}/start` }));
+    const samePageHrefs = [...samePage.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(samePageHrefs, ['#start-overview-title', `${prefix}/academy/01?learning=overview#lesson-summary`, '#participation-checklist'], `${locale}: section-only links retain the current query`);
+    assert.equal((samePage.match(/data-next-link=/g) || []).length, 1, `${locale}: same-page anchors emit native hash changes for destination focus`);
   }
 });

@@ -4,28 +4,31 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Play, X } from 'lucide-react';
 import { helpVideos, siteHelpVideoSeries } from '@/data/site-help-videos';
 import { AcademyVideoDuration } from '@/i18n/academy-time-labels';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import type { SiteLocale } from '@/i18n/locales';
+import { siteHelpEntryLabels } from '@/i18n/site-help-entry';
 import { getSiteHelpVideoEntryKind, getSiteHelpVideoMedia, type SiteHelpVideoKind, type SiteHelpVideoMedia } from '@/i18n/site-help-video-media';
 import { siteHelpDestinationHref } from '@/lib/site-help-video-navigation';
+import { SiteHelpEntryGuide } from './site-help-entry-guide';
 import styles from './site-help-video.module.css';
 
 type HelpVideoContextValue = {
   kind: SiteHelpVideoKind; source: (typeof helpVideos)[SiteHelpVideoKind]; media: SiteHelpVideoMedia;
-  locale: SiteLocale; id: string; open: boolean; openVideo: (opener: HTMLElement) => void;
+  entry: boolean; locale: SiteLocale; id: string; open: boolean; openVideo: (opener: HTMLElement) => void;
 };
 const HelpVideoContext = createContext<HelpVideoContextValue | null>(null);
 
 export function SiteHelpVideoLauncher({ thumbnail = false, className = '' }: { thumbnail?: boolean; className?: string }) {
   const context = useContext(HelpVideoContext);
   if (!context) throw new Error('SiteHelpVideoLauncher requires SiteHelpVideo');
-  const { kind, source, media, locale, id, open, openVideo } = context;
-  return <button type="button" className={`${styles.launcher} ${thumbnail ? styles.thumbnailLauncher : ''} ${className}`} data-help-video-open data-help-video-kind={kind} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={event => openVideo(event.currentTarget)}>
-    {thumbnail ? <span className={styles.thumbnail} aria-hidden="true"><Image src={media.poster} alt="" width={40} height={56} /><span><Play size={14} aria-hidden="true" /></span></span> : <Play className={styles.play} size={20} aria-hidden="true" />}
-    <span className={styles.launcherCopy}><span className={styles.launcherTitle}>{thumbnail && kind === 'walkthrough' ? '사이트 이용법' : source.title}</span><span className={styles.meta}><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" /></span></span>
+  const { kind, source, media, entry, locale, id, open, openVideo } = context;
+  const labels = siteHelpEntryLabels[locale];
+  return <button type="button" className={`${styles.launcher} ${thumbnail ? styles.thumbnailLauncher : ''} ${className}`} data-help-video-open data-help-video-kind={kind} data-help-entry-launcher={entry || undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={event => openVideo(event.currentTarget)}>
+    {entry ? <BookOpen size={24} aria-hidden="true" /> : thumbnail ? <span className={styles.thumbnail} aria-hidden="true"><Image src={media.poster} alt="" width={40} height={56} /><span><Play size={14} aria-hidden="true" /></span></span> : <Play className={styles.play} size={20} aria-hidden="true" />}
+    <span className={styles.launcherCopy}><span className={styles.launcherTitle}>{entry ? labels.title : source.title}</span><span className={styles.meta}>{entry ? labels.summary : <><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" /></>}</span></span>
     <ArrowUpRight size={18} aria-hidden="true" />
   </button>;
 }
@@ -33,9 +36,10 @@ export function SiteHelpVideoLauncher({ thumbnail = false, className = '' }: { t
 export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: {
   kind: SiteHelpVideoKind | 'entry'; locale?: SiteLocale; children?: ReactNode;
 }) {
-  const kind = requestedKind === 'entry' ? getSiteHelpVideoEntryKind(locale) : requestedKind;
-  // A launcher always describes its own clip, even while the open dialog browses
-  // another tutorial. Reopening that launcher starts its original recording.
+  const entry = requestedKind === 'entry';
+  const kind = entry ? getSiteHelpVideoEntryKind(locale) : requestedKind;
+  // Keep the launcher's recording choice stable while browsing other clips.
+  // Entry launchers begin with the written guide on every open.
   const launcherSource = helpVideos[kind];
   const launcherMedia = getSiteHelpVideoMedia(kind, locale);
   const id = useId();
@@ -51,6 +55,9 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [activeKind, setActiveKind] = useState(kind);
+  const [entryView, setEntryView] = useState<'overview' | 'video'>('overview');
+  const overview = entry && entryView === 'overview';
+  const labels = siteHelpEntryLabels[locale];
   const source = helpVideos[activeKind];
   const media = getSiteHelpVideoMedia(activeKind, locale);
   const guideHref = siteHelpDestinationHref(pathname, source.guideHref);
@@ -77,6 +84,7 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
     restoreFocus.current = true;
     focusHeading.current = false;
     setActiveKind(kind);
+    setEntryView('overview');
     setFailed(false);
     setOpen(true);
   }
@@ -86,6 +94,14 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
     focusHeading.current = true;
     setFailed(false);
     setActiveKind(nextKind);
+    setEntryView('video');
+  }
+
+  function showEntryGuide() {
+    player.current?.pause();
+    focusHeading.current = true;
+    setFailed(false);
+    setEntryView('overview');
   }
 
   useEffect(() => {
@@ -128,11 +144,11 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
     // Capture the actual element for this clip. React replaces it on a series
     // selection; detached videos must not keep playing audio after a switch.
     return () => video?.pause();
-  }, [open, activeKind]);
+  }, [open, activeKind, entryView]);
 
-  return <HelpVideoContext.Provider value={{ kind, source: launcherSource, media: launcherMedia, locale, id, open, openVideo }}>
+  return <HelpVideoContext.Provider value={{ kind, source: launcherSource, media: launcherMedia, entry, locale, id, open, openVideo }}>
     {children ?? <div className={styles.card} data-site-help-video={kind}><SiteHelpVideoLauncher /></div>}
-    <dialog ref={dialog} id={id} className={`${styles.dialog} ${seriesIndex >= 0 ? styles.seriesDialog : ''}`} data-help-video-dialog data-help-video-active-kind={open ? activeKind : undefined} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description ${id}-language`} onClose={() => { player.current?.pause(); setOpen(false); }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
+    <dialog ref={dialog} id={id} className={`${styles.dialog} ${!overview && seriesIndex >= 0 ? styles.seriesDialog : ''}`} data-help-video-dialog data-help-entry-view={entry && open ? entryView : undefined} data-help-video-active-kind={open && !overview ? activeKind : undefined} aria-labelledby={`${id}-title`} aria-describedby={overview ? `${id}-description` : `${id}-description ${id}-language`} onClose={() => { player.current?.pause(); setOpen(false); }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); event.stopPropagation(); }
     }} onClick={event => {
       if (event.target !== event.currentTarget) return;
@@ -141,10 +157,22 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
     }}>
       {open && <>
         <header className={styles.heading}>
-          <div><h2 ref={heading} id={`${id}-title`} tabIndex={-1}>{source.title}</h2><p className={styles.meta}><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" id={`${id}-language`} /></p></div>
+          <div>{entry && !overview && <button type="button" className={styles.entryBack} data-help-entry-back onClick={showEntryGuide}><ArrowLeft size={16} aria-hidden="true" />{labels.backToGuide}</button>}<h2 ref={heading} id={`${id}-title`} tabIndex={-1}>{overview ? labels.title : source.title}</h2>{!overview && <p className={styles.meta}><AcademyVideoDuration locale={locale} seconds={media.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={media.sourceLanguage} kind="video" id={`${id}-language`} /></p>}</div>
           <button ref={closeButton} type="button" className={styles.close} data-help-video-close aria-label="영상 안내 닫기" onClick={() => closeVideo()}><X size={22} aria-hidden="true" /></button>
         </header>
-        <div className={styles.stage}>
+        {overview ? <div className={styles.entryContent}>
+          <p id={`${id}-description`} className={styles.entryDescription}>{labels.description}</p>
+          <SiteHelpEntryGuide locale={locale} pathname={pathname} onNavigate={() => closeVideo(false)} />
+          <section className={styles.entryVideos} aria-labelledby={`${id}-videos`}>
+            <h3 id={`${id}-videos`}>{labels.videoHeading}</h3>
+            <button type="button" className={styles.entryVideo} data-help-entry-video onClick={() => selectVideo(kind)}>
+              <Play size={20} aria-hidden="true" />
+              <span className={styles.entryVideoCopy}><span className={styles.entryWatch}>{labels.watchVideo}</span><strong>{launcherSource.title}</strong><span className={styles.meta}><AcademyVideoDuration locale={locale} seconds={launcherMedia.durationSeconds} plain /><span aria-hidden="true"> · </span><MediaLanguageLabel locale={locale} sourceLanguage={launcherMedia.sourceLanguage} kind="video" /></span></span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          </section>
+          <Link href={libraryHref} className={styles.libraryLink} data-help-video-library-link onClick={() => closeVideo(false)}>{labels.library}<ArrowRight size={16} aria-hidden="true" /></Link>
+        </div> : <><div className={styles.stage}>
           <video key={activeKind} ref={player} data-help-video-player src={media.src} poster={media.poster} controls playsInline preload="metadata" aria-label={source.title} onError={() => setFailed(true)} />
         </div>
         <footer className={styles.footer}>
@@ -163,7 +191,7 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
             </div>
           </nav>}
           {(seriesIndex >= 0 || activeKind === 'walkthrough') && <Link href={libraryHref} className={styles.libraryLink} data-help-video-library-link onClick={() => closeVideo(false)}>전체 이용 영상 보기<ArrowRight size={16} aria-hidden="true" /></Link>}
-        </footer>
+        </footer></>}
       </>}
     </dialog>
   </HelpVideoContext.Provider>;

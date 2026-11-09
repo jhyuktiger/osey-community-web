@@ -34,7 +34,7 @@ export default function Start(){
     <SiteHelpVideo kind="entry" locale="ko" />
     <section className={styles.orientation} aria-labelledby="start-overview-title" data-beginner-intro>
       <Link href="/academy/01?learning=overview#lesson-summary" className={`button ${styles.begin}`} data-beginner-start>입문 3편 시작하기<ArrowRight size={18} aria-hidden="true" /></Link>
-      <h2 id="start-overview-title">먼저 이 세 가지를 알아보세요</h2>
+      <h2 id="start-overview-title" tabIndex={-1}>먼저 이 세 가지를 알아보세요</h2>
       <ol className={styles.takeaways}>{introduction.map(item => <li key={item.title}>
         <h3>{item.title}</h3>
         <p>{item.text}</p>

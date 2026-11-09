@@ -77,5 +77,5 @@ export function useAcademyLessonNavigation(id: string) {
     };
   }, [id, pathname, inLearningPath]);
 
-  return { ...state, learningTopic: learningPath?.topic ?? null };
+  return { ...state, learningTopic: learningPath?.topic ?? null, learningPath };
 }

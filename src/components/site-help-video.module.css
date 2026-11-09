@@ -92,6 +92,31 @@ button.guide { padding: 0; border: 0; background: transparent; font-family: inhe
 .libraryLink > svg { flex-shrink: 0; }
 .libraryLink:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
 
+.entryContent { padding: 0 16px 16px; }
+.entryDescription { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.entrySteps { margin: 8px 0 20px; padding: 0; list-style: none; }
+.entrySteps li + li { border-top: 1px solid var(--line); }
+.entryStep { display: flex; align-items: start; gap: 12px; min-height: 44px; padding: 14px 0; color: var(--ink); }
+.entryNumber { flex: 0 0 16px; padding-top: 2px; color: var(--blue); font-size: 13px; font-weight: 650; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.entryStepCopy { display: grid; min-width: 0; gap: 4px; }
+.entryStepCopy strong { color: var(--blue); font-size: 15px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.entryStepCopy > span { color: var(--muted); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.entryStep > svg { flex-shrink: 0; margin-top: 3px; margin-inline-start: auto; color: var(--blue); }
+.entryStep:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.entryVideos { padding-top: 16px; border-top: 1px solid var(--line); }
+.entryVideos h3 { margin: 0 0 4px; font-size: 14px; font-weight: 650; line-height: 1.5; }
+.entryVideo { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 0; border: 0; background: transparent; color: var(--blue); font-family: inherit; text-align: start; cursor: pointer; }
+.entryVideo > svg { flex-shrink: 0; }
+.entryVideo > svg:last-child { margin-inline-start: auto; }
+.entryVideoCopy { display: grid; min-width: 0; gap: 2px; }
+.entryVideoCopy strong { font-size: 14px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.entryWatch { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.entryVideo:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.entryBack { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; margin: -6px 0 4px; padding: 0; border: 0; background: transparent; color: var(--blue); font-family: inherit; font-size: 13px; line-height: 1.5; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.entryBack > svg { flex-shrink: 0; }
+.entryBack:hover { text-decoration: underline; text-underline-offset: 4px; }
+.entryStep:focus-visible, .entryVideo:focus-visible, .entryBack:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
 @media (max-height: 650px) {
   .stage video { height: min(54dvh, calc((100vw - 60px) * 16 / 9)); }
 }

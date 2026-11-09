@@ -22,6 +22,7 @@ import { faqSearchHref } from '@/lib/faq-search-query';
 import { GuideToolsReturn } from '@/i18n/guide-tools-return';
 import { ReadingTimeLabel } from '@/i18n/quantity-label-components';
 import { GuideCountSummary, GuideFilterNote, GuideRecoveryCount } from '@/i18n/search-count-components';
+import { isBitcoinGuideQuery } from '@/i18n/guide-discovery';
 
 type LibraryState = GuideFilters & { view: 'grid' | 'list' };
 const defaults: LibraryState = { q: '', stage: 'all', topic: 'all', sort: 'recommended', recent: false, saved: false, view: 'list' };
@@ -163,6 +164,7 @@ export function GuideLibrary() {
     .map(filter => ({ filter, label: filter === 'stage' ? stages[state.stage] : filter === 'topic' ? topics[state.topic] : filter === 'recent' ? '최근 수정 30일' : '저장한 자료' }));
   const activeFilterCount = activeConditions.length;
   const faqHref = faqSearchHref(state.q);
+  const bitcoinQuery = isBitcoinGuideQuery(state.q);
   const removeCondition = (filter: RecoverableFilter) => {
     const controls = Array.from(activeConditionsRef.current?.querySelectorAll<HTMLButtonElement>('[data-remove-filter]') || []);
     const index = controls.findIndex(control => control.dataset.removeFilter === filter);
@@ -184,7 +186,8 @@ export function GuideLibrary() {
       <div className="library-search-field" onClick={event => {
         if (event.target instanceof Element && !event.target.closest('input, button')) searchRef.current?.focus();
       }}><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => { searchRef.current?.focus({ preventScroll: true }); change({ q: '' }); }} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
-      {resumeGuide ? <GuideResultLink id={resumeGuide.id} returnTo={returnTo} className="library-resume"><BookOpen size={17} aria-hidden="true" /><span><span>읽던 가이드 이어 읽기</span><strong>{resumeGuide.title}</strong></span><ArrowUpRight size={17} aria-hidden="true" /></GuideResultLink> : <p>제목·본문·표를 함께 검색해요.</p>}
+      <p>ODYSSEY 프로젝트 가이드의 제목·본문·표를 검색해요.</p>
+      {resumeGuide && <GuideResultLink id={resumeGuide.id} returnTo={returnTo} className="library-resume"><BookOpen size={17} aria-hidden="true" /><span><span>읽던 가이드 이어 읽기</span><strong>{resumeGuide.title}</strong></span><ArrowUpRight size={17} aria-hidden="true" /></GuideResultLink>}
     </div>
     {savedIds.length > 0 && <button ref={mobileSavedRef} type="button" className="library-mobile-saved" aria-label="저장한 가이드 빠르게 보기" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved }, true)}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드</span><strong>{savedIds.length}</strong></button>}
     <div className="library-layout">
@@ -201,6 +204,7 @@ export function GuideLibrary() {
         <div className="library-toolbar"><p ref={resultCountRef} id="guide-results-count" tabIndex={-1} className="library-count" role="status" aria-live="polite"><GuideCountSummary locale="ko" count={results.length} total={guides.length} /></p><div className="library-result-tools"><label className="sr-only" htmlFor="guide-sort">가이드 정렬</label><select id="guide-sort" value={state.sort} onChange={event => change({ sort: event.target.value as LibraryState['sort'] })}><option value="recommended">추천 순서</option><option value="updated">최근 개정순</option><option value="title">가나다순</option></select><div className="library-view" role="group" aria-label="자료 보기 방식"><button type="button" aria-label="목록으로 보기" aria-pressed={state.view === 'list'} onClick={() => change({ view: 'list' })}><List size={20} aria-hidden="true" /></button><button type="button" aria-label="카드로 보기" aria-pressed={state.view === 'grid'} onClick={() => change({ view: 'grid' })}><LayoutGrid size={18} aria-hidden="true" /></button></div></div></div>
         {(state.q || activeFilterCount > 0) && <div className="library-context">
           {state.q && <p className="library-search-context">{`“${state.q}” 검색`}</p>}
+          {bitcoinQuery && <p className="library-search-context">비트코인 기초는 별도 학습에서 볼 수 있어요. <Link className="text-link" href="/academy/bitcoin">비트코인 기초 학습 보기<ArrowUpRight size={17} aria-hidden="true" /></Link></p>}
           {activeFilterCount > 0 && <div ref={activeConditionsRef} className="library-active-conditions" role="group" aria-label="선택한 필터">{activeConditions.map(({ filter, label }) => <button type="button" key={filter} data-remove-filter={filter} aria-label={`${recoveryLabels[filter]}: ${label}`} onClick={() => removeCondition(filter)}><span>{label}</span><X size={16} aria-hidden="true" /></button>)}</div>}
         </div>}
         <div className={`library-results library-${state.view}`}>

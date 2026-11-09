@@ -12,7 +12,7 @@ export function StartHashFocus() {
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
           const id = window.location.hash.slice(1);
-          if (['participation-checklist', 'learning-interests', ...participationChecklist.map(item => `checklist-${item.id}`)].includes(id)) {
+          if (['start-overview-title', 'participation-checklist', 'learning-interests', ...participationChecklist.map(item => `checklist-${item.id}`)].includes(id)) {
             document.getElementById(id)?.focus({ preventScroll: true });
           }
         });

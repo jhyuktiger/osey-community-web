@@ -1,6 +1,6 @@
 import { questionSearchTopic, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 import type { Guide } from '../data/content.ts';
-import { matchesQuery, searchableSections } from './search.ts';
+import { findQueryToken, matchesQuery, normalizeQuery, searchableSections } from './search.ts';
 import { withStockfiGuideAliases } from '../data/stockfi.ts';
 
 export type GuideFilters = {
@@ -13,6 +13,16 @@ export type GuideFilters = {
 };
 export type RecoverableFilter = 'stage' | 'topic' | 'recent' | 'saved';
 export const clearedFilter = { stage: 'all', topic: 'all', recent: false, saved: false } as const;
+
+function queryRank(guide: Guide, query: string, tokens: string[], intendedIds: readonly string[]): number {
+  if (intendedIds.includes(`guide-${guide.id}`)) return 0;
+  const title = normalizeQuery(guide.title);
+  if (title === query) return 1;
+  if (tokens.every(token => findQueryToken(title, token) !== -1)) return 2;
+  if ([guide.topic, ...(guide.aliases || []), ...guide.tags].some(label => normalizeQuery(label) === query)) return 3;
+  if (tokens.some(token => findQueryToken(title, token) !== -1)) return 4;
+  return 5;
+}
 
 export function filterGuides(catalog: readonly Guide[], state: GuideFilters, today: number | null, savedIds: readonly string[] = []): Guide[] {
   const saved = new Set(savedIds);
@@ -28,6 +38,13 @@ export function filterGuides(catalog: readonly Guide[], state: GuideFilters, tod
     }
     return intendedIds.includes(`guide-${guide.id}`) || matchesQuery(withLegacySearchKeywords(withStockfiGuideAliases([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), guide.id), `guide-${guide.id}`), state.q);
   });
+  const query = normalizeQuery(state.q.slice(0, 160));
+  if (state.sort === 'recommended' && query) {
+    const tokens = query.split(' ');
+    const ranks = new Map(filtered.map(guide => [guide.id, queryRank(guide, query, tokens, intendedIds)]));
+    // Equal relevance retains the catalog's authored learning order.
+    filtered.sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!);
+  }
   if (state.sort === 'updated') filtered.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   if (state.sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
   return filtered;

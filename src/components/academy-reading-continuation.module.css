@@ -1,0 +1,7 @@
+.continuation { margin-block: 24px; padding-block: 16px; border-block: 1px solid var(--line); }
+.direction { display: block; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.link { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; color: var(--blue); }
+.link strong { min-width: 0; font-size: 16px; font-weight: 550; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.link svg { flex: 0 0 auto; }
+.link:hover strong, .link:active strong { text-decoration: underline; text-underline-offset: 4px; }
+.link:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
