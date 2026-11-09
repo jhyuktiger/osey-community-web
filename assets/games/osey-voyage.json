@@ -126,8 +126,8 @@
     ]
   },
   "distributed": {
-    "fileCount": 25,
-    "totalBytes": 10161153,
+    "fileCount": 26,
+    "totalBytes": 10383444,
     "files": [
       {
         "path": "public/game/audio/bgm_bangkok.mp3",
@@ -241,8 +241,8 @@
       },
       {
         "path": "public/game/index.html",
-        "bytes": 8379,
-        "sha256": "df161cade003e51b8c08d7dc76c2bd63a67f0ddbf97e7397f6e5373c20a92698"
+        "bytes": 9792,
+        "sha256": "a7fa52cec9af7c75caaf03e0a9d496565a4cd0bd9a125ea7a458502b5edeb651"
       },
       {
         "path": "public/game/player.html",
@@ -253,6 +253,11 @@
         "path": "public/game/runtime.js",
         "bytes": 16219,
         "sha256": "8b8e31a61fcc14f628d0a8c32b63b29ca21c0ad6cedb3d357dc9f98d67364636"
+      },
+      {
+        "path": "public/game/osey-voyage-share-v1.jpg",
+        "bytes": 220878,
+        "sha256": "c653ab92d9448fdc0528d8931f57c1b1168c4efa48e3c0390c973b55c06893b0"
       }
     ]
   },
@@ -272,7 +277,8 @@
     "The title-screen logo pair moves to the top-left beside the wrapping language control, the introductory story is centered, and the Korean subtitle reads 과일주스와 함께하는 오디세이 세계여행. Original media, audio, translations, gameplay and stored records remain unchanged.",
     "Audit fixes retain all approved media, translations and storage keys: terminal collision handling and delayed callbacks are round-scoped, pending fruit births follow simulation time, album ratings are bounded on read without rewriting records, the short-height language list scrolls with keyboard focus containment, exit/visibility audio restores only its prior state, and album city actions are native named buttons.",
     "Native visual verification also reproduced inherited short-viewport album row overlap in the approved baseline. Content-sized grid rows retain the existing card widths, image heights and native action buttons while separating all rows inside the original vertical scroll region.",
-    "The title screen applies the approved compact two-layer portrait layout only through 760px width, matching the shell breakpoint. Wider tall desktop windows retain the existing single wide background, full-size title card and centered placement before scripts and after fitCards. An actually overflowing title card reuses the existing scrollable introduction while keeping its unchanged action stack visible; mobile art, all media/audio, stored records and short-height actions remain preserved."
+    "The title screen applies the approved compact two-layer portrait layout only through 760px width, matching the shell breakpoint. Wider tall desktop windows retain the existing single wide background, full-size title card and centered placement before scripts and after fitCards. An actually overflowing title card reuses the existing scrollable introduction while keeping its unchanged action stack visible; mobile art, all media/audio, stored records and short-height actions remain preserved.",
+    "The standalone wrapper includes raw-head canonical/Open Graph/Twitter metadata and a versioned JPEG re-encoding of the approved wide title backdrop for link previews. No game/player/runtime/storage/media bytes are changed."
   ],
   "previousSources": [
     {
@@ -286,5 +292,13 @@
       },
       "audio": "All 22 audio files match the current source hashes."
     }
-  ]
+  ],
+  "sharePreview": {
+    "source": "public/game/player.html",
+    "sourceBackdropSha256": "9a3c44914f97e1dd15a395e61b9cc35a617914ff9dfb60c2dfdf271626e2bad3",
+    "encoding": "JPEG quality 90 mozjpeg; original 1440x806 dimensions, no crop or composition",
+    "path": "public/game/osey-voyage-share-v1.jpg",
+    "width": 1440,
+    "height": 806
+  }
 }
