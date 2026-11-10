@@ -41,7 +41,7 @@ export function BitcoinLessonList() {
       <Link href={`/academy/bitcoin/${lesson.slug}`} className={styles.row} aria-labelledby={`${lesson.id}-title`} data-resume={progress.lastVisitedId && lesson.id === resumeId ? true : undefined}>
         <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <div className={styles.copy}>
-          <div className={styles.meta}><span>비트코인 기초</span>{progress.readIds.includes(lesson.id) && <span className={styles.badge}><Check size={13} aria-hidden="true" />읽음</span>}</div>
+          <div className={styles.meta}><span>비트코인 기초</span>{progress.readIds.includes(lesson.id) && <span className={styles.badge}><Check size={13} aria-hidden="true" />읽음</span>}{progress.lastVisitedId && lesson.id === resumeId && <span className={styles.badge}><ArrowRight size={13} aria-hidden="true" />이어 읽을 글</span>}</div>
           <h3 id={`${lesson.id}-title`}>{lesson.title}</h3><p>{lesson.summary}</p>
         </div>
         <span className={styles.cue}><span>{lesson.minutes}<span>분</span></span><BookOpen size={17} aria-hidden="true" /><ArrowRight size={17} aria-hidden="true" /></span>

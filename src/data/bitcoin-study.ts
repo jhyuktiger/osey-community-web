@@ -8,11 +8,11 @@ export type BitcoinStudyGuide = {
   example: string; checks: string[]; sourceIds: string[]; related: string[];
 };
 export const bitcoinStudyGroups = [
-  { id: 'history', title: '돈과 비트코인의 역사' },
-  { id: 'technology', title: '기술과 검증 원리' },
-  { id: 'money', title: '저축과 위험 이해' },
-  { id: 'evidence', title: '주장·자료·정책 검증' },
-  { id: 'practice', title: '보관·결제·커뮤니티' },
+  { id: 'history', title: '돈과 비트코인의 역사', purpose: '돈의 기록 방식이 어떻게 바뀌었고, 비트코인이 왜 등장했는지 살펴봐요.' },
+  { id: 'technology', title: '기술과 검증 원리', purpose: '서명과 거래 기록을 어떻게 확인하는지 알아봐요.' },
+  { id: 'money', title: '저축과 위험 이해', purpose: '적립식 매수의 한계와 가격 변동 위험을 함께 살펴봐요.' },
+  { id: 'evidence', title: '주장·자료·정책 검증', purpose: '차트·뉴스·정책의 주장을 원문과 비교해 확인해요.' },
+  { id: 'practice', title: '보관·결제·커뮤니티', purpose: '보관과 백업, 결제와 환불 전에 확인할 내용을 배워요.' },
 ];
 export const bitcoinStudyGuides = rawGuides as BitcoinStudyGuide[];
 const rightsNote = '원문 링크만 제공합니다. 외부 자료의 이용 조건은 해당 출처에서 확인하세요.';
