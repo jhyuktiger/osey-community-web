@@ -8,6 +8,12 @@ import { selectBitcoinResume } from '@/lib/bitcoin-progress';
 import { useBitcoinProgress } from './bitcoin-use-progress';
 import styles from './bitcoin-progress.module.css';
 
+const firstTopicChoices = [
+  { slug: 'custody-and-backups', question: '지갑을 잃어버리면 어떻게 복구하나요?' },
+  { slug: 'myths-and-limits', question: '비트코인에 관한 주장은 어떻게 확인하나요?' },
+  { slug: 'bitcoin-origins', question: '비트코인은 왜 등장했나요?' },
+];
+
 function StorageNote({ available }: { available: boolean }) {
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
@@ -57,6 +63,16 @@ export function BitcoinTopicCompletion() {
   return <div className={styles.topicComplete} data-bitcoin-topic-complete>
     <p role="status"><CheckCircle2 size={19} aria-hidden="true" /><span>8편을 모두 읽음으로 표시했어요.</span></p>
     {!progress.storageAvailable && <StorageNote available={false} />}
+    <nav className={styles.topicChoices} aria-labelledby="bitcoin-topic-choices-title" data-bitcoin-topic-choices>
+      <h3 id="bitcoin-topic-choices-title">궁금한 질문부터 읽어보세요</h3>
+      <ul role="list">
+        {firstTopicChoices.map(({ slug, question }) => <li key={slug}>
+          <Link href={`/academy/bitcoin/topics/${slug}`}>
+            <span>{question}</span><ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </li>)}
+      </ul>
+    </nav>
   </div>;
 }
 

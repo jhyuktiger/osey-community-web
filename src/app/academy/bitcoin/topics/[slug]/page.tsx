@@ -33,10 +33,13 @@ export default async function BitcoinTopic({ params }: Props) {
   const related = guide.related.flatMap(value => bitcoinStudyGuides.find(item => item.slug === value) ?? []);
   return <div className="container lesson-page" data-bitcoin-topic={guide.id}>
     <BitcoinReadingEntry id={guide.id} targetId="topic-summary" />
-    <BitcoinTopicReturnLink locale="ko" topicSlug={slug} className="text-link back-link" fallback={<SearchReturnLink locale="ko" className="text-link back-link" expectedPathname={`/academy/bitcoin/topics/${slug}`} fallback={<Link href={`/academy/bitcoin#bitcoin-group-${group.id}`} className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{group.title}</Link>} />} />
-    <div className="lesson-page-intro"><p className="eyebrow">비트코인 주제별 해설</p><h1>{guide.title}</h1><p className="lead">{guide.summary}</p></div>
+    <header id="topic-summary" tabIndex={-1} className={styles.topicEntry} aria-labelledby="topic-title">
+      <BitcoinTopicReturnLink locale="ko" topicSlug={slug} className="text-link back-link" fallback={<SearchReturnLink locale="ko" className="text-link back-link" expectedPathname={`/academy/bitcoin/topics/${slug}`} fallback={<Link href={`/academy/bitcoin#bitcoin-group-${group.id}`} className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{group.title}</Link>} />} />
+      <div className="lesson-page-intro"><p className="eyebrow">비트코인 주제별 해설</p><h1 id="topic-title">{guide.title}</h1><p className="lead">{guide.summary}</p></div>
+    </header>
     <div className={articleStyles.body}>
-      <article id="topic-summary" tabIndex={-1} className={`reading ${articleStyles.article} ${styles.topicIntro}`}>
+      <article className={`reading ${articleStyles.article} ${styles.topicIntro}`}>
+        <BitcoinTopicReturnLink locale="ko" topicSlug={slug} showReturn={false} fallback={<BitcoinTopicBasics topicSlug={slug} locale="ko" />} />
         {guide.sections.map((section, index) => {
           const evidence = bitcoinSectionEvidence(guide.slug, index);
           return <section key={section.heading} id={`topic-section-${index+1}`}><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
@@ -55,7 +58,7 @@ export default async function BitcoinTopic({ params }: Props) {
         <section className={articleStyles.example}><h3>예를 들어</h3><p>{guide.example}</p></section>
         <section className={styles.checks}><h2>이해했는지 확인해보세요</h2><ul>{guide.checks.map(check => <li key={check}>{check}</li>)}</ul></section>
         <section className={styles.related}><h2>이어서 읽을 주제</h2>{related.map(item => <BitcoinRelatedTopicLink locale="ko" currentTopicSlug={slug} topicSlug={item.slug} key={item.id}>{item.title}<ArrowRight size={17} aria-hidden="true" /></BitcoinRelatedTopicLink>)}</section>
-        <BitcoinTopicReturnLink locale="ko" topicSlug={slug} className={`text-link ${styles.basicReturn}`} fallback={<BitcoinTopicBasics topicSlug={slug} />} />
+        <BitcoinTopicReturnLink locale="ko" topicSlug={slug} className={`text-link ${styles.basicReturn}`} />
         <div className={styles.returnActions}><Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link"><ArrowLeft size={17} aria-hidden="true" />주제 목록으로 돌아가기</Link></div>
       </article>
       <aside className={articleStyles.sources} aria-labelledby="topic-sources-title"><h2 id="topic-sources-title">설명에 사용한 자료</h2><p className={articleStyles.sourceNote}>원문에서 설명의 범위와 작성 시점을 함께 확인하세요.</p>

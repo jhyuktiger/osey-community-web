@@ -2282,6 +2282,10 @@
   "주제별 더 배우기": "Tìm hiểu thêm theo chủ đề",
   "기초를 읽은 뒤 궁금한 주제로 이어가세요.": "Sau phần cơ bản, tiếp tục với chủ đề bạn muốn hiểu.",
   "비트코인 해설 주제": "Chủ đề hướng dẫn Bitcoin",
+  "궁금한 질문부터 읽어보세요": "Bắt đầu với một câu hỏi",
+  "지갑을 잃어버리면 어떻게 복구하나요?": "Làm sao khôi phục ví bị mất?",
+  "비트코인에 관한 주장은 어떻게 확인하나요?": "Làm sao kiểm chứng một nhận định về Bitcoin?",
+  "비트코인은 왜 등장했나요?": "Vì sao Bitcoin ra đời?",
   "이해했는지 확인해보세요": "Kiểm tra điều đã hiểu",
   "이어서 읽을 주제": "Chủ đề đọc tiếp",
   "주제 목록으로 돌아가기": "Về danh sách chủ đề",
@@ -2689,5 +2693,6 @@
   "vB와 sat/vB 읽는 법": "Hiểu vB và sat/vB",
   "vB(가상 바이트)는 수수료 계산에 쓰는 거래 데이터 크기의 단위입니다. 보내는 비트코인의 양을 뜻하지는 않습니다.": "vB (byte ảo) là đơn vị kích thước dữ liệu giao dịch dùng để tính phí. Đơn vị này không thể hiện lượng bitcoin được gửi.",
   "sat는 비트코인의 작은 금액 단위인 사토시를 뜻합니다. 1 BTC는 100,000,000사토시입니다. sat/vB는 거래 크기 1 vB당 내는 사토시 수입니다. 5 sat/vB라면 1 vB마다 5사토시를 냅니다.": "sat là viết tắt của satoshi, một đơn vị nhỏ của bitcoin. 1 BTC bằng 100,000,000 satoshi. sat/vB là số satoshi phải trả cho mỗi 1 vB kích thước giao dịch. Với mức 5 sat/vB, mỗi 1 vB có phí 5 satoshi.",
-  "먼저 읽으면 좋은 기초": "Bài cơ bản nên đọc trước"
+  "먼저 읽으면 좋은 기초": "Bài cơ bản nên đọc trước",
+  "읽던 심화 글로 돌아가기": "Quay lại bài chuyên sâu đang đọc"
 }

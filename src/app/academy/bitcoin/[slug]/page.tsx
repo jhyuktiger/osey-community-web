@@ -7,6 +7,7 @@ import { BitcoinLessonVisit, BitcoinReadToggle } from '@/components/bitcoin-prog
 import { BitcoinSelfCheck } from '@/components/bitcoin-self-check';
 import { BitcoinNextLesson } from '@/components/bitcoin-next-lesson';
 import { BitcoinTopicLink } from '@/components/bitcoin-topic-link';
+import { BitcoinTopicBasicReturnLink } from '@/components/bitcoin-topic-basic-links';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { SearchReturnLink } from '@/components/search-return-link';
 import { ExternalResource } from '@/components/ui';
@@ -43,11 +44,15 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
     <div className="lesson-page-intro"><p className="eyebrow">{bitcoinCourseTitle} · {String(index + 1).padStart(2, '0')} / {String(bitcoinLessons.length).padStart(2, '0')} · <AcademyReadingTime locale="ko" minutes={lesson.minutes} /></p><h1>{lesson.title}</h1><p className="lead">{lesson.summary}</p></div>
     <div className={styles.body}>
       <article className={`reading ${styles.article}`}>
-        <header id="bitcoin-summary" className={styles.answer} tabIndex={-1}><h2 id="bitcoin-answer" tabIndex={-1}>핵심 답변</h2></header>
+        <header id="bitcoin-summary" className={styles.answer} tabIndex={-1}>
+          <h2 id="bitcoin-answer" tabIndex={-1}>핵심 답변</h2>
+          <BitcoinTopicBasicReturnLink locale="ko" lessonSlug={slug} position="summary" />
+        </header>
         {lesson.sections.map(section => <section key={section.heading}><h3>{section.heading}</h3>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}
         <section className={styles.example}><h3>예를 들어</h3><p>{lesson.example}</p></section>
         <BitcoinSelfCheck key={lesson.id} id={lesson.id} check={lesson.check} />
         <BitcoinReadToggle id={lesson.id} />
+        <BitcoinTopicBasicReturnLink locale="ko" lessonSlug={slug} position="end" />
         <nav id="bitcoin-continue" tabIndex={-1} className={`lesson-pagination ${styles.pagination}`} aria-label="비트코인 학습 순서">
           {previous ? <Link href={`/academy/bitcoin/${previous.slug}`}><ArrowLeft size={20} aria-hidden="true" /><div><span>이전 학습</span><strong>{previous.title}</strong></div></Link> : <Link href="/academy/bitcoin"><ArrowLeft size={20} aria-hidden="true" /><div><span>{bitcoinCourseTitle}</span><strong>전체 학습 목록</strong></div></Link>}
           <BitcoinNextLesson id={lesson.id} href={next ? `/academy/bitcoin/${next.slug}` : '/academy/bitcoin#bitcoin-topic-list'} title={next ? next.title : '이어서 읽을 주제'} final={!next} />

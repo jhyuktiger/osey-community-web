@@ -2,6 +2,7 @@ import { exactSearchURL, searchOriginDetail } from './search-origin.ts';
 import { getLearningTopicFromUrl, hasLearningPathContext } from '../lib/learning-path-context.ts';
 import { academyCategoryForLanguage } from './academy-category.ts';
 import { translateBitcoinTopicOrigin } from './bitcoin-topic-origin.ts';
+import { translateBitcoinTopicBasicOrigin } from './bitcoin-topic-basic-origin.ts';
 
 export const LOCALES = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const;
 export type SiteLocale = typeof LOCALES[number];
@@ -29,6 +30,8 @@ export function languageHref(current: string, locale: SiteLocale, depth=0): stri
  if (!current.startsWith('/') || current.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(current)) return localePath('/',locale);
  const bitcoinTopic = translateBitcoinTopicOrigin(current, locale);
  if (bitcoinTopic) return bitcoinTopic;
+ const bitcoinTopicBasic = translateBitcoinTopicBasicOrigin(current, locale);
+ if (bitcoinTopicBasic) return bitcoinTopicBasic;
  const url=new URL(current,'https://osey.app');
  const searchURL=exactSearchURL(current);
  const searchDetail=searchURL&&searchURL.pathname+searchURL.search+searchURL.hash===current?searchOriginDetail(searchURL.pathname,searchURL.search,searchURL.hash):null;

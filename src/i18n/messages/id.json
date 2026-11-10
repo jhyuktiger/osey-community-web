@@ -2282,6 +2282,10 @@
   "주제별 더 배우기": "Belajar menurut topik",
   "기초를 읽은 뒤 궁금한 주제로 이어가세요.": "Setelah dasar, lanjutkan ke topik yang ingin Anda pahami.",
   "비트코인 해설 주제": "Topik panduan Bitcoin",
+  "궁금한 질문부터 읽어보세요": "Mulai dari satu pertanyaan",
+  "지갑을 잃어버리면 어떻게 복구하나요?": "Bagaimana cara memulihkan dompet yang hilang?",
+  "비트코인에 관한 주장은 어떻게 확인하나요?": "Bagaimana cara memeriksa klaim tentang Bitcoin?",
+  "비트코인은 왜 등장했나요?": "Mengapa Bitcoin diciptakan?",
   "이해했는지 확인해보세요": "Periksa pemahaman Anda",
   "이어서 읽을 주제": "Topik bacaan berikutnya",
   "주제 목록으로 돌아가기": "Kembali ke daftar topik",
@@ -2689,5 +2693,6 @@
   "vB와 sat/vB 읽는 법": "Memahami vB dan sat/vB",
   "vB(가상 바이트)는 수수료 계산에 쓰는 거래 데이터 크기의 단위입니다. 보내는 비트코인의 양을 뜻하지는 않습니다.": "vB (virtual byte) adalah satuan ukuran data transaksi yang digunakan untuk menghitung biaya. Satuan ini tidak menunjukkan jumlah bitcoin yang dikirim.",
   "sat는 비트코인의 작은 금액 단위인 사토시를 뜻합니다. 1 BTC는 100,000,000사토시입니다. sat/vB는 거래 크기 1 vB당 내는 사토시 수입니다. 5 sat/vB라면 1 vB마다 5사토시를 냅니다.": "sat adalah singkatan dari satoshi, satuan kecil bitcoin. 1 BTC sama dengan 100,000,000 satoshi. sat/vB menunjukkan jumlah satoshi yang dibayar per 1 vB ukuran transaksi. Pada 5 sat/vB, Anda membayar 5 satoshi untuk setiap 1 vB.",
-  "먼저 읽으면 좋은 기초": "Dasar yang sebaiknya dibaca terlebih dahulu"
+  "먼저 읽으면 좋은 기초": "Dasar yang sebaiknya dibaca terlebih dahulu",
+  "읽던 심화 글로 돌아가기": "Kembali ke artikel lanjutan"
 }

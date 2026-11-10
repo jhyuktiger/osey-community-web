@@ -9,6 +9,7 @@ import { bitcoinLessons } from '../src/data/bitcoin-academy.ts';
 import * as connections from '../src/data/bitcoin-lesson-connections.ts';
 import { bitcoinStudyGuides } from '../src/data/bitcoin-study.ts';
 import * as origin from '../src/i18n/bitcoin-topic-origin.ts';
+import * as basicOrigin from '../src/i18n/bitcoin-topic-basic-origin.ts';
 import { loadDocumentLink } from './helpers/document-link.ts';
 
 const require = createRequire(import.meta.url);
@@ -34,8 +35,25 @@ function loadComponent(file: string, dependencies: Record<string, unknown> = {},
   return module.exports;
 }
 
-function basics(topicSlug = 'custody-and-backups') {
-  return React.createElement(loadComponent('bitcoin-topic-basics').BitcoinTopicBasics, { topicSlug });
+function basicLinks(href?: string) {
+  const location = new URL(href ?? '/academy/bitcoin/topics/custody-and-backups', 'https://osey.app');
+  const browser = { location, addEventListener() {}, removeEventListener() {} };
+  const IntentLink = loadComponent('intent-link', {
+    '@/lib/intent-prefetch': { allowsIntentPrefetch: () => false },
+  }, browser).IntentLink;
+  return loadComponent('bitcoin-topic-basic-links', {
+    react: { ...React, useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown, serverSnapshot: () => unknown) => href ? snapshot() : serverSnapshot() },
+    'next/navigation': { usePathname: () => location.pathname, useSearchParams: () => location.searchParams },
+    './intent-link': { IntentLink },
+    '@/i18n/bitcoin-topic-basic-origin': basicOrigin,
+    '@/lib/bitcoin-topic-basic-history': {},
+  }, browser);
+}
+
+function basics(topicSlug = 'custody-and-backups', href?: string) {
+  return React.createElement(loadComponent('bitcoin-topic-basics', {
+    './bitcoin-topic-basic-links': basicLinks(href),
+  }).BitcoinTopicBasics, { topicSlug, locale: 'ko' });
 }
 
 function fallbackFixture(href?: string) {
@@ -124,4 +142,23 @@ test('a validated actual basic origin replaces the prerequisite section with its
     page.router.pathname = '/academy/bitcoin/topics/money-history';
     assert.match(page.render(), /data-bitcoin-topic-basics="custody-and-backups"/, 'A stale router cannot hide the usable fallback');
   }
+});
+
+test('a topic search links the prerequisite and the prerequisite exposes both explicit return locations', () => {
+  const topic = '/academy/bitcoin/topics/custody-and-backups';
+  const search = '?' + new URLSearchParams({ from: '/search?q=keys&shown=48' });
+  const target = topic + search + '#topic-basic-wallets-and-keys';
+  const detour = '/academy/bitcoin/wallets-and-keys?' + new URLSearchParams({ from: target }) + '#bitcoin-summary';
+  const html = renderToStaticMarkup(basics('custody-and-backups', topic + search + '#topic-summary'));
+  assert.ok(html.includes('href="' + detour + '"'));
+  assert.match(html, /id="topic-basic-wallets-and-keys"/);
+  const Return = basicLinks(detour).BitcoinTopicBasicReturnLink;
+  for (const position of ['summary', 'end']) {
+    const rendered = renderToStaticMarkup(React.createElement(Return, { locale: 'ko', lessonSlug: 'wallets-and-keys', position }));
+    assert.match(rendered, /읽던 심화 글로 돌아가기/);
+    assert.ok(rendered.includes('href="' + target + '"'));
+    assert.ok(rendered.includes('data-bitcoin-prerequisite-return="' + position + '"'));
+  }
+  const Direct = basicLinks('/academy/bitcoin/wallets-and-keys#bitcoin-summary').BitcoinTopicBasicReturnLink;
+  assert.equal(renderToStaticMarkup(React.createElement(Direct, { locale: 'ko', lessonSlug: 'wallets-and-keys', position: 'summary' })), '');
 });

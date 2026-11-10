@@ -6,7 +6,8 @@ import test from 'node:test';
 const source = stripTypeScriptTypes(readFileSync(new URL('../src/components/bitcoin-reading-entry.tsx', import.meta.url), 'utf8'))
   .replace(/^import .*;\s*$/gm, '')
   .replace(/^export /gm, '');
-const loadEntry = new Function('useEffect', 'window', 'document', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'performance', 'Element', `${source}\nreturn BitcoinReadingEntry;`);
+const loadEntry = new Function('useEffect', 'window', 'document', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'performance', 'Element',
+  'bitcoinTopicBasicTargetId', 'getBitcoinTopicBasicHistoryTarget', 'clearBitcoinTopicBasicHistoryTarget', `${source}\nreturn BitcoinReadingEntry;`);
 
 class TestElement {
   href = '';
@@ -18,7 +19,7 @@ class TestElement {
   hasAttribute() { return false; }
 }
 
-function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic-summary' | 'bitcoin-topic-list' = 'bitcoin-summary', pathnameOverride?: string, search = '') {
+function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic-summary' | 'bitcoin-topic-list' = 'bitcoin-summary', pathnameOverride?: string, search = '', backTarget: string | null = null) {
   let cleanup: (() => void) | undefined;
   let clock = 0;
   let nextFrame = 0;
@@ -32,7 +33,7 @@ function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic
   const location = { pathname: pathnameOverride ?? pathname, search, hash, origin: 'https://osey.app' };
   const browser = { location, addEventListener: (name: string, listener: (event?: unknown) => void) => add(windowListeners, name, listener), removeEventListener: (name: string, listener: (event?: unknown) => void) => windowListeners.get(name)?.delete(listener) };
   const main = Object.assign(new TestElement(), { id: 'main-content' });
-  const targets = new Map(['bitcoin-summary', 'bitcoin-continue', 'topic-summary', 'bitcoin-topic-list',
+  const targets = new Map(['bitcoin-summary', 'bitcoin-continue', 'topic-summary', 'topic-basic-wallets-and-keys', 'bitcoin-topic-list',
     'bitcoin-group-history', 'bitcoin-group-technology', 'bitcoin-group-money',
     'bitcoin-group-evidence', 'bitcoin-group-practice', 'bitcoin-group-unknown', 'unrelated-section',
   ].map(id => {
@@ -53,7 +54,9 @@ function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic
   };
   const entry = loadEntry((effect: () => (() => void) | undefined) => { cleanup = effect(); }, browser, pageDocument,
     (callback: () => void) => { frames.set(++nextFrame, callback); return nextFrame; },
-    (id: number) => frames.delete(id), () => ({ scrollPaddingTop: '110px' }), { now: () => clock }, TestElement);
+    (id: number) => frames.delete(id), () => ({ scrollPaddingTop: '110px' }), { now: () => clock }, TestElement,
+    (path: string, fragment: string) => path === '/academy/bitcoin/topics/utxo-and-privacy' && fragment === '#topic-basic-wallets-and-keys' ? fragment.slice(1) : null,
+    () => backTarget, () => { backTarget = null; });
   entry({ id: 'btc-money-and-trust', targetId });
   return {
     location, target, targets, pageDocument, scrolls,
@@ -141,6 +144,32 @@ test('same-page topic hash waits for its accepted URL and preserves query contex
   page.frames(1);
   assert.equal(page.focuses(), 1);
   assert.equal(page.location.search, '?from=search');
+});
+
+test('the prerequisite return fragment focuses the originating link instead of the article header', () => {
+  const page = fixture('#topic-basic-wallets-and-keys', 'topic-summary', undefined, '?from=search');
+  page.frames();
+  assert.equal(page.pageDocument.activeElement.id, 'topic-basic-wallets-and-keys');
+  assert.equal(page.location.search, '?from=search');
+});
+
+test('Back from a prerequisite restores the original link even when hashchange follows popstate', () => {
+  const page = fixture('#topic-summary', 'topic-summary', undefined, '?from=search', 'topic-basic-wallets-and-keys');
+  page.windowEvent('popstate');
+  page.frames();
+  page.windowEvent('hashchange');
+  page.frames();
+  assert.equal(page.pageDocument.activeElement.id, 'topic-basic-wallets-and-keys');
+  assert.equal(page.location.hash, '#topic-summary');
+});
+
+test('native topic header focus during Back does not replace the saved prerequisite focus', () => {
+  const page = fixture('#topic-summary', 'topic-summary', undefined, '?from=search', 'topic-basic-wallets-and-keys');
+  page.windowEvent('popstate');
+  page.frames(1);
+  page.pageDocument.activeElement = page.target;
+  page.frames(1);
+  assert.equal(page.pageDocument.activeElement.id, 'topic-basic-wallets-and-keys');
 });
 
 test('topic entry ignores starter fragments and cancels before later user input', () => {

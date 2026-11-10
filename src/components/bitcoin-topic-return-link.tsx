@@ -7,7 +7,7 @@ import { IntentLink } from './intent-link';
 import { bitcoinTopicReturn } from '@/i18n/bitcoin-topic-origin';
 import type { SiteLocale } from '@/i18n/locales';
 
-type Props = { locale: SiteLocale; topicSlug: string; fallback?: ReactNode; className?: string };
+type Props = { locale: SiteLocale; topicSlug: string; fallback?: ReactNode; className?: string; showReturn?: boolean };
 const locationSnapshot = () => window.location.href;
 const serverLocationSnapshot = () => null;
 function subscribeToLocation(notify: () => void) {
@@ -26,7 +26,7 @@ export function BitcoinTopicReturnLink({ fallback = null, ...props }: Props) {
   return <Suspense fallback={fallback}><BitcoinTopicReturnTarget {...props} fallback={fallback} /></Suspense>;
 }
 
-function BitcoinTopicReturnTarget({ locale, topicSlug, fallback, className = 'text-link' }: Props) {
+function BitcoinTopicReturnTarget({ locale, topicSlug, fallback, className = 'text-link', showReturn = true }: Props) {
   const pathname = usePathname();
   const search = useSearchParams();
   const rawLocation = useSyncExternalStore(subscribeToLocation, locationSnapshot, serverLocationSnapshot);
@@ -34,6 +34,7 @@ function BitcoinTopicReturnTarget({ locale, topicSlug, fallback, className = 'te
   const target = location && pathname === location.pathname && search.toString() === location.searchParams.toString()
     ? bitcoinTopicReturn(location.pathname, location.search, location.hash, locale, topicSlug) : null;
   if (!target) return fallback;
+  if (!showReturn) return null;
 
   return <IntentLink href={target.target} className={className} data-bitcoin-topic-return="" onNavigate={event => {
     const current = bitcoinTopicReturn(window.location.pathname, window.location.search, window.location.hash, locale, topicSlug);

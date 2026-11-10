@@ -18,9 +18,13 @@
 .group strong { display: block; font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; }
 .group li a > span > span { display: block; margin-top: 5px; color: var(--muted); font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
 .group svg { flex-shrink: 0; color: var(--blue); }
-.topicIntro { scroll-margin-block-start: 110px; }
-.topicIntro:focus-visible, .index:focus-visible, .group:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
+.topicEntry { scroll-margin-block-start: 16px; }
+.topicEntry:focus-visible, .index:focus-visible, .group:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
 .topicIntro h2 { font-size: 25px; margin-bottom: 12px; }
+.topicIntro > section[data-bitcoin-topic-basics] { margin: 0 0 30px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.topicIntro > [data-bitcoin-topic-basics] h2 { font-size: 16px; margin: 0 0 4px; }
+.topicIntro > [data-bitcoin-topic-basics] a { min-height: 44px; padding-block: 6px; overflow-wrap: anywhere; }
+.topicIntro > [data-bitcoin-topic-basics] a + a { border-top: 1px solid var(--line); }
 .evidence { margin-top: 12px; border-top: 1px solid var(--line); }
 .evidence summary { width: fit-content; max-width: 100%; min-height: 44px; padding: 9px 0; color: var(--blue); font-size: 14px; line-height: 1.8; cursor: pointer; overflow-wrap: anywhere; }
 .evidence summary:focus-visible, .evidenceLink:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 2px; }

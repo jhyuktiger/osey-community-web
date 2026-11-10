@@ -33,3 +33,8 @@ export const bitcoinTopicBasics: Readonly<Record<string, readonly string[]>> = {
   'merchants-and-records': ['btc-transactions-and-fees', 'btc-lightning-payments'],
   'gifts-and-communities': ['btc-wallets-and-keys', 'btc-risks-and-scams'],
 };
+
+export function bitcoinTopicBasicLinkId(topicSlug: string, lessonSlug: string): string | null {
+  return Object.hasOwn(bitcoinTopicBasics, topicSlug) && bitcoinTopicBasics[topicSlug].includes(`btc-${lessonSlug}`)
+    ? `topic-basic-${lessonSlug}` : null;
+}

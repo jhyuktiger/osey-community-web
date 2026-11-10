@@ -60,6 +60,17 @@ test('all eight explicit read marks show a non-mutating completion notice at the
   assert.equal(f.values.get(BITCOIN_PROGRESS_KEY), before);
 });
 
+test('completed learners can open three first topics from familiar questions', () => {
+  const html = fixture(bitcoinLessons.map(l => l.id)).render();
+  assert.match(html, /data-bitcoin-topic-choices/);
+  assert.deepEqual(Array.from(html.matchAll(/href="([^"]+)"/gu), match => match[1]), [
+    '/academy/bitcoin/topics/custody-and-backups',
+    '/academy/bitcoin/topics/myths-and-limits',
+    '/academy/bitcoin/topics/bitcoin-origins',
+  ]);
+  assert.equal((html.match(/\?<\/span>/gu) ?? []).length, 3);
+});
+
 test('a newer explicit unmark removes completion after the shared store refresh', () => {
   const f = fixture(bitcoinLessons.map(l => l.id));
   assert.match(f.render(), /data-bitcoin-topic-complete/);
