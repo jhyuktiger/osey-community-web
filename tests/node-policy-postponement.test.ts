@@ -149,7 +149,7 @@ test('home entry and node metadata communicate the revised chronology', async ()
   const Home = load(path.join(root, 'src/app/page.tsx')).default as ComponentType;
   const html = renderToStaticMarkup(createElement(Home));
   const quickPaths = html.match(/<div class="quick-paths">[\s\S]*?<\/section>/u)?.[0] ?? '';
-  assert.match(quickPaths, /11\.08로 연기/u);
+  assert.match(quickPaths, /공지상 적용일 2026\.11\.08/u);
   assert.match(quickPaths, /25% → 20%/u);
   assert.doesNotMatch(quickPaths, /2026\.11\.01 신규 가입/u);
   const metadata = load(path.join(root, 'src/app/nodes/page.tsx')).metadata as { description: string };

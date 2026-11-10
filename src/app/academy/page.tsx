@@ -1,3 +1,4 @@
+import { ProjectOpeningNote } from '@/i18n/project-opening-note';
 import { ProjectReadingUpdate } from '@/components/project-reading-update';
 import { stockfiReadingUpdate } from '@/data/stockfi';
 import { LatestAcademyVideoLink } from '@/components/latest-academy-video-link';
@@ -28,7 +29,7 @@ export default function Academy() {
 
         <h1>쉽게 이해하는<br />오디세이 이야기</h1>
         <div className="lead intro-paragraphs"><p>입문 3편으로 핵심부터 알아보세요.</p><p>더 궁금한 내용은 전체 8편에서 이어서 읽으세요.</p></div>
-        <AcademyResume>
+        <ProjectOpeningNote locale="ko" /><AcademyResume>
           <AcademyBrowse locale="ko" videos={getPublishedVideos(lessons).length} guides={lessons.length} />
           <LatestAcademyVideoLink />
         </AcademyResume>

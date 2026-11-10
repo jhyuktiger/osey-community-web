@@ -1,3 +1,4 @@
+import { ProjectOpeningNote } from '@/i18n/project-opening-note';
 import { NodePolicyComparison } from '@/i18n/node-policy-comparison';
 import { BotComputingScheduleNotice } from '@/components/bot-computing-schedule-notice';
 import { botComputingScheduleGuideIds } from '@/data/bot-computing-schedule';
@@ -52,6 +53,7 @@ export default async function GuidePage({ params }: Props) {
     <GuideLearningVisit id={id} />
     <nav className="guide-breadcrumb" aria-label="현재 위치"><LearningPathReturn kind="guide" id={id} locale="ko" fallback={<GuideReturnLink guideId={id}><ArrowLeft size={17} aria-hidden="true" />자료실</GuideReturnLink>} /><span aria-hidden="true">/</span><span>{topics[guide.topic]}</span></nav>
     <article className="guide-article"><header className="guide-heading"><p className="eyebrow">{guide.kind} · {stages[guide.stage]}</p><h1>{guide.title}</h1><p className="lead">{guide.lead}</p><div className="guide-meta"><span><ReadingTimeLabel locale="ko" count={guide.minutes} /></span><time dateTime={guide.updatedAt}>{guide.updatedAt.replaceAll('-', '.')} 개정</time><GuideBookmark id={guide.id} /><ShareButton /></div></header>
+      {['project-overview', 'oneai-overview', 'signup-guide', 'node-purchase'].includes(id) && <ProjectOpeningNote locale="ko" />}
       {['project-overview', 'botchain-carypact'].includes(id) && <p className="guide-inquiry" data-guide-intro-video><AcademyLessonLink id="01" videoKey="01" className="text-link">EP.01 프로젝트 소개 영상 보기<ArrowUpRight size={17} aria-hidden="true" /></AcademyLessonLink></p>}
       {id === 'wallet-check' && <SiteHelpVideo kind="wallet-safety" locale="ko" />}
       {id === 'reading-sources' && <SiteHelpVideo kind="source-check" locale="ko" />}

@@ -16,7 +16,7 @@
   text-decoration-color: var(--line);
 }
 .taskNav a:hover { text-decoration-color: currentColor; }
-.reference { margin: 0 0 28px; min-width: 0; }
+.reference { margin: 28px 0; min-width: 0; border-block: 1px solid var(--line); }
 .reference > summary {
   display: flex;
   align-items: center;
@@ -55,9 +55,15 @@
   .comparisonReturn { flex-basis: 100%; min-height: 44px; }
 }
 .page :global(#node-selection-title),
-.page :global(#node-comparison-title) { scroll-margin-top: 12px; }
+.page :global(#node-comparison-title),
+.page :global(#bot-computing-schedule),
+.page :global(#node-policy),
+.page :global(#node-reference-details) { scroll-margin-top: 12px; }
 .page :global(#node-selection-title:focus-visible),
-.page :global(#node-comparison-title:focus-visible) {
+.page :global(#node-comparison-title:focus-visible),
+.page :global(#bot-computing-schedule:focus-visible),
+.page :global(#node-policy:focus-visible),
+.page :global(#node-reference-details:focus-visible) {
   outline: 3px solid var(--blue);
   outline-offset: 4px;
 }

@@ -10,6 +10,11 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+/game/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+  X-Robots-Tag: noindex, nofollow
+
 /favicon.ico
   Content-Type: image/x-icon
 

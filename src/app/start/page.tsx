@@ -1,3 +1,4 @@
+import { ProjectOpeningNote } from '@/i18n/project-opening-note';
 import { SourcePdfLink } from '@/components/source-pdf-link';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
@@ -31,6 +32,7 @@ export default function Start(){
   return <div className="container">
     <StartHashFocus />
     <div className={styles.intro}><PageIntro eyebrow="GETTING STARTED" title="처음 알아보기 3편" description="프로젝트·OneAI·참여 조건을 세 편으로 먼저 살펴보세요." /></div>
+    <ProjectOpeningNote locale="ko" />
     <SiteHelpVideo kind="entry" locale="ko" />
     <section className={styles.orientation} aria-labelledby="start-overview-title" data-beginner-intro>
       <Link href="/academy/01?learning=overview#lesson-summary" className={`button ${styles.begin}`} data-beginner-start>입문 3편 시작하기<ArrowRight size={18} aria-hidden="true" /></Link>

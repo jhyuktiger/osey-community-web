@@ -18,8 +18,10 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     try {
       await assertDocumentResponse(await navigateDocument(page, `${base}/nodes`, { waitUntil: 'networkidle' }));
+      assert.equal(await page.locator('#node-reference-details').evaluate(element => element.open), false, 'Supporting notices start folded after the comparison');
+      await page.locator('#node-reference-summary').click();
       const policy = page.locator('#node-policy');
-      assert.equal(await policy.count(), 1, 'node guidance must show the dated policy before comparing tiers');
+      assert.equal(await policy.count(), 1, 'node guidance retains the dated policy alongside the comparison sources');
       assert.match(await policy.innerText(), /2026\.11\.08/u);
       assert.match(await policy.innerText(), /2026\.11\.01.*연기/u);
       assert.match(await policy.innerText(), /신규.*가입/u);
@@ -100,6 +102,7 @@ try {
   try {
     const page = await plain.newPage();
     await assertDocumentResponse(await navigateDocument(page, `${base}/nodes`, { waitUntil: 'networkidle' }));
+    await page.locator('#node-reference-summary').click();
     const policy = page.locator('#node-policy');
     assert.equal(await policy.locator('details').getAttribute('open'), null);
     assert.match(await policy.innerText(), /2026\.11\.08/u);

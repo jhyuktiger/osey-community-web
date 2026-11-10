@@ -3,7 +3,7 @@
 import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from '@/i18n/document-link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUpRight, BookOpen, Bookmark, LayoutGrid, List, RotateCcw, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BookOpen, Bookmark, LayoutGrid, List, RotateCcw, Search, X } from 'lucide-react';
 import { guides, stages, topics } from '@/data/content';
 import { clearedFilter, filterGuides, getFilterRecoveries, type GuideFilters, type RecoverableFilter } from '@/lib/guide-filters';
 import { GuideBookmark } from '@/components/guide-bookmark';
@@ -21,7 +21,7 @@ import { guideResultsScrollTarget } from '@/lib/guide-results-viewport';
 import { faqSearchHref } from '@/lib/faq-search-query';
 import { GuideToolsReturn } from '@/i18n/guide-tools-return';
 import { ReadingTimeLabel } from '@/i18n/quantity-label-components';
-import { GuideCountSummary, GuideFilterNote, GuideRecoveryCount } from '@/i18n/search-count-components';
+import { GuideCountSummary, GuideFilterNote, GuideRecoveryCount, ViewResultsLabel } from '@/i18n/search-count-components';
 import { isBitcoinGuideQuery } from '@/i18n/guide-discovery';
 
 type LibraryState = GuideFilters & { view: 'grid' | 'list' };
@@ -62,6 +62,7 @@ export function GuideLibrary() {
   const lastLibraryFocus = useRef<HTMLElement | null>(null);
   const libraryRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchResultsRef = useRef<HTMLButtonElement>(null);
   const activeConditionsRef = useRef<HTMLDivElement>(null);
   const resultCountRef = useRef<HTMLParagraphElement>(null);
   const lastAppliedUrl = useRef<string | null>(null);
@@ -103,6 +104,7 @@ export function GuideLibrary() {
     const query = window.matchMedia('(max-width: 900px)');
     const resize = () => {
       if (!query.matches && mobileSavedRef.current && lastLibraryFocus.current === mobileSavedRef.current) searchRef.current?.focus({ preventScroll: true });
+      if (query.matches && searchResultsRef.current && lastLibraryFocus.current === searchResultsRef.current) searchRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener('focusin', remember);
     query.addEventListener('change', resize);
@@ -174,6 +176,10 @@ export function GuideLibrary() {
     const target = savedFilterRef.current?.getClientRects().length ? savedFilterRef.current : searchRef.current;
     target?.focus({ preventScroll: true });
   };
+  const showResults = () => {
+    resultCountRef.current?.focus({ preventScroll: true });
+    resultCountRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
 
   return <section ref={libraryRef} className="library" aria-label="가이드 검색과 자료실">
     <Suspense fallback={null}><GuideUrlRestore restore={restoreNavigation} /></Suspense>
@@ -182,7 +188,7 @@ export function GuideLibrary() {
       <div className="library-search-field" onClick={event => {
         if (event.target instanceof Element && !event.target.closest('input, button')) searchRef.current?.focus();
       }}><Search size={21} aria-hidden="true" /><input ref={searchRef} id="guide-search" type="search" maxLength={160} value={state.q} onChange={event => change({ q: event.target.value })} placeholder="노드, OneAI, 지갑, 스테이킹…" autoComplete="off" />{state.q && <button type="button" onClick={() => { searchRef.current?.focus({ preventScroll: true }); change({ q: '' }); }} aria-label="검색어 지우기"><X size={19} aria-hidden="true" /></button>}</div>
-      <p>ODYSSEY 프로젝트 가이드의 제목·본문·표를 검색해요.</p>
+      <div className="library-search-help"><p>ODYSSEY 프로젝트 가이드의 제목·본문·표를 검색해요.</p><button ref={searchResultsRef} data-guide-search-results-action type="button" className="library-search-results" disabled={!initialized} onClick={showResults}><ViewResultsLabel locale="ko" count={results.length} /><ArrowDown size={17} aria-hidden="true" /></button></div>
       {resumeGuide && <GuideResultLink id={resumeGuide.id} returnTo={returnTo} className="library-resume"><BookOpen size={17} aria-hidden="true" /><span><span>읽던 가이드 이어 읽기</span><strong>{resumeGuide.title}</strong></span><ArrowUpRight size={17} aria-hidden="true" /></GuideResultLink>}
     </div>
     {savedIds.length > 0 && <button ref={mobileSavedRef} type="button" className="library-mobile-saved" aria-label="저장한 가이드 빠르게 보기" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved }, true)}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드</span><strong>{savedIds.length}</strong></button>}

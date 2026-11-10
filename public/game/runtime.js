@@ -14,7 +14,7 @@ export function readPlayerMessage(event, source, origin) {
   if (!data || typeof data !== 'object' || Array.isArray(data) || !languages.has(data.language)) return null;
   if (data.type === 'osey-game-state') return typeof data.active === 'boolean' ? { type: data.type, language: data.language, active: data.active } : null;
   if (data.type === 'osey-game-exit-request') return data.target === 'academy' ? { type: data.type, language: data.language, target: data.target } : null;
-  if (data.type !== 'osey-game-language' && data.type !== 'osey-game-ready') return null;
+  if (data.type !== 'osey-game-language' && data.type !== 'osey-game-ready' && data.type !== 'osey-game-error') return null;
   return { type: data.type, language: data.language };
 }
 /** Only published local screens can become a game return destination. */
@@ -229,6 +229,7 @@ export function mountGame(doc, win) {
   win.addEventListener('message', event => {
     const message = readPlayerMessage(event, frame.contentWindow, win.location.origin);
     if (!message) return;
+    if (message.type === 'osey-game-error') { fail(attempt); return; }
     if (message.type === 'osey-game-state') { guard.setActive(message.active); return; }
     if (message.type === 'osey-game-exit-request') { guard.request({ kind: 'href', href: localizedGameLinks(language).academy }); return; }
     language = message.language;

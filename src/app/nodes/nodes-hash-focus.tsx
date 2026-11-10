@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-const destinations = new Set(['node-selection-title', 'node-comparison-title']);
+const destinations = new Set(['node-selection-title', 'node-comparison-title', 'bot-computing-schedule', 'node-policy', 'node-reference-details']);
 
 export function NodesHashFocus() {
   useEffect(() => {
@@ -19,15 +19,23 @@ export function NodesHashFocus() {
           const target = document.getElementById(id);
           // A user may already have moved to the next control during these frames.
           if (document.activeElement !== focusedAtNavigation && document.activeElement !== target) return;
-          target?.focus({ preventScroll: true });
-          target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+          if (!target) return;
+          // A canonical notice fragment must also work while its supporting
+          // reference is folded. Native details remain usable without hydration.
+          for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+            if (parent instanceof HTMLDetailsElement) parent.open = true;
+          }
+          if (target instanceof HTMLDetailsElement) target.open = true;
+          if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+          target.focus({ preventScroll: true });
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
         });
       });
     };
     const repeatAnchor = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target instanceof Element
-        ? event.target.closest<HTMLAnchorElement>('nav[aria-label="노드 안내 바로가기"] a[href^="#"], .node-comparison-return[href="#node-selection-title"]')
+        ? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
         : null;
       if (anchor && destinations.has(anchor.hash.slice(1))) reveal();
     };

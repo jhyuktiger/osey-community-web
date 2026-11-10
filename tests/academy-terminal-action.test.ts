@@ -8,6 +8,7 @@ import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { lessons } from '../src/data/academy.ts';
 import * as videos from '../src/lib/academy-videos.ts';
+import * as academyTime from '../src/lib/academy-time.ts';
 import * as returns from '../src/lib/academy-return.ts';
 import * as topics from '../src/i18n/topic-learning.ts';
 import * as prefetch from '../src/lib/intent-prefetch.ts';
@@ -22,7 +23,7 @@ async function navigation(locale: SiteLocale = 'ko', publications = lessons) {
   await loadBindings();
   const dictionary = locale === 'ko' ? {} : JSON.parse(readFileSync(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
   const load = (name: string): Record<string, unknown> => {
-    const file = `src/components/${name}.tsx`;
+    const file = name === 'academy-time-labels' ? `src/i18n/${name}.tsx` : `src/components/${name}.tsx`;
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     // Exercise the generated navigation's real locale transform. Its unchanged
     // lesson-link child uses the real Korean return helpers for continuity tests.
@@ -38,6 +39,8 @@ async function navigation(locale: SiteLocale = 'ko', publications = lessons) {
       if (id.endsWith('.css')) return {};
       if (id === '@/data/academy') return { lessons: publications };
       if (id === '@/lib/academy-videos') return videos;
+      if (id === '@/i18n/academy-time-labels') return load('academy-time-labels');
+      if (id === '../lib/academy-time') return academyTime;
       if (id === '@/lib/academy-return') return returns;
       if (id === '@/i18n/topic-learning') return topics;
       if (id === '@/lib/intent-prefetch') return prefetch;

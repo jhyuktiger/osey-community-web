@@ -7,6 +7,7 @@ import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts'
 import { LOCALES, languageAlternates } from '../src/i18n/locales.ts';
 import { checkPresenceConfig } from './check-presence-config.mjs';
 import { parseStaticHeaderRules, staticHeaderValue } from './static-headers.mjs';
+import { verifyGameMedia } from './verify-game-media.mjs';
 
 const output = path.resolve('out');
 const files = [];
@@ -63,6 +64,7 @@ for (const audio of gameManifest.source.audio) {
   assert.equal(createHash('sha256').update(exported).digest('hex'), audio.sha256, `Original game audio retained: ${audio.path}`);
 }
 assert.ok(!files.some(entry => entry.file.includes('osey-voyage.json')), 'Game provenance remains private');
+await verifyGameMedia({ directory: path.join(output, 'game') });
 const homeProvenance = JSON.parse(await fs.readFile('assets/brand/osey-home-academy-v3-provenance.json', 'utf8'));
 for (const asset of [...homeProvenance.outputs, homeProvenance.motion.output]) {
   assert.ok(asset.file.startsWith('public/brand/'), `Public home media path: ${asset.file}`);
@@ -113,6 +115,11 @@ const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => m
 assert.equal(sitemapUrls.length, approved.length * LOCALES.length, 'Every approved path in every supported language, or no preview sitemap URLs');
 const headerText = await fs.readFile(path.join(output, '_headers'), 'utf8');
 assert.ok(parseStaticHeaderRules(headerText).length <= 100, 'Cloudflare accepts at most 100 header rules');
+for (const media of gameManifest.extractedMedia.files) {
+  const route = media.path.slice('public'.length);
+  assert.equal(staticHeaderValue(headerText, route, 'Cache-Control'), 'public, max-age=31536000, immutable, no-transform', `Content-addressed media cache: ${route}`);
+  assert.equal(staticHeaderValue(headerText, route, 'X-Robots-Tag'), 'noindex, nofollow', `Media remains excluded from indexing: ${route}`);
+}
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
   const page = await fs.readFile(path.join(output, entry.file), 'utf8');

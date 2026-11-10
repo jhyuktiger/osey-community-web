@@ -126,8 +126,8 @@
     ]
   },
   "distributed": {
-    "fileCount": 26,
-    "totalBytes": 10385201,
+    "fileCount": 64,
+    "totalBytes": 8940999,
     "files": [
       {
         "path": "public/game/audio/bgm_bangkok.mp3",
@@ -245,19 +245,209 @@
         "sha256": "a7fa52cec9af7c75caaf03e0a9d496565a4cd0bd9a125ea7a458502b5edeb651"
       },
       {
-        "path": "public/game/player.html",
-        "bytes": 4606731,
-        "sha256": "2d988ba82d8d3b781c2a85e01dd3461677cf8ad3e2eec06f90d992f1995269c6"
+        "path": "public/game/media/10052adc0eb1c394347f3ccda8d0a6ac59f39784dda87b1868a104115f524af7.webp",
+        "bytes": 43560,
+        "sha256": "10052adc0eb1c394347f3ccda8d0a6ac59f39784dda87b1868a104115f524af7"
       },
       {
-        "path": "public/game/runtime.js",
-        "bytes": 16219,
-        "sha256": "8b8e31a61fcc14f628d0a8c32b63b29ca21c0ad6cedb3d357dc9f98d67364636"
+        "path": "public/game/media/117d0e9021283e56faf4ebae492b67eb1ae4a5ae824b1b36150bb081424c1741.webp",
+        "bytes": 9486,
+        "sha256": "117d0e9021283e56faf4ebae492b67eb1ae4a5ae824b1b36150bb081424c1741"
+      },
+      {
+        "path": "public/game/media/2960ad33a49fcc4527f1ea6bdf3a6b39cd85bbe17fc44f5413da54876a37d386.webp",
+        "bytes": 68252,
+        "sha256": "2960ad33a49fcc4527f1ea6bdf3a6b39cd85bbe17fc44f5413da54876a37d386"
+      },
+      {
+        "path": "public/game/media/350d33cbd3c2e30ad116f251627efa6acd266b239791ecc78a44cc95c5f0bd59.webp",
+        "bytes": 140134,
+        "sha256": "350d33cbd3c2e30ad116f251627efa6acd266b239791ecc78a44cc95c5f0bd59"
+      },
+      {
+        "path": "public/game/media/3adf02ca63122ec0173cd98b104489d3935fe59ae1107e02ed425c10d08bd101.webp",
+        "bytes": 124576,
+        "sha256": "3adf02ca63122ec0173cd98b104489d3935fe59ae1107e02ed425c10d08bd101"
+      },
+      {
+        "path": "public/game/media/44bb0d8326cdc23b5b33952f08e31b1dba37047ca70f85b6631fc2b984a2c415.webp",
+        "bytes": 9376,
+        "sha256": "44bb0d8326cdc23b5b33952f08e31b1dba37047ca70f85b6631fc2b984a2c415"
+      },
+      {
+        "path": "public/game/media/474cadee4fb9c3c128400f7defc914ed8d7fd487f8f68ce4931b8ca6f805ef35.webp",
+        "bytes": 135144,
+        "sha256": "474cadee4fb9c3c128400f7defc914ed8d7fd487f8f68ce4931b8ca6f805ef35"
+      },
+      {
+        "path": "public/game/media/4c031994f1ff463b29994440912700890dc7915936bd59237f6f08cdd32cbe60.webp",
+        "bytes": 99940,
+        "sha256": "4c031994f1ff463b29994440912700890dc7915936bd59237f6f08cdd32cbe60"
+      },
+      {
+        "path": "public/game/media/5c6846920749b3d07ce00b9973a84e4d44c8c0a830ad3508ef2952934bbb4a86.mp4",
+        "bytes": 39927,
+        "sha256": "5c6846920749b3d07ce00b9973a84e4d44c8c0a830ad3508ef2952934bbb4a86"
+      },
+      {
+        "path": "public/game/media/60862547fa20924863fe49b2bf9bf5a9370193f757aa26f63a96ced87c669ffc.webp",
+        "bytes": 122820,
+        "sha256": "60862547fa20924863fe49b2bf9bf5a9370193f757aa26f63a96ced87c669ffc"
+      },
+      {
+        "path": "public/game/media/60a1b750aef17faaa5ecf21f6258c0e730a61045214431ed9ab0fd4b33bfb910.webp",
+        "bytes": 102724,
+        "sha256": "60a1b750aef17faaa5ecf21f6258c0e730a61045214431ed9ab0fd4b33bfb910"
+      },
+      {
+        "path": "public/game/media/677ad92ffeb9485fa18fdd3db1c0551b31e5a1ca554ed70f765f156091e40d61.webp",
+        "bytes": 49018,
+        "sha256": "677ad92ffeb9485fa18fdd3db1c0551b31e5a1ca554ed70f765f156091e40d61"
+      },
+      {
+        "path": "public/game/media/67f71fdc980db9982446c23bd5337db410fe54bc4a8403a44601f4af9d62b95f.webp",
+        "bytes": 9460,
+        "sha256": "67f71fdc980db9982446c23bd5337db410fe54bc4a8403a44601f4af9d62b95f"
+      },
+      {
+        "path": "public/game/media/694c5a2cd28b6a8385e0a291d3d43d5b8947f89298ef2c240ec69d703c375165.webp",
+        "bytes": 123860,
+        "sha256": "694c5a2cd28b6a8385e0a291d3d43d5b8947f89298ef2c240ec69d703c375165"
+      },
+      {
+        "path": "public/game/media/696f65185e4ba3bdcc66ce179dd4dba73cfc600eba59b2122fc39f02ce2af5ce.webp",
+        "bytes": 124862,
+        "sha256": "696f65185e4ba3bdcc66ce179dd4dba73cfc600eba59b2122fc39f02ce2af5ce"
+      },
+      {
+        "path": "public/game/media/6c2317dd15891fc914a90432b51d5bbf8ae44ad6e7fbdac7b98c52f77b598cfb.webp",
+        "bytes": 14298,
+        "sha256": "6c2317dd15891fc914a90432b51d5bbf8ae44ad6e7fbdac7b98c52f77b598cfb"
+      },
+      {
+        "path": "public/game/media/745d98c68d1bcbe3739a1d886b7b8bc1660c67eeb6893a735a8dabcdaf2d9df1.webp",
+        "bytes": 136678,
+        "sha256": "745d98c68d1bcbe3739a1d886b7b8bc1660c67eeb6893a735a8dabcdaf2d9df1"
+      },
+      {
+        "path": "public/game/media/793f879d4333d7c03a4f554f5d52e77aa5ea8f990b0c66a238623982bbac0001.webp",
+        "bytes": 114332,
+        "sha256": "793f879d4333d7c03a4f554f5d52e77aa5ea8f990b0c66a238623982bbac0001"
+      },
+      {
+        "path": "public/game/media/7a632978b151469fe5124c9cb4d475389149357b76c35962fbe7cb6b88d39d41.webp",
+        "bytes": 46764,
+        "sha256": "7a632978b151469fe5124c9cb4d475389149357b76c35962fbe7cb6b88d39d41"
+      },
+      {
+        "path": "public/game/media/7bd5ee3973094eb0da9c691565506ce604c4bc8920f983b0be5e7ac3cd88286f.webp",
+        "bytes": 5250,
+        "sha256": "7bd5ee3973094eb0da9c691565506ce604c4bc8920f983b0be5e7ac3cd88286f"
+      },
+      {
+        "path": "public/game/media/87354e3cb9c1f743d113032345904b856a2dfc7c0dfab02f2b38adb337e9ca51.webp",
+        "bytes": 1882,
+        "sha256": "87354e3cb9c1f743d113032345904b856a2dfc7c0dfab02f2b38adb337e9ca51"
+      },
+      {
+        "path": "public/game/media/880c22209050546f09fb0846ffe2d393d6c337bb176fb0ac67d1458488a0cedb.webp",
+        "bytes": 39604,
+        "sha256": "880c22209050546f09fb0846ffe2d393d6c337bb176fb0ac67d1458488a0cedb"
+      },
+      {
+        "path": "public/game/media/8ebaa41897bbcd1306ea37493f4d41e5b59fbd382ce00afb91546c51a74c4fe8.webp",
+        "bytes": 131292,
+        "sha256": "8ebaa41897bbcd1306ea37493f4d41e5b59fbd382ce00afb91546c51a74c4fe8"
+      },
+      {
+        "path": "public/game/media/9036a5725635b67c505f41e93f547516c477194d586b8787b9d01fd68cfc21ac.webp",
+        "bytes": 40462,
+        "sha256": "9036a5725635b67c505f41e93f547516c477194d586b8787b9d01fd68cfc21ac"
+      },
+      {
+        "path": "public/game/media/9a3c44914f97e1dd15a395e61b9cc35a617914ff9dfb60c2dfdf271626e2bad3.webp",
+        "bytes": 107188,
+        "sha256": "9a3c44914f97e1dd15a395e61b9cc35a617914ff9dfb60c2dfdf271626e2bad3"
+      },
+      {
+        "path": "public/game/media/ab908331b478d593432f68a96bce5e405d270cdd53b9f720c8076a88ddf81e14.webp",
+        "bytes": 41298,
+        "sha256": "ab908331b478d593432f68a96bce5e405d270cdd53b9f720c8076a88ddf81e14"
+      },
+      {
+        "path": "public/game/media/ac17426f560af946c44214a6b9b1b490be11b5ac7c489a9e3a67452cfb19d37f.webp",
+        "bytes": 141766,
+        "sha256": "ac17426f560af946c44214a6b9b1b490be11b5ac7c489a9e3a67452cfb19d37f"
+      },
+      {
+        "path": "public/game/media/acbbf70792f58af6b2f438686f750296bef02bf8f095156fe5e75e0d17a81283.webp",
+        "bytes": 198424,
+        "sha256": "acbbf70792f58af6b2f438686f750296bef02bf8f095156fe5e75e0d17a81283"
+      },
+      {
+        "path": "public/game/media/b68ef84147d17d8750e84f5037fa3b7b09ce988bea6f4284b0631ea1ae7c6804.webp",
+        "bytes": 83552,
+        "sha256": "b68ef84147d17d8750e84f5037fa3b7b09ce988bea6f4284b0631ea1ae7c6804"
+      },
+      {
+        "path": "public/game/media/babb7a7b4cb52ac6c23725a5d7d019ee1b1f8eb46eb91f95753713a878bf1f5a.webp",
+        "bytes": 82984,
+        "sha256": "babb7a7b4cb52ac6c23725a5d7d019ee1b1f8eb46eb91f95753713a878bf1f5a"
+      },
+      {
+        "path": "public/game/media/c6b7468cec9818cf4664ab0d303d9bb097790957285506c3e8c28f985b993a08.webp",
+        "bytes": 50842,
+        "sha256": "c6b7468cec9818cf4664ab0d303d9bb097790957285506c3e8c28f985b993a08"
+      },
+      {
+        "path": "public/game/media/c881ee203b12ab7f9c30258450c112f36e35d4b065d2b9b3949c307071f68066.webp",
+        "bytes": 41938,
+        "sha256": "c881ee203b12ab7f9c30258450c112f36e35d4b065d2b9b3949c307071f68066"
+      },
+      {
+        "path": "public/game/media/d47c6b026cc7e56836935a8f5b1dbcd76f6429113a0874b9810d730060135cc6.mp4",
+        "bytes": 76238,
+        "sha256": "d47c6b026cc7e56836935a8f5b1dbcd76f6429113a0874b9810d730060135cc6"
+      },
+      {
+        "path": "public/game/media/e0f2da976c4c5c2ddddeec00a0bb72a3aae34d8dece488060bbce895d9f56602.webp",
+        "bytes": 138778,
+        "sha256": "e0f2da976c4c5c2ddddeec00a0bb72a3aae34d8dece488060bbce895d9f56602"
+      },
+      {
+        "path": "public/game/media/e2c72576ad86deabaa61444f7f40fd5313815063a0516f5fea46eb1468cd0751.webp",
+        "bytes": 96434,
+        "sha256": "e2c72576ad86deabaa61444f7f40fd5313815063a0516f5fea46eb1468cd0751"
+      },
+      {
+        "path": "public/game/media/ec6298a142950dd6c31a9f5f43a055cf2f5b97e84f9e85cbda50757f94679295.webp",
+        "bytes": 11322,
+        "sha256": "ec6298a142950dd6c31a9f5f43a055cf2f5b97e84f9e85cbda50757f94679295"
+      },
+      {
+        "path": "public/game/media/edc9ccae46a9d8b6936460cf2e8181e80a210a64b090f42643bebb7e2fc269ea.webp",
+        "bytes": 124820,
+        "sha256": "edc9ccae46a9d8b6936460cf2e8181e80a210a64b090f42643bebb7e2fc269ea"
+      },
+      {
+        "path": "public/game/media/ee8ad9c2a8f3f459762ceda4a48275972133a2d3532b3dd9857c7f09d5e4d376.webp",
+        "bytes": 121690,
+        "sha256": "ee8ad9c2a8f3f459762ceda4a48275972133a2d3532b3dd9857c7f09d5e4d376"
       },
       {
         "path": "public/game/osey-voyage-share-v1.jpg",
         "bytes": 220878,
         "sha256": "c653ab92d9448fdc0528d8931f57c1b1168c4efa48e3c0390c973b55c06893b0"
+      },
+      {
+        "path": "public/game/player.html",
+        "bytes": 111448,
+        "sha256": "75451dfac1ca95f358d85a22e086ff1850b38f24cd0704ae186679f7a2335bd2"
+      },
+      {
+        "path": "public/game/runtime.js",
+        "bytes": 16325,
+        "sha256": "5eb57787bbd4ec5f6b46a49762fff3fc18fd805ccc2b0fb7efd3680f00355b96"
       }
     ]
   },
@@ -279,7 +469,8 @@
     "Native visual verification also reproduced inherited short-viewport album row overlap in the approved baseline. Content-sized grid rows retain the existing card widths, image heights and native action buttons while separating all rows inside the original vertical scroll region.",
     "The title screen applies the approved compact two-layer portrait layout only through 760px width, matching the shell breakpoint. Wider tall desktop windows retain the existing single wide background, full-size title card and centered placement before scripts and after fitCards. An actually overflowing title card reuses the existing scrollable introduction while keeping its unchanged action stack visible; mobile art, all media/audio, stored records and short-height actions remain preserved.",
     "The standalone wrapper includes raw-head canonical/Open Graph/Twitter metadata and a versioned JPEG re-encoding of the approved wide title backdrop for link previews. No game/player/runtime/storage/media bytes are changed.",
-    "Setting buttons expose their real pressed state and retain the approved34/38px track inside44px touch targets. Instructions add a seven-language internal game-title return using the existing safe home handler, with Escape and trigger focus restoration. Original media, audio, rule/state logic and share JPEG are preserved."
+    "Setting buttons expose their real pressed state and retain the approved34/38px track inside44px touch targets. Instructions add a seven-language internal game-title return using the existing safe home handler, with Escape and trigger focus restoration. Original media, audio, rule/state logic and share JPEG are preserved.",
+    "Embedded approved image/video bytes are extracted into content-addressed /game/media paths; title/finale motion runs only while visible and not reduced; finale assets defer until needed. Critical decode failure uses the existing localized retry panel."
   ],
   "previousSources": [
     {
@@ -301,5 +492,280 @@
     "path": "public/game/osey-voyage-share-v1.jpg",
     "width": 1440,
     "height": 806
+  },
+  "extractedMedia": {
+    "sourcePackage": "osey-app배포 3",
+    "sourceIndexSha256": "6c5e8e38c99fbd02862c0525d7bfb7951937a808e1c12be8c9dd3b4f0032c950",
+    "processing": "Decode the 45 original image/video base64 references without transcoding, resizing, cropping or re-encoding. Deduplicate by full SHA-256; preserve every original reference and all 22 original external MP3 files.",
+    "uniqueFiles": 38,
+    "sourceReferences": 45,
+    "files": [
+      {
+        "path": "public/game/media/10052adc0eb1c394347f3ccda8d0a6ac59f39784dda87b1868a104115f524af7.webp",
+        "mime": "image/webp",
+        "bytes": 43560,
+        "sha256": "10052adc0eb1c394347f3ccda8d0a6ac59f39784dda87b1868a104115f524af7",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/117d0e9021283e56faf4ebae492b67eb1ae4a5ae824b1b36150bb081424c1741.webp",
+        "mime": "image/webp",
+        "bytes": 9486,
+        "sha256": "117d0e9021283e56faf4ebae492b67eb1ae4a5ae824b1b36150bb081424c1741",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/2960ad33a49fcc4527f1ea6bdf3a6b39cd85bbe17fc44f5413da54876a37d386.webp",
+        "mime": "image/webp",
+        "bytes": 68252,
+        "sha256": "2960ad33a49fcc4527f1ea6bdf3a6b39cd85bbe17fc44f5413da54876a37d386",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/350d33cbd3c2e30ad116f251627efa6acd266b239791ecc78a44cc95c5f0bd59.webp",
+        "mime": "image/webp",
+        "bytes": 140134,
+        "sha256": "350d33cbd3c2e30ad116f251627efa6acd266b239791ecc78a44cc95c5f0bd59",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/3adf02ca63122ec0173cd98b104489d3935fe59ae1107e02ed425c10d08bd101.webp",
+        "mime": "image/webp",
+        "bytes": 124576,
+        "sha256": "3adf02ca63122ec0173cd98b104489d3935fe59ae1107e02ed425c10d08bd101",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/44bb0d8326cdc23b5b33952f08e31b1dba37047ca70f85b6631fc2b984a2c415.webp",
+        "mime": "image/webp",
+        "bytes": 9376,
+        "sha256": "44bb0d8326cdc23b5b33952f08e31b1dba37047ca70f85b6631fc2b984a2c415",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/474cadee4fb9c3c128400f7defc914ed8d7fd487f8f68ce4931b8ca6f805ef35.webp",
+        "mime": "image/webp",
+        "bytes": 135144,
+        "sha256": "474cadee4fb9c3c128400f7defc914ed8d7fd487f8f68ce4931b8ca6f805ef35",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/4c031994f1ff463b29994440912700890dc7915936bd59237f6f08cdd32cbe60.webp",
+        "mime": "image/webp",
+        "bytes": 99940,
+        "sha256": "4c031994f1ff463b29994440912700890dc7915936bd59237f6f08cdd32cbe60",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/5c6846920749b3d07ce00b9973a84e4d44c8c0a830ad3508ef2952934bbb4a86.mp4",
+        "mime": "video/mp4",
+        "bytes": 39927,
+        "sha256": "5c6846920749b3d07ce00b9973a84e4d44c8c0a830ad3508ef2952934bbb4a86",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/60862547fa20924863fe49b2bf9bf5a9370193f757aa26f63a96ced87c669ffc.webp",
+        "mime": "image/webp",
+        "bytes": 122820,
+        "sha256": "60862547fa20924863fe49b2bf9bf5a9370193f757aa26f63a96ced87c669ffc",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/60a1b750aef17faaa5ecf21f6258c0e730a61045214431ed9ab0fd4b33bfb910.webp",
+        "mime": "image/webp",
+        "bytes": 102724,
+        "sha256": "60a1b750aef17faaa5ecf21f6258c0e730a61045214431ed9ab0fd4b33bfb910",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/677ad92ffeb9485fa18fdd3db1c0551b31e5a1ca554ed70f765f156091e40d61.webp",
+        "mime": "image/webp",
+        "bytes": 49018,
+        "sha256": "677ad92ffeb9485fa18fdd3db1c0551b31e5a1ca554ed70f765f156091e40d61",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/67f71fdc980db9982446c23bd5337db410fe54bc4a8403a44601f4af9d62b95f.webp",
+        "mime": "image/webp",
+        "bytes": 9460,
+        "sha256": "67f71fdc980db9982446c23bd5337db410fe54bc4a8403a44601f4af9d62b95f",
+        "sourceReferences": 2
+      },
+      {
+        "path": "public/game/media/694c5a2cd28b6a8385e0a291d3d43d5b8947f89298ef2c240ec69d703c375165.webp",
+        "mime": "image/webp",
+        "bytes": 123860,
+        "sha256": "694c5a2cd28b6a8385e0a291d3d43d5b8947f89298ef2c240ec69d703c375165",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/696f65185e4ba3bdcc66ce179dd4dba73cfc600eba59b2122fc39f02ce2af5ce.webp",
+        "mime": "image/webp",
+        "bytes": 124862,
+        "sha256": "696f65185e4ba3bdcc66ce179dd4dba73cfc600eba59b2122fc39f02ce2af5ce",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/6c2317dd15891fc914a90432b51d5bbf8ae44ad6e7fbdac7b98c52f77b598cfb.webp",
+        "mime": "image/webp",
+        "bytes": 14298,
+        "sha256": "6c2317dd15891fc914a90432b51d5bbf8ae44ad6e7fbdac7b98c52f77b598cfb",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/745d98c68d1bcbe3739a1d886b7b8bc1660c67eeb6893a735a8dabcdaf2d9df1.webp",
+        "mime": "image/webp",
+        "bytes": 136678,
+        "sha256": "745d98c68d1bcbe3739a1d886b7b8bc1660c67eeb6893a735a8dabcdaf2d9df1",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/793f879d4333d7c03a4f554f5d52e77aa5ea8f990b0c66a238623982bbac0001.webp",
+        "mime": "image/webp",
+        "bytes": 114332,
+        "sha256": "793f879d4333d7c03a4f554f5d52e77aa5ea8f990b0c66a238623982bbac0001",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/7a632978b151469fe5124c9cb4d475389149357b76c35962fbe7cb6b88d39d41.webp",
+        "mime": "image/webp",
+        "bytes": 46764,
+        "sha256": "7a632978b151469fe5124c9cb4d475389149357b76c35962fbe7cb6b88d39d41",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/7bd5ee3973094eb0da9c691565506ce604c4bc8920f983b0be5e7ac3cd88286f.webp",
+        "mime": "image/webp",
+        "bytes": 5250,
+        "sha256": "7bd5ee3973094eb0da9c691565506ce604c4bc8920f983b0be5e7ac3cd88286f",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/87354e3cb9c1f743d113032345904b856a2dfc7c0dfab02f2b38adb337e9ca51.webp",
+        "mime": "image/webp",
+        "bytes": 1882,
+        "sha256": "87354e3cb9c1f743d113032345904b856a2dfc7c0dfab02f2b38adb337e9ca51",
+        "sourceReferences": 2
+      },
+      {
+        "path": "public/game/media/880c22209050546f09fb0846ffe2d393d6c337bb176fb0ac67d1458488a0cedb.webp",
+        "mime": "image/webp",
+        "bytes": 39604,
+        "sha256": "880c22209050546f09fb0846ffe2d393d6c337bb176fb0ac67d1458488a0cedb",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/8ebaa41897bbcd1306ea37493f4d41e5b59fbd382ce00afb91546c51a74c4fe8.webp",
+        "mime": "image/webp",
+        "bytes": 131292,
+        "sha256": "8ebaa41897bbcd1306ea37493f4d41e5b59fbd382ce00afb91546c51a74c4fe8",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/9036a5725635b67c505f41e93f547516c477194d586b8787b9d01fd68cfc21ac.webp",
+        "mime": "image/webp",
+        "bytes": 40462,
+        "sha256": "9036a5725635b67c505f41e93f547516c477194d586b8787b9d01fd68cfc21ac",
+        "sourceReferences": 4
+      },
+      {
+        "path": "public/game/media/9a3c44914f97e1dd15a395e61b9cc35a617914ff9dfb60c2dfdf271626e2bad3.webp",
+        "mime": "image/webp",
+        "bytes": 107188,
+        "sha256": "9a3c44914f97e1dd15a395e61b9cc35a617914ff9dfb60c2dfdf271626e2bad3",
+        "sourceReferences": 2
+      },
+      {
+        "path": "public/game/media/ab908331b478d593432f68a96bce5e405d270cdd53b9f720c8076a88ddf81e14.webp",
+        "mime": "image/webp",
+        "bytes": 41298,
+        "sha256": "ab908331b478d593432f68a96bce5e405d270cdd53b9f720c8076a88ddf81e14",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/ac17426f560af946c44214a6b9b1b490be11b5ac7c489a9e3a67452cfb19d37f.webp",
+        "mime": "image/webp",
+        "bytes": 141766,
+        "sha256": "ac17426f560af946c44214a6b9b1b490be11b5ac7c489a9e3a67452cfb19d37f",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/acbbf70792f58af6b2f438686f750296bef02bf8f095156fe5e75e0d17a81283.webp",
+        "mime": "image/webp",
+        "bytes": 198424,
+        "sha256": "acbbf70792f58af6b2f438686f750296bef02bf8f095156fe5e75e0d17a81283",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/b68ef84147d17d8750e84f5037fa3b7b09ce988bea6f4284b0631ea1ae7c6804.webp",
+        "mime": "image/webp",
+        "bytes": 83552,
+        "sha256": "b68ef84147d17d8750e84f5037fa3b7b09ce988bea6f4284b0631ea1ae7c6804",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/babb7a7b4cb52ac6c23725a5d7d019ee1b1f8eb46eb91f95753713a878bf1f5a.webp",
+        "mime": "image/webp",
+        "bytes": 82984,
+        "sha256": "babb7a7b4cb52ac6c23725a5d7d019ee1b1f8eb46eb91f95753713a878bf1f5a",
+        "sourceReferences": 2
+      },
+      {
+        "path": "public/game/media/c6b7468cec9818cf4664ab0d303d9bb097790957285506c3e8c28f985b993a08.webp",
+        "mime": "image/webp",
+        "bytes": 50842,
+        "sha256": "c6b7468cec9818cf4664ab0d303d9bb097790957285506c3e8c28f985b993a08",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/c881ee203b12ab7f9c30258450c112f36e35d4b065d2b9b3949c307071f68066.webp",
+        "mime": "image/webp",
+        "bytes": 41938,
+        "sha256": "c881ee203b12ab7f9c30258450c112f36e35d4b065d2b9b3949c307071f68066",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/d47c6b026cc7e56836935a8f5b1dbcd76f6429113a0874b9810d730060135cc6.mp4",
+        "mime": "video/mp4",
+        "bytes": 76238,
+        "sha256": "d47c6b026cc7e56836935a8f5b1dbcd76f6429113a0874b9810d730060135cc6",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/e0f2da976c4c5c2ddddeec00a0bb72a3aae34d8dece488060bbce895d9f56602.webp",
+        "mime": "image/webp",
+        "bytes": 138778,
+        "sha256": "e0f2da976c4c5c2ddddeec00a0bb72a3aae34d8dece488060bbce895d9f56602",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/e2c72576ad86deabaa61444f7f40fd5313815063a0516f5fea46eb1468cd0751.webp",
+        "mime": "image/webp",
+        "bytes": 96434,
+        "sha256": "e2c72576ad86deabaa61444f7f40fd5313815063a0516f5fea46eb1468cd0751",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/ec6298a142950dd6c31a9f5f43a055cf2f5b97e84f9e85cbda50757f94679295.webp",
+        "mime": "image/webp",
+        "bytes": 11322,
+        "sha256": "ec6298a142950dd6c31a9f5f43a055cf2f5b97e84f9e85cbda50757f94679295",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/edc9ccae46a9d8b6936460cf2e8181e80a210a64b090f42643bebb7e2fc269ea.webp",
+        "mime": "image/webp",
+        "bytes": 124820,
+        "sha256": "edc9ccae46a9d8b6936460cf2e8181e80a210a64b090f42643bebb7e2fc269ea",
+        "sourceReferences": 1
+      },
+      {
+        "path": "public/game/media/ee8ad9c2a8f3f459762ceda4a48275972133a2d3532b3dd9857c7f09d5e4d376.webp",
+        "mime": "image/webp",
+        "bytes": 121690,
+        "sha256": "ee8ad9c2a8f3f459762ceda4a48275972133a2d3532b3dd9857c7f09d5e4d376",
+        "sourceReferences": 1
+      }
+    ]
   }
 }

@@ -8,7 +8,12 @@
 .library-search-field input { min-width: 0; min-height: 56px; align-self: stretch; flex: 1; width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; }
 .library-search-field input::-webkit-search-cancel-button { appearance: none; }
 .library-search-field button { display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); width: 44px; height: 44px; cursor: pointer; flex-shrink: 0; }
-.library-search > p { margin: 10px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.7; }
+.library-search-help { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 24px; margin-top: 10px; }
+.library-search-help > p { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.7; }
+.library-search-results { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--blue); font: inherit; font-size: .8125rem; font-weight: 600; line-height: 1.65; }
+.library-search-results:hover:enabled { color: var(--ink); }
+.library-search-results:disabled { color: var(--muted); opacity: .65; }
+@media (min-width: 901px) { .library-search-results { display: inline-flex; } }
 .library-resume { display:flex; align-items:center; gap:10px; min-height:44px; max-width:100%; width:fit-content; margin-top:8px; color:var(--blue); font-size:.8125rem; line-height:1.65; }
 .library-resume > span { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 10px; min-width:0; }
 .library-resume strong { color:var(--ink); font-weight:550; overflow-wrap:anywhere; }

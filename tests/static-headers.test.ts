@@ -149,3 +149,14 @@ test('a header-only removal is case insensitive and leaves unrelated values inta
   assert.equal(value(headers, '/remove', 'X-Keep'), 'retained');
   assert.equal(value(headers, '/other', 'X-Test'), 'global');
 });
+
+test('content-addressed game media reuse cached bytes without changing document freshness or transformation policy', () => {
+  const headers = createStaticHeaders(base, [...htmlFiles, 'game/index.html', 'game/player.html'], 'https://osey.app', 'public-guides');
+  const media = `/game/media/${'a'.repeat(64)}.webp`;
+  assert.equal(value(headers, media, 'Cache-Control'), 'public, max-age=31536000, immutable, no-transform');
+  assert.equal(value(headers, media), 'noindex, nofollow');
+  for (const route of ['/game', '/game/player', '/game/runtime.js', '/brand/osey-home-academy-v3-loop.mp4']) {
+    assert.equal(value(headers, route, 'Cache-Control'), 'public, max-age=0, must-revalidate, no-transform', route);
+  }
+  assert.equal(value(headers, '/_next/static/chunk.js', 'Cache-Control'), 'public, max-age=31536000, immutable');
+});

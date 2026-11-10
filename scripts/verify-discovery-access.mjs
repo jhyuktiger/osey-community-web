@@ -34,6 +34,8 @@ try {
     const nav=page.getByRole('navigation',{name:'노드 안내 바로가기',exact:true});assert.equal(await nav.getByRole('link').count(),2);
     const links=await nav.locator('a').evaluateAll(as=>as.map(a=>({href:a.getAttribute('href'),height:a.getBoundingClientRect().height})));assert.deepEqual(links.map(a=>a.href),['#node-selection-title','#node-comparison-title']);assert.ok(links.every(a=>a.height>=44));
     assert.ok((await nav.boundingBox()).y+(await nav.boundingBox()).height<900,'task links arrive before scrolling');
+    assert.equal(await page.locator('#node-reference-details').evaluate(el=>el.open),false,'supporting notices start folded after comparison');
+    await page.locator('#node-reference-summary').click();
     const policy=page.locator('#node-policy'),details=policy.locator('details');assert.equal(await details.evaluate(el=>el.open),false);
     const visible=await policy.innerText();for(const value of ['2026.11.08','2026.11.01','연기','신규','25%','20%','ODYSSEY','BOT','현금'])assert.ok(visible.includes(value),value+' remains visible');
     assert.match(visible,/기존 조정 공고.*기타.*혜택.*유지/su);
@@ -90,7 +92,7 @@ try {
   await check('dark theme: new controls retain contrast, focus and compact layout',async()=>{
    const context=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});await context.addInitScript(()=>localStorage.setItem('odyssey-concept-theme','dark'));const page=await context.newPage();
    for(const route of ['/nodes','/guides/node-basics','/support']){await visit(page,route);assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');await noOverflow(page);
-    if(route==='/nodes')await page.locator('#node-policy details summary').click();
+    if(route==='/nodes'){await page.locator('#node-reference-summary').click();await page.locator('#node-policy details summary').click();}
     if(route==='/guides/node-basics')await page.locator('.guide-table-scroll').scrollIntoViewIfNeeded();
     const axe=await new AxeBuilder({page}).include('main').withRules(['color-contrast','link-name','region','aria-valid-attr-value']).analyze();assert.deepEqual(axe.violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),[]);
     await page.screenshot({path:`${output}/${route.split('/').filter(Boolean).join('-')}-dark.png`});
@@ -99,6 +101,7 @@ try {
   await check('without JavaScript: native task links, policy disclosure and all table columns remain available',async()=>{
    const context=await browser.newContext({viewport:{width:320,height:900},javaScriptEnabled:false}),page=await context.newPage();
    await visit(page,'/nodes');await page.getByRole('navigation',{name:'노드 안내 바로가기'}).getByRole('link',{name:'노드 선택',exact:true}).click();assert.equal(new URL(page.url()).hash,'#node-selection-title');
+   await page.locator('#node-reference-summary').click();
    await page.locator('#node-policy details summary').click();assert.equal(await page.locator('#node-policy tbody tr:visible').count(),2);
    await visit(page,'/guides/node-basics');const table=page.locator('.guide-table-scroll');assert.equal(await table.locator('thead th').count(),4);await table.evaluate(el=>el.scrollLeft=el.scrollWidth);assert.ok(await table.evaluate(el=>el.scrollLeft>0));
    await visit(page,'/support');await page.getByRole('navigation',{name:'도움말 바로가기'}).getByRole('link',{name:'원문·공개 링크',exact:true}).click();assert.equal(new URL(page.url()).hash,'#resources-title');await noOverflow(page);await context.close();
