@@ -2688,5 +2688,6 @@
   "수수료는 보내는 금액의 일정 비율로 정해지지 않습니다. 거래 데이터의 크기와 선택한 수수료율, 블록 공간의 수요에 영향을 받습니다.": "La comisión no es un porcentaje fijo del importe enviado. Depende del tamaño de los datos de la transacción, de la tarifa elegida y de la demanda de espacio en los bloques.",
   "vB와 sat/vB 읽는 법": "Cómo interpretar vB y sat/vB",
   "vB(가상 바이트)는 수수료 계산에 쓰는 거래 데이터 크기의 단위입니다. 보내는 비트코인의 양을 뜻하지는 않습니다.": "vB (byte virtual) es una unidad del tamaño de los datos de una transacción que se usa para calcular las comisiones. No mide la cantidad de bitcoin que envías.",
-  "sat는 비트코인의 작은 금액 단위인 사토시를 뜻합니다. 1 BTC는 100,000,000사토시입니다. sat/vB는 거래 크기 1 vB당 내는 사토시 수입니다. 5 sat/vB라면 1 vB마다 5사토시를 냅니다.": "sat significa satoshi, una unidad pequeña de bitcoin. 1 BTC equivale a 100,000,000 satoshis. sat/vB indica cuántos satoshis se pagan por cada 1 vB de tamaño de la transacción. A 5 sat/vB, pagas 5 satoshis por cada 1 vB."
+  "sat는 비트코인의 작은 금액 단위인 사토시를 뜻합니다. 1 BTC는 100,000,000사토시입니다. sat/vB는 거래 크기 1 vB당 내는 사토시 수입니다. 5 sat/vB라면 1 vB마다 5사토시를 냅니다.": "sat significa satoshi, una unidad pequeña de bitcoin. 1 BTC equivale a 100,000,000 satoshis. sat/vB indica cuántos satoshis se pagan por cada 1 vB de tamaño de la transacción. A 5 sat/vB, pagas 5 satoshis por cada 1 vB.",
+  "먼저 읽으면 좋은 기초": "Lecciones básicas para leer primero"
 }

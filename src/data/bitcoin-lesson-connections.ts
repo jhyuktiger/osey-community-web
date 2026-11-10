@@ -9,3 +9,27 @@ export const bitcoinLessonConnections: Readonly<Record<string, readonly string[]
   'btc-risks-and-scams': ['volatility-and-bias', 'custody-and-backups'],
   'btc-reading-and-verifying': ['reading-books-and-research', 'myths-and-limits'],
 };
+
+// Related foundations for direct topic visits, in reading order. This includes
+// reverse lesson connections and editorial choices for the remaining topics.
+// Keep IDs here so URL validation never has to load the full article catalogues.
+export const bitcoinTopicBasics: Readonly<Record<string, readonly string[]>> = {
+  'money-history': ['btc-money-and-trust'],
+  'bitcoin-origins': ['btc-money-and-trust', 'btc-what-is-bitcoin'],
+  'cryptography-and-consensus': ['btc-blocks-miners-and-nodes'],
+  'utxo-and-privacy': ['btc-wallets-and-keys', 'btc-transactions-and-fees'],
+  'saving-and-risk': ['btc-risks-and-scams'],
+  'volatility-and-bias': ['btc-risks-and-scams'],
+  'charts-and-data': ['btc-reading-and-verifying'],
+  'myths-and-limits': ['btc-reading-and-verifying'],
+  'energy-and-mining': ['btc-blocks-miners-and-nodes'],
+  'upgrades-and-scaling': ['btc-lightning-payments'],
+  'policy-and-institutions': ['btc-reading-and-verifying'],
+  'reading-books-and-research': ['btc-reading-and-verifying'],
+  'economic-role': ['btc-what-is-bitcoin'],
+  'custody-and-backups': ['btc-wallets-and-keys', 'btc-risks-and-scams'],
+  'lightning-in-practice': ['btc-lightning-payments'],
+  'payments-and-refunds': ['btc-transactions-and-fees'],
+  'merchants-and-records': ['btc-transactions-and-fees', 'btc-lightning-payments'],
+  'gifts-and-communities': ['btc-wallets-and-keys', 'btc-risks-and-scams'],
+};

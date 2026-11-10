@@ -50,6 +50,16 @@ export function BitcoinLessonList() {
   </>;
 }
 
+/** Keep completion in view when the final lesson opens the topic list. */
+export function BitcoinTopicCompletion() {
+  const progress = useBitcoinProgress();
+  if (progress.readIds.length !== bitcoinLessons.length) return null;
+  return <div className={styles.topicComplete} data-bitcoin-topic-complete>
+    <p role="status"><CheckCircle2 size={19} aria-hidden="true" /><span>8편을 모두 읽음으로 표시했어요.</span></p>
+    {!progress.storageAvailable && <StorageNote available={false} />}
+  </div>;
+}
+
 export function BitcoinLessonVisit({ id }: { id: string }) {
   const { visit } = useBitcoinProgress();
   useEffect(() => { visit(id); }, [id, visit]);

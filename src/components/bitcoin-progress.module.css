@@ -25,6 +25,11 @@
 .cue > span { margin-right: 7px; color: var(--muted); }
 .readToggle { margin-top: 32px; }
 .readToggle .note { font-size: 14px; }
+.topicComplete { margin-block: 0 20px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.topicComplete > p { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: var(--ink); font-size: 16px; line-height: 1.8; }
+.topicComplete > p svg { flex-shrink: 0; margin-top: 5px; color: var(--blue); }
+.topicComplete > p span { min-width: 0; overflow-wrap: anywhere; }
+.topicComplete .note { margin-top: 6px; color: var(--muted); font-size: 14px; }
 @media (max-width: 760px) {
   .resume { margin-top: 18px; }
   .resume :global(.button) { margin-top: 0; }

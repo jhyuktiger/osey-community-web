@@ -1,0 +1,21 @@
+// Browser-safe publication graph; tests keep this aligned with the study catalogue.
+export const bitcoinTopicConnections: Readonly<Record<string, readonly string[]>> = {
+  'money-history': ['bitcoin-origins', 'economic-role'],
+  'bitcoin-origins': ['cryptography-and-consensus', 'upgrades-and-scaling'],
+  'cryptography-and-consensus': ['utxo-and-privacy', 'myths-and-limits'],
+  'utxo-and-privacy': ['custody-and-backups', 'charts-and-data'],
+  'saving-and-risk': ['volatility-and-bias', 'economic-role'],
+  'volatility-and-bias': ['saving-and-risk', 'charts-and-data'],
+  'charts-and-data': ['myths-and-limits', 'energy-and-mining'],
+  'myths-and-limits': ['cryptography-and-consensus', 'reading-books-and-research'],
+  'energy-and-mining': ['charts-and-data', 'myths-and-limits'],
+  'upgrades-and-scaling': ['cryptography-and-consensus', 'lightning-in-practice'],
+  'policy-and-institutions': ['reading-books-and-research', 'merchants-and-records'],
+  'reading-books-and-research': ['myths-and-limits', 'policy-and-institutions'],
+  'economic-role': ['money-history', 'saving-and-risk'],
+  'custody-and-backups': ['utxo-and-privacy', 'payments-and-refunds'],
+  'lightning-in-practice': ['payments-and-refunds', 'custody-and-backups'],
+  'payments-and-refunds': ['lightning-in-practice', 'merchants-and-records'],
+  'merchants-and-records': ['payments-and-refunds', 'policy-and-institutions'],
+  'gifts-and-communities': ['reading-books-and-research', 'payments-and-refunds'],
+};

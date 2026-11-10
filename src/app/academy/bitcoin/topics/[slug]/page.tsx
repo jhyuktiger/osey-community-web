@@ -7,6 +7,8 @@ import { MediaLanguageLabel } from '@/i18n/media-language';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { SearchReturnLink } from '@/components/search-return-link';
 import { BitcoinTopicReturnLink } from '@/components/bitcoin-topic-return-link';
+import { BitcoinRelatedTopicLink } from '@/components/bitcoin-topic-link';
+import { BitcoinTopicBasics } from '@/components/bitcoin-topic-basics';
 import { bitcoinStudyGuides, bitcoinStudyGroups, bitcoinStudySource } from '@/data/bitcoin-study';
 import { bitcoinSectionEvidence } from '@/data/bitcoin-evidence';
 import { indexingMetadata } from '@/lib/indexing-policy';
@@ -52,8 +54,9 @@ export default async function BitcoinTopic({ params }: Props) {
         })}
         <section className={articleStyles.example}><h3>예를 들어</h3><p>{guide.example}</p></section>
         <section className={styles.checks}><h2>이해했는지 확인해보세요</h2><ul>{guide.checks.map(check => <li key={check}>{check}</li>)}</ul></section>
-        <section className={styles.related}><h2>이어서 읽을 주제</h2>{related.map(item => <Link href={`/academy/bitcoin/topics/${item.slug}`} key={item.id}>{item.title}<ArrowRight size={17} aria-hidden="true" /></Link>)}</section>
-        <div className={styles.returnActions}><BitcoinTopicReturnLink locale="ko" topicSlug={slug} className="text-link" /><Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link"><ArrowLeft size={17} aria-hidden="true" />주제 목록으로 돌아가기</Link></div>
+        <section className={styles.related}><h2>이어서 읽을 주제</h2>{related.map(item => <BitcoinRelatedTopicLink locale="ko" currentTopicSlug={slug} topicSlug={item.slug} key={item.id}>{item.title}<ArrowRight size={17} aria-hidden="true" /></BitcoinRelatedTopicLink>)}</section>
+        <BitcoinTopicReturnLink locale="ko" topicSlug={slug} className={`text-link ${styles.basicReturn}`} fallback={<BitcoinTopicBasics topicSlug={slug} />} />
+        <div className={styles.returnActions}><Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link"><ArrowLeft size={17} aria-hidden="true" />주제 목록으로 돌아가기</Link></div>
       </article>
       <aside className={articleStyles.sources} aria-labelledby="topic-sources-title"><h2 id="topic-sources-title">설명에 사용한 자료</h2><p className={articleStyles.sourceNote}>원문에서 설명의 범위와 작성 시점을 함께 확인하세요.</p>
         {sources.map(source => <div key={source.id} className={articleStyles.source}><ExternalResource href={source.url}>{source.title}</ExternalResource><p className={articleStyles.purpose}>{source.description}</p><p>{source.publisher}<br />{source.kind === 'community' ? '커뮤니티 관점·참고 자료' : '발행 주체의 원문'}<br />{source.originalLanguage ? <MediaLanguageLabel locale="ko" sourceLanguage={source.originalLanguage} className={articleStyles.sourceLanguage} /> : <span>원문 언어 확인 중</span>}<br /><span>자료 확인일</span> <time dateTime={source.checkedAt}>{source.checkedAt}</time></p></div>)}
