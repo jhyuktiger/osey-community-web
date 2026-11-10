@@ -2683,5 +2683,10 @@
   "표시하지 않고 다음 글": "Đọc bài tiếp mà không đánh dấu",
   "표시하지 않고 주제 보기": "Xem chủ đề mà không đánh dấu",
   "선택 학습": "Bài đọc tùy chọn",
-  "기초 학습으로 돌아가기": "Trở lại bài học cơ bản"
+  "기초 학습으로 돌아가기": "Trở lại bài học cơ bản",
+  "온체인 거래는 비트코인의 기본 블록체인에 기록하는 거래입니다. 이전에 받은 금액을 사용하고 상대방에게 줄 금액과 거스름돈 등을 새로 지정합니다.": "Giao dịch on-chain được ghi trên chuỗi khối cơ sở của Bitcoin. Giao dịch sử dụng khoản tiền đã nhận trước đó và tạo đầu ra mới cho người nhận, tiền thừa và các mục đích khác.",
+  "수수료는 보내는 금액의 일정 비율로 정해지지 않습니다. 거래 데이터의 크기와 선택한 수수료율, 블록 공간의 수요에 영향을 받습니다.": "Phí không được tính theo một tỷ lệ cố định của số tiền gửi. Phí phụ thuộc vào kích thước dữ liệu giao dịch, mức phí đã chọn và nhu cầu sử dụng không gian khối.",
+  "vB와 sat/vB 읽는 법": "Hiểu vB và sat/vB",
+  "vB(가상 바이트)는 수수료 계산에 쓰는 거래 데이터 크기의 단위입니다. 보내는 비트코인의 양을 뜻하지는 않습니다.": "vB (byte ảo) là đơn vị kích thước dữ liệu giao dịch dùng để tính phí. Đơn vị này không thể hiện lượng bitcoin được gửi.",
+  "sat는 비트코인의 작은 금액 단위인 사토시를 뜻합니다. 1 BTC는 100,000,000사토시입니다. sat/vB는 거래 크기 1 vB당 내는 사토시 수입니다. 5 sat/vB라면 1 vB마다 5사토시를 냅니다.": "sat là viết tắt của satoshi, một đơn vị nhỏ của bitcoin. 1 BTC bằng 100,000,000 satoshi. sat/vB là số satoshi phải trả cho mỗi 1 vB kích thước giao dịch. Với mức 5 sat/vB, mỗi 1 vB có phí 5 satoshi."
 }
