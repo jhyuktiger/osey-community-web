@@ -9,7 +9,7 @@ export function BitcoinReadingEntry({ id, targetId = 'bitcoin-summary' }: { id: 
     const pathname = window.location.pathname;
     const previousMargins = new Map<HTMLElement, string>();
     const fragments = new Map<string, string>(targetId === 'bitcoin-summary'
-      ? [['#bitcoin-summary', targetId], ['#bitcoin-answer', targetId]]
+      ? [['#bitcoin-summary', targetId], ['#bitcoin-answer', targetId], ['#bitcoin-continue', 'bitcoin-continue']]
       : [[`#${targetId}`, targetId]]);
     if (targetId === 'bitcoin-topic-list') {
       for (const group of ['history', 'technology', 'money', 'evidence', 'practice']) {

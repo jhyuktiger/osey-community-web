@@ -39,4 +39,6 @@
 .related h2 { font-size: 24px; }
 .related a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding-block: 10px; color: var(--blue); line-height: 1.7; }
 .related svg { flex-shrink: 0; }
+.returnActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 16px; }
+.returnActions > a { min-height: 44px; }
 @media(max-width:760px) { .index { margin-top: 38px; } .group { margin-top: 28px; } .group h3 { font-size: 21px; } .group strong { font-size: 17px; } .groups { gap: 2px 18px; } .checks { padding: 18px; } }

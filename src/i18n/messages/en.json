@@ -2677,5 +2677,11 @@
   "서명과 거래 기록을 어떻게 확인하는지 알아봐요.": "Learn how signatures and transaction records are verified.",
   "적립식 매수의 한계와 가격 변동 위험을 함께 살펴봐요.": "Explore the limits of regular purchases alongside price volatility risks.",
   "차트·뉴스·정책의 주장을 원문과 비교해 확인해요.": "Check claims in charts, news and policies against their original sources.",
-  "보관과 백업, 결제와 환불 전에 확인할 내용을 배워요.": "Learn what to check for storage, backups, payments and refunds."
+  "보관과 백업, 결제와 환불 전에 확인할 내용을 배워요.": "Learn what to check for storage, backups, payments and refunds.",
+  "읽음 표시하고 다음 글": "Mark as read and continue",
+  "읽음 표시하고 주제 보기": "Mark as read and explore topics",
+  "표시하지 않고 다음 글": "Continue without marking as read",
+  "표시하지 않고 주제 보기": "Explore topics without marking as read",
+  "선택 학습": "Optional reading",
+  "기초 학습으로 돌아가기": "Back to your basic lesson"
 }

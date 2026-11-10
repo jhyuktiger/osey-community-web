@@ -6,6 +6,7 @@ import { ExternalResource } from '@/components/ui';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { SearchReturnLink } from '@/components/search-return-link';
+import { BitcoinTopicReturnLink } from '@/components/bitcoin-topic-return-link';
 import { bitcoinStudyGuides, bitcoinStudyGroups, bitcoinStudySource } from '@/data/bitcoin-study';
 import { bitcoinSectionEvidence } from '@/data/bitcoin-evidence';
 import { indexingMetadata } from '@/lib/indexing-policy';
@@ -30,7 +31,7 @@ export default async function BitcoinTopic({ params }: Props) {
   const related = guide.related.flatMap(value => bitcoinStudyGuides.find(item => item.slug === value) ?? []);
   return <div className="container lesson-page" data-bitcoin-topic={guide.id}>
     <BitcoinReadingEntry id={guide.id} targetId="topic-summary" />
-    <SearchReturnLink locale="ko" className="text-link back-link" expectedPathname={`/academy/bitcoin/topics/${slug}`} fallback={<Link href={`/academy/bitcoin#bitcoin-group-${group.id}`} className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{group.title}</Link>} />
+    <BitcoinTopicReturnLink locale="ko" topicSlug={slug} className="text-link back-link" fallback={<SearchReturnLink locale="ko" className="text-link back-link" expectedPathname={`/academy/bitcoin/topics/${slug}`} fallback={<Link href={`/academy/bitcoin#bitcoin-group-${group.id}`} className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{group.title}</Link>} />} />
     <div className="lesson-page-intro"><p className="eyebrow">비트코인 주제별 해설</p><h1>{guide.title}</h1><p className="lead">{guide.summary}</p></div>
     <div className={articleStyles.body}>
       <article id="topic-summary" tabIndex={-1} className={`reading ${articleStyles.article} ${styles.topicIntro}`}>
@@ -52,7 +53,7 @@ export default async function BitcoinTopic({ params }: Props) {
         <section className={articleStyles.example}><h3>예를 들어</h3><p>{guide.example}</p></section>
         <section className={styles.checks}><h2>이해했는지 확인해보세요</h2><ul>{guide.checks.map(check => <li key={check}>{check}</li>)}</ul></section>
         <section className={styles.related}><h2>이어서 읽을 주제</h2>{related.map(item => <Link href={`/academy/bitcoin/topics/${item.slug}`} key={item.id}>{item.title}<ArrowRight size={17} aria-hidden="true" /></Link>)}</section>
-        <Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link"><ArrowLeft size={17} aria-hidden="true" />주제 목록으로 돌아가기</Link>
+        <div className={styles.returnActions}><BitcoinTopicReturnLink locale="ko" topicSlug={slug} className="text-link" /><Link href="/academy/bitcoin#bitcoin-topic-list" className="text-link"><ArrowLeft size={17} aria-hidden="true" />주제 목록으로 돌아가기</Link></div>
       </article>
       <aside className={articleStyles.sources} aria-labelledby="topic-sources-title"><h2 id="topic-sources-title">설명에 사용한 자료</h2><p className={articleStyles.sourceNote}>원문에서 설명의 범위와 작성 시점을 함께 확인하세요.</p>
         {sources.map(source => <div key={source.id} className={articleStyles.source}><ExternalResource href={source.url}>{source.title}</ExternalResource><p className={articleStyles.purpose}>{source.description}</p><p>{source.publisher}<br />{source.kind === 'community' ? '커뮤니티 관점·참고 자료' : '발행 주체의 원문'}<br />{source.originalLanguage ? <MediaLanguageLabel locale="ko" sourceLanguage={source.originalLanguage} className={articleStyles.sourceLanguage} /> : <span>원문 언어 확인 중</span>}<br /><span>자료 확인일</span> <time dateTime={source.checkedAt}>{source.checkedAt}</time></p></div>)}

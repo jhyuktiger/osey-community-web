@@ -1,0 +1,14 @@
+.next { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+:global(.lesson-pagination) .next .primary { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 18px; min-height: 100px; padding: 18px 20px; border: 1px solid var(--bitcoin-border); border-radius: 6px; background: var(--bitcoin-soft); color: var(--ink); text-align: left; }
+.next .primary .copy { min-width: 0; }
+.next .primary .action { display: block; margin-bottom: 6px; color: var(--bitcoin-link); font-size: 14px; line-height: 1.6; }
+.next .primary strong { display: block; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.next .primary svg { flex-shrink: 0; color: var(--bitcoin-link); }
+.next .primary:hover { border-color: var(--bitcoin-link); }
+.next .primary:focus-visible, .next .secondary:focus-visible { outline: 3px solid var(--bitcoin-focus); outline-offset: 4px; }
+:global(.lesson-pagination) .next .secondary { display: flex; align-items: center; justify-content: flex-end; gap: 0; min-height: 44px; padding: 6px 2px; color: var(--muted); font-size: 14px; line-height: 1.6; text-align: right; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.next .secondary:hover { color: var(--bitcoin-link); }
+@media (max-width: 760px) {
+  :global(.lesson-pagination) .next .primary { padding: 16px 18px; }
+  :global(.lesson-pagination) .next .secondary { justify-content: flex-start; text-align: left; }
+}

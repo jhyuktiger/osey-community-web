@@ -94,7 +94,8 @@ function identity(pathname: string, hash: string): { hash: string; resultIds: re
     return null;
   }
   const bitcoin = path.match(/^\/academy\/bitcoin\/([a-z0-9-]+)$/u)?.[1];
-  if (bitcoin && bitcoinSlugs.has(bitcoin) && hash === '#bitcoin-summary') return { hash, resultIds: resultIds('btc-' + bitcoin, 'btc-' + bitcoin + '-reading') };
+  // Quiz rereading and continuation stay within the original reading result.
+  if (bitcoin && bitcoinSlugs.has(bitcoin) && ['#bitcoin-summary', '#bitcoin-answer', '#bitcoin-continue'].includes(hash)) return { hash: '#bitcoin-summary', resultIds: resultIds('btc-' + bitcoin, 'btc-' + bitcoin + '-reading') };
   const topic = path.match(/^\/academy\/bitcoin\/topics\/([a-z0-9-]+)$/u)?.[1];
   if (topic && topicSlugs.has(topic) && hash === '#topic-summary') return { hash, resultIds: resultIds('btc-topic-' + topic, 'btc-topic-' + topic + '-reading') };
   if (path === '/support' && hash.startsWith('#') && faqIds.has(hash.slice(1))) return { hash, resultIds: resultIds(hash.slice(1)) };

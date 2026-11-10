@@ -5,6 +5,8 @@ import { AcademyReadingTime } from '@/i18n/academy-time-labels';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BitcoinLessonVisit, BitcoinReadToggle } from '@/components/bitcoin-progress';
 import { BitcoinSelfCheck } from '@/components/bitcoin-self-check';
+import { BitcoinNextLesson } from '@/components/bitcoin-next-lesson';
+import { BitcoinTopicLink } from '@/components/bitcoin-topic-link';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { SearchReturnLink } from '@/components/search-return-link';
 import { ExternalResource } from '@/components/ui';
@@ -46,13 +48,14 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
         <section className={styles.example}><h3>예를 들어</h3><p>{lesson.example}</p></section>
         <BitcoinSelfCheck key={lesson.id} id={lesson.id} check={lesson.check} />
         <BitcoinReadToggle id={lesson.id} />
-        <nav className={`lesson-pagination ${styles.pagination}`} aria-label="비트코인 학습 순서">
+        <nav id="bitcoin-continue" tabIndex={-1} className={`lesson-pagination ${styles.pagination}`} aria-label="비트코인 학습 순서">
           {previous ? <Link href={`/academy/bitcoin/${previous.slug}`}><ArrowLeft size={20} aria-hidden="true" /><div><span>이전 학습</span><strong>{previous.title}</strong></div></Link> : <Link href="/academy/bitcoin"><ArrowLeft size={20} aria-hidden="true" /><div><span>{bitcoinCourseTitle}</span><strong>전체 학습 목록</strong></div></Link>}
-          {next ? <Link href={`/academy/bitcoin/${next.slug}`}><div><span>다음 학습</span><strong>{next.title}</strong></div><ArrowRight size={20} aria-hidden="true" /></Link> : <Link href="/academy/bitcoin#bitcoin-topic-list"><div><span>이어서 읽을 주제</span><strong>주제별 더 배우기</strong></div><ArrowRight size={20} aria-hidden="true" /></Link>}
+          <BitcoinNextLesson id={lesson.id} href={next ? `/academy/bitcoin/${next.slug}` : '/academy/bitcoin#bitcoin-topic-list'} title={next ? next.title : '이어서 읽을 주제'} final={!next} />
         </nav>
         <section className={styles.related} aria-labelledby="bitcoin-related-title">
+          <p className={styles.optionalLabel}>선택 학습</p>
           <h2 id="bitcoin-related-title">이 주제 더 알아보기</h2>
-          {related.map(guide => <Link key={guide.id} href={`/academy/bitcoin/topics/${guide.slug}`}>{guide.title}</Link>)}
+          {related.map(guide => <BitcoinTopicLink key={guide.id} locale="ko" lessonSlug={lesson.slug} topicSlug={guide.slug}>{guide.title}</BitcoinTopicLink>)}
         </section>
       </article>
       <aside className={styles.sources} aria-labelledby="bitcoin-sources-title"><h2 id="bitcoin-sources-title">확인할 자료</h2>

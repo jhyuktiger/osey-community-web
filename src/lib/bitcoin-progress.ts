@@ -51,32 +51,50 @@ export function createBitcoinProgressStore(getStorage: () => ProgressStorage) {
     listeners.forEach(listener => listener());
   }
 
+  function mergePendingReads(persisted: ReturnType<typeof parseBitcoinProgress>) {
+    // A newer persisted record wins over stale reads and visits. Only known
+    // local additions can merge safely without resurrecting a removed read.
+    const baseline = failedWriteBaseline === undefined ? undefined : parseBitcoinProgress(failedWriteBaseline);
+    const additions = baseline ? snapshot.readIds.filter(id => !baseline.readIds.includes(id) && !persisted.readIds.includes(id)) : [];
+    return { progress: { readIds: [...persisted.readIds, ...additions], lastVisitedId: persisted.lastVisitedId }, pending: additions.length > 0 };
+  }
+
   function refresh() {
     try {
       const raw = getStorage().getItem(BITCOIN_PROGRESS_KEY);
       // Remounts and queued events must not replace a failed write with its
       // unchanged persisted baseline. A genuinely changed value can still sync.
-      if (!snapshot.storageAvailable && (failedWriteBaseline === undefined || raw === failedWriteBaseline)) return;
+      if (!snapshot.storageAvailable) {
+        if (raw === failedWriteBaseline) return;
+        const merged = mergePendingReads(parseBitcoinProgress(raw));
+        // Reading cannot persist pending additions. Keep their latest baseline
+        // and temporary-state note until a later explicit mutation succeeds.
+        failedWriteBaseline = merged.pending ? raw : undefined;
+        update(merged.progress, !merged.pending);
+        return;
+      }
       failedWriteBaseline = undefined;
       update(parseBitcoinProgress(raw), true);
     } catch { update(snapshot, false); }
   }
 
-  function change(id: string, kind: 'read' | 'visit') {
+  function change(id: string, kind: 'toggle-read' | 'mark-read' | 'visit') {
     if (!isBitcoinLessonId(id)) return;
     let current: ProgressValue = snapshot;
     let storage: ProgressStorage | undefined;
     let observedRaw: string | null | undefined;
     try {
       storage = getStorage();
-      if (snapshot.storageAvailable) {
-        observedRaw = storage.getItem(BITCOIN_PROGRESS_KEY);
-        current = parseBitcoinProgress(observedRaw);
-      }
+      observedRaw = storage.getItem(BITCOIN_PROGRESS_KEY);
+      const persisted = parseBitcoinProgress(observedRaw);
+      if (snapshot.storageAvailable) current = persisted;
+      else if (observedRaw !== failedWriteBaseline) current = mergePendingReads(persisted).progress;
     } catch { storage = undefined; }
     const next = kind === 'visit'
       ? { readIds: current.readIds, lastVisitedId: id }
-      : { readIds: current.readIds.includes(id) ? current.readIds.filter(value => value !== id) : [...current.readIds, id], lastVisitedId: current.lastVisitedId };
+      : { readIds: current.readIds.includes(id)
+        ? kind === 'toggle-read' ? current.readIds.filter(value => value !== id) : current.readIds
+        : [...current.readIds, id], lastVisitedId: current.lastVisitedId };
     const progress = normalize(next);
     try {
       if (!storage) throw new Error('Bitcoin progress storage unavailable');
@@ -94,7 +112,8 @@ export function createBitcoinProgressStore(getStorage: () => ProgressStorage) {
     getServerSnapshot: () => serverSnapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     refresh,
-    toggleRead: (id: string) => change(id, 'read'),
+    toggleRead: (id: string) => change(id, 'toggle-read'),
+    markRead: (id: string) => change(id, 'mark-read'),
     visit: (id: string) => change(id, 'visit'),
   };
 }

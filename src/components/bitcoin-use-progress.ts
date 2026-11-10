@@ -25,5 +25,5 @@ function subscribe(listener: () => void) {
 
 export function useBitcoinProgress() {
   const snapshot = useSyncExternalStore(subscribe, store.getSnapshot, store.getServerSnapshot);
-  return { ...snapshot, toggleRead: store.toggleRead, visit: store.visit };
+  return { ...snapshot, toggleRead: store.toggleRead, markRead: store.markRead, visit: store.visit };
 }

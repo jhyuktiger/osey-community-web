@@ -32,7 +32,7 @@ function fixture(hash = '#bitcoin-summary', targetId: 'bitcoin-summary' | 'topic
   const location = { pathname: pathnameOverride ?? pathname, search, hash, origin: 'https://osey.app' };
   const browser = { location, addEventListener: (name: string, listener: (event?: unknown) => void) => add(windowListeners, name, listener), removeEventListener: (name: string, listener: (event?: unknown) => void) => windowListeners.get(name)?.delete(listener) };
   const main = Object.assign(new TestElement(), { id: 'main-content' });
-  const targets = new Map(['bitcoin-summary', 'topic-summary', 'bitcoin-topic-list',
+  const targets = new Map(['bitcoin-summary', 'bitcoin-continue', 'topic-summary', 'bitcoin-topic-list',
     'bitcoin-group-history', 'bitcoin-group-technology', 'bitcoin-group-money',
     'bitcoin-group-evidence', 'bitcoin-group-practice', 'bitcoin-group-unknown', 'unrelated-section',
   ].map(id => {
@@ -71,6 +71,17 @@ test('direct Bitcoin reading entry focuses the stable summary with measured stic
   assert.equal(page.focuses(), 1);
   assert.equal(page.pageDocument.activeElement.id, 'bitcoin-summary');
   assert.equal(page.target.style.scrollMarginBlockStart, '38px');
+  assert.deepEqual(page.scrolls, [{ block: 'start', behavior: 'instant' }]);
+});
+
+test('returning from an optional topic focuses the continuation without changing the original search query', () => {
+  const search = '?from=' + encodeURIComponent('/search?q=지갑&shown=48');
+  const page = fixture('#bitcoin-continue', 'bitcoin-summary', '/vi/academy/bitcoin/wallets-and-keys', search);
+  page.frames();
+  assert.equal(page.focuses(), 1);
+  assert.equal(page.pageDocument.activeElement.id, 'bitcoin-continue');
+  assert.equal(page.targets.get('bitcoin-continue')!.style.scrollMarginBlockStart, '38px');
+  assert.equal(page.location.search, search);
   assert.deepEqual(page.scrolls, [{ block: 'start', behavior: 'instant' }]);
 });
 

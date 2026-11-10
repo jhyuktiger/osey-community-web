@@ -1,6 +1,7 @@
 .body { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(230px, 1fr); gap: 75px; }
 .article { min-width: 0; }
 .article .pagination { margin-top: 24px; }
+.pagination:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
 .article section:first-of-type { margin-top: 24px; }
 .answer h2 { margin: 0; font-size: 26px; }
 .answer, .answer h2 { scroll-margin-block-start: 16px; }
@@ -10,6 +11,7 @@
 .example p { margin: 0; }
 .related { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
 .related h2 { margin-bottom: 12px; font-size: 24px; }
+.related .optionalLabel { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .related a { display: block; min-height: 52px; padding-block: 10px; color: var(--blue); line-height: 1.7; overflow-wrap: anywhere; }
 .related a + a { border-top: 1px solid var(--line); }
 .related a:hover { text-decoration: underline; text-underline-offset: 4px; }
