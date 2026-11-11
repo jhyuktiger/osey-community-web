@@ -1,0 +1,21 @@
+.sea-boat-replies,
+.sea-boat-replies .sea-reply-content {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.sea-boat-replies .sea-reply-content:empty { display: none; }
+.sea-boat-replies-embedded { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--sea-line); }
+.sea-boat-replies .sea-copy,
+.sea-boat-replies .sea-list,
+.sea-boat-replies .sea-readonly-link,
+.sea-boat-replies .sea-letter { margin: 0; }
+.sea-boat-replies .sea-reply-heading { margin: 0; color: var(--sea-ink); font-size: 17px; line-height: 1.5; }
+.sea-boat-replies .sea-reply-expiry,
+.sea-boat-replies .sea-reply-status { margin: 0; color: var(--sea-muted); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.sea-boat-replies .sea-reply-status:empty { display: none; }
+.sea-boat-replies .sea-reply-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sea-boat-replies .sea-reply-confirm:not([hidden]) { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--sea-line); }
+.sea-boat-replies .sea-reply-list .sea-boat-row { display: grid; justify-items: start; gap: 2px; min-height: 56px; padding-block: 12px; }
+.sea-boat-replies .sea-boat-title { margin: 0; }
+.sea-boat-replies .sea-reply-form .sea-textarea { min-height: 96px; }

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1755e8">
+    <meta name="robots" content="noindex, nofollow">
+    <script src="./sea/file-entry.js"></script>
+    <title>달빛별모래 | 오세이</title>
+    <meta name="description" content="별빛 아래, 우리 잠깐 만날까? 오세이의 달빛별모래에서 친구와 걷고, 종이배에 마음을 담아요. 회원가입 없이 시작해요.">
+    <link rel="canonical" href="https://osey.app/sea">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="달빛별모래에 초대합니다 | 오세이">
+    <meta property="og:description" content="친구와 걷고, 춤추고, 별도 보는 작은 해변. 회원가입 없이 만나요.">
+    <meta property="og:url" content="https://osey.app/sea">
+    <meta property="og:image" content="https://osey.app/brand/osey-brand.png">
+    <meta property="og:locale" content="ko_KR">
+    <link rel="icon" href="/brand/osey-icon-32-v1.png" type="image/png">
+    <link rel="stylesheet" href="/sea/sea.css">
+    <link rel="stylesheet" href="/sea/bitcoin-museum.css">
+    <link rel="stylesheet" href="/sea/entrance.css">
+    <link rel="stylesheet" href="/sea/desktop-ui.css">
+    <link rel="stylesheet" href="/sea/ux-refinements.css">
+    <link rel="stylesheet" href="/sea/skipping-ui.css">
+    <link rel="stylesheet" href="/sea/boat-replies-ui.css">
+    <link rel="stylesheet" href="/sea/harbor-map.css">
+    <link rel="stylesheet" href="/sea/sled-ui.css">
+    <link rel="stylesheet" href="/sea/landscape-sheets.css">
+  </head>
+  <body>
+    <main id="sea-app" aria-label="오세이 달빛별모래">
+      <section id="sea-entrance" class="sea-entrance" aria-labelledby="sea-entrance-title">
+        <header class="sea-entrance-header">
+          <div class="sea-entrance-brand"><img src="/sea/assets/brand/moonlight-symbol-light.svg" alt="" width="40" height="40"><span>달빛별모래</span></div>
+          <a class="sea-entrance-parent" href="https://osey.app/" data-sea-home aria-label="오세이 홈으로"><img src="/brand/osey-icon-192-v1.png" alt="" width="24" height="24"><span>오세이</span></a>
+        </header>
+        <div class="sea-entrance-main">
+          <div class="sea-entrance-art" aria-hidden="true"><img src="/sea/assets/brand/moonlight-shore.svg" alt="" width="640" height="560" fetchpriority="high"></div>
+          <div class="sea-entrance-copy">
+            <p class="sea-entrance-eyebrow">함께 걷고, 마음을 띄우는 작은 바다</p>
+            <h1 id="sea-entrance-title" class="sea-entrance-title"><span>별빛 아래,</span><span>우리 잠깐 만날까?</span></h1>
+            <p class="sea-entrance-description"><span>친구와 나란히 걷고, 종이배에 마음을 담아요.</span><span>아무 말 없이 쉬어 가도 좋아요.</span></p>
+            <button id="sea-enter-button" class="sea-entrance-enter" type="button" disabled><span>달빛별모래 들어가기</span><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+            <p class="sea-entrance-note">회원가입 없이 시작해요</p>
+          </div>
+        </div>
+        <footer class="sea-entrance-footer"><p><span>함께 걷기</span><span>종이배 띄우기</span><span>별 바라보기</span></p><span>오세이가 만든 작은 쉼표</span></footer>
+      </section>
+      <div id="sea-world" tabindex="0" role="region" inert aria-label="함께 걷는 3D 바닷가. 방향키로 이동하고 Shift를 함께 눌러 달립니다. Space로 점프하고 E로 가까운 여행자나 벤치와 상호작용합니다. G로 표현을 열고 1부터 6까지의 숫자 키로 선택합니다."></div>
+
+      <div class="sea-travel-effect" aria-hidden="true"></div>
+
+      <div id="sea-chrome" inert>
+        <header class="sea-header">
+          <a class="sea-brand" href="https://osey.app/" data-sea-home aria-label="오세이 홈으로">
+            <img class="sea-platform-symbol" src="/sea/assets/brand/moonlight-symbol.svg" alt="" width="32" height="32">
+            <div class="sea-brand-copy"><h1>달빛별모래</h1></div>
+          </a>
+          <div class="sea-header-actions" aria-label="내 정보와 공유">
+            <button class="sea-header-button sea-self-button" type="button" data-action="profile" aria-label="내 이름과 모습 설정">
+              <span class="sea-self-tag">나</span>
+              <span id="sea-self-name">이름 설정</span>
+            </button>
+            <button class="sea-header-button" type="button" data-action="fleet" aria-label="내 종이배 보기">
+              <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 12 4.5 6h9L21 12H3Z"/><path d="M12 3v9M5.5 9 12 3l6.5 6H5.5Z"/></svg>
+              <span class="sea-button-label">내 종이배</span>
+              <span id="sea-boat-count" class="sea-count">—</span>
+            </button>
+            <button class="sea-header-button sea-invite-button" type="button" data-action="invite" aria-label="친구 초대하기">
+              <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 12.5a4 4 0 0 0 6 0l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7"/><path d="M15.5 11.5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg>
+              <span class="sea-button-label">초대하기</span>
+            </button>
+            <button id="sea-mobile-menu" class="sea-header-button sea-mobile-only" type="button" data-action="explore" aria-label="장소와 설정" aria-haspopup="dialog">
+              <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sea-mobile-menu-label">메뉴</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="sea-scene-top">
+          <div class="sea-place-stack">
+            <div class="sea-zone-line"><span class="sea-location-dot" aria-hidden="true"></span><span id="sea-zone">달빛해변</span><button id="sea-map-button" type="button" data-action="map" aria-label="전체 지도" aria-haspopup="dialog"><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg><span>지도</span></button><button id="sea-skipping-entry" class="sea-mine-view" type="button" data-action="skipping" disabled aria-label="물수제비 시작, 체험 코인 0개">물수제비 <span id="sea-skipping-coins">0</span></button><button id="sea-mine-overview" class="sea-mine-view" type="button" data-action="mining-overview" aria-label="달빛파크 전체 보기" hidden>전체 보기</button></div>
+            <nav class="sea-destination-nav" aria-label="장소를 누르면 바로 이동해요">
+              <button type="button" data-go="dock"><svg class="sea-icon sea-destination-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 12 4.5 6h9L21 12H3Z"/><path d="M12 3v9M5.5 9 12 3l6.5 6H5.5Z"/></svg><span class="sea-destination-text"><span class="sea-destination-title">달빛선착장</span><span class="sea-destination-detail">종이배 띄우기</span></span></button>
+              <button type="button" data-go="bench"><svg class="sea-icon sea-destination-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14v6H5V7Zm-2 7h18M5 14v6m14-6v6M8 4v3m8-3v3"/></svg><span class="sea-destination-text"><span class="sea-destination-title">벤치</span><span class="sea-destination-detail">앉아서 쉬기</span></span></button>
+              <button type="button" data-go="shore"><svg class="sea-icon sea-destination-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M3 19c3-3 6 3 9 0s6 3 9 0"/></svg><span class="sea-destination-text"><span class="sea-destination-title">달빛바다</span><span class="sea-destination-detail">바다 바라보기</span></span></button>
+              <button type="button" data-go="mining" aria-label="달빛파크로 이동 · 비트코인 체험"><svg class="sea-icon sea-destination-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h8a4 4 0 0 1 0 8H8m0 0h7a4 4 0 0 1 0 8H6M8 4v16M10 2v2m4-2v2M10 20v2m4-2v2"/></svg><span class="sea-destination-text"><span class="sea-destination-title">달빛파크</span><span class="sea-destination-detail">비트코인 체험</span></span></button>
+            </nav>
+            <button id="sea-evening-exit" type="button" class="sea-mine-view" data-action="evening-view-exit" hidden>저녁 풍경 닫기</button>
+            <section id="sea-park-flow" class="sea-park-flow" aria-label="비트코인 체험 흐름">
+              <ol>
+                <li data-flow-step><button type="button" data-exhibit="work"><span>1</span>채굴</button></li>
+                <li data-flow-step><button type="button" data-exhibit="relay"><span>2</span>전파</button></li>
+                <li data-flow-step><button type="button" data-exhibit="nodes"><span>3</span>노드 검증</button></li>
+                <li data-flow-step><button type="button" data-exhibit="chain"><span>4</span>블록 연결</button></li>
+              </ol>
+              <div class="sea-block-shortcut">
+                <button type="button" class="sea-block-open" data-action="verification" aria-haspopup="dialog">친구와 블록 검증</button>
+                <span id="sea-block-progress" class="sea-block-progress" role="status" aria-atomic="true">0 / 2 노드</span>
+              </div>
+            </section>
+            <section id="sea-first-step" class="sea-first-step" aria-label="첫 산책 안내" hidden><p>첫 종이배를 띄워볼까요?</p><button type="button" data-go="dock">선착장으로 <span aria-hidden="true">→</span></button><button class="sea-first-step-dismiss" type="button" data-action="first-step-dismiss" aria-label="첫 산책 안내 닫기">×</button></section>
+            <section id="sea-mining-card" class="sea-mining-card" aria-labelledby="sea-mining-title" hidden>
+              <div class="sea-mining-heading">
+                <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 20 9-12M4 6c5-4 11-3 16 2l-3 2c-3-3-6-4-10-2L4 6Z"/></svg>
+                <h2 id="sea-mining-title" aria-live="polite">곡괭이로 캐는 중</h2>
+              </div>
+              <progress id="sea-mining-progress" max="1" value="0" aria-label="채굴 체험 진행"></progress>
+              <p id="sea-mining-reward-note" class="sea-mining-reward-note" hidden>종이배 한 척에 담을 빛이 준비됐어요.</p>
+              <p class="sea-mining-explainer"><span class="sea-mining-explainer-long">시간과 난이도를 줄인 비트코인 체험이에요. </span>체험 코인·종이배 장식 · 실제 BTC 지급 없음</p>
+              <button type="button" class="sea-mining-action" data-action="mining-cancel">멈추기</button>
+              <button type="button" class="sea-mining-action" data-action="skipping" data-mining-reward hidden>물수제비 하기</button>
+              <button type="button" class="sea-mining-action" data-action="mining-again" hidden>코인 더 캐기</button>
+              <button type="button" class="sea-mining-action" data-action="mining-dock" hidden>빛을 종이배에 담기</button>
+            </section>
+          </div>
+          <div class="sea-scene-settings">
+            <div class="sea-room-pill" aria-label="현재 바닷가 연결 상태">
+              <span class="sea-connection-dot" aria-hidden="true"></span>
+              <span id="sea-room-status">연결하는 중</span>
+              <span class="sea-room-people"><span id="sea-room-count">—</span>명</span>
+            </div>
+            <div class="sea-atmosphere-picker" role="group" aria-label="바다 풍경 선택">
+              <button type="button" data-atmosphere="day" aria-pressed="false">낮</button>
+              <button type="button" data-atmosphere="sunset" aria-pressed="true">노을</button>
+              <button type="button" data-atmosphere="night" aria-pressed="false">밤</button>
+            </div>
+            <button id="sea-sound-button" class="sea-sound-button" type="button" data-action="sound" aria-label="소리 켜기" aria-pressed="false">
+              <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sea-sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sea-sound-slash" d="m16 9 5 6m0-6-5 6"/></svg>
+              <span id="sea-sound-label">소리 끔</span>
+            </button>
+            <button class="sea-sound-button" type="button" data-action="evening" aria-haspopup="dialog">저녁 바다</button>
+            <button id="sea-star-button" class="sea-star-button" type="button" data-action="stargaze" aria-controls="sea-sky-view" disabled>
+              <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg><span>별 보기</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sea-walk-wrap">
+          <div id="sea-joystick" class="sea-joystick" role="group" tabindex="0" aria-label="이동 조이스틱" aria-describedby="sea-joystick-help">
+            <span class="sea-joystick-ring" aria-hidden="true"></span><span class="sea-joystick-thumb" aria-hidden="true"></span>
+            <span id="sea-joystick-help" class="sea-sr-only">원하는 방향으로 밀면 이동하고, 손을 떼면 멈춰요.</span>
+          </div>
+          <div class="sea-direction-pad" role="group" aria-label="화면을 기준으로 이동">
+            <button type="button" data-dir="up" aria-label="화면 위쪽으로 이동"><span aria-hidden="true">↑</span></button>
+            <button type="button" data-dir="left" aria-label="화면 왼쪽으로 이동"><span aria-hidden="true">←</span></button>
+            <button type="button" data-dir="right" aria-label="화면 오른쪽으로 이동"><span aria-hidden="true">→</span></button>
+            <button type="button" data-dir="down" aria-label="화면 아래쪽으로 이동"><span aria-hidden="true">↓</span></button>
+          </div>
+          <button id="sea-run-button" class="sea-run-button" type="button" data-action="run" aria-label="걷기 모드. 달리기로 바꾸기" aria-pressed="false" disabled>
+            <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m10 9 4-2 3 4 3 1M7 12l3-3 2 5-4 6M12 14l5 3v4"/></svg><span id="sea-run-label">걷기</span>
+          </button>
+          <p id="sea-walk-hint">조이스틱을 밀어 이동해요</p>
+          <button id="sea-desktop-reset" class="sea-desktop-reset" type="button" data-action="camera" aria-label="기본 시점으로 돌아가기"><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 8V4m0 0h-4m4 0-5 5"/><path d="M20.5 13a8.5 8.5 0 1 1-2.4-7"/></svg><span>기본 시점</span></button>
+        </div>
+
+        <div class="sea-context-wrap">
+          <div class="sea-scene-tools">
+            <button id="sea-mobile-social" class="sea-mobile-only sea-mobile-social" type="button" data-action="social" aria-label="표현과 인사" aria-haspopup="dialog"><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1 3 4 3 4-3 4-3M8 9h.01M16 9h.01"/></svg><span>표현</span></button>
+            <div class="sea-camera-wrap">
+              <button id="sea-camera-menu-button" class="sea-camera-button" type="button" data-action="camera-menu" aria-label="시점 조절" aria-controls="sea-camera-popover" aria-expanded="false"><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4V7Z"/><circle cx="12" cy="13" r="4"/></svg><span>시점</span></button>
+              <section id="sea-camera-popover" class="sea-camera-popover" aria-label="시점 조절" hidden>
+                <div class="sea-emote-heading"><h2>편한 시점으로</h2><button type="button" class="sea-emote-close" data-action="camera-close" aria-label="시점 조절 닫기">×</button></div>
+                <div class="sea-camera-presets" role="group" aria-label="시점 선택"><button type="button" data-view="preset-near">가까이</button><button type="button" data-view="preset-walk">산책</button><button type="button" data-view="preset-wide">넓게</button></div>
+                <div class="sea-camera-adjust" role="group" aria-label="시점 미세 조절"><button type="button" data-view="left" aria-label="시점 왼쪽으로">←</button><button type="button" data-view="up" aria-label="시점 위로">↑</button><button type="button" data-view="right" aria-label="시점 오른쪽으로">→</button><button type="button" data-view="near" aria-label="화면 확대">＋</button><button type="button" data-view="down" aria-label="시점 아래로">↓</button><button type="button" data-view="far" aria-label="화면 축소">−</button></div>
+                <button class="sea-camera-reset sea-camera-park" type="button" data-action="mining-overview">달빛파크 전체 보기</button>
+                <button class="sea-camera-reset" type="button" data-action="camera">기본 시점으로 돌아가기</button>
+                <button class="sea-camera-reset" type="button" data-action="help">이용 방법 보기</button>
+                <p>화면을 끌어 둘러보고, 두 손가락이나 휠로 확대해 보세요.</p>
+              </section>
+            </div>
+            <div class="sea-chat-wrap">
+              <button id="sea-chat-button" class="sea-chat-button" type="button" data-action="chat-menu" aria-label="한마디 선택" aria-controls="sea-chat-popover" aria-expanded="false" disabled>
+                <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5a9.5 9.5 0 0 1 19 0Z"/><path d="M7 11h.01M12 11h.01M17 11h.01"/></svg><span>한마디</span>
+              </button>
+              <section id="sea-chat-popover" class="sea-chat-popover sea-emote-popover" aria-labelledby="sea-chat-title" tabindex="-1" hidden>
+                <div class="sea-emote-heading"><h2 id="sea-chat-title">한마디 건네기</h2><button class="sea-emote-close" type="button" data-action="chat-close" aria-label="한마디 닫기"><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+                <div id="sea-chat-options" class="sea-emote-options" role="group" aria-label="짧은 인사 선택"></div>
+                <p id="sea-chat-status" class="sea-emote-status">해변에 연결되면 인사를 건넬 수 있어요.</p>
+              </section>
+            </div>
+            <div class="sea-emote-wrap">
+              <button id="sea-emote-button" class="sea-emote-button" type="button" data-action="emote-menu" aria-label="표현 선택 · G" aria-controls="sea-emote-popover" aria-expanded="false" aria-keyshortcuts="G" disabled>
+                <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1 3 4 3 4-3 4-3M8 9h.01M16 9h.01"/></svg><span>표현</span>
+              </button>
+              <section id="sea-emote-popover" class="sea-emote-popover" aria-labelledby="sea-emote-title" tabindex="-1" hidden>
+                <div class="sea-emote-heading"><h2 id="sea-emote-title">마음 표현하기</h2><button class="sea-emote-close" type="button" data-action="emote-close" aria-label="표현 닫기"><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+                <div id="sea-emote-options" class="sea-emote-options" role="group" aria-label="표현 선택"></div>
+                <p id="sea-emote-status" class="sea-emote-status">이동하거나 점프하면 표현을 멈춰요.</p>
+              </section>
+            </div>
+            <button id="sea-jump-button" class="sea-jump-button" type="button" data-action="jump" aria-label="점프 · Space" aria-keyshortcuts="Space" disabled>
+              <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9 5-5 5 5M12 4v12M5 20h14"/></svg>
+              <span>점프</span>
+            </button>
+            <button id="sea-return-camera" class="sea-camera-button" type="button" data-action="camera" hidden>
+              <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 8V4m0 0h-4m4 0-5 5"/><path d="M20.5 13a8.5 8.5 0 1 1-2.4-7"/><path d="M12 8v4l-3 2"/></svg>
+              내 시점으로
+            </button>
+            <button class="sea-help-button" type="button" data-action="help" aria-label="이용 방법 보기">?</button>
+          </div>
+          <p id="sea-emote-current" class="sea-emote-current" hidden></p>
+          <div class="sea-context-panel">
+            <p id="sea-context-caption">선착장으로 걸어가 보세요.</p>
+            <p id="sea-dock-guidance" class="sea-context-guide" hidden>도착하면 종이배 작성창이 열려요.</p>
+            <button id="sea-context-button" class="sea-primary" type="button" data-action="context" disabled>가까이 가서 시작하기</button>
+          </div>
+          <div class="sea-mobile-park-actions">
+            <p id="sea-park-feedback" role="status" aria-atomic="true" hidden></p>
+            <button id="sea-mobile-mining-reward" class="sea-primary" type="button" data-action="skipping" hidden disabled>
+              <span>물수제비 하기</span>
+              <span id="sea-mobile-mining-coins"></span>
+            </button>
+          </div>
+        </div>
+        <div id="sea-sled-controls" hidden></div>
+        <section id="sea-sky-view" class="sea-sky-view" aria-labelledby="sea-sky-title" hidden>
+          <div class="sea-sky-heading"><span>달빛별모래 · 잠깐 쉬어 가기</span><h2 id="sea-sky-title">달빛바다의 밤하늘</h2></div>
+          <button id="sea-sky-exit" class="sea-sky-exit" type="button" data-action="stargaze">달빛해변으로 돌아가기 <span aria-hidden="true">↙</span></button>
+          <div class="sea-sky-footer"><p>화면을 천천히 끌어 별을 둘러보세요.</p><div role="group" aria-label="밤하늘 시점 조절"><button type="button" data-view="near" aria-label="별 화면 확대">＋</button><button type="button" data-view="far" aria-label="별 화면 축소">−</button></div><span>돌아가도 원래 자리에 머물러요.</span></div>
+        </section>
+      </div>
+
+      <div id="sea-loading" role="status" aria-live="polite" tabindex="-1" inert>
+        <div class="sea-loading-inner">
+          <div class="sea-brand-lockup sea-loading-brand"><span>달빛별모래</span></div>
+          <div id="sea-loading-scene" class="sea-loading-scene" role="progressbar" aria-label="입장 준비 단계" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="해변 연결을 기다리고 있어요">
+            <div class="sea-loading-symbol" aria-hidden="true">
+              <img src="/sea/assets/brand/moonlight-symbol.svg" width="92" height="92" alt="">
+              <img class="sea-loading-symbol-fill" src="/sea/assets/brand/moonlight-symbol.svg" width="92" height="92" alt="">
+            </div>
+            <svg viewBox="0 0 240 48" fill="none" aria-hidden="true">
+              <path class="sea-loading-wave sea-loading-wave-back" d="M-112 10q24-12 48 0t48 0t48 0t48 0t48 0t48 0t48 0t48 0t48 0" stroke="#9BBDE6" stroke-width="3" stroke-linecap="round"/>
+              <path class="sea-loading-wave" d="M-112 24q24-12 48 0t48 0t48 0t48 0t48 0t48 0t48 0t48 0t48 0" stroke="#1755E8" stroke-width="3" stroke-linecap="round"/>
+              <path class="sea-loading-wave sea-loading-wave-low" d="M-112 38q24-8 48 0t48 0t48 0t48 0t48 0t48 0t48 0t48 0t48 0" stroke="#8AACD8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 id="sea-load-text">달빛별모래를 준비하고 있어요</h2>
+          <p id="sea-load-detail">잠시 후 달빛별모래에서 만나요.</p>
+        </div>
+      </div>
+
+      <div id="sea-sheet-cover" hidden>
+        <button class="sea-sheet-scrim" type="button" data-action="close" aria-label="창 닫기" tabindex="-1"></button>
+        <section class="sea-sheet" role="dialog" aria-modal="true" aria-labelledby="sea-sheet-title" tabindex="-1">
+          <div class="sea-sheet-header">
+            <h2 id="sea-sheet-title">달빛별모래</h2>
+            <button class="sea-sheet-close" type="button" data-action="close" aria-label="창 닫기"><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+          <p id="sea-sheet-feedback" class="sea-sheet-feedback" role="status" hidden></p>
+          <div id="sea-sheet-body"></div>
+          <div id="sea-sheet-footer" class="sea-sheet-footer" hidden></div>
+        </section>
+      </div>
+      <p id="sea-notice" role="status" aria-live="polite" hidden></p>
+      <div id="sea-aria" class="sea-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="sea-emote-aria" class="sea-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="sea-chat-aria" class="sea-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+    <noscript><div class="sea-noscript">달빛별모래를 이용하려면 브라우저에서 JavaScript를 켜 주세요. <a href="/">OSEY 홈으로 돌아가기</a></div></noscript>
+    <script type="module" src="/sea/entrance.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+export type CreatureId = 'dog'|'crab';
+export type CreatureMotion = {revision:number;phaseAt:number;clockAt:number;stopAt:number|null};
+export type CreatureMotions = Partial<Record<CreatureId,CreatureMotion>>;
+export const CREATURE_IDS: readonly CreatureId[];
+export const CREATURE_CLEARANCE: number;
+export const CREATURE_ROUTE_DURATIONS: Readonly<Record<CreatureId,number>>;
+export function creatureHeading(id:CreatureId,time:number):number;
+export function creatureWalking(id:CreatureId,time:number):boolean;
+export function creaturePosition(id:CreatureId,time:number):{x:number;z:number};
+export function dogGait(time:number):{phase:number;amount:number;trot:number};
+export function readCreatureMotion(value:unknown,afterRevision?:number):CreatureMotion|null;
+export function creatureClock(state:CreatureMotion|null|undefined,now:number):number;
+export function creatureMoving(state:CreatureMotion|null|undefined,now:number):boolean;
+export function planCreatureMotion(id:CreatureId,previous:CreatureMotion|null|undefined,now:number,guests:readonly {x:number;z:number}[],holdUntil?:number,obstacles?:readonly {radius:number;positionAt:(time:number)=>{x:number;z:number}}[]):CreatureMotion;
+export function creatureMoveBlocked(start:{x:number;z:number},end:{x:number;z:number},states:CreatureMotions,now:number):boolean;
+export function creatureRollBlocked(point:{x:number;z:number},states:CreatureMotions,now:number,start?:{x:number;z:number}):boolean;

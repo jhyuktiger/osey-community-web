@@ -3,6 +3,10 @@ import { UsageAggregates, readUsageRequest, nextUsageCleanup, type UsageStorage 
 import { isUsageEvent } from '../src/i18n/usage-events.ts';
 import { fetchMediaAsset } from './media-range.ts';
 import { RequestAbuseGuard, networkClientKey, readNetworkClientKey, nextAbuseCleanup } from './abuse-core.ts';
+import { handleSeaRequest, type SeaEnv } from './sea-room.ts';
+import { handleSeaAdminRequest, type SeaAdminEnv } from './sea-admin-auth.ts';
+export { SeaRoom } from './sea-room.ts';
+export { SeaOperations } from './sea-operations.ts';
 
 // Narrow structural interfaces for the HTTP Durable Object API. No RPC or secrets.
 interface SqlStorage {
@@ -12,9 +16,10 @@ interface ObjectState {
   storage: UsageStorage & { sql: SqlStorage; getAlarm(): Promise<number | null>; setAlarm(time: number): Promise<void> };
   abort(reason: string): never;
 }
-interface PresenceEnv {
+interface PresenceEnv extends SeaAdminEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   PRESENCE: { idFromName(name: string): unknown; get(id: unknown): { fetch(request: Request): Promise<Response> } };
+  SEA_ROOMS?: SeaEnv['SEA_ROOMS'];
 }
 const responseHeaders = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 function unavailable(status = 503) {
@@ -22,6 +27,25 @@ function unavailable(status = 503) {
 }
 function rateLimited(retryAfter: number) {
   return new Response(null, { status: 429, headers: { ...responseHeaders, 'Retry-After': String(retryAfter) } });
+}
+
+async function recordSeaFailure(request: Request, response: Response, env: PresenceEnv) {
+  if (response.status < 500 || response.status > 599 || !env.SEA_OPERATIONS) return;
+  const pathname = new URL(request.url).pathname;
+  const match = pathname.match(/^\/api\/sea\/rooms\/([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})\/(socket|connection|boats|recovery)$/i);
+  const endpoint = match?.[2];
+  const category = pathname === '/api/sea/session' || endpoint === 'socket' || endpoint === 'connection' ? 'connection'
+    : endpoint === 'boats' && request.method === 'POST' ? 'boat-save'
+    : endpoint === 'recovery' ? 'recovery' : null;
+  if (!category) return;
+  try {
+    const operations = env.SEA_OPERATIONS;
+    await operations.get(operations.idFromName('osey-sea-operations-v1')).fetch(new Request('https://operations.internal/ingest/failure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-sea-source': 'room-gateway' },
+      body: JSON.stringify({ ...(match ? { roomId: match[1].toLowerCase() } : {}), category, status: response.status }),
+    }));
+  } catch { /* Operational diagnostics cannot replace the original response. */ }
 }
 
 // A single SQLite-backed object is supported on Workers Free. Static pages bypass it.
@@ -98,8 +122,19 @@ export class PresenceCounter {
 }
 
 export default {
-  async fetch(request: Request, env: PresenceEnv): Promise<Response> {
+  async fetch(request: Request, env: PresenceEnv, context?: { waitUntil(promise: Promise<unknown>): void }): Promise<Response> {
     const pathname = new URL(request.url).pathname;
+    if (pathname === '/api/sea/admin' || pathname.startsWith('/api/sea/admin/')) return handleSeaAdminRequest(request, env);
+    if (pathname.startsWith('/api/sea/')) {
+      if (!env.SEA_ROOMS) return unavailable();
+      const response = await handleSeaRequest(request, { SEA_ROOMS: env.SEA_ROOMS, ...(env.SEA_OPERATIONS ? { SEA_OPERATIONS: env.SEA_OPERATIONS } : {}) });
+      if (response.status >= 500) {
+        const diagnostic = recordSeaFailure(request, response, env);
+        if (context) context.waitUntil(diagnostic);
+        else await diagnostic;
+      }
+      return response;
+    }
     if (pathname !== '/api/presence' && pathname !== '/api/usage') return fetchMediaAsset(request, env.ASSETS);
     try {
       if (pathname === '/api/usage') {

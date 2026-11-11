@@ -1,0 +1,28 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import worker from '../worker/index.ts';
+import { createSeaAdminVerifier,handleSeaAdminRequest } from '../worker/sea-admin-auth.ts';
+const baseEnv=()=>{let rooms=0,operations=0;const env={ASSETS:{fetch:async()=>new Response('asset')},PRESENCE:{idFromName:()=>'',get:()=>({fetch:async()=>new Response('presence')})},SEA_ROOMS:{idFromName:()=>{rooms++;return'';},get:()=>({fetch:async()=>new Response('room')})},SEA_OPERATIONS:{idFromName:()=>{operations++;return'ops';},get:()=>({fetch:async(request:Request)=>Response.json({path:new URL(request.url).pathname,headers:Object.fromEntries(request.headers),body:request.method==='POST'?await request.json():null})})}};return{env,rooms:()=>rooms,operations:()=>operations};};
+test('admin API is routed before anonymous rooms and fails closed without Access configuration',async()=>{
+ const f=baseEnv();const result=await worker.fetch(new Request('https://osey.app/api/sea/admin/session'),f.env);assert.equal(result.status,503);assert.deepEqual(await result.json(),{error:'admin_not_configured'});assert.equal(f.rooms(),0);assert.equal(f.operations(),0);
+});
+test('admin origin and method boundaries reject requests before forwarding or identity checks',async()=>{
+ const f=baseEnv();for(const request of [new Request('https://osey.app/api/sea/admin/actions',{method:'POST',headers:{Origin:'https://outside.invalid'}}),new Request('https://osey.app/api/sea/admin/actions',{method:'POST'}),new Request('https://osey.app/api/sea/admin/actions',{method:'DELETE',headers:{Origin:'https://osey.app'}})]){const r=await handleSeaAdminRequest(request,f.env);assert.ok([403,405].includes(r.status));}assert.equal(f.operations(),0);
+});
+test('verified admin forwarding strips client identity, JWT, cookies and unrelated headers',async()=>{
+ const f=baseEnv();const actor={id:'a'.repeat(64)};const request=new Request('https://osey.app/api/sea/admin/actions',{method:'POST',headers:{Origin:'https://osey.app','Content-Type':'application/json','x-sea-operator-id':'b'.repeat(64),Cookie:'private-cookie','Cf-Access-Jwt-Assertion':'private-token','X-Other':'private-other'},body:JSON.stringify({actionId:'123'})});
+ const result=await handleSeaAdminRequest(request,f.env,async()=>actor);const value=await result.json();assert.equal(value.path,'/actions');assert.equal(value.headers['x-sea-operator-id'],actor.id);assert.deepEqual(Object.keys(value.headers).sort(),['content-type','x-sea-operator-id']);assert.deepEqual(value.body,{actionId:'123'});assert.equal(f.rooms(),0);assert.equal(f.operations(),1);
+});
+test('a signed, explicitly allowed Access operator can reach the worker session but guest auth cannot',async()=>{
+ const f=baseEnv();const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);const jwk={...await crypto.subtle.exportKey('jwk',key.publicKey),kid:'fixture',alg:'RS256',use:'sig'};const config={SEA_ADMIN_ACCESS_TEAM:'integration-fixture',SEA_ADMIN_ACCESS_AUD:'c'.repeat(64),SEA_ADMIN_EMAILS:'operator@example.invalid'};
+ const seconds=Math.floor(Date.now()/1000);const encode=(value:unknown)=>Buffer.from(JSON.stringify(value)).toString('base64url');const message=encode({alg:'RS256',kid:'fixture'})+'.'+encode({iss:'https://integration-fixture.cloudflareaccess.com',aud:[config.SEA_ADMIN_ACCESS_AUD],iat:seconds-1,exp:seconds+60,sub:'fixture',email:'operator@example.invalid'});const jwt=message+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key.privateKey,new TextEncoder().encode(message))).toString('base64url');
+ const originalFetch=globalThis.fetch;globalThis.fetch=async(input:any)=>{assert.equal(String(input),'https://integration-fixture.cloudflareaccess.com/cdn-cgi/access/certs');return Response.json({keys:[jwk]});};try{const result=await worker.fetch(new Request('https://osey.app/api/sea/admin/session',{headers:{'Cf-Access-Jwt-Assertion':jwt}}),{...f.env,...config});assert.equal(result.status,200);const value=await result.json();assert.equal(value.authenticated,true);assert.match(value.operator.id,/^[a-f0-9]{64}$/);assert.equal(JSON.stringify(value).includes('@'),false);assert.equal(f.operations(),0);
+ const forbidden=await worker.fetch(new Request('https://osey.app/api/sea/admin/reports',{headers:{Cookie:'osey_sea_guest='+'d'.repeat(64)}}),{...f.env,...config});assert.equal(forbidden.status,401);assert.equal(f.operations(),0);
+ }finally{globalThis.fetch=originalFetch;}
+});
+
+test('server error telemetry contains only route category, room and status, never submitted content',async()=>{
+ const f=baseEnv(),events:any[]=[];f.env.SEA_ROOMS.get=()=>({fetch:async()=>{throw Error('SYNTHETIC INTERNAL SECRET');}});
+ f.env.SEA_OPERATIONS.get=()=>({fetch:async(request:Request)=>{events.push({path:new URL(request.url).pathname,headers:Object.fromEntries(request.headers),body:await request.json()});return Response.json({recorded:true});}});
+ const room='77777777-7777-4777-8777-777777777777';const result=await worker.fetch(new Request(`https://osey.app/api/sea/rooms/${room}/boats`,{method:'POST',headers:{Origin:'https://osey.app','Content-Type':'application/json',Cookie:'osey_sea_guest='+'b'.repeat(64)},body:JSON.stringify({text:'SYNTHETIC PRIVATE LETTER',color:'blue'})}),f.env);
+ assert.equal(result.status,503);assert.equal(events.length,1);assert.deepEqual(events[0].body,{roomId:room,category:'boat-save',status:503});assert.deepEqual(events[0].headers,{'content-type':'application/json','x-sea-source':'room-gateway'});assert.equal(JSON.stringify(events).includes('SYNTHETIC'),false);
+});

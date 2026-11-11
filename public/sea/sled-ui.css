@@ -1,0 +1,174 @@
+#sea-sled-controls {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+}
+
+#sea-sled-controls[hidden], #sea-sled-controls [hidden],
+#sea-app:is([data-panel], [data-skipping-open="true"], [data-stargazing="true"], [data-exit-open]) #sea-sled-controls {
+  display: none;
+}
+
+#sea-app:is([data-sled-riding], [data-sled-waiting]) :is(.sea-header, .sea-scene-top, .sea-walk-wrap, .sea-context-wrap) {
+  display: none;
+}
+
+#sea-app[data-sled-watching] #sea-return-camera { display: none; }
+
+.sea-sled-arrows, .sea-sled-waiting, .sea-sled-clock {
+  display: grid;
+  align-items: center;
+  border: 1px solid var(--sea-glass-dark-edge);
+  border-radius: 22px;
+  background: var(--sea-glass-dark);
+  color: var(--sea-night-text);
+  box-shadow: var(--sea-glass-dark-shadow);
+  -webkit-backdrop-filter: var(--sea-frost);
+  backdrop-filter: var(--sea-frost);
+}
+
+.sea-sled-arrows, .sea-sled-waiting {
+  width: min(340px, calc(100vw - 24px));
+  gap: 10px;
+  padding: 6px;
+}
+.sea-sled-arrows { grid-template-columns: 54px minmax(0, 1fr) 54px; }
+.sea-sled-waiting { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: 15px; }
+.sea-sled-waiting-text { margin: 0; font-size: 13px; line-height: 1.45; word-break: keep-all; }
+.sea-sled-clock {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 15px;
+  transform: translateX(-50%);
+  font-size: 18px;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.sea-sled-clock[hidden] { display: none; }
+
+.sea-sled-hint {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.sea-sled-steer, .sea-sled-watch {
+  min-width: 44px;
+  min-height: 48px;
+  border: 1px solid #fff9;
+  border-radius: 16px;
+  background: var(--sea-glass-light);
+  color: var(--sea-ink);
+  font-weight: 750;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sea-sled-steer { font-size: 24px; }
+.sea-sled-steer[data-held="true"] { background: var(--sea-blue); color: #fff; }
+.sea-sled-watch {
+  padding: 0 16px;
+  box-shadow: var(--sea-glass-shadow);
+  -webkit-backdrop-filter: var(--sea-frost);
+  backdrop-filter: var(--sea-frost);
+}
+
+#sea-sheet-body .sea-sled-results { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+#sea-sheet-body .sea-sled-results > li + li { margin-top: 0; }
+.sea-sled-result-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 8px 12px;
+  border: 1px solid var(--sea-line);
+  border-radius: 14px;
+  background: var(--sea-glass-inner);
+  color: var(--sea-ink);
+}
+.sea-sled-result-row[data-self="true"] { border-color: #1755e844; background: var(--sea-soft); }
+.sea-sled-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sea-sled-place { color: var(--sea-blue); font-weight: 750; }
+.sea-sled-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 599px), (max-width: 900px) and (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  #sea-sled-controls { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  #sea-app:not([data-sled-riding], [data-sled-waiting]) #sea-sled-controls { bottom: calc(178px + env(safe-area-inset-bottom)); }
+  .sea-sled-arrows { grid-template-columns: 58px minmax(0, 1fr) 58px; }
+  .sea-sled-steer { min-height: 54px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px),
+       (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) and (pointer: coarse) {
+  #sea-app:not([data-sled-riding], [data-sled-waiting]) #sea-sled-controls { bottom: calc(68px + env(safe-area-inset-bottom)); }
+
+  #sea-app[data-sled-riding] #sea-sled-controls {
+    inset-inline-start: calc(12px + env(safe-area-inset-left));
+    inset-inline-end: calc(12px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: none;
+    transform: none;
+  }
+  .sea-sled-arrows {
+    grid-template-columns: 64px minmax(0, 1fr) 64px;
+    align-items: end;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sea-sled-steer {
+    width: 64px;
+    min-height: 64px;
+    border-radius: 20px;
+    box-shadow: var(--sea-glass-shadow);
+    -webkit-backdrop-filter: var(--sea-frost);
+    backdrop-filter: var(--sea-frost);
+  }
+  .sea-sled-hint {
+    justify-self: center;
+    padding: 7px 12px;
+    border: 1px solid var(--sea-glass-dark-edge);
+    border-radius: 14px;
+    background: var(--sea-glass-dark);
+    font-size: 12px;
+  }
+
+  #sea-app:is([data-panel="sled"], [data-panel="sled-result"]) #sea-sheet-cover {
+    --sea-sled-sheet-top: max(8px, env(safe-area-inset-top));
+    --sea-sled-sheet-bottom: max(8px, env(safe-area-inset-bottom));
+    align-items: center;
+    padding: var(--sea-sled-sheet-top) max(12px, env(safe-area-inset-right)) var(--sea-sled-sheet-bottom) max(12px, env(safe-area-inset-left));
+  }
+  #sea-app:is([data-panel="sled"], [data-panel="sled-result"]) .sea-sheet {
+    width: min(100%, 520px);
+    max-height: calc(var(--sea-overlay-height, 100dvh) - var(--sea-sled-sheet-top) - var(--sea-sled-sheet-bottom));
+    border: 1px solid var(--sea-glass-edge);
+    border-radius: 22px;
+  }
+  #sea-app:is([data-panel="sled"], [data-panel="sled-result"]) .sea-sheet-header { padding: 9px 14px 7px 18px; }
+  #sea-app:is([data-panel="sled"], [data-panel="sled-result"]) .sea-sheet-footer:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 9px 16px 12px;
+  }
+  .sea-sled-result-row { min-height: 52px; }
+}

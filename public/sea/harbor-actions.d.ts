@@ -1,0 +1,26 @@
+export type HarborSeat = { id: string; benchId: string; x: number; z: number; rotation: number; height: number };
+export type BenchGeometry = {
+  width: number; seatDepth: number; seatCenterZ: number; seatSurface: number;
+  backZ: number; backDepth: number;
+  seatRootZ: number; seatOffsetX: number; approachDistance: number;
+};
+export type HarborBench = BenchGeometry & { id: string; x: number; z: number; rotation: number };
+export const JUMP_DURATION: number;
+export const JUMP_TAKEOFF: number;
+export const JUMP_LANDING: number;
+export const SEAT_STEP_SPEED: number;
+export type EmoteId = 'wave' | 'cheer' | 'dance' | 'laugh' | 'heart' | 'sad';
+export type HarborEmote = Readonly<{ id: EmoteId; label: string; duration: number; key: string }>;
+export const EMOTES: readonly HarborEmote[];
+export function emoteById(id: unknown): HarborEmote | undefined;
+export function sampleJumpPose(progress: number): { compression: number; extension: number; toePitch: number; tuck: number; kneeForward: number; armSwing: number; torsoLean: number };
+export const BENCH_GEOMETRY: BenchGeometry;
+export const SEAT_SURFACE: number;
+export const SEAT_ENTRY_DURATION: number;
+export const SEAT_EXIT_DURATION: number;
+export function seatMotion(progress: number, leaving?: boolean): { offset: number; poseProgress: number; stepping: boolean; backward: boolean; posing: boolean };
+export function seatExitProgress(entryProgress: number): number;
+export const HARBOR_BENCHES: HarborBench[];
+export const HARBOR_SEATS: HarborSeat[];
+export function jumpHeight(progress: number): number;
+export function seatById(id: unknown): HarborSeat | undefined;

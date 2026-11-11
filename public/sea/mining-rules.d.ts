@@ -1,0 +1,20 @@
+export type MiningActive = { actionId:string; startedAt:number; endsAt:number };
+export type MiningState = { available:boolean; active?:MiningActive };
+export const MINING_SITE: Readonly<{ id:string;x:number;z:number;radius:number;approachRadius:number;interactionRadius:number }>;
+export const MINING_DURATION_MS:number;
+export const MINING_STRIKES:readonly number[];
+export const MINING_BOAT_EFFECT:'mining-glow';
+export function miningProgress(active?:MiningActive|null,now?:number):number;
+export function miningPhase(progress:number):'work'|'found'|'validate'|'complete';
+export function isNearMiningSite(position:unknown):boolean;
+export type MineFootprint=Readonly<{id?:string;x:number;z:number;radius:number}>;
+export type MiningPavilion=Readonly<{x:number;z:number;frontX:number;backX:number;width:number;depth:number;height:number;plinth:MineFootprint;posts:readonly MineFootprint[]}>;
+export type MiningInfoId='work'|'nodes'|'chain'|'blocks'|'history';
+export type MiningMuseum=Readonly<{x:number;z:number;width:number;height:number;depth:number;panels:readonly Readonly<{id:MiningInfoId;title:string;x:number;z:number}>[];wallFootprints:readonly MineFootprint[]}>;
+export const MINING_INSTALLATION: Readonly<{
+ park:Readonly<{bounds:Readonly<{minX:number;maxX:number;minZ:number;maxZ:number}>;entry:Readonly<{x:number;z:number}>;center:Readonly<{x:number;z:number}>}>;
+ pavilion:MiningPavilion;museum:MiningMuseum;mine:MiningPavilion;entryPosts:readonly MineFootprint[];sculpture:MineFootprint;planters:readonly Readonly<MineFootprint & {id:string;size:number}>[];
+ nodes:readonly MineFootprint[];candidate:MineFootprint;chain:readonly MineFootprint[];cart:MineFootprint;mineColliders:readonly MineFootprint[];
+ info:readonly Readonly<{id:MiningInfoId;x:number;z:number;radius:number}>[];
+}>;
+export const MINING_INSTALLATION_OBSTACLES: readonly Readonly<MineFootprint & {id:string}>[];

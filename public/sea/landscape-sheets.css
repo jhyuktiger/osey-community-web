@@ -1,0 +1,92 @@
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px),
+       (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) and (pointer: coarse) {
+  /* These panels already have their own short-screen layout. */
+  #sea-app[data-panel]:not([data-panel="map"], [data-panel="sled"], [data-panel="sled-result"]) #sea-sheet-cover,
+  #sea-app .sea-exit-cover {
+    --sea-panel-top: max(8px, env(safe-area-inset-top));
+    --sea-panel-bottom: max(8px, env(safe-area-inset-bottom));
+    align-items: center;
+    padding: var(--sea-panel-top) max(12px, env(safe-area-inset-right)) var(--sea-panel-bottom) max(12px, env(safe-area-inset-left));
+  }
+  #sea-app[data-panel]:not([data-panel="map"], [data-panel="sled"], [data-panel="sled-result"]) .sea-sheet {
+    width: min(100%, var(--sea-landscape-sheet-width, 620px));
+    max-height: calc(var(--sea-overlay-height, 100dvh) - var(--sea-panel-top) - var(--sea-panel-bottom));
+    border: 1px solid var(--sea-glass-edge);
+    border-radius: 22px;
+  }
+  #sea-app:is([data-panel="profile"], [data-panel="compose"], [data-panel="invite"], [data-panel="mining-info"]) {
+    --sea-landscape-sheet-width: 760px;
+  }
+  #sea-app[data-panel]:not([data-panel="map"], [data-panel="sled"], [data-panel="sled-result"]) .sea-sheet-header {
+    padding: 6px 12px 6px 18px;
+  }
+  #sea-app[data-panel]:not([data-panel="map"], [data-panel="sled"], [data-panel="sled-result"]) .sea-sheet-header h2 { font-size: 19px; }
+  #sea-app[data-panel]:not([data-panel="map"], [data-panel="sled"], [data-panel="sled-result"]) #sea-sheet-body {
+    padding-inline: 18px;
+  }
+  #sea-app[data-panel]:not([data-panel="map"], [data-panel="sled"], [data-panel="sled-result"]) .sea-sheet-footer:not([hidden]) {
+    display: flex;
+    justify-content: end;
+    gap: 8px;
+    padding: 6px 14px 8px;
+  }
+  #sea-app[data-panel]:not([data-panel="sled"], [data-panel="sled-result"]) .sea-sheet-footer > button { width: auto; min-width: min(205px, 100%); }
+  #sea-app[data-panel] .sea-sheet-feedback { max-height: min(64px, 18dvh); margin-block-end: 6px; padding: 5px 9px; }
+  #sea-app .sea-exit-dialog {
+    max-height: calc(var(--sea-overlay-height, 100dvh) - var(--sea-panel-top) - var(--sea-panel-bottom));
+    padding: 18px;
+  }
+
+  #sea-app[data-panel="profile"] #sea-sheet-body,
+  #sea-app[data-panel="invite"] #sea-sheet-body,
+  .sea-compose-fields {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    align-content: start;
+    align-items: start;
+    gap: 8px 16px;
+  }
+  #sea-app[data-panel="profile"] #sea-sheet-body > .sea-copy,
+  #sea-app[data-panel="profile"] .sea-badge-options,
+  #sea-app[data-panel="invite"] #sea-sheet-body > .sea-storage-note { grid-column: 1 / -1; }
+  #sea-app[data-panel="profile"] #sea-sheet-body > .sea-copy,
+  #sea-app[data-panel="invite"] #sea-sheet-body > .sea-storage-note { margin: 0; }
+  #sea-app[data-panel="profile"] #sea-sheet-body > .sea-copy { font-size: 13px; line-height: 1.45; }
+  #sea-app[data-panel="profile"] #sea-name-group { grid-area: 2 / 2; margin: 0; }
+  #sea-app[data-panel="profile"] #sea-sheet-body > .sea-profile-grid { grid-area: 2 / 1 / span 2; margin: 0; gap: 6px; }
+  #sea-app[data-panel="profile"] #sea-sheet-body > .sea-color-options { grid-area: 3 / 2; margin: 0; }
+  #sea-app[data-panel="profile"] .sea-profile-grid .sea-choice { min-height: 96px; gap: 4px; padding: 6px 4px; font-size: 12px; }
+  #sea-app[data-panel="profile"] .sea-profile-grid .sea-avatar-preview { width: min(100%, 76px); height: 64px; }
+  #sea-app[data-panel="profile"] .sea-badge-options { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 0 !important; }
+  #sea-app[data-panel="profile"] .sea-badge-options .sea-choice { min-height: 54px; gap: 2px; padding: 5px 3px; font-size: 11px; }
+
+  #sea-app[data-panel="compose"] #sea-sheet-body > .sea-copy { margin-bottom: 6px; }
+  .sea-compose-fields { margin-top: 8px; }
+  .sea-compose-fields > div { min-width: 0; }
+  #sea-app[data-panel="compose"] .sea-textarea { min-height: 92px; max-height: 34dvh; padding: 8px 10px; }
+  #sea-app:is([data-panel="profile"], [data-panel="compose"]) .sea-color-options { gap: 5px; }
+  #sea-app:is([data-panel="profile"], [data-panel="compose"]) .sea-color-options > .sea-choice {
+    flex-basis: calc(50% - 5px);
+    min-height: 44px;
+    gap: 6px;
+    padding: 5px 7px;
+  }
+  #sea-app:is([data-panel="profile"], [data-panel="compose"]) .sea-color-options > .sea-choice:has(> input:checked) { padding-right: 22px; }
+  #sea-app:is([data-panel="profile"], [data-panel="compose"]) .sea-color-options .sea-swatch { width: 18px; height: 18px; flex-shrink: 0; }
+
+  #sea-app[data-panel="invite"] .sea-invite-card { grid-area: 1 / 1 / span 2; margin: 0; padding: 12px; }
+  #sea-app[data-panel="invite"] .sea-meet-invite { grid-area: 1 / 2; margin: 0; }
+  #sea-app[data-panel="invite"] #sea-invite-link { grid-area: 2 / 2; margin: 0; min-width: 0; font-size: 16px; }
+  #sea-app[data-panel="invite"] #sea-sheet-body > .sea-color-options { grid-column: 1 / -1; margin: 0; gap: 6px; }
+  #sea-app[data-panel="invite"] .sea-choice:has(> input[name="sea-greeting"]) {
+    flex: 1 1 128px;
+    min-height: 44px;
+    padding: 5px 26px 5px 8px;
+    font-size: 12px;
+  }
+  #sea-app[data-panel="invite"] .sea-choice:has(> input[name="sea-greeting"]) > span:last-child { white-space: normal; word-break: keep-all; }
+  #sea-app[data-panel="invite"] .sea-invite-actions { width: 100%; }
+
+  #sea-app:is([data-panel="explore"], [data-panel="places"]) .sea-menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #sea-app[data-panel="social"] .sea-social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

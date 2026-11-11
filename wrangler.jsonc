@@ -11,11 +11,21 @@
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/presence", "/api/usage", "/media/*.mp4"],
+    "run_worker_first": ["/api/presence", "/api/usage", "/api/sea/*", "/media/*.mp4"],
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
   },
-  "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceCounter" }] },
-  "migrations": [{ "tag": "presence-sqlite-v1", "new_sqlite_classes": ["PresenceCounter"] }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "PRESENCE", "class_name": "PresenceCounter" },
+      { "name": "SEA_ROOMS", "class_name": "SeaRoom" },
+      { "name": "SEA_OPERATIONS", "class_name": "SeaOperations" }
+    ]
+  },
+  "migrations": [
+    { "tag": "presence-sqlite-v1", "new_sqlite_classes": ["PresenceCounter"] },
+    { "tag": "sea-rooms-sqlite-v1", "new_sqlite_classes": ["SeaRoom"] },
+    { "tag": "sea-operations-sqlite-v1", "new_sqlite_classes": ["SeaOperations"] }
+  ],
   "observability": { "enabled": false }
 }

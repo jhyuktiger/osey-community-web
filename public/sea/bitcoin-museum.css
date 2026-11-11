@@ -1,0 +1,158 @@
+.bitcoin-museum {
+  --museum-amber: #86591e;
+  --museum-amber-soft: #f0e5d1;
+  width: 100%;
+  min-width: 0;
+  color: var(--sea-ink);
+  font-family: var(--sea-font);
+  overflow-wrap: anywhere;
+}
+.bitcoin-museum :is(h4, h5) { margin: 0; font-weight: 600; letter-spacing: -.025em; word-break: keep-all; }
+.bitcoin-museum p { margin: 0; }
+.museum-tabs { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px; border: 1px solid var(--sea-line); border-radius: 15px; background: var(--sea-paper); }
+.museum-tab { min-width: 0; min-height: 44px; padding: 9px 5px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--sea-muted); font-size: 14px; font-weight: 500; line-height: 1.5; }
+.museum-tab[aria-selected="true"] { border-color: #1755e824; background: var(--sea-surface); color: var(--sea-blue); box-shadow: 0 2px 6px #10243b0a; }
+.museum-tab:hover { color: var(--sea-blue); background: var(--sea-surface); }
+.museum-panel { min-width: 0; padding-top: 25px; }
+.museum-intro { margin-bottom: 22px; }
+.museum-eyebrow { color: var(--museum-amber); font-size: 11px; font-weight: 600; letter-spacing: .075em; line-height: 1.6; }
+.museum-title { margin: 8px 0 11px; color: var(--sea-ink); font-size: clamp(23px, 5.8vw, 29px); font-weight: 600; line-height: 1.35; letter-spacing: -.045em; word-break: keep-all; }
+.museum-intro-text { color: var(--sea-muted); font-size: 14px; line-height: 1.85; word-break: keep-all; }
+.museum-network-figure { position: relative; overflow: hidden; margin-bottom: 14px; padding: 32px 0 0; border: 1px solid #1755e81a; border-radius: 20px; background: radial-gradient(ellipse at 80% 10%, #1755e808, transparent 65%), var(--sea-surface); }
+.museum-simulation-badge { position: absolute; top: 13px; left: 15px; display: inline-flex; padding: 3px 8px; border: 1px solid #a4702930; border-radius: 6px; color: var(--museum-amber); background: #f0e5d140; font-size: 10px; font-weight: 600; letter-spacing: .015em; line-height: 1.5; }
+.museum-network-svg { display: block; width: 100%; height: auto; max-height: 242px; overflow: visible; }
+.museum-flow-edge { fill: none; stroke: #b8c4d4; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.museum-flow-edge[data-active="true"] { stroke: var(--sea-blue); stroke-width: 2.3; }
+.museum-flow-node { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; color: #5f7087; }
+.museum-flow-halo { fill: #edf1f850; stroke: #d5deec; stroke-width: 1; }
+.museum-flow-disc { fill: var(--sea-surface); stroke: #b9c6d7; stroke-width: 1.3; }
+.museum-flow-node[data-active="true"] { color: var(--sea-blue); }
+.museum-flow-node[data-active="true"] .museum-flow-disc { stroke: var(--sea-blue); stroke-width: 1.8; }
+.museum-flow-node[data-active="true"] .museum-flow-halo { fill: #1755e80c; stroke: #1755e837; }
+.museum-flow-node[data-playing="true"] .museum-flow-halo { transform-box: fill-box; transform-origin: center; animation: museum-signal 1.7s ease-out 1; }
+.museum-flow-number { fill: #61728a; stroke: none; font: 500 12px var(--sea-font); letter-spacing: .12em; }
+.museum-network-figure .museum-flow-number { font-size: 11px; letter-spacing: -.02em; }
+.museum-network-figure { max-width: 420px; margin-inline: auto; }
+.museum-network-figure .museum-network-svg { max-height: none; }
+.museum-network-figure .museum-stage-picker { position: absolute; inset: 32px 0 0; display: block; margin: 0; pointer-events: none; }
+.museum-network-figure .museum-stage-button { position: absolute; width: 62px; height: 62px; min-height: 62px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; transform: translate(-50%,-50%); pointer-events: auto; }
+.museum-network-figure .museum-stage-button:nth-child(1) { left: 21.6667%; top: 21.8182%; }
+.museum-network-figure .museum-stage-button:nth-child(2) { left: 78.3333%; top: 21.8182%; }
+.museum-network-figure .museum-stage-button:nth-child(3) { left: 78.3333%; top: 75.4545%; }
+.museum-network-figure .museum-stage-button:nth-child(4) { left: 21.6667%; top: 75.4545%; }
+.museum-network-figure .museum-stage-button > span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.museum-network-figure .museum-stage-button[aria-pressed] { border: 0; background: transparent; box-shadow: none; }
+.museum-flow-node[data-active="true"] .museum-flow-number { fill: var(--sea-blue); }
+.museum-stage-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+.museum-stage-button { display: flex; align-items: flex-start; gap: 8px; min-width: 0; min-height: 62px; padding: 12px 10px; border: 1px solid var(--sea-line); border-radius: 12px; background: transparent; color: var(--sea-muted); font-size: 13px; line-height: 1.6; text-align: left; word-break: keep-all; }
+.museum-stage-number { flex: 0 0 auto; padding-top: 1px; color: #75859b; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .05em; }
+.museum-stage-button[aria-pressed="true"] { border-color: #1755e85c; background: var(--sea-surface); color: var(--sea-blue); box-shadow: inset 0 0 0 1px #1755e80a; }
+.museum-stage-button[aria-pressed="true"] .museum-stage-number { color: var(--sea-blue); }
+.museum-stage-button:hover { border-color: #1755e85c; color: var(--sea-blue); }
+.museum-stage-detail { min-height: 205px; padding: 18px; border-left: 2px solid var(--sea-blue); background: linear-gradient(90deg, #1755e806, transparent); }
+.museum-stage-title { margin-bottom: 10px !important; color: var(--sea-ink); font-size: 18px; line-height: 1.55; }
+.museum-stage-detail > p { color: var(--sea-muted); font-size: 14px; line-height: 1.85; word-break: keep-all; }
+.museum-stage-detail .museum-role { margin-top: 13px; color: var(--sea-blue); font-size: 11px; line-height: 1.8; }
+.museum-playback { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 10px; }
+.museum-replay { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 17px; border: 1px solid #1755e840; border-radius: 11px; background: var(--sea-surface); color: var(--sea-blue); font-size: 13px; font-weight: 600; line-height: 1.6; }
+.museum-replay::before { width: 0; height: 0; margin-right: 9px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 6px solid currentColor; content: ''; }
+.museum-replay[aria-pressed="true"]::before { width: 6px; height: 9px; border: 0; border-left: 2px solid currentColor; border-right: 2px solid currentColor; }
+.museum-replay:disabled { opacity: .55; }
+.museum-motion-note { flex-basis: 100%; color: var(--sea-muted); font-size: 12px; line-height: 1.75; }
+.museum-caption { color: var(--sea-muted); font-size: 12px; line-height: 1.85; word-break: keep-all; }
+.museum-facts { display: grid; gap: 0; margin-top: 28px; border-top: 1px solid var(--sea-line); }
+.museum-fact { padding: 19px 0; border-bottom: 1px solid var(--sea-line); }
+.museum-fact h4 { margin-bottom: 7px; font-size: 14px; line-height: 1.65; }
+.museum-fact p { color: var(--sea-muted); font-size: 13px; line-height: 1.85; word-break: keep-all; }
+.museum-sources { margin-top: 21px; }
+.museum-source-title { color: var(--sea-muted); font-size: 11px; font-weight: 500; line-height: 1.7; }
+.museum-source-links { display: flex; flex-wrap: wrap; gap: 0 13px; margin-top: 4px; }
+.museum-source-link { display: inline-flex; align-items: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 8px 0; color: var(--sea-blue); font-size: 12px; line-height: 1.6; text-decoration: none; text-underline-offset: 4px; }
+.museum-source-link:hover { text-decoration: underline; }
+.museum-source-link svg { width: 13px; height: 13px; }
+.museum-block-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
+.museum-block-button { min-width: 0; min-height: 44px; padding: 9px 5px; border: 1px solid var(--sea-line); border-radius: 11px; background: transparent; color: var(--sea-muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.6; }
+.museum-block-button[aria-pressed="true"] { border-color: #1755e85c; background: var(--sea-surface); color: var(--sea-blue); }
+.museum-block-button:hover { border-color: #1755e85c; color: var(--sea-blue); }
+.museum-block-record { min-width: 0; padding: 20px; border: 1px solid #b8945a38; border-radius: 19px; background: var(--sea-surface); }
+.museum-record-label { color: var(--museum-amber); font-size: 10px; font-weight: 600; letter-spacing: .035em; }
+.museum-block-heading h4 { margin-top: 7px; font-size: 21px; line-height: 1.5; }
+.museum-block-heading p { margin-top: 8px; color: var(--sea-muted); font-size: 13px; line-height: 1.85; word-break: keep-all; }
+.bitcoin-museum .museum-block-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 14px; margin: 23px 0 20px; padding: 18px 0; border-top: 1px solid var(--sea-line); border-bottom: 1px solid var(--sea-line); }
+.museum-block-values > div { min-width: 0; }
+.museum-block-values dt, .museum-small-label { margin: 0 0 5px; color: var(--sea-muted); font-size: 11px; line-height: 1.6; }
+.museum-block-values dd { margin: 0; font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.5; letter-spacing: -.025em; }
+.museum-value-wide { grid-column: 1 / -1; }
+.museum-value-wide dd { font-size: 15px; letter-spacing: -.01em; }
+.museum-block-hash { min-width: 0; }
+.museum-block-hash code { display: block; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--sea-line); border-radius: 9px; background: var(--sea-paper); color: var(--sea-muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 1.85; white-space: normal; overflow-wrap: anywhere; word-break: break-all; font-variant-ligatures: none; }
+.museum-block-exception { margin-top: 14px !important; padding: 11px 12px; border-left: 2px solid #bd8d48; background: #f0e5d140; color: #785321; font-size: 12px; line-height: 1.85; word-break: keep-all; }
+.museum-block-record .museum-sources { margin-top: 15px; }
+.museum-record-notes { display: grid; gap: 8px; margin: 16px 0 28px; color: var(--sea-muted); font-size: 12px; line-height: 1.85; word-break: keep-all; }
+.museum-anatomy { padding-top: 24px; border-top: 1px solid var(--sea-line); }
+.museum-anatomy > h4 { font-size: 18px; line-height: 1.6; }
+.museum-anatomy-intro { margin-top: 8px !important; color: var(--sea-muted); font-size: 13px; line-height: 1.85; word-break: keep-all; }
+.museum-header-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 17px 0 14px; }
+.museum-field-chip { display: grid; align-content: center; gap: 3px; min-width: 0; min-height: 66px; padding: 10px; border: 1px solid var(--sea-line); border-radius: 11px; background: transparent; color: var(--sea-ink); font-size: 13px; line-height: 1.5; text-align: left; }
+.museum-field-chip small { color: var(--sea-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.museum-field-chip[aria-pressed="true"] { border-color: #1755e85c; background: var(--sea-surface); color: var(--sea-blue); }
+.museum-field-chip:hover { border-color: #1755e85c; }
+.museum-field-detail { margin-bottom: 16px; padding: 15px; border-left: 2px solid var(--sea-blue); background: #1755e806; }
+.museum-field-detail h5 { margin-bottom: 6px; color: var(--sea-blue); font-size: 14px; line-height: 1.6; }
+.museum-field-detail p { color: var(--sea-muted); font-size: 13px; line-height: 1.85; word-break: keep-all; }
+.museum-timeline { margin-top: 27px; }
+.museum-history-event { position: relative; padding: 0 0 28px; }
+.museum-history-date { display: block; margin-bottom: 10px; color: var(--museum-amber); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.6; letter-spacing: .035em; }
+.museum-history-body { position: relative; margin-left: 5px; padding-left: 22px; border-left: 1px solid #cbd4df; }
+.museum-history-body::before { position: absolute; top: 7px; left: -4px; width: 7px; height: 7px; border: 1px solid var(--sea-blue); border-radius: 50%; background: var(--sea-surface); content: ''; }
+.museum-history-number { display: block; margin-bottom: 3px; color: #75859b; font-size: 10px; line-height: 1.6; letter-spacing: .12em; }
+.museum-history-body > h4 { margin-bottom: 8px; font-size: 20px; line-height: 1.55; }
+.museum-history-body > p { color: var(--sea-muted); font-size: 14px; line-height: 1.85; word-break: keep-all; }
+.museum-history-body .museum-sources { margin-top: 13px; }
+.museum-history-event:last-child { padding-bottom: 0; }
+@keyframes museum-signal { from { opacity: .15; transform: scale(.9); } 55% { opacity: .8; } to { opacity: 1; transform: scale(1); } }
+@media (min-width: 440px) {
+  .museum-stage-button { align-items: center; min-height: 55px; font-size: 14px; }
+  .museum-stage-detail { min-height: 170px; }
+  .museum-header-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .museum-history-event { display: grid; grid-template-columns: 87px minmax(0, 1fr); gap: 13px; }
+  .museum-history-date { padding-top: 21px; }
+}
+@media (max-width: 350px) {
+  .museum-block-record { padding: 16px; }
+  .museum-stage-button { gap: 6px; padding-inline: 9px; }
+  .museum-stage-detail { padding: 15px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px),
+       (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) and (pointer: coarse) {
+  #sea-app[data-panel="mining-info"] .sea-sheet { width: min(100%, 760px); }
+  .museum-tabs { gap: 3px; padding: 3px; }
+  .museum-tab { padding-block: 6px; }
+  .museum-panel { padding-top: 13px; }
+  .museum-intro { margin-bottom: 12px; }
+  .museum-title { margin-block: 4px 6px; font-size: 22px; }
+  .museum-intro-text, .museum-stage-detail > p { font-size: 13px; line-height: 1.65; }
+  .bitcoin-museum[data-section="network"] .museum-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    align-items: start;
+    gap: 8px 14px;
+  }
+  .bitcoin-museum[data-section="network"] .museum-panel > :is(.museum-caption, .museum-facts, .museum-sources) { grid-column: 1 / -1; }
+  .bitcoin-museum[data-section="network"] .museum-intro { grid-area: 1 / 2; margin-bottom: 0; }
+  .museum-network-figure { grid-area: 1 / 1 / span 3; width: 100%; margin: 0; }
+  .museum-stage-detail { grid-area: 2 / 2; min-height: 0; padding: 10px; }
+  .museum-stage-title { margin-bottom: 5px !important; font-size: 16px; }
+  .museum-stage-detail .museum-role { margin-top: 6px; }
+  .museum-playback { grid-area: 3 / 2; margin: 0; }
+  .museum-replay { padding-block: 7px; }
+  .museum-facts { margin-top: 12px; }
+  .museum-block-record { padding: 14px; }
+  .bitcoin-museum .museum-block-values { gap: 9px 12px; margin-block: 12px; padding-block: 10px; }
+  .museum-timeline { margin-top: 15px; }
+  .museum-history-event { padding-bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bitcoin-museum *, .bitcoin-museum *::before { animation: none !important; transition: none !important; }
+}
+.bitcoin-museum[data-reduced-motion="true"] *, .bitcoin-museum[data-reduced-motion="true"] *::before { animation: none !important; transition: none !important; }

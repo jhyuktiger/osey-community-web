@@ -1,0 +1,323 @@
+/* Fine-pointer desktop HUD. Touch and short landscape layouts stay in sea.css. */
+@media (min-width: 960px) and (min-height: 400px) and (hover: hover) and (pointer: fine) {
+  #sea-app {
+    --sea-desktop-gutter: 24px;
+    --sea-desktop-rail: 320px;
+  }
+
+  .sea-header {
+    inset: calc(20px + env(safe-area-inset-top)) max(var(--sea-desktop-gutter), env(safe-area-inset-right)) auto max(var(--sea-desktop-gutter), env(safe-area-inset-left));
+    min-height: 0;
+    gap: 24px;
+    padding: 0;
+    align-items: flex-start;
+  }
+
+  .sea-brand {
+    min-height: 56px;
+    padding: 8px 12px;
+    gap: 10px;
+    border-radius: 17px;
+  }
+
+  .sea-brand > img {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .sea-brand-parent { font-size: 12px; }
+  .sea-brand h1 { font-size: 18px; line-height: 1.35; }
+  .sea-header-actions { gap: 4px; padding: 4px; border-radius: 17px; }
+  .sea-header-button { min-height: 44px; padding: 9px 12px; border-radius: 12px; font-size: 14px; }
+  .sea-self-tag { font-size: 12px; }
+  #sea-self-name { max-width: 108px; }
+  #sea-mobile-menu { display: inline-flex; gap: 7px; }
+  #sea-mobile-menu .sea-mobile-menu-label { display: inline; font-size: 14px; }
+  #sea-mobile-social { display: none; }
+
+  .sea-scene-top {
+    top: calc(88px + env(safe-area-inset-top));
+    left: max(var(--sea-desktop-gutter), env(safe-area-inset-left));
+    right: max(var(--sea-desktop-gutter), env(safe-area-inset-right));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--sea-desktop-rail);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .sea-place-stack {
+    width: 320px;
+    max-width: 100%;
+    gap: 7px;
+    padding: 10px;
+    border: 1px solid var(--sea-glass-edge);
+    border-radius: 17px;
+    background: var(--sea-glass-light);
+    box-shadow: var(--sea-glass-shadow);
+    -webkit-backdrop-filter: var(--sea-frost);
+    backdrop-filter: var(--sea-frost);
+  }
+
+  #sea-app .sea-place-stack .sea-zone-line {
+    min-height: 24px;
+    gap: 8px;
+    padding-inline: 9px;
+    color: var(--sea-ink);
+    font-size: 14px;
+    line-height: 1.5;
+    text-shadow: none;
+  }
+
+  #sea-app .sea-place-stack .sea-location-dot {
+    width: 6px;
+    height: 6px;
+    border: 0;
+    background: var(--sea-blue);
+    box-shadow: 0 0 0 3px #1755e812;
+  }
+
+  .sea-destination-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 100%; gap: 4px; }
+
+  #sea-app .sea-place-stack .sea-destination-nav button {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 52px;
+    gap: 8px;
+    padding: 5px 8px;
+    border-color: transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--sea-ink);
+    font-size: 14px;
+    text-align: left;
+    white-space: normal;
+  }
+
+  #sea-app .sea-place-stack .sea-destination-icon { display: block; flex: 0 0 18px; width: 18px; height: 18px; color: var(--sea-muted); }
+  #sea-app .sea-place-stack .sea-destination-text { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+  #sea-app .sea-place-stack .sea-destination-title { display: block; font-size: 14px; font-weight: 600; line-height: 1.45; white-space: nowrap; }
+  #sea-app .sea-place-stack .sea-destination-detail { display: block; color: var(--sea-muted); font-size: 12px; font-weight: 400; line-height: 1.5; word-break: keep-all; }
+
+  #sea-app .sea-place-stack .sea-destination-nav button:hover:enabled {
+    background: var(--sea-glass-inner);
+    color: var(--sea-ink);
+  }
+
+  #sea-app .sea-place-stack .sea-destination-nav button:is([aria-current="true"], [aria-current="location"], .is-active),
+  #sea-app .sea-place-stack .sea-destination-nav button:active:enabled {
+    border-color: #1755e82b;
+    background: var(--sea-soft);
+    color: var(--sea-blue);
+  }
+
+  #sea-app .sea-place-stack .sea-destination-nav button:focus-visible { outline-color: var(--sea-blue); }
+  #sea-app .sea-place-stack .sea-destination-nav button:is([aria-current="true"], [aria-current="location"], .is-active) .sea-destination-icon { color: var(--sea-blue); }
+  .sea-place-stack .sea-mine-view { margin-left: auto; border-radius: 9px; font-size: 14px; }
+  .sea-place-stack .sea-mining-card { width: 100%; max-width: 100%; margin-top: 4px; padding: 12px; border-radius: 12px; }
+  .sea-place-stack .sea-mining-heading h2 { font-size: 14px; }
+  .sea-place-stack .sea-mining-explainer { font-size: 12px; }
+  .sea-place-stack .sea-mining-action { font-size: 14px; }
+
+  #sea-app[data-mining-overview="true"] .sea-place-stack .sea-destination-nav { display: none; }
+
+  .sea-scene-settings {
+    display: grid;
+    justify-self: end;
+    grid-template-columns: 132px repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 6px;
+    width: 400px;
+    padding: 8px;
+    border: 1px solid var(--sea-glass-edge);
+    border-radius: 17px;
+    background: var(--sea-glass-light);
+    box-shadow: var(--sea-glass-shadow);
+    -webkit-backdrop-filter: var(--sea-frost);
+    backdrop-filter: var(--sea-frost);
+  }
+
+  .sea-scene-settings .sea-room-pill {
+    grid-column: 1 / -1;
+    justify-self: end;
+    min-height: 20px;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    gap: 7px;
+    padding: 0 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--sea-muted);
+    font-size: 12px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sea-scene-settings .sea-connection-dot { background: var(--sea-blue); }
+  .sea-scene-settings .sea-room-people { border-color: #17233326; }
+  .sea-scene-settings .sea-atmosphere-picker { padding: 0; border: 0; border-radius: 11px; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sea-scene-settings .sea-atmosphere-picker button { min-width: 44px; padding: 8px; border-radius: 10px; font-size: 14px; }
+
+  .sea-scene-settings :is(.sea-sound-button, .sea-star-button) {
+    width: 100%;
+    min-height: 44px;
+    gap: 5px;
+    padding: 8px 6px;
+    border-color: transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--sea-muted);
+    box-shadow: none;
+    font-size: 14px;
+    white-space: nowrap;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sea-scene-settings :is(.sea-sound-button, .sea-star-button):hover:enabled { background: var(--sea-glass-inner); color: var(--sea-blue); }
+  .sea-scene-settings .sea-sound-button[aria-pressed="true"] { color: var(--sea-blue); }
+  .sea-scene-settings .sea-star-button:enabled { color: var(--sea-blue); }
+
+  /* Reserve a separate bottom lane for movement help and the action rail. */
+  .sea-walk-wrap {
+    left: max(var(--sea-desktop-gutter), env(safe-area-inset-left));
+    bottom: calc(var(--sea-desktop-gutter) + env(safe-area-inset-bottom));
+    width: min(600px, calc(100vw - var(--sea-desktop-rail) - 3 * var(--sea-desktop-gutter)));
+    max-width: none;
+    text-align: left;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  #sea-walk-hint { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; gap: 5px 13px; margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 12px; line-height: 2.15; }
+  #sea-walk-hint .sea-key-hint { display: inline-block; white-space: nowrap; }
+  #sea-walk-hint kbd { min-width: 22px; font-size: 12px; line-height: 1.7; }
+
+  #sea-desktop-reset {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 8px 13px;
+    border: 1px solid var(--sea-glass-dark-edge);
+    border-radius: 12px;
+    background: var(--sea-glass-dark);
+    color: var(--sea-night-text);
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: nowrap;
+    -webkit-backdrop-filter: var(--sea-frost);
+    backdrop-filter: var(--sea-frost);
+  }
+
+  #sea-desktop-reset .sea-icon { width: 18px; height: 18px; }
+  #sea-desktop-reset:hover:enabled { background: #2b3f56f0; border-color: #d6e4ff8c; }
+  #sea-desktop-reset:active:enabled { background: var(--sea-surface); color: var(--sea-blue); }
+  #sea-desktop-reset:focus-visible { outline-color: #c4d4ff; }
+  #sea-desktop-reset:disabled { opacity: .55; }
+
+  .sea-context-wrap {
+    right: max(var(--sea-desktop-gutter), env(safe-area-inset-right));
+    bottom: calc(var(--sea-desktop-gutter) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: var(--sea-desktop-rail);
+  }
+
+  .sea-context-panel {
+    order: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 136px;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 12px;
+    border-radius: 17px;
+  }
+
+  #sea-context-caption { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.65; }
+  #sea-dock-guidance { grid-column: 1; margin: 0; font-size: 12px; line-height: 1.6; }
+  #sea-context-button { grid-column: 2; grid-row: 1 / span 2; min-height: 48px; padding: 9px 10px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+  .sea-emote-current { order: 1; margin: 0 0 0 auto; }
+
+  .sea-context-wrap .sea-scene-tools {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 44px;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--sea-glass-dark-edge);
+    border-radius: 17px;
+    background: var(--sea-glass-dark);
+    box-shadow: var(--sea-glass-dark-shadow);
+    /* A filter here would change the popovers' containing block. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sea-scene-tools :is(.sea-camera-wrap, .sea-chat-wrap, .sea-emote-wrap) { display: contents; }
+
+  .sea-scene-tools :is(.sea-camera-button, .sea-chat-button, .sea-emote-button, .sea-jump-button, .sea-help-button) {
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 5px;
+    border-color: transparent;
+    border-radius: 11px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 14px;
+    white-space: nowrap;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sea-scene-tools :is(.sea-camera-button, .sea-chat-button, .sea-emote-button, .sea-jump-button) .sea-icon { width: 18px; height: 18px; }
+  .sea-scene-tools .sea-help-button { min-height: 44px; align-self: stretch; font-size: 21px; }
+  .sea-scene-tools :is(.sea-camera-button, .sea-chat-button, .sea-emote-button, .sea-jump-button, .sea-help-button):hover:enabled { background: #d6e4ff18; border-color: #d6e4ff3d; }
+  .sea-scene-tools :is(.sea-camera-button, .sea-chat-button, .sea-emote-button)[aria-expanded="true"] { background: var(--sea-surface); color: var(--sea-blue); border-color: var(--sea-glass-edge); }
+  .sea-scene-tools :is(.sea-camera-button, .sea-chat-button, .sea-emote-button)[aria-expanded="true"]:hover:enabled { background: var(--sea-surface); }
+
+  /* The optional return action gets its own full row without reflowing the tools. */
+  .sea-scene-tools #sea-return-camera { grid-column: 1 / -1; grid-row: 1; min-height: 44px; flex-direction: row; justify-content: flex-start; padding-inline: 10px; border-color: var(--sea-glass-dark-edge); }
+
+  /* Popovers keep the context wrap as their anchor; short desktops scroll inside. */
+  .sea-context-wrap :is(.sea-camera-popover, .sea-chat-popover, .sea-emote-popover) {
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: var(--sea-desktop-rail);
+    max-height: min(460px, calc(100dvh - 360px));
+    border-radius: 20px;
+    scrollbar-width: thin;
+  }
+
+  .sea-context-wrap :is(.sea-camera-popover, .sea-chat-popover, .sea-emote-popover) .sea-emote-heading {
+    position: sticky;
+    top: -12px;
+    z-index: 1;
+    margin: -12px -12px 6px;
+    padding: 6px 12px;
+    background: var(--sea-glass-sheet);
+  }
+
+  .sea-camera-presets button, .sea-camera-reset { font-size: 14px; }
+
+  @media (max-height: 700px) {
+    #sea-app:is([data-mining="starting"],[data-mining="active"],[data-mining="finishing"]) .sea-place-stack .sea-mining-card { position: relative; padding: 10px 78px 10px 10px; }
+    .sea-place-stack .sea-mining-explainer-long { display: none; }
+    #sea-app:is([data-mining="starting"],[data-mining="active"],[data-mining="finishing"]) .sea-place-stack .sea-mining-action { position: absolute; top: 4px; right: 4px; min-width: 68px; margin: 0; padding: 8px; }
+    #sea-mining-progress { margin-block: 8px; }
+  }
+
+  #sea-app[data-stargazing="true"] :is(.sea-header, .sea-scene-top, .sea-walk-wrap, .sea-context-wrap) { display: none; }
+}

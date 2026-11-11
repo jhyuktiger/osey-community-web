@@ -59,7 +59,7 @@ async function fixture(locale: SiteLocale) {
       if (id === 'next/navigation') return { usePathname: () => pathname, useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => { throw new Error('Server rendering cannot navigate'); } }) };
       // Mark framework links so the test can distinguish full-document anchors.
       if (id === 'next/link') return { __esModule: true, default: ({ children, prefetch, onNavigate, ...props }: Record<string, unknown>) => createElement('a', { ...props, 'data-next-link': '' }, children as ReactNode) };
-      if (id === 'next/image') return { __esModule: true, default: ({ priority, preload, fill, ...props }: Record<string, unknown>) => createElement('img', props) };
+      if (id === 'next/image') return { __esModule: true, default: ({ priority, preload, fill, unoptimized, ...props }: Record<string, unknown>) => createElement('img', props) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
       const resolved = [target, `${target}.tsx`, `${target}.ts`].find(candidate => existsSync(candidate));
@@ -118,6 +118,20 @@ test('all seven generated menus and home shortcuts use native anchors and the ma
     assert.equal((home.match(/data-osey-game-entry="hero"/g) || []).length, 1, locale);
     assert.ok(home.indexOf('data-osey-game-entry="hero"') < home.indexOf('id="home-stockfi"'));
     if (locale !== 'ko') assert.doesNotMatch(game, /[가-힣]/);
+  }
+});
+
+test('the Moonlight Beach shortcut follows the game and links directly to the beach in every locale', async () => {
+  for (const locale of locales) {
+    const page = await fixture(locale);
+    const home = page.render('src/app/page.tsx');
+    const entries = home.match(/<a\b[^>]*data-moonlight-entry="home"[\s\S]*?<\/a>/g) || [];
+    assert.equal(entries.length, 1, locale);
+    assert.match(entries[0], /href="\/sea"/);
+    assert.doesNotMatch(entries[0], /data-next-link|prefetch/);
+    assert.ok(home.indexOf('data-osey-game-entry="hero"') < home.indexOf(entries[0]), locale);
+    assert.ok(home.indexOf(entries[0]) < home.indexOf('id="home-stockfi"'), locale);
+    if (locale !== 'ko') assert.doesNotMatch(entries[0], /[가-힣]/);
   }
 });
 

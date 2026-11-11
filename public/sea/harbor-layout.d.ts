@@ -1,0 +1,17 @@
+export type HarborPoint = { x: number; z: number };
+export type HarborObstacle = HarborPoint & { radius?: number;physical?:boolean };
+export const BEACH_BOUNDS: { minX: number; maxX: number; minZ: number; maxZ: number };
+export const BEACH_SURFACE: { width: number; depth: number; centerZ: number };
+export const PLAYER_CLEARANCE: number;
+export const HARBOR_TREES: {x:number;z:number;height:number;lean:number}[];
+export const HARBOR_ROCKS: number[][];
+export function groundHeightAt(x:number,z:number):number;
+export function isOnHarborSurface(x:number,z:number):boolean;
+export function isInShallows(x:number,z:number):boolean;
+export function wadingDepthAt(x:number,z:number):number;
+export function isStandable(x:number,z:number,people?:HarborObstacle[]):boolean;
+export function projectToHarbor(x:number,z:number):HarborPoint;
+export function benchApproach(seat:{x:number;z:number;rotation:number}):HarborPoint;
+export function findHarborArrival(zone:unknown,people?:(HarborObstacle & {seatId?:string;action?:string})[],origin?:HarborPoint):(HarborPoint & {rotation:number;benchId?:string}) | null;
+export function segmentIsClear(a:HarborPoint,b:HarborPoint,people?:HarborObstacle[]):boolean;
+export function findHarborPath(a:HarborPoint,b:HarborPoint,people?:HarborObstacle[]):HarborPoint[];

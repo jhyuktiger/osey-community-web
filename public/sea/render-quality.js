@@ -1,0 +1,95 @@
+/**
+ * Local browser frame timing, not a GPU, temperature or battery measurement.
+ * Samples are visible rendered frames only. The caller supplies its rAF clock
+ * and synchronous frame work so scheduling gaps need not distort the estimate.
+ */
+export function createRenderQuality(options = {}) {
+  const deviceRatio = Number.isFinite(options.devicePixelRatio) && options.devicePixelRatio > 0 ? options.devicePixelRatio : 1;
+  const ceiling = Math.min(deviceRatio, 1.6);
+  const levels = [ceiling];
+  for (const cap of [1.25, 1]) {
+    const ratio = Math.min(ceiling, cap);
+    if (ratio < levels[levels.length - 1]) levels.push(ratio);
+  }
+  const windowDurations = new Float64Array(4), windowCounts = new Uint32Array(4);
+  let mode = 'auto', active = true, level = 0, pixelRatio = ceiling;
+  let previous = null, warmUntil = 0, status = 'warming';
+  let duration = 0, count = 0, cadenceCount = 0, slowWindows = 0, fastWindows = 0;
+  let ringIndex = 0, ringSize = 0, sampledDuration = 0, sampledCount = 0;
+  let fps = null, cadenceLimited = false, lastRatioChange = -Infinity;
+
+  function getReport() {
+    return {mode, pixelRatio, fps, sampleDurationMs: sampledDuration, sampleCount: sampledCount, status, cadenceLimited, estimate: 'browser-frame-timing'};
+  }
+  function publish() {
+    if (typeof options.onReport === 'function') options.onReport(getReport());
+  }
+  function reset(timestamp = null) {
+    previous = timestamp;
+    warmUntil = timestamp === null ? 0 : timestamp + 1000;
+    duration = 0; count = 0; cadenceCount = 0;
+    slowWindows = 0; fastWindows = 0;
+    ringIndex = 0; ringSize = 0; sampledDuration = 0; sampledCount = 0;
+    windowDurations.fill(0); windowCounts.fill(0);
+    fps = null; cadenceLimited = false; status = active ? 'warming' : 'paused';
+  }
+  function setMode(value) {
+    if (value !== 'auto' && value !== 'clear' && value !== 'save') return false;
+    if (mode === value) return true;
+    mode = value;
+    if (value === 'clear') pixelRatio = ceiling;
+    else if (value === 'save') pixelRatio = Math.min(ceiling, 1);
+    level = levels.indexOf(pixelRatio);
+    if (level < 0) level = 0;
+    lastRatioChange = previous === null ? -Infinity : previous;
+    reset(); publish();
+    return true;
+  }
+  function setActive(value) {
+    value = !!value;
+    if (active === value) return;
+    active = value;
+    reset(); publish();
+  }
+  function recordFrame(timestamp, workMs) {
+    if (!active || !Number.isFinite(timestamp) || timestamp < 0 || !Number.isFinite(workMs) || workMs < 0) return false;
+    if (previous === null) { previous = timestamp; warmUntil = timestamp + 1000; return false; }
+    const interval = timestamp - previous, intervalStarted = previous;
+    if (interval === 0) return false;
+    // A suspended/throttled tab is not evidence that a smaller render buffer
+    // would help. Re-warm instead of counting the long scheduling interruption.
+    if (interval < 0 || interval > 120) { reset(timestamp); publish(); return false; }
+    previous = timestamp;
+    if (intervalStarted < warmUntil) return false;
+    duration += interval; count++;
+    // Low-work, near-exact multiples of 60 Hz can be browser cadence limits.
+    // This conservative heuristic does not claim to identify their real cause.
+    const multiple = Math.round(interval / (1000 / 60));
+    if (multiple >= 2 && Math.abs(interval - multiple * (1000 / 60)) < 2 && workMs < Math.min(8, interval * .2)) cadenceCount++;
+    if (duration < 1000) return false;
+
+    const windowFps = count * 1000 / duration;
+    cadenceLimited = cadenceCount / count >= .8;
+    if (ringSize === 4) { sampledDuration -= windowDurations[ringIndex]; sampledCount -= windowCounts[ringIndex]; }
+    else ringSize++;
+    windowDurations[ringIndex] = duration; windowCounts[ringIndex] = count;
+    sampledDuration += duration; sampledCount += count; ringIndex = (ringIndex + 1) % 4;
+    fps = sampledCount * 1000 / sampledDuration; status = 'measuring';
+    duration = 0; count = 0; cadenceCount = 0;
+
+    if (mode === 'auto' && !cadenceLimited) {
+      slowWindows = windowFps < 42 ? slowWindows + 1 : 0;
+      fastWindows = windowFps >= 55 ? fastWindows + 1 : 0;
+      let nextLevel = level;
+      if (slowWindows >= 3 && timestamp - lastRatioChange >= 5000) nextLevel = Math.min(level + 1, levels.length - 1);
+      else if (fastWindows >= 10 && timestamp - lastRatioChange >= 12000) nextLevel = Math.max(level - 1, 0);
+      if (nextLevel !== level) {
+        level = nextLevel; pixelRatio = levels[level]; lastRatioChange = timestamp;
+        reset(timestamp); publish(); return true;
+      }
+    } else { slowWindows = 0; fastWindows = 0; }
+    publish();
+    return false;
+  }
+  return {setMode, setActive, recordFrame, getReport, getPixelRatio: () => pixelRatio};
+}
