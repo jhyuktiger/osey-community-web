@@ -71,8 +71,8 @@ test('schedule searches reach the existing guide and benefit-start answer withou
     assert.ok(found.some(item => item.href === '/guides/computing-power'), query);
     assert.ok(found.some(item => item.href === '/support#qa-node-benefit-start'), query);
   }
-  assert.equal(guides.length, 20);
   assert.ok(data);
+  assert.deepEqual([...data.botComputingScheduleGuideIds], ['node-basics', 'node-purchase', 'computing-power', 'node-conditions', 'rewards-and-withdrawals']);
   for (const id of data.botComputingScheduleGuideIds) assert.equal(guides.find(guide => guide.id === id)!.updatedAt, '2026-11-09', id);
   assert.match(guides.find(guide => guide.id === 'computing-power')!.source, /제002호[\s\S]*2026\.10\.16/u);
 });

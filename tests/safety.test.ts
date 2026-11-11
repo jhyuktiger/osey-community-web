@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { safeExternalUrl, youtubeVideoId } from '../src/lib/safety.ts';
+
+test('market disclosure sources allow only the reviewed SEC and Binance directories', () => {
+  for (const url of ['https://www.sec.gov/edgar/search/', 'https://www.binance.com/en/support/announcement/list/48']) {
+    assert.equal(safeExternalUrl(url), url);
+    assert.equal(safeExternalUrl(`${url}?ref=other`), null);
+    assert.equal(safeExternalUrl(`${url}#other`), null);
+  }
+  assert.equal(safeExternalUrl('https://www.binance.com/en/trade/BTC_USDT'), null);
+});
 import { matchesQuery, searchableSections } from '../src/lib/search.ts';
 import { bitcoinResources } from '../src/data/bitcoin-academy.ts';
 

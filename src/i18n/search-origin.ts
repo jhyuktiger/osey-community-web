@@ -8,7 +8,7 @@ const guideIds = new Set([
   "botchain-carypact", "project-overview", "oneai-overview", "wallet-check", "signup-guide", "node-basics",
   "node-purchase", "staking-terms", "staking-howto", "rewards-and-withdrawals", "update-check",
   "market-connection", "issuance-supply", "computing-power", "return-pool", "vip-rewards", "reward-weights",
-  "node-conditions", "reading-sources", "stockfi-overview",
+  "node-conditions", "reading-sources", "stockfi-overview", "global-meeting-2026-11-10",
 ]);
 const faqIds = new Set([
   "qa-project-structure", "qa-faq-01-02", "qa-faq-01-03", "qa-faq-01-04", "qa-operating-principles",

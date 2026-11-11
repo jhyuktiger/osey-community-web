@@ -1,10 +1,12 @@
 const resourceHosts = new Set(['www.botchain.ai', 'botchain.ai', 'dev-docs.botchain.ai', 'apps.apple.com', 'carypact.notion.site', 't.me', 'www.odyssey.site', 'www.youtube.com']);
-// Public issuer material inspected on 2026-11-08. Keep transactional DApp
-// fragments, referral parameters and other articles outside this exact list.
-const stockfiResourceUrls = new Set([
+// Reviewed project publications and public disclosure directories. Keep
+// transactional DApp fragments and referral parameters outside this list.
+const projectResourceUrls = new Set([
   'https://stockfi.notion.site/',
   'https://stockfi.pro/',
   'https://www.globenewswire.com/de/news-release/2026/11/06/3397674/0/en/stockfi-announces-phased-launch-of-u-s-stock-tokenization-platform-on-bsc-bridging-traditional-equities-with-the-meme-ecosystem.html',
+  'https://www.sec.gov/edgar/search/',
+  'https://www.binance.com/en/support/announcement/list/48',
 ]);
 // Bitcoin references allow reviewed documents only, not arbitrary pages on
 // these publishers' domains or GitHub account/repository actions.
@@ -51,7 +53,7 @@ const bitcoinResourceUrls = new Set([
 export function safeExternalUrl(raw: string): string | null {
   try {
     const url = new URL(raw);
-    if (stockfiResourceUrls.has(raw)) return raw;
+    if (projectResourceUrls.has(raw)) return raw;
     if (bitcoinResourceUrls.has(raw)) return raw;
     if (url.protocol !== 'https:' || url.username || url.password || url.port || !resourceHosts.has(url.hostname) || url.search) return null;
     // Public read-only pages only. No invitation parameters or service transactions.

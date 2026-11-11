@@ -74,6 +74,16 @@ test('the homepage help label leads first to the video library', () => {
   assert.deepEqual(searchContent(index, `${query} 99999`), []);
 });
 
+test('the November meeting memo is a single guide found by its speaker or meeting date', () => {
+  const id = 'global-meeting-2026-11-10';
+  for (const q of ['존슨 자오', 'Johnson Zhao', '2026.11.10']) {
+    assert.equal(filterGuides(guides, { ...defaults, q }, today)[0]?.id, id, q);
+    const results = searchContent(index, q).filter(item => item.href === `/guides/${id}`);
+    assert.deepEqual(results.map(item => item.id), [`guide-${id}`], q);
+    assert.equal(results[0].videoHref, undefined, q);
+  }
+});
+
 test('all six localized builds retain tutorial discovery and guide question intent with local destinations', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'osey-findability-search-'));
   const sources = [

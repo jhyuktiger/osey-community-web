@@ -11,7 +11,7 @@ test('가입·지갑 presents both prerequisites and signup in published order',
 });
 test('node comparison contains node decisions and source help belongs to updates', () => {
   assert.deepEqual(ids({ stage: 'nodes' }), ['node-basics', 'node-conditions']);
-  assert.deepEqual(ids({ stage: 'updates' }), ['update-check', 'reading-sources']);
+  assert.deepEqual(ids({ stage: 'updates' }), ['update-check', 'reading-sources', 'global-meeting-2026-11-10']);
 });
 test('saved filtering intersects the actual catalog topic and preserves every published identity', () => {
   assert.deepEqual(ids({}), catalog.map(guide => guide.id));
