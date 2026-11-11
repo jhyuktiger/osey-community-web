@@ -412,6 +412,57 @@ async function keyboardListReturn(page, { locale }, kind) {
   assert.equal(await page.locator('#academy-search').inputValue(), reading ? '' : 'VIP');
   await retainedState(page);
 }
+async function deferredSummaryPlayers(page, { locale }, entry) {
+  const requests = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (request.isNavigationRequest() && url.origin === 'https://www.youtube-nocookie.com' && url.pathname.startsWith('/embed/')) {
+      requests.push(url.pathname.slice('/embed/'.length));
+    }
+  });
+  const detail = localized(locale, '/academy/06');
+  if (entry === 'spa') {
+    await go(page, localized(locale, '/academy?q=VIP'));
+    await page.waitForFunction(() => document.querySelector('#academy-search')?.value === 'VIP');
+    await clickTo(page, page.locator('[data-academy-results] [data-lesson-id="06"] a'), `${detail}#lesson-summary`, { keyboard: true });
+  } else await go(page, `${detail}#lesson-summary`);
+  const primary = page.locator('#video-05 [data-video-frame]');
+  const supplement = page.locator('#video-05-1 [data-video-frame]');
+  const footprint = frame => frame.evaluate(element => {
+    const { width, height, bottom } = element.getBoundingClientRect();
+    return { width, height, bottom };
+  });
+  const before = await footprint(supplement);
+  assert.ok(before.width > 100 && before.height > 100 && before.bottom <= 0, `The offscreen player keeps its layout: ${JSON.stringify(before)}`);
+  assert.ok((await footprint(primary)).bottom <= 0, 'The primary player is also offscreen');
+  await waitForDocumentRequests(page);
+  assert.deepEqual(requests, [], 'Entering the summary must not request either offscreen YouTube iframe');
+  assert.equal(await page.locator('[data-video-frame] iframe').count(), 0);
+
+  if (entry === 'spa') {
+    const returnLink = page.locator('[data-summary-video-return]');
+    await clickTo(page, returnLink, `${detail}#video-05`, { keyboard: true });
+    await primary.locator('iframe').waitFor({ state: 'attached' });
+    await waitForDocumentRequests(page);
+    assert.deepEqual(requests, ['lq0XpqfWpg4'], 'The explicit video jump wakes the selected iframe');
+    await page.goBack();
+    await page.waitForURL(url => url.hash === '#lesson-summary');
+    await settle(page);
+    assert.equal(await primary.locator('iframe').count(), 1, 'Back to summary retains the initialized player');
+    await page.goForward();
+    await page.waitForURL(url => url.hash === '#video-05');
+    await waitForDocumentRequests(page);
+    assert.deepEqual(requests, ['lq0XpqfWpg4'], 'Forward reuses the loaded iframe');
+  } else {
+    await supplement.evaluate(element => window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - 160, behavior: 'instant' }));
+    await supplement.locator('iframe').waitFor({ state: 'attached' });
+    await waitForDocumentRequests(page);
+    assert.deepEqual(requests, ['DM4ZV21jXyM'], 'Approaching the supplement loads it independently of the primary');
+    const after = await footprint(supplement);
+    assert.ok(Math.abs(after.width - before.width) < 1 && Math.abs(after.height - before.height) < 1, 'Iframe initialization keeps the frame dimensions');
+  }
+  await retainedState(page);
+}
 async function localRegression(page) {
   assert.equal(publicMode, false);
   await go(page, '/academy/03#lesson-summary');
@@ -553,7 +604,9 @@ try {
           for (const locale of locales) {
             await check(`keyboard list return ${locale}: reading row`, () => withPage({ locale, width: 1440 }, (page, config) => keyboardListReturn(page, config, 'reading')));
             await check(`keyboard list return ${locale}: filtered video row`, () => withPage({ locale }, (page, config) => keyboardListReturn(page, config, 'video')));
+            await check(`summary embed deferral ${locale}: direct`, () => withPage({ locale }, (page, config) => deferredSummaryPlayers(page, config, 'direct')));
           }
+          await check('summary embed deferral ko: SPA and history', () => withPage({}, (page, config) => deferredSummaryPlayers(page, config, 'spa')));
           await check('approved portrait bytes and fit', () => withPage({}, (page, config, context) => portrait(page, context, config.locale)));
           if (!publicMode) {
             await check('filtered Academy list return survives video continuation', () => withPage({}, filteredReturn));

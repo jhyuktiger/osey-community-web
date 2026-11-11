@@ -33,7 +33,7 @@ export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage
       {(originalLanguage || durationSeconds) && <p className={styles.language}>{originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={originalLanguage} kind="video" id={languageLabelId} />}{originalLanguage && durationSeconds && <span aria-hidden="true"> · </span>}<AcademyVideoDuration locale="ko" seconds={durationSeconds} className={styles.duration} plain={Boolean(originalLanguage)} /></p>}
       <SummaryJump locale="ko" videoFragment={episodeLabel ? `#video-${episodeLabel}` : undefined} />
     </div>
-    <div className={`youtube-player ${styles.frame}`} data-video-frame><YouTubeEmbed key={id} videoId={id} title={title} describedBy={originalLanguage ? languageLabelId : undefined} /></div>
+    <YouTubeEmbed key={id} videoId={id} title={title} describedBy={originalLanguage ? languageLabelId : undefined} className={`youtube-player ${styles.frame}`} />
     {navigation}
     <div className={styles.links} data-video-actions>
       <a aria-describedby={originalLanguage ? languageLabelId : undefined} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">YouTube에서 보기<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>

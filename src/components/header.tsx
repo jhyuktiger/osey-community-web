@@ -107,9 +107,27 @@ export function Header() {
   }, []);
   useEffect(() => {
     if (!open) return;
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); document.getElementById('menu-toggle')?.focus(); } };
+    const menu = document.getElementById('mobile-navigation');
+    const toggle = document.getElementById('menu-toggle');
+    let frame = 0;
+    const inDisclosure = (target: EventTarget | null) => target === toggle || (target instanceof Node && menu?.contains(target));
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggle?.focus();
+      } else if (event.key === 'Tab' && !event.defaultPrevented && inDisclosure(event.target)) {
+        cancelAnimationFrame(frame);
+        // Let native Tab pick the destination before unmounting any menu controls.
+        frame = requestAnimationFrame(() => {
+          if (!inDisclosure(document.activeElement)) setOpen(false);
+        });
+      }
+    };
     window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', close);
+    };
   }, [open]);
   function selectTheme(mode: ThemeMode) {
     const theme = themePreference.current?.select(mode);

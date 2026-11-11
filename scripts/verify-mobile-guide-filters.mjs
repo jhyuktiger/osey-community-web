@@ -27,6 +27,18 @@ async function goto(route = '/guides') {
 }
 const toggle = () => page.locator('summary#guide-filter-toggle');
 const panel = () => page.locator('#guide-filter-panel');
+const bookmark = id => page.locator(`[data-guide-bookmark="${id}"]`);
+const savedKey = 'odyssey-osey-saved-guides-v1';
+
+async function assertVisibleFocus(selector, label) {
+  const focus = await page.evaluate(selector => {
+    const active = document.activeElement;
+    const bounds = active.getBoundingClientRect();
+    const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+    return { matches: active.matches(selector), active: active.id || active.outerHTML.slice(0, 160), top: bounds.top, bottom: bounds.bottom, header, viewport: innerHeight };
+  }, selector);
+  assert.ok(focus.matches && focus.top >= focus.header && focus.bottom <= focus.viewport, `${label}: ${JSON.stringify(focus)}`);
+}
 
 try {
   await check('mobile filter disclosure starts collapsed and brings results before the long filter controls', async () => {
@@ -116,19 +128,57 @@ try {
     assert.equal(await panel().getByRole('button', { name: /^결과 \d+개 보기$/ }).isVisible(), false);
   });
 
-  await check('removing the last saved result on collapsed mobile returns focus to the visible search field', async () => {
+  await check('saved bookmark removal continues through neighboring rows across locales', async () => {
+    const ids = ['project-overview', 'node-basics', 'rewards-and-withdrawals', 'reading-sources'];
+    for (const [locale, width, view] of [['', 320, 'list'], ['en', 1440, 'grid'], ['zh-CN', 390, 'grid'], ['ja', 390, 'list'], ['es', 320, 'grid'], ['id', 1440, 'list'], ['vi', 390, 'list']]) {
+      await page.setViewportSize({ width, height: 844 });
+      const route = `${locale ? `/${locale}` : ''}/guides`;
+      await goto(route);
+      await page.evaluate(({ savedKey, ids }) => localStorage.setItem(savedKey, JSON.stringify(ids)), { savedKey, ids });
+      await goto(`${route}?saved=1&view=${view}&sort=title`);
+      const order = await page.locator('.library-guide').evaluateAll(rows => rows.map(row => row.dataset.guideId));
+      assert.equal(order.length, 4, locale);
+      await bookmark(order[2]).focus();
+      await pressKey(page, 'Enter');
+      await bookmark(order[2]).waitFor({ state: 'detached' });
+      await assertVisibleFocus(`[data-guide-bookmark="${order[3]}"]`, `${locale || 'ko'} ${width}px next saved result`);
+      await pressKey(page, 'Enter');
+      await bookmark(order[3]).waitFor({ state: 'detached' });
+      await assertVisibleFocus(`[data-guide-bookmark="${order[1]}"]`, `${locale || 'ko'} ${width}px previous saved result`);
+      assert.deepEqual(await page.locator('.library-guide').evaluateAll(rows => rows.map(row => row.dataset.guideId)), order.slice(0, 2));
+      assert.deepEqual([...new URL(page.url()).searchParams].sort(), [['saved', '1'], ['sort', 'title'], ...(view === 'grid' ? [['view', 'grid']] : [])]);
+    }
+  });
+
+  await check('removing the last saved bookmark focuses the visible recovery on collapsed mobile', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await goto('/guides/node-basics');
-    await page.evaluate(() => localStorage.removeItem('odyssey-osey-saved-guides-v1'));
-    await goto('/guides/node-basics');
-    await page.locator('[data-guide-bookmark="node-basics"]').click();
-    await goto('/guides?saved=1');
+    await goto();
+    await page.evaluate(key => localStorage.setItem(key, '["node-basics"]'), savedKey);
+    await goto('/guides?q=node&saved=1&sort=title&view=grid');
     assert.equal(await panel().isVisible(), false);
     assert.equal(await page.locator('.library-guide').count(), 1);
-    await page.locator('[data-guide-bookmark="node-basics"]').focus();
+    await bookmark('node-basics').focus();
     await pressKey(page, 'Enter');
+    await bookmark('node-basics').waitFor({ state: 'detached' });
     assert.equal(await page.locator('.library-guide').count(), 0);
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'guide-search');
+    await assertVisibleFocus('[data-recover-filter="saved"]', 'last saved result recovery');
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), savedKey), '[]');
+    assert.deepEqual([...new URL(page.url()).searchParams].sort(), [['q', 'node'], ['saved', '1'], ['sort', 'title'], ['view', 'grid']]);
+    await pressKey(page, 'Enter');
+    await page.waitForFunction(() => !new URL(location.href).searchParams.has('saved'));
+    assert.deepEqual([...new URL(page.url()).searchParams].sort(), [['q', 'node'], ['sort', 'title'], ['view', 'grid']]);
+  });
+
+  await check('ordinary bookmark removal leaves keyboard focus on the same row', async () => {
+    await goto();
+    await page.evaluate(key => localStorage.setItem(key, '["node-basics"]'), savedKey);
+    await goto('/guides?q=node');
+    const control = bookmark('node-basics');
+    assert.equal(await control.getAttribute('aria-pressed'), 'true');
+    await control.focus();
+    await pressKey(page, 'Enter');
+    assert.equal(await control.getAttribute('aria-pressed'), 'false');
+    assert.equal(await control.evaluate(button => button === document.activeElement), true);
   });
 
   await check('without JavaScript mobile filters remain accessible in the server rendered page', async () => {

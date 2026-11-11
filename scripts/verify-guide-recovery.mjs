@@ -68,10 +68,11 @@ try {
     const bookmark = page.locator('[data-guide-bookmark="node-basics"]');
     await bookmark.focus(); await pressKey(page, 'Enter');
     assert.equal(await page.locator('.library-guide').count(), 0);
-    assert.equal(await toggle.evaluate(item => item === document.activeElement), true);
+    const recovery = page.locator('[data-recover-filter="saved"]');
+    assert.equal(await recovery.evaluate(item => item === document.activeElement), true);
     assert.ok(await page.getByText('아직 저장한 자료가 없어요.', { exact: true }).isVisible());
     assert.equal(new URL(page.url()).searchParams.get('saved'), '1');
-    await toggle.click();
+    await pressKey(page, 'Enter');
     assert.equal(await page.locator('.library-guide').count(), guideCount);
   });
   await check('URL saved state is validated and browser history restores filters', async () => {
