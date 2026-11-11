@@ -5,10 +5,10 @@ import test from 'node:test';
 import * as config from '../src/i18n/ga4-config.ts';
 
 type Api = typeof import('../src/i18n/ga4-client.ts');
-function fixture(options: { href?: string; saved?: string; storageBlocked?: boolean; writesBlocked?: boolean; dnt?: string; windowDnt?: string; gpc?: boolean } = {}) {
+function fixture(options: { href?: string; saved?: string | null; storageBlocked?: boolean; writesBlocked?: boolean; dnt?: string; windowDnt?: string; gpc?: boolean } = {}) {
   const source = stripTypeScriptTypes(readFileSync(new URL('../src/i18n/ga4-client.ts', import.meta.url), 'utf8')).replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '');
   let location = new URL(options.href ?? 'https://osey.app/en/academy/02?utm_source=youtube&utm_medium=organic&utm_campaign=oneai&email=private#secret');
-  let saved = options.saved ?? null;
+  let saved = options.saved === undefined ? 'enabled' : options.saved;
   let blocked = options.storageBlocked ?? false;
   let visible = true;
   const events = new EventTarget();
@@ -104,6 +104,19 @@ test('opt-out immediately disables, clears known GA cookies and synchronizes acr
   f.storage('disabled'); assert.equal(f.browser['ga-disable-' + config.GA4_MEASUREMENT_ID], true); assert.equal(changes, 3);
   f.blockStorage(); assert.equal(f.api.setGa4Preference(true), false); assert.equal(f.api.getGa4Preference(), 'unavailable');
   assert.equal(f.browser['ga-disable-' + config.GA4_MEASUREMENT_ID], true); unlisten(); stop();
+});
+
+test('a fresh browser loads no Google SDK or events until its choice is saved', () => {
+  const f = fixture({ saved: null });
+  const stop = f.api.startGa4Tracking();
+  assert.equal(f.api.getGa4Preference(), 'disabled');
+  assert.equal(f.scripts.length, 0);
+  f.video('video_start', 'W0BkfjaXuj8');
+  assert.equal(f.gaEvents().length, 0);
+  assert.equal(f.api.setGa4Preference(true), true);
+  assert.equal(f.scripts.length, 1);
+  assert.deepEqual(f.gaEvents().map((event: unknown[]) => event[1]), ['page_view']);
+  stop();
 });
 
 test('a blocked SDK cannot affect navigation or continue queueing playback', () => {

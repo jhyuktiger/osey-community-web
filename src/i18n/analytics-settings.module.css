@@ -1,5 +1,6 @@
 .page { max-width: 900px; }
 .preference { padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.preference + .preference { padding-top: 32px; }
 .preference h2, .explanation h2 { margin: 0 0 14px; font-size: 23px; line-height: 1.5; }
 .preference p, .explanation p { max-width: 76ch; font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; }
 .status { font-weight: 600; color: var(--ink); }
@@ -12,6 +13,7 @@
 .explanation a { min-height: 44px; }
 @media (max-width: 760px) {
   .preference { padding-bottom: 24px; }
+  .preference + .preference { padding-top: 24px; }
   .actions { flex-direction: column; align-items: stretch; }
   .actions button { justify-content: flex-start; }
   .preference h2, .explanation h2 { font-size: 21px; }

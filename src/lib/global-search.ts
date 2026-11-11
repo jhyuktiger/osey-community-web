@@ -15,7 +15,7 @@ import { oseyGameLocale, oseyGameSearchEntry } from '../i18n/osey-game.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
 export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
-type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string; searchScope?: 'summary' };
+type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string; searchScope?: 'summary'; searchDescription?: string };
 
 const pages: SearchResult[] = [
   { id: 'page-start', kind: '페이지', title: '처음 시작하기', description: '프로젝트 이해부터 참여 조건 확인까지, 순서별 시작 가이드', href: '/start', text: '처음 시작하기 신규 가입 참여 준비 시작 가이드' },
@@ -121,8 +121,9 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
     }),
     ...content.faqs.map((faq, index) => {
       const id = faq.id || `faq-${index + 1}`;
+      const description = faq.searchDescription ? `${faq.group} · ${faq.searchDescription}` : faq.group;
       const sources = faq.searchScope === 'summary' ? [faq.a] : [faq.a, faq.detail || '', faq.caution || ''].filter(Boolean);
-      return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#${id}`, text: withLegacySearchKeywords([faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), id), sources };
+      return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description, href: `/support#${id}`, text: withLegacySearchKeywords([faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), id), sources };
     }),
     ...bitcoinSearchIndex(content.bitcoinLessons || [], content.bitcoinResources || []),
     ...(content.bitcoinStudyGuides || []).map(guide => {

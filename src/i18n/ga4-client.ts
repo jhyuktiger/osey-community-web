@@ -31,7 +31,8 @@ export function getGa4Preference(): Preference {
   if (preferenceWriteFailed) return 'unavailable';
   try {
     const saved = window.localStorage.getItem(GA4_PREFERENCE_KEY);
-    return saved === null || saved === 'enabled' ? 'enabled' : saved === 'disabled' ? 'disabled' : 'unavailable';
+    if (saved === 'enabled') return 'enabled';
+    return saved === null || saved === 'disabled' ? 'disabled' : 'unavailable';
   } catch { return 'unavailable'; }
 }
 
@@ -145,7 +146,7 @@ function installGuards() {
     };
   }
   window.addEventListener('popstate', refresh, true);
-  window.addEventListener('pageshow', refresh, true);
+  window.addEventListener('pageshow', () => { refresh(); notifyPreference(); }, true);
   window.addEventListener('online', refresh, true);
   window.addEventListener('offline', disable, true);
   document.addEventListener('visibilitychange', refresh, true);

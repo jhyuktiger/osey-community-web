@@ -27,7 +27,9 @@ async function check(name, run) {
 }
 async function fixture(width, options = {}) {
   const presenceRequests = [];
-  const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: options.reducedMotion || 'reduce', storageState: { cookies: [], origins: [{ origin: new URL(base).origin, localStorage: options.storage || [] }] } });
+  const localStorage = [...(options.storage || [])];
+  if (options.presence !== undefined || options.presenceUnavailable) localStorage.push({ name: 'osey-presence-preference-v1', value: 'enabled' });
+  const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: options.reducedMotion || 'reduce', storageState: { cookies: [], origins: [{ origin: new URL(base).origin, localStorage }] } });
   context.setDefaultTimeout(5000);
   // Only third-party player transport is replaced; source URLs and original
   // language are still checked by the existing episode-discovery suite.
@@ -248,9 +250,10 @@ try {
           await noOverflow(page);
         } finally { await close(context, page); }
       }
-      const { context, page } = await fixture(width);
+      const { context, page, presenceRequests } = await fixture(width, { presenceUnavailable: true });
       try {
         await go(page, locale, '/');
+        assert.equal(presenceRequests.length, 1, 'An opted-in visitor attempts the unavailable endpoint');
         assert.equal(await page.locator('[data-presence-status]').count(), 0, 'Unavailable API never displays fabricated online status');
         assert.equal(await page.locator('[data-presence-slot]').count(), 1, 'Reserved height remains available to stabilize first loading');
       } finally { await close(context, page); }

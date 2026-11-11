@@ -4,6 +4,9 @@ import { hasTrackingOptOut } from './privacy-signals';
 
 const HEARTBEAT_MS = 180_000;
 const ACTIVE_WINDOW_MS = 300_000;
+export const PRESENCE_PREFERENCE_KEY = 'osey-presence-preference-v1';
+const preferenceListeners = new Set<() => void>();
+let preferenceWriteFailed = false;
 let active: number | null = null;
 const listeners = new Set<() => void>();
 export const presenceSnapshot = () => active;
@@ -18,22 +21,74 @@ function publish(next: number | null) {
   for (const listener of listeners) listener();
 }
 
-export function startPresenceTracking() {
-  // Optional activity display: respect the browser's privacy preference.
+export function presencePreferenceSnapshot(): 'signal' | 'enabled' | 'disabled' | 'unavailable' {
   if (hasTrackingOptOut({
     doNotTrack: navigator.doNotTrack,
     windowDoNotTrack: (window as Window & { doNotTrack?: string }).doNotTrack,
     globalPrivacyControl: (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl,
-  })) return () => {};
+  })) return 'signal';
+  if (preferenceWriteFailed) return 'unavailable';
+  try {
+    const saved = window.localStorage.getItem(PRESENCE_PREFERENCE_KEY);
+    if (saved === 'enabled') return 'enabled';
+    return saved === null || saved === 'disabled' ? 'disabled' : 'unavailable';
+  } catch { return 'unavailable'; }
+}
+
+export function subscribePresencePreference(listener: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === PRESENCE_PREFERENCE_KEY || event.key === null) listener();
+  };
+  preferenceListeners.add(listener);
+  window.addEventListener('storage', onStorage);
+  window.addEventListener('pageshow', listener);
+  return () => {
+    preferenceListeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', listener);
+  };
+}
+
+export function setPresencePreference(enabled: boolean): boolean {
+  let saved = false;
+  try {
+    const value = enabled ? 'enabled' : 'disabled';
+    window.localStorage.setItem(PRESENCE_PREFERENCE_KEY, value);
+    saved = window.localStorage.getItem(PRESENCE_PREFERENCE_KEY) === value;
+  } catch { /* An unavailable preference store leaves tracking off. */ }
+  preferenceWriteFailed = !saved;
+  for (const listener of preferenceListeners) {
+    try { listener(); } catch { /* A settings listener cannot block another subscriber. */ }
+  }
+  return saved;
+}
+
+export function startPresenceTracking() {
+  let stopHeartbeat: (() => void) | undefined;
+  const sync = () => {
+    if (presencePreferenceSnapshot() === 'enabled') {
+      stopHeartbeat ??= startPresenceHeartbeat();
+    } else if (stopHeartbeat) {
+      stopHeartbeat();
+      stopHeartbeat = undefined;
+    }
+  };
+  const unsubscribe = subscribePresencePreference(sync);
+  sync();
+  return () => { unsubscribe(); stopHeartbeat?.(); };
+}
+
+function startPresenceHeartbeat() {
   let stopped = false;
   let lastActivity = Date.now();
   let lastRequest = 0;
   let nextAllowed = 0;
   let controller: AbortController | null = null;
   let confirmed: { active: number; at: number } | null = null;
-  const eligible = () => document.visibilityState === 'visible' && navigator.onLine && Date.now() - lastActivity < ACTIVE_WINDOW_MS;
+  const eligible = () => presencePreferenceSnapshot() === 'enabled'
+    && document.visibilityState === 'visible' && navigator.onLine && Date.now() - lastActivity < ACTIVE_WINDOW_MS;
   const request = async () => {
-    if (stopped || controller || !eligible() || Date.now() < nextAllowed || Date.now() - lastRequest < HEARTBEAT_MS) return;
+    if (stopped || controller || Date.now() < nextAllowed || Date.now() - lastRequest < HEARTBEAT_MS || !eligible()) return;
     lastRequest = Date.now();
     controller = new AbortController();
     const current = controller;
@@ -55,7 +110,7 @@ export function startPresenceTracking() {
   };
   const activity = () => { lastActivity = Date.now(); void request(); };
   const visibility = () => {
-    if (document.visibilityState === 'visible') {
+    if (document.visibilityState === 'visible' && presencePreferenceSnapshot() === 'enabled') {
       if (confirmed && navigator.onLine && Date.now() - confirmed.at < HEARTBEAT_MS) publish(confirmed.active);
       activity();
     }

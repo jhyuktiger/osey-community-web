@@ -46,6 +46,7 @@ async function fixture(width, { active = 2, theme = 'light', motion = 'reduce', 
   const requests = [];
   const context = await browser.newContext({ viewport: { width, height: width > 760 ? 1000 : 1120 }, reducedMotion: motion, colorScheme: theme,
     storageState: { cookies: [], origins: [{ origin: new URL(base).origin, localStorage: [
+      { name: 'osey-presence-preference-v1', value: 'enabled' },
       { name: 'odyssey-osey-reading-progress-v1', value: '["01"]' },
       { name: 'odyssey-osey-saved-guides-v1', value: '["node-basics"]' },
     ] }] } });
@@ -95,33 +96,29 @@ async function preserveState(page) {
   assert.equal(await page.evaluate(() => localStorage.getItem('odyssey-osey-saved-guides-v1')), '["node-basics"]');
 }
 
-// This path has no routes, synthetic responses, storage seeds or direct API
-// calls. One shared browser context visits normal pages, as a real visitor.
+// Verify first-visit behavior without contributing to production aggregates.
 async function runLiveSmoke() {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', colorScheme: 'light' });
+  const origin = new URL(base).origin;
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', colorScheme: 'light', serviceWorkers: 'block' });
   context.setDefaultTimeout(10000);
-  const page = await context.newPage();
   const transport = [];
+  await context.route('**/*', route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === origin && url.pathname === '/api/presence') transport.push(request.method());
+    return url.origin === origin && ['GET', 'HEAD'].includes(request.method()) && !/^\/(?:api(?:\/|$)|cdn-cgi\/rum)/.test(url.pathname)
+      ? route.continue() : route.abort();
+  });
+  const page = await context.newPage();
   page.on('pageerror', error => errors.push({ url: page.url(), message: error.message }));
   page.on('response', response => {
     if (new URL(response.url()).origin === new URL(base).origin && response.status() >= 400) errors.push({ url: response.url(), status: response.status() });
   });
   try {
     for (const locale of ['ko', 'en', 'es', 'ja', 'zh-CN', 'id']) {
-      const responsePromise = page.waitForResponse(response => new URL(response.url()).pathname === '/api/presence');
       await go(page, locale);
-      const response = await responsePromise;
-      assert.equal(response.status(), 200, 'The live presence endpoint is available');
-      const actual = await response.json();
-      transport.push({ locale, status: response.status(), available: actual.available, active: actual.active });
-      assert.equal(actual.available, true);
-      assert.ok(Number.isSafeInteger(actual.active) && actual.active >= 0, 'Live counts come from the real endpoint');
-      assert.equal(response.request().method(), 'POST');
-      assert.equal(response.request().postData(), null, 'No visitor identifiers or synthetic counts are submitted');
-      const expected = expectedPresence(locale, actual.active);
-      await page.locator('[data-presence-status]').waitFor({ state: expected === null ? 'hidden' : 'visible' });
       for (const width of locale === 'ko' ? [1440, 390] : ['en', 'es'].includes(locale) ? [900] : [390]) {
-        await check(`live ${locale} ${width}: real presence and approved layout`, async () => {
+        await check(`live ${locale} ${width}: presence stays off and the home layout remains usable`, async () => {
           await page.setViewportSize({ width, height: width > 760 ? 1000 : 1120 });
           await waitForDocumentRequests(page);
           await page.evaluate(() => document.fonts.ready);
@@ -130,19 +127,8 @@ async function runLiveSmoke() {
           assert.equal(measured.overflow, false);
           assert.equal(await page.locator('.hero-copy [data-presence-slot]').count(), 0);
           assert.equal(measured.actionMargin, `${width <= 760 ? 26 : 35}px`);
-          const status = expected === null ? null : await page.locator('[data-presence-status]').boundingBox();
-          if (expected === null) {
-            assert.equal(await page.locator('[data-presence-status]').count(), 0, 'A single visitor must not imply other visitors');
-            assert.equal(await page.locator('[data-presence-dot]').count(), 0);
-          } else {
-            assert.ok(status.y + status.height <= measured.boxes.card.y + .5);
-            assert.ok(Math.abs(status.x + status.width - measured.boxes.card.right) <= 1);
-            const copy = measured.boxes.copy;
-            assert.ok(Math.min(status.x + status.width, copy.right) - Math.max(status.x, copy.x) <= .5 || Math.min(status.y + status.height, copy.bottom) - Math.max(status.y, copy.y) <= .5);
-            assert.ok(status.height <= 24);
-            assert.equal((await page.locator('[data-presence-status]').innerText()).trim(), expected);
-            assert.ok(!(await page.locator('[data-presence-status]').innerText()).includes(oldBasis[locale]));
-          }
+          assert.equal(await page.locator('[data-presence-status]').count(), 0);
+          assert.equal(await page.locator('[data-presence-dot]').count(), 0);
           await preservePortrait(context, page);
           await page.screenshot({ path: path.join(output, `${locale}-${width}-live-home.png`) });
           if (locale === 'ko' && width === 390) {
@@ -154,6 +140,7 @@ async function runLiveSmoke() {
         });
       }
     }
+    assert.deepEqual(transport, [], 'An unconfigured browser must not send presence requests');
     assert.deepEqual(errors, []);
   } finally {
     await fs.writeFile(path.join(output, 'live-transport.json'), JSON.stringify(transport, null, 2) + '\n');

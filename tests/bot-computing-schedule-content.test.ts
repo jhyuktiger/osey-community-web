@@ -10,6 +10,7 @@ import type { Guide } from '../src/data/content.ts';
 const guides: Guide[] = JSON.parse(readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
 const historicalFaqs = JSON.parse(readFileSync(new URL('../src/data/headquarters-faqs.json', import.meta.url), 'utf8'));
 const sourceHref = '/sources/odyssey-notice-005-bot-distribution-global-2026-11-08.png';
+const pendingCutoff = '11월 15일이 첫 구간에 포함되는지는 본사 확인 중입니다.';
 const pendingCycles = '표 이후 집계·지급 주기는 본사 확인 후 안내합니다.';
 const expectedRows = [
   { subscriptionStart: null, subscriptionEnd: '2026-11-15', distributedAt: '2026-11-16', rewardsFrom: '2026-11-17' },
@@ -48,6 +49,7 @@ test('published BOT schedule preserves the revised notice rows and original PNG 
 test('current benefit-start answer leads with notice 005 and preserves the October source history', () => {
   const current = resolveFaq('qa-node-benefit-start')!;
   const historical = historicalFaqs.find((item: { id: string }) => item.id === current.id);
+  assert.ok(current.a.startsWith(pendingCutoff));
   assert.match(current.a, /2026년 11월 8일/u);
   assert.match(current.a, /11월\s*15일 이전[\s\S]*11월 16일[\s\S]*11월 17일/u);
   assert.match(current.a, /BOT 연산력/u);
@@ -66,10 +68,10 @@ test('current benefit-start answer leads with notice 005 and preserves the Octob
 // table alone cannot make a newly announced schedule discoverable.
 test('schedule searches reach the existing guide and benefit-start answer without new catalog identities', () => {
   const index = createSearchIndex({ guides, lessons: [], faqs });
-  for (const query of ['BOT 지급 일정', 'BOT 연산력', '수익 배분 일정', '11월 16일', '11월 17일']) {
+  for (const query of ['BOT 지급 일정', 'BOT 연산력', '수익 배분 일정', '11월 15일', '11월 16일', '11월 17일']) {
     const found = searchContent(index, query, null);
-    assert.ok(found.some(item => item.href === '/guides/computing-power'), query);
-    assert.ok(found.some(item => item.href === '/support#qa-node-benefit-start'), query);
+    assert.ok(found.find(item => item.href === '/guides/computing-power')?.description.includes(pendingCutoff), query);
+    assert.ok(found.find(item => item.href === '/support#qa-node-benefit-start')?.description.includes(pendingCutoff), query);
   }
   assert.equal(guides.length, 20);
   assert.ok(data);
@@ -88,6 +90,12 @@ test('the seven-language catalog can translate the new schedule explanation and 
     const affectedGuides = translated.guides.filter((guide: Guide) => data.botComputingScheduleGuideIds.some(id => id === guide.id));
     const affectedFaq = translated.faqs.find((faq: { id: string }) => faq.id === 'qa-node-benefit-start');
     assert.doesNotMatch(JSON.stringify({ affectedGuides, affectedFaq, schedule: translated.schedule }), /[가-힣]/u, locale);
+    assert.ok(affectedFaq, locale);
+    assert.ok(affectedFaq.a.startsWith(dictionary[pendingCutoff]), locale);
+    const index = createSearchIndex({ guides: affectedGuides, lessons: [], faqs: [affectedFaq] });
+    for (const id of ['guide-computing-power', 'qa-node-benefit-start']) {
+      assert.ok(index.find(item => item.id === id)?.description.includes(dictionary[pendingCutoff]), `${locale}: ${id}`);
+    }
     assert.equal(translated.schedule.rows[0].subscriptionEnd, '2026-11-15');
     assert.equal(translated.schedule.rows[0].distributedAt, '2026-11-16');
     assert.equal(translated.schedule.rows[0].rewardsFrom, '2026-11-17');

@@ -12,17 +12,24 @@ type PresenceApi = {
   presenceServerSnapshot: () => null;
   subscribePresence: (listener: () => void) => () => void;
   startPresenceTracking: () => () => void;
+  presencePreferenceSnapshot: () => string;
+  setPresencePreference: (enabled: boolean) => boolean;
 };
+const preferenceKey = 'osey-presence-preference-v1';
 
 // Run a fresh copy of the actual shared store; substitute only browser I/O and
 // the clock. The production parser, request gates, cache and cleanup all run.
-function harness(options: { dnt?: string; windowDnt?: string; gpc?: boolean; visible?: boolean; online?: boolean; replies?: FetchReply[] } = {}) {
+function harness(options: {
+  dnt?: string; windowDnt?: string; gpc?: boolean; visible?: boolean; online?: boolean;
+  replies?: FetchReply[]; saved?: string | null; writesBlocked?: boolean;
+} = {}) {
   const source = stripTypeScriptTypes(readFileSync(new URL('../src/i18n/presence-client-store.ts', import.meta.url), 'utf8'))
     .replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '');
   let now = 1_000_000;
   let sequence = 0;
   let visible = options.visible ?? true;
   let online = options.online ?? true;
+  let saved = options.saved === undefined ? 'enabled' : options.saved;
   const timers = new Map<number, Timer>();
   const requests: { url: string; init: RequestInit }[] = [];
   const replies = [...options.replies ?? []];
@@ -36,6 +43,14 @@ function harness(options: { dnt?: string; windowDnt?: string; gpc?: boolean; vis
   };
   const browser = {
     doNotTrack: options.windowDnt,
+    localStorage: {
+      getItem(key: string) { assert.equal(key, preferenceKey); return saved; },
+      setItem(key: string, value: string) {
+        assert.equal(key, preferenceKey);
+        if (options.writesBlocked) throw Error('denied');
+        saved = value;
+      },
+    },
     setTimeout: (run: () => void, delay: number) => addTimer(run, delay),
     setInterval: (run: () => void, delay: number) => addTimer(run, delay, delay),
     clearInterval: (id: number) => timers.delete(id),
@@ -53,7 +68,7 @@ function harness(options: { dnt?: string; windowDnt?: string; gpc?: boolean; vis
     return replies.length ? replies.shift()!(init.signal as AbortSignal) : Response.json({ available: true, active: 101, windowSeconds: 300 });
   };
   const load = new Function('window', 'document', 'navigator', 'fetch', 'Date', 'AbortController', 'clearTimeout', 'parsePresenceResponse', 'hasTrackingOptOut',
-    `${source}\nreturn {presenceSnapshot, presenceServerSnapshot, subscribePresence, startPresenceTracking};`);
+    `${source}\nreturn {presenceSnapshot, presenceServerSnapshot, subscribePresence, startPresenceTracking, presencePreferenceSnapshot, setPresencePreference};`);
   const api = load(browser, document, navigator, fetch, { now: () => now }, AbortController, (id: number) => timers.delete(id), parsePresenceResponse, hasTrackingOptOut) as PresenceApi;
   const snapshots: (number | null)[] = [];
   const unsubscribe = api.subscribePresence(() => snapshots.push(api.presenceSnapshot()));
@@ -62,6 +77,12 @@ function harness(options: { dnt?: string; windowDnt?: string; gpc?: boolean; vis
   return {
     api, requests, snapshots, replies, flush,
     activity(type = 'pointerdown') { windowEvents.dispatchEvent(new Event(type)); },
+    storage(value: string | null, key: string | null = preferenceKey) {
+      saved = value;
+      const event = new Event('storage');
+      Object.assign(event, { key });
+      windowEvents.dispatchEvent(event);
+    },
     visibility(value: boolean) { visible = value; documentEvents.dispatchEvent(new Event('visibilitychange')); },
     online(value: boolean) { online = value; windowEvents.dispatchEvent(new Event(value ? 'online' : 'offline')); },
     async advance(milliseconds: number) {
@@ -193,7 +214,7 @@ test('a network failure invalidates the prior confirmed cache before a quick vis
   } finally { page.close(); }
 });
 
-test('DNT and global privacy control suppress all optional presence requests and listeners', async () => {
+test('DNT and global privacy control suppress presence requests and activity listeners', async () => {
   for (const options of [{ dnt: '1' }, { dnt: 'yes' }, { dnt: 'YES' }, { windowDnt: '1' }, { windowDnt: 'yes' }, { gpc: true }]) {
     const page = harness(options);
     try {
@@ -203,7 +224,7 @@ test('DNT and global privacy control suppress all optional presence requests and
       await page.advance(900_000);
       assert.equal(page.requests.length, 0);
       assert.equal(page.api.presenceSnapshot(), null);
-      assert.equal(page.listenerCount(), 0);
+      assert.equal(page.listenerCount(), 2, 'only preference synchronization remains');
       assert.equal(page.timerCount(), 0);
     } finally { page.close(); }
   }
@@ -213,7 +234,7 @@ test('cleanup aborts an in-flight request and removes every timer and browser li
   const page = harness({ replies: [signal => new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true }))] });
   assert.equal(page.requests.length, 1);
   assert.equal(page.requests[0].init.signal?.aborted, false);
-  assert.equal(page.listenerCount(), 6);
+  assert.equal(page.listenerCount(), 8);
   page.close();
   await page.flush();
   assert.equal(page.requests[0].init.signal?.aborted, true);
@@ -226,4 +247,44 @@ test('cleanup aborts an in-flight request and removes every timer and browser li
   page.online(true);
   await page.advance(900_000);
   assert.equal(page.requests.length, 1);
+});
+
+test('presence defaults off, follows saved choices across tabs and aborts the current request on opt-out', async () => {
+  const page = harness({ saved: null, replies: [signal => new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+  })] });
+  try {
+    assert.equal(page.api.presencePreferenceSnapshot(), 'disabled');
+    page.activity();
+    await page.advance(900_000);
+    assert.equal(page.requests.length, 0);
+    assert.equal(page.api.setPresencePreference(true), true);
+    assert.equal(page.requests.length, 1);
+    page.storage('disabled');
+    assert.equal(page.requests[0].init.signal?.aborted, true);
+    await page.flush();
+    assert.equal(page.api.presenceSnapshot(), null);
+    assert.equal(page.timerCount(), 0);
+    page.storage('enabled');
+    await page.flush();
+    assert.equal(page.api.presenceSnapshot(), 101);
+    assert.equal(page.api.setPresencePreference(false), true);
+    assert.equal(page.api.presenceSnapshot(), null);
+    page.activity();
+    await page.advance(900_000);
+    assert.equal(page.requests.length, 2);
+  } finally { page.close(); }
+});
+
+test('a blocked presence preference write stops heartbeats even if the old choice remains readable', async () => {
+  const page = harness({ writesBlocked: true });
+  try {
+    await page.flush();
+    assert.equal(page.api.presenceSnapshot(), 101);
+    assert.equal(page.api.setPresencePreference(false), false);
+    assert.equal(page.api.presencePreferenceSnapshot(), 'unavailable');
+    assert.equal(page.api.presenceSnapshot(), null);
+    await page.advance(900_000);
+    assert.equal(page.requests.length, 1);
+  } finally { page.close(); }
 });
