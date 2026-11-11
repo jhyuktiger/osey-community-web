@@ -36,7 +36,8 @@ export function filterGuides(catalog: readonly Guide[], state: GuideFilters, tod
       const elapsed = today === null ? NaN : today - Date.parse(`${guide.updatedAt}T00:00:00+09:00`);
       if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > 30 * 24 * 60 * 60 * 1000) return false;
     }
-    return intendedIds.includes(`guide-${guide.id}`) || matchesQuery(withLegacySearchKeywords(withStockfiGuideAliases([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), guide.id), `guide-${guide.id}`), state.q);
+    const sections = guide.searchScope === 'summary' ? '' : searchableSections(guide.sections);
+    return intendedIds.includes(`guide-${guide.id}`) || matchesQuery(withLegacySearchKeywords(withStockfiGuideAliases([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, sections].join(' '), guide.id), `guide-${guide.id}`), state.q);
   });
   const query = normalizeQuery(state.q.slice(0, 160));
   if (state.sort === 'recommended' && query) {

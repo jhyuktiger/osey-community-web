@@ -5,7 +5,7 @@ import { beginnerLearningSummaries, type BeginnerLearningSummaryCopy } from '../
 import { translateData, translateSource } from '../scripts/localize-source.mjs';
 
 // Catch introductions that flatten distinct product roles or turn an unresolved
-// source difference, growth target or proposed merger into an achieved fact.
+// source difference, growth target into an achieved fact.
 test('07 explains user service and computer resources before preserving the unresolved Token scopes', () => {
   const summary = beginnerLearningSummaries['07'];
   assert.ok(summary, '07 needs its plain opening');
@@ -39,14 +39,13 @@ for (const [locale, qualifier] of Object.entries(interpretation)) {
   });
 }
 
-test('08 separates measurable targets and merger plans from results and separately checked share rights', () => {
+test('08 explains the business direction and omits unconfirmed listing and share claims', () => {
   const summary = beginnerLearningSummaries['08'];
   assert.ok(summary, '08 needs its plain opening');
-  assert.match(summary.answer, /FBAC[^.]*합병[^.]*상장[^.]*계획/u);
-  assert.match(summary.example || '', /500만[^.]*목표[^.]*현재[^.]*뜻은 아닙니다/u);
-  assert.match(summary.scope, /2026~2028[^.]*FBAC·SPAC/u);
-  assert.match(summary.scope, /현재 출시[^.]*이용자[^.]*매출[^.]*승인 상태[^.]*확인/u);
-  assert.match(summary.scope, /주식 소유권[^.]*지급 조건[^.]*대상 법인[^.]*공식 계약[^.]*따로 확인/u);
+  assert.match(summary.answer, /해외 사용자[^.]*지역 거점[^.]*OneAI/u);
+  assert.match(summary.example || '', /향후 목표[^.]*실제 이용 현황/u);
+  assert.match(summary.scope, /출시 여부[^.]*최신 공식 안내/u);
+  assert.doesNotMatch(Object.values(summary).join(' '), /FBAC|SPAC|나스닥|상장|주식/u);
 });
 
 test('all six compiled locales retain 07/08 fields and source terms with no untranslated Korean', async () => {
@@ -68,8 +67,8 @@ test('all six compiled locales retain 07/08 fields and source terms with no untr
         assert.match((localized.detailNotes || []).join(' '), /V5.*Token.*API/u, locale);
         assert.match((localized.detailNotes || []).join(' '), /2026/u, locale);
       } else {
-        assert.match(localized.answer, /FBAC/u, locale);
-        assert.match(localized.scope, /2026.*2028.*FBAC.*SPAC/u, locale);
+        assert.match(localized.answer, /OneAI/u, locale);
+        assert.doesNotMatch(Object.values(localized).join(' '), /FBAC|SPAC|Nasdaq/iu, locale);
       }
     }
   }

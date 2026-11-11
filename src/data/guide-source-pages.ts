@@ -26,7 +26,7 @@ export const guideSourcePages: Readonly<Record<string, GuideSourceCitation | nul
   'rewards-and-withdrawals': { ranges: [{ from: 36, to: 38, viewerFrom: 36 }] },
   // A general V5 reference accompanies the policy notice; it cites no V5 page.
   'update-check': null,
-  'market-connection': { ranges: [{ from: 16, to: 16, viewerFrom: 16 }, { from: 39, to: 39, viewerFrom: 39 }, { from: 48, to: 54, viewerFrom: 48 }] },
+  'market-connection': { ranges: [{ from: 16, to: 16, viewerFrom: 16 }, { from: 41, to: 41, viewerFrom: 41 }] },
   // StockFi is documented by its own public materials, not by the V5 slides.
   'stockfi-overview': null,
   'issuance-supply': { ranges: [{ from: 36, to: 36, viewerFrom: 36 }] },
@@ -34,7 +34,7 @@ export const guideSourcePages: Readonly<Record<string, GuideSourceCitation | nul
   'return-pool': { ranges: [{ from: 36, to: 36, viewerFrom: 36 }] },
   'vip-rewards': { ranges: [{ from: 37, to: 37, viewerFrom: 37 }] },
   'reward-weights': { ranges: [{ from: 23, to: 23, viewerFrom: 23 }, { from: 37, to: 39, viewerFrom: 37 }] },
-  'node-conditions': { ranges: [{ from: 21, to: 21, viewerFrom: 21 }, { from: 39, to: 39, viewerFrom: 39 }, { from: 48, to: 51, viewerFrom: 48 }] },
+  'node-conditions': { ranges: [{ from: 21, to: 21, viewerFrom: 21 }, { from: 39, to: 39, viewerFrom: 39 }] },
   // "V5 (55 pages)" describes the document length, not a citation to page 55.
   'reading-sources': null,
 };

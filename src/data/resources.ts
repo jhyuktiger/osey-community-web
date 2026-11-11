@@ -1,6 +1,8 @@
 import previews from './resource-previews.json';
 import type { MediaLanguage } from '@/i18n/media-language';
 
+export const accountGuideNotice = '예전 가입·입금 화면을 담은 참고 자료입니다. 가입하거나 송금하기 전에 지원 네트워크, 결제 자산, 최소 금액을 공식 안내에서 확인하세요.';
+
 const labels: Record<string, { title: string; sourceLabel: string; originalLanguage: MediaLanguage }> = {
   'odyssey-v5': {
     title: 'ODYSSEY 사업 발표자료 V5',

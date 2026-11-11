@@ -11,10 +11,12 @@ import { translateData } from '../scripts/localize-source.mjs';
 function eligible(catalog: readonly SiteFaq[], query: string, category = '전체', view = 'featured') {
   const topic = questionSearchTopic(query);
   const intended: readonly string[] = topic ? searchTopicIds[topic] : [];
-  return catalog.filter(faq =>
-    (category === '전체' || faq.group === category) &&
-    (query.trim() || category !== '전체' || view === 'all' || faq.featured) &&
-    (matchesQuery([faq.q, faq.a, faq.detail || '', faq.caution || '', faq.group, ...faq.aliases].join(' '), query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id))));
+  return catalog.filter(faq => {
+    const answers = faq.searchScope === 'summary' ? [faq.a] : [faq.a, faq.detail || '', faq.caution || ''];
+    return (category === '전체' || faq.group === category) &&
+      (query.trim() || category !== '전체' || view === 'all' || faq.featured) &&
+      (matchesQuery([faq.q, ...answers, faq.group, ...faq.aliases].join(' '), query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id)));
+  });
 }
 
 test('withdrawal titles precede incidental answer mentions while each tier keeps document order', () => {

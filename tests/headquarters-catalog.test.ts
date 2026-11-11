@@ -55,3 +55,33 @@ test('the old supply-versus-stock question is the node-supply answer alias and p
   const index = createSearchIndex({ guides: [], lessons: [], faqs: catalog.faqs });
   assert.deepEqual(searchContent(index, '남은 수량').filter(item => item.kind === 'FAQ').map(item => item.id), ['qa-node-price-supply']);
 });
+
+test('FAQ search exposes the subject without historical return and referral figures', () => {
+  assert.ok(catalog);
+  const index = createSearchIndex({ guides: [], lessons: [], faqs: catalog.faqs });
+  for (const [id, query, figure] of [
+    ['qa-faq-08-05', '노드 구매 추천 보상', /(?:5\s*%|50\s*USDT)/i],
+    ['qa-faq-08-04', '해시파워 추천 보상', /5\s*[~–-]\s*30\s*%/],
+    ['qa-faq-09-11', '노드 원금 회수', /2\s*[~–-]\s*3\s*개월/],
+    ['qa-faq-11-02', '예상 수익', /3\s*[~–-]\s*4\s*(?:개월|배)/],
+    ['qa-faq-06-08', '예상 수익', /5\s*[~–-]\s*10\s*%/],
+    ['qa-faq-07-01', '스테이킹 기간', /0\.15\s*[~–-]\s*0\.25\s*%/],
+  ] as const) {
+    const answer = catalog.resolveFaq(id);
+    const result = searchContent(index, query, null).find(item => item.id === id);
+    assert.ok(answer && result, id);
+    assert.equal(result.href, `/support#${id}`);
+    assert.doesNotMatch([answer.q, answer.a, answer.caution, result.text, ...(result.sources || [])].join(' '), figure, id);
+    assert.match(answer.detail || '', figure, id);
+    assert.match(answer.detail || '', /2026년 10월/, id);
+  }
+});
+
+test('published FAQs retain anchors while withholding listing and equity claims', () => {
+  assert.ok(catalog);
+  for (const id of ['qa-project-structure', 'qa-node-benefit-comparison', 'qa-faq-09-08', 'qa-faq-10-01', 'qa-faq-10-02', 'qa-faq-10-03', 'qa-faq-10-04', 'qa-faq-10-05', 'qa-faq-11-05']) {
+    const answer = catalog.resolveFaq(id);
+    assert.ok(answer, id);
+    assert.doesNotMatch([answer.q, answer.a, answer.detail, answer.caution, ...answer.aliases].join(' '), /FBAC|나스닥|300억|1,000억|일일 1%|지분 환산|2027년 9월|100~200%|V4~V10 회원|2026년 연말/, id);
+  }
+});

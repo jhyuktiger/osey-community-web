@@ -157,7 +157,7 @@ async function verifyNodeIntro(page, locale) {
 async function allRows(page) {
   const toggle = page.locator('.node-comparison-summary button');
   if (await toggle.count() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
-  assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9, 'All nine rows are available');
+  assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 8, 'All eight rows are available');
   return page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => ({ label: row.querySelector('th').textContent, values: [...row.querySelectorAll('td')].map(cell => cell.textContent) })));
 }
 async function verifyKoreanFacts(page) {
@@ -165,13 +165,13 @@ async function verifyKoreanFacts(page) {
   assert.deepEqual(snapshot.map(row => row.values), [
     ['1,000 U', '5,000 U', '10,000 U', '30,000 U'], ['10,000개', '1,000개', '300개', '100개'], ['제공 표기', '제공 표기', '제공 표기', '제공 표기'],
     ['25% → 20%', '25% → 20%', '25% → 20%', '25% → 20%'], ['25% → 20%', '25% → 20%', '25% → 20%', '25% → 20%'],
-    ['100%', '100%', '150%', '200%'], ['항목 미기재', '항목 미기재', '제공 표기', '제공 표기'], ['1개월', '6개월', '12개월', '36개월'], ['100% 상당', '100% 상당', '150% 상당', '200% 상당'],
+    ['100%', '100%', '150%', '200%'], ['항목 미기재', '항목 미기재', '제공 표기', '제공 표기'], ['1개월', '6개월', '12개월', '36개월'],
   ], 'All original price/quantity/benefit/subscription values remain');
   const qualifiers = [
     /원문 U 단위 · 환산 별도 확인/u, /현재 잔량 아님/u, null,
-    /컴퓨팅 혜택 · 현금 수익률 아님 · 2026\.11\.01 신규 가입부터 20%/u,
-    /컴퓨팅 혜택 · 현금 수익률 아님 · 2026\.11\.01 신규 가입부터 20%/u,
-    /상대 가중치 · 현금 수익률 아님/u, /실제 분배 조건 확인 필요/u, null, /실제 부여 조건 확인 필요/u,
+    /컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026\.11\.08로 연기/u,
+    /컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026\.11\.08로 연기/u,
+    /상대 가중치 · 현금 수익률 아님/u, /실제 분배 조건 확인 필요/u, null,
   ];
   qualifiers.forEach((qualification, index) => { if (qualification) assert.match(snapshot[index].label, qualification); });
   return snapshot;
@@ -231,7 +231,7 @@ try {
         await verifyChecklist(f.page, locale);
       } finally { await close(f); }
     });
-    await check('KO@390: query, keyboard selection, history, all nine values, policy qualifiers and empty recovery', async () => {
+    await check('KO@390: query, keyboard selection, history, all eight values, policy qualifiers and empty recovery', async () => {
       const f = await fixture();
       try {
         const { page } = f;
@@ -240,7 +240,7 @@ try {
         const full = await verifyKoreanFacts(page);
         const toggle = page.locator('.node-comparison-summary button');
         await toggle.click();
-        assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 6, 'Difference filter shows six differing rows for all types');
+        assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 5, 'Difference filter shows five differing rows for all types');
         const filtered = await page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => ({ label: row.querySelector('th').textContent, values: [...row.querySelectorAll('td')].map(cell => cell.textContent) })));
         assert.deepEqual(filtered, full, 'Filtering never changes source values or qualifications');
         await toggle.click();
@@ -281,7 +281,7 @@ try {
         assert.equal(await page.locator('[data-checklist-item="network"] details').evaluate(element => element.open), false, 'Native guide return retains closed source detail');
       } finally { await close(f); }
     });
-    await check('KO@320 no-JavaScript: native details, original source text, six guide links and all nine node rows', async () => {
+    await check('KO@320 no-JavaScript: native details, original source text, six guide links and all eight node rows', async () => {
       const f = await fixture(320, 'light', false);
       try {
         const { page } = f;
@@ -291,7 +291,7 @@ try {
         await page.waitForURL('**/guides/staking-howto?checklist=withdrawal#section-1');
         await go(page, '/nodes');
         await verifyNodeIntro(page, 'ko');
-        assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9);
+        assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 8);
         assert.equal(await page.locator('.node-comparison-table tbody td:visible').count(), 18);
         await page.locator('.node-comparison-jump').click();
         assert.equal(new URL(page.url()).hash, '#node-comparison-title', 'Native anchor works without JavaScript');

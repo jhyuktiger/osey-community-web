@@ -28,7 +28,6 @@ async function aboutTokenRow() {
     if (id.endsWith('.css')) return {};
     if (id === '@/lib/indexing-policy') return { indexingMetadata: () => ({}) };
     if (id === '@/data/stockfi') return { stockfiReadingUpdate };
-    if (id === '@/i18n/project-opening-note') return { ProjectOpeningNote: () => null };
     if (id.startsWith('@/components/')) return new Proxy({}, { get: () => () => null });
     return require(id);
   } });

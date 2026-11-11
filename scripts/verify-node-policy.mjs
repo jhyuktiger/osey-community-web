@@ -56,7 +56,7 @@ try {
       const accessibility = await new AxeBuilder({ page }).include('#node-policy').withRules(['color-contrast', 'link-name', 'heading-order']).analyze();
       assert.deepEqual(accessibility.violations, []);
       await policy.screenshot({ path: `${output}/policy-${width}-${theme}.png` });
-      const full = page.getByRole('button', { name: '전체 9항목 보기', exact: true });
+      const full = page.getByRole('button', { name: '전체 8항목 보기', exact: true });
       if (await full.count()) await full.click();
       for (const label of ['Odyssey 컴퓨팅 파워 인센티브', 'BOT 클라우드 컴퓨팅 파워 혜택']) {
         const row = page.locator('.node-comparison-table tbody tr').filter({ has: page.getByRole('rowheader', { name: new RegExp(label) }) });
@@ -117,7 +117,7 @@ try {
     assert.deepEqual(await policy.locator('tbody td').allTextContents(), ['25%', '20%', '25%', '20%']);
     assert.equal(await policy.locator('[data-policy-source]').getAttribute('href'), source);
     assert.equal(await policy.locator(`details a[href="${historicalSource}"]`).count(), 1);
-    assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9);
+    assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 8);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
     results.push({ name: 'dated policy and all comparison rows remain available without JavaScript', status: 'PASS' });
     console.log('PASS dated policy and all comparison rows remain available without JavaScript');

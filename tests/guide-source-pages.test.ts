@@ -48,7 +48,7 @@ test('multiple page ranges remain visible while the first verified range is the 
     resourceId: 'odyssey-v5', page: 16, label: 'V5 발표자료 16–19, 33–35, 41, 54쪽 보기',
   });
   assert.deepEqual(guideSourcePdfLinkProps('node-conditions', 'en'), {
-    resourceId: 'odyssey-v5', page: 21, label: 'View V5 presentation pp. 21, 39, 48–51',
+    resourceId: 'odyssey-v5', page: 21, label: 'View V5 presentation pp. 21, 39',
   });
   assert.equal(guideSourcePdfLinkProps('rewards-and-withdrawals', 'en').label, 'View V5 presentation pp. 36–38');
   assert.equal(guideSourcePdfLinkProps('botchain-carypact', 'ko').label, 'V5 발표자료 16, 33–34쪽 보기');

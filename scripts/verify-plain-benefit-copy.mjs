@@ -138,14 +138,13 @@ async function nodes(page, { locale, width, theme }) {
   const allRows = page.locator('.node-comparison-summary button');
   if (await allRows.getAttribute('aria-expanded') === 'false') await allRows.click();
   const table = await page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => [...row.children].slice(1).map(cell => cell.textContent.trim())));
-  assert.equal(table.length, 9); assert.ok(table.every(row => row.length === 4));
+  assert.equal(table.length, 8); assert.ok(table.every(row => row.length === 4));
   assert.deepEqual(table[0].map(value => value.replace(/\s*U$/, '')), ['1,000', '5,000', '10,000', '30,000']);
   assert.deepEqual(table[3], Array(4).fill('25% → 20%')); assert.deepEqual(table[4], table[3]);
   assert.deepEqual(table[5], ['100%', '100%', '150%', '200%']);
-  assert.ok(table[8].every((value, index) => value.includes(['100%', '100%', '150%', '200%'][index])));
   report.measurements.push({ case: activeCase, kind: 'comparison-values', table });
   if (locale === 'ko') {
-    assert.match(await page.locator('.participation-definition-list').innerText(), /주식 종류, 기준 가치, 교부 주체와 지급 시점은 표만으로 확정할 수 없습니다/u);
+    assert.doesNotMatch(await page.locator('.participation-definition-list').innerText(), /주식 인센티브|교부 주체/u);
     assert.match(await page.locator('.node-comparison-scroll').getAttribute('aria-label'), /혜택/u);
   }
   if ((locale === 'ko' && width === 390) || ['es', 'vi'].includes(locale)) {
@@ -155,8 +154,8 @@ async function nodes(page, { locale, width, theme }) {
 }
 const guideChecks = {
   'node-basics': /가격, 구독 기간, 공통·개별 혜택/u,
-  'node-conditions': /주식의 종류, 기준 가치, 권리 배정과 지급 시점은 표만으로 확정할 수 없습니다/u,
-  'market-connection': /권리의 종류, 기준 가치, 배정과 지급 시점은 별도 조건이 필요합니다/u,
+  'node-conditions': /배분 가중치는 거래 수수료를 나눌 때 쓰는 상대값입니다/u,
+  'market-connection': /발표자료에 적힌 일정이나 사용자 목표는 발표 시점의 계획입니다/u,
   'computing-power': /컴퓨팅 파워 혜택의 비율을 현금 지급률로 합산하지 않습니다/u,
 };
 async function guide(page, width, id) {
@@ -165,8 +164,7 @@ async function guide(page, width, id) {
   assert.match(await page.locator('.guide-article').innerText(), guideChecks[id]);
   if (id === 'node-basics') assert.match(await page.locator('.guide-body').innerText(), /나머지 혜택과 관련 규칙/u);
   if (id === 'market-connection') {
-    assert.match(await page.locator('.guide-body').innerText(), /100%·100%·150%·200%/u);
-    assert.match(await page.locator('.guide-body').innerText(), /사업 결합이나 상장 완료가 확인됐다는 뜻은 아닙니다/u);
+    assert.doesNotMatch(await page.locator('.guide-body').innerText(), /FBAC|상장|주식 인센티브|100%·100%·150%·200%/u);
     if (width === 320) { await page.locator('.guide-section').nth(1).scrollIntoViewIfNeeded(); await capture(page, `ko-${width}-stock-guide`); }
   }
 }
@@ -188,7 +186,7 @@ async function fallback(page) {
   await details.locator('summary').click(); assert.equal(await details.evaluate(element => element.open), true);
   assert.match(await details.innerText(), /혜택과 권리/u);
   assert.match(await details.innerText(), /실제 적용 조건과 지급 여부는 별도 확인이 필요합니다/u);
-  assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9);
+  assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 8);
   await fits(page, '[data-term-help-group] details'); await cleanCopy(page);
 }
 async function search(page) {
@@ -200,7 +198,7 @@ async function search(page) {
   assert.ok(fresh.includes('/nodes') && fresh.includes('/guides/node-conditions'));
   await input.fill('권익이 뭐예요');
   assert.deepEqual((await options.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).sort(), [...fresh].sort(), 'Legacy question keeps the same useful destinations; lexical ranking may differ');
-  for (const [query, href] of [['권익', '/guides/node-conditions'], ['DAO 권익', '/guides/node-conditions'], ['주식 권익', '/guides/market-connection'], ['컴퓨팅 파워 권익', '/guides/computing-power']]) {
+  for (const [query, href] of [['권익', '/guides/node-conditions'], ['DAO 권익', '/guides/node-conditions'], ['컴퓨팅 파워 권익', '/guides/computing-power']]) {
     await input.fill(query);
     await page.locator(`[role="option"][href="${href}"]`).waitFor({ state: 'visible' });
     const destinations = await options.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));

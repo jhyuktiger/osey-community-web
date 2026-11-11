@@ -1,4 +1,3 @@
-import { projectOpeningSearchText } from '../i18n/project-opening-labels.ts';
 import { findQueryToken, matchesQuery, normalizeQuery, queryEpisodes, searchableSections } from './search.ts';
 import { getPublishedLessons, getPublishedVideos } from './academy-videos.ts';
 import type { Guide, GuideSection } from '../data/content';
@@ -16,11 +15,11 @@ import { oseyGameLocale, oseyGameSearchEntry } from '../i18n/osey-game.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
 export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
-type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string };
+type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string; searchScope?: 'summary' };
 
 const pages: SearchResult[] = [
   { id: 'page-start', kind: '페이지', title: '처음 시작하기', description: '프로젝트 이해부터 참여 조건 확인까지, 순서별 시작 가이드', href: '/start', text: '처음 시작하기 신규 가입 참여 준비 시작 가이드' },
-  { id: 'page-about', kind: '페이지', title: 'ODYSSEY 프로젝트 소개', description: 'BOT Chain · CaryPact · ODYSSEY · OneAI의 역할', href: '/about', text: ['ODYSSEY 프로젝트 소개 BOT Chain CaryPact OneAI 생태계', 'OSEY는 이 사이트에서 자료를 풀어 설명하는 안내자입니다.', 'OSEY는 여러분의 가이드', projectOpeningSearchText(oseyGameLocale('/search')), 'ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.'].join(' '), sources: ['ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.', projectOpeningSearchText(oseyGameLocale('/search'))] },
+  { id: 'page-about', kind: '페이지', title: 'ODYSSEY 프로젝트 소개', description: 'BOT Chain · CaryPact · ODYSSEY · OneAI의 역할', href: '/about', text: ['ODYSSEY 프로젝트 소개 BOT Chain CaryPact OneAI 생태계', 'OSEY는 이 사이트에서 자료를 풀어 설명하는 안내자입니다.', 'OSEY는 여러분의 가이드', 'ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.'].join(' '), sources: ['ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.'] },
   { id: 'page-academy', kind: '페이지', title: 'OSEY Academy', description: '오세이와 함께 읽는 8편의 프로젝트 학습 시리즈', href: '/academy', text: 'OSEY Academy 오세이 교육 학습 영상 시리즈' },
   { id: 'page-nodes', kind: '페이지', title: '노드 알아보기', description: '4가지 노드의 참여 조건과 혜택 비교', href: '/nodes', text: '노드 비교 Explorer Warrior Sage Captain 참여 조건 혜택' },
   { id: 'page-staking', kind: '페이지', title: '스테이킹 이해하기', description: 'ODS 활용과 기간별 조건 안내', href: '/staking', text: 'ODS 스테이킹 자유형 30일 90일 180일 360일 기간 조건' },
@@ -84,7 +83,10 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
   const bitcoinResourceById = new Map((content.bitcoinResources || []).map(resource => [resource.id, resource]));
   return [
     ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
-    ...content.guides.map(guide => ({ id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords(withStockfiGuideAliases([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(guide.sections)].join(' '), guide.id), `guide-${guide.id}`), sources: [guide.lead, ...guide.sections.flatMap(sectionSources)] })),
+    ...content.guides.map(guide => {
+      const sections = guide.searchScope === 'summary' ? [] : guide.sections;
+      return { id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords(withStockfiGuideAliases([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(sections)].join(' '), guide.id), `guide-${guide.id}`), sources: [guide.lead, ...sections.flatMap(sectionSources)] };
+    }),
     ...content.lessons.map(lesson => {
       const videoEpisode = published.has(lesson) ? lesson.videoEpisode : undefined;
       const readingHref = `/academy/${lesson.id}#lesson-summary`;
@@ -119,7 +121,7 @@ export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[];
     }),
     ...content.faqs.map((faq, index) => {
       const id = faq.id || `faq-${index + 1}`;
-      const sources = [faq.a, faq.detail || '', faq.caution || ''].filter(Boolean);
+      const sources = faq.searchScope === 'summary' ? [faq.a] : [faq.a, faq.detail || '', faq.caution || ''].filter(Boolean);
       return { id, idAliases: faq.legacyIds, kind: 'FAQ' as const, title: faq.q, description: faq.group, href: `/support#${id}`, text: withLegacySearchKeywords([faq.q, ...sources, faq.group, ...(faq.aliases || [])].join(' '), id), sources };
     }),
     ...bitcoinSearchIndex(content.bitcoinLessons || [], content.bitcoinResources || []),

@@ -91,8 +91,8 @@ try {
     await goto(`/academy/08?from=${encodeURIComponent(target)}`);
     await page.waitForFunction(target => document.querySelector('.back-link')?.getAttribute('href') === target, target);
     await page.getByRole('button', { name: '통합 검색 열기', exact: true }).click();
-    await page.locator('#global-search-input').fill('FBAC');
-    await page.locator('#global-search-dialog a[href="/academy/08"]').click();
+    await page.locator('#global-search-input').fill('지역 거점');
+    await page.locator('#global-search-dialog a[href="/academy/08#lesson-summary"]').click();
     await page.waitForURL(url => url.pathname === '/academy/08' && url.search === '');
     await page.waitForFunction(() => document.querySelector('.back-link')?.getAttribute('href') === '/academy');
     await page.goBack();

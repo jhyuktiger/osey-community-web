@@ -171,7 +171,7 @@ const previousQuestions = [
     "/academy/07#lesson-summary"
   ],
   [
-    "글로벌 성장·상장 목표는 무엇을 뜻하나요?",
+    "오디세이는 해외 사업을 어떻게 넓히려 하나요?",
     "lesson-08",
     "/academy/08#lesson-summary"
   ],
@@ -184,7 +184,7 @@ const previousQuestions = [
 const guides = JSON.parse(fs.readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
 const faqs = JSON.parse(fs.readFileSync(new URL('../src/data/faqs.json', import.meta.url), 'utf8'));
 for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi']) {
-  test(locale + ': previous explanatory questions still find their original reading destination', () => {
+  test(locale + ': explanatory questions find their reading destination', () => {
     const dictionary = locale === 'ko' ? {} : JSON.parse(fs.readFileSync(new URL('../src/i18n/messages/' + locale + '.json', import.meta.url), 'utf8'));
     const original = { guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides };
     const content = (locale === 'ko' ? original : translateData(original, locale, dictionary)) as typeof original;

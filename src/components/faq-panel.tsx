@@ -152,10 +152,13 @@ export function FaqPanel() {
   const results = useMemo(() => {
     const topic = questionSearchTopic(query);
     const intended: readonly string[] = topic ? searchTopicIds[topic] : [];
-    const eligible = faqs.filter(faq =>
-    (category === '전체' || faq.group === category) &&
-    (query.trim() || category !== '전체' || view === 'all' || faq.featured) &&
-    (matchesQuery(withLegacySearchKeywords([faq.q, faq.a, faq.detail || '', faq.caution || '', faq.group, ...faq.aliases].join(' '), faq.id), query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id))));
+    const eligible = faqs.filter(faq => {
+      const answers = faq.searchScope === 'summary' ? [faq.a] : [faq.a, faq.detail || '', faq.caution || ''];
+      const text = withLegacySearchKeywords([faq.q, ...answers, faq.group, ...faq.aliases].join(' '), faq.id);
+      return (category === '전체' || faq.group === category) &&
+        (query.trim() || category !== '전체' || view === 'all' || faq.featured) &&
+        (matchesQuery(text, query) || intended.includes(faq.id) || faq.legacyIds?.some(id => intended.includes(id)));
+    });
     return prioritizeFaqSearchResults(eligible, query);
   }, [query, category, view]);
 

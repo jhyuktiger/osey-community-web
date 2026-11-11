@@ -19,7 +19,6 @@ const qualifier = {
   'BOT 클라우드 컴퓨팅 파워 혜택': /컴퓨팅.*혜택.*현금.*수익률.*아님/,
   '거래 수수료 배당 가중치': /상대.*가중치.*현금.*수익률.*아님/,
   'Odyssey DAO 생태계 분배': /실제.*분배.*조건.*확인/,
-  '자료상 주식 인센티브': /실제.*부여.*조건.*확인/,
 };
 async function goto(route = '/nodes', target = page) {
   await assertDocumentResponse(await navigateDocument(target, `${base}${route}`, { waitUntil: 'networkidle' }));
@@ -58,20 +57,20 @@ async function rowNotes(target = page) {
     assert.match(await note.innerText(), meaning);
     assert.ok(await note.evaluate(element => parseFloat(getComputedStyle(element).fontSize) >= 14));
   }
-  assert.equal(await target.locator('.node-comparison-table tbody tr').count(), 9, 'No disclaimer data rows added');
+  assert.equal(await target.locator('.node-comparison-table tbody tr').count(), 8, 'No disclaimer data rows added');
 }
 const tableSnapshot = () => page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => ({ label: row.querySelector('th').firstChild.textContent, values: [...row.querySelectorAll('td')].map(cell => cell.textContent) })));
 try {
   await check('card values carry adjacent readable unit and issuance context', async () => { await goto(); await cardNotes(); });
   await check('table conditions stay attached through selection filters history and keyboard access', async () => {
     await goto('/nodes?nodes=explorer,warrior,sage,captain');
-    await page.getByRole('button', { name: '전체 9항목 보기', exact: true }).click();
+    await page.getByRole('button', { name: '전체 8항목 보기', exact: true }).click();
     await rowNotes();
     const full = await tableSnapshot();
     await page.getByRole('button', { name: '차이만 보기', exact: true }).click();
-    assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 6);
+    assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 5);
     assert.deepEqual(await tableSnapshot(), full, 'Filtering changes visibility, never sourced values');
-    await page.getByRole('button', { name: '전체 9항목 보기', exact: true }).click();
+    await page.getByRole('button', { name: '전체 8항목 보기', exact: true }).click();
     await page.getByRole('checkbox', { name: '캡틴 Captain 비교 선택', exact: true }).focus();
     await pressKey(page, 'Space');
     await rowNotes();
@@ -94,7 +93,7 @@ try {
     await page.getByRole('checkbox', { name: '전사 Warrior 비교 선택', exact: true }).focus();
     await pressKey(page, 'Space');
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
-    assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9);
+    assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 8);
   });
   await check('notes reflow in both themes and preserve sticky labels at 320 390 1440 and 200 percent equivalent reflow', async () => {
     for (const width of [320, 390, 1440]) for (const theme of ['light', 'dark']) for (const zoom of (width === 1440 ? [1, 2] : [1])) {
@@ -104,7 +103,7 @@ try {
       await page.setViewportSize({ width: cssWidth, height: 1080 / zoom });
       await goto('/nodes?nodes=explorer,warrior,sage,captain');
       await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
-      if (cssWidth <= 760) await page.getByRole('button', { name: '전체 9항목 보기', exact: true }).click();
+      if (cssWidth <= 760) await page.getByRole('button', { name: '전체 8항목 보기', exact: true }).click();
       await cardNotes(); await rowNotes();
       if (width <= 390) assert.ok((await page.locator('.node-options').boundingBox()).height <= 560, 'Readable added captions preserve a bounded compact mobile selection grid');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${width}/${theme}/${zoom}: document overflow`);
@@ -118,13 +117,13 @@ try {
       if (zoom === 1) await page.screenshot({ path: path.join(output, `nodes-${width}-${theme}.png`), fullPage: true });
     }
   });
-  await check('without JavaScript all nine values and their context remain available', async () => {
+  await check('without JavaScript all eight values and their context remain available', async () => {
     const plainContext = await browser.newContext({ viewport: { width: 320, height: 1080 }, javaScriptEnabled: false });
     try {
       const plain = await plainContext.newPage(); await goto('/nodes', plain);
       await cardNotes(plain); await rowNotes(plain);
-      assert.equal(await plain.locator('.node-comparison-table tbody tr:visible').count(), 9);
-      assert.equal(await plain.locator('.node-comparison-table tbody td:visible').count(), 18);
+      assert.equal(await plain.locator('.node-comparison-table tbody tr:visible').count(), 8);
+      assert.equal(await plain.locator('.node-comparison-table tbody td:visible').count(), 16);
       assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
     } finally { await plainContext.close(); }
   });

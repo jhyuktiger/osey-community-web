@@ -62,8 +62,10 @@ test('compatibility Unicode, composed characters, prices and table source contex
   for (const [source, query, hit] of [['앞말 ＷＡＬＬＥＴ 확인', '지갑', 'ＷＡＬＬＥＴ'], ['앞말 지갑 확인', 'wallet', '지갑'], ['앞말 Cafe\u0301 자료', 'café', 'Cafe\u0301'], ['앞말 ﬃ 확인', 'ffi', 'ﬃ'], ['앞말 １，５００ U 기준', '1500', '１，５００']]) {
     const preview = createSearchPreview(result(source), query); assert.ok(preview, source); assert.deepEqual(marked(preview), [hit]);
   }
-  const preview = createSearchPreview(index.find(item => item.id === 'guide-vip-rewards')!, '1500');
-  assert.ok(preview); assert.match(preview.text, /등급별 기준/); assert.match(preview.text, /개인 유효 실적/); assert.match(preview.text, /V3/); assert.deepEqual(marked(preview), ['1,500']);
+  const preview = createSearchPreview(index.find(item => item.id === 'guide-node-basics')!, '30000');
+  assert.ok(preview); assert.match(preview.text, /2026년 10월 기준/); assert.match(preview.text, /캡틴 Captain/); assert.match(preview.text, /가격/); assert.deepEqual(marked(preview), ['30,000']);
+  const vip = index.find(item => item.id === 'guide-vip-rewards')!;
+  assert.equal(createSearchPreview(vip, '1500'), null, 'historical VIP thresholds stay in the guide body');
 });
 
 test('bounded excerpt centers the hit without splitting surrogates or graphemes and reports crop edges', () => {

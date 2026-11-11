@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, FileText, X } from 'lucide-react';
 import { MediaLanguageLabel } from '@/i18n/media-language';
-import type { sourceResources } from '@/data/resources';
+import { accountGuideNotice, type sourceResources } from '@/data/resources';
 import './resource-lightbox.css';
 
 // Interaction reference: Lucian UX/UI Prompt #061 (MIT), https://lucianlabs.dev/uxui-prompt/#061.
@@ -29,6 +29,8 @@ export function ResourceLightbox({ resource, opener, onClose }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | null>(null);
+  const noticeId = resource?.id === 'account-guide' ? 'account-guide-lightbox-notice' : undefined;
+  const description = ['resource-lightbox-language', noticeId].filter(Boolean).join(' ');
 
   function closePreview() {
     const element = dialog.current;
@@ -59,7 +61,7 @@ export function ResourceLightbox({ resource, opener, onClose }: {
     };
   }, [resource, opener]);
 
-  return <dialog ref={dialog} id="resource-lightbox" className="resource-lightbox" aria-labelledby="resource-lightbox-title resource-lightbox-kind" aria-describedby="resource-lightbox-source resource-lightbox-language" onClose={onClose} onCancel={event => { event.preventDefault(); closePreview(); }} onKeyDown={event => {
+  return <dialog ref={dialog} id="resource-lightbox" className="resource-lightbox" aria-labelledby="resource-lightbox-title resource-lightbox-kind" aria-describedby={`resource-lightbox-source ${description}`} onClose={onClose} onCancel={event => { event.preventDefault(); closePreview(); }} onKeyDown={event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); event.stopPropagation(); }
     if (event.key !== 'Tab') return;
     const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
@@ -73,13 +75,13 @@ export function ResourceLightbox({ resource, opener, onClose }: {
   }}>
     {resource && <>
       <header className="resource-lightbox-heading">
-        <div><p id="resource-lightbox-kind">첫 페이지 미리보기 · 전체 {resource.source.pageCount}쪽</p><h2 id="resource-lightbox-title">{resource.title}</h2></div>
+        <div><p id="resource-lightbox-kind">첫 페이지 미리보기 · 전체 {resource.source.pageCount}쪽</p><h2 id="resource-lightbox-title">{resource.title}</h2>{noticeId && <p id={noticeId} data-account-guide-notice>{accountGuideNotice}</p>}</div>
         <button ref={close} type="button" className="resource-lightbox-close" aria-label="미리보기 닫기" onClick={closePreview}><X size={22} aria-hidden="true" /></button>
       </header>
       <div className="resource-lightbox-stage"><FirstPage resource={resource} /></div>
       <footer className="resource-lightbox-footer">
         <div><p id="resource-lightbox-source">출처: {resource.sourceLabel}</p><MediaLanguageLabel locale="ko" sourceLanguage={resource.originalLanguage} id="resource-lightbox-language" /></div>
-        <a aria-describedby="resource-lightbox-language" href={resource.source.href} target="_blank" rel="noopener noreferrer"><span>원문 PDF 열기 · <SourcePdfCue locale="ko" bytes={resource.source.bytes} includeFormat={false} /></span> <ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
+        <a aria-describedby={description} href={resource.source.href} target="_blank" rel="noopener noreferrer"><span>원문 PDF 열기 · <SourcePdfCue locale="ko" bytes={resource.source.bytes} includeFormat={false} /></span> <ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> · 새 탭에서 열림</span></a>
       </footer>
     </>}
   </dialog>;

@@ -7,7 +7,6 @@
     "quantity": 10000,
     "months": 1,
     "feeWeight": 100,
-    "stockIncentive": 100,
     "dao": false
   },
   {
@@ -18,7 +17,6 @@
     "quantity": 1000,
     "months": 6,
     "feeWeight": 100,
-    "stockIncentive": 100,
     "dao": false
   },
   {
@@ -29,7 +27,6 @@
     "quantity": 300,
     "months": 12,
     "feeWeight": 150,
-    "stockIncentive": 150,
     "dao": true
   },
   {
@@ -40,7 +37,6 @@
     "quantity": 100,
     "months": 36,
     "feeWeight": 200,
-    "stockIncentive": 200,
     "dao": true
   }
 ]

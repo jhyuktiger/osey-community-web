@@ -213,10 +213,10 @@ try {
     await page.goForward(); await ready('계획');
   });
   await check('reading card entries avoid orphan text motion and visible returns share both identities in 180–240ms', async () => {
-    const filteredPair = '/academy?' + new URLSearchParams({ q: 'FBAC', category: '사업 구상' });
+    const filteredPair = '/academy?' + new URLSearchParams({ q: '지역 거점', category: '사업 구상' });
     for (const width of [390, 1440]) for (const id of ['01', '02', '08']) {
       await page.setViewportSize({ width, height: 844 });
-      const query = id === '08' ? 'FBAC' : '';
+      const query = id === '08' ? '지역 거점' : '';
       await goto(id === '08' ? filteredPair : '/academy'); await ready(query);
       const row = page.locator(`[data-lesson-id="${id}"]`);
       await row.locator('a').scrollIntoViewIfNeeded();
@@ -345,8 +345,8 @@ try {
     await goto('/academy/01'); await clearProgress();
     await page.getByRole('button', { name: '읽음으로 표시', exact: true }).click();
     assert.equal(await page.locator('.lesson-next-step').evaluate(element => getComputedStyle(element).animationName), 'none');
-    // FBAC matches the lesson itself; "계획" intentionally opens its StockFi update.
-    await goto('/academy?' + new URLSearchParams({ q: 'FBAC', category: '사업 구상' })); await ready('FBAC');
+    // 지역 거점 matches the lesson itself; "계획" intentionally opens its StockFi update.
+    await goto('/academy?' + new URLSearchParams({ q: '지역 거점', category: '사업 구상' })); await ready('지역 거점');
     await page.locator('[data-lesson-id="08"] a').scrollIntoViewIfNeeded();
     await page.locator('[data-lesson-id="08"] a').hover(); await page.waitForLoadState('networkidle');
     await resetTransitions();

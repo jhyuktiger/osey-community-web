@@ -19,7 +19,7 @@ const cases: [string, string[]][] = [
   ['DAO 권익 200%', ['node-conditions']],
   ['권익', previousGuides], ['노드 권익', previousGuides],
   ['DAO 권익', ['node-purchase', 'node-conditions']],
-  ['주식 권익', ['market-connection', 'reward-weights', 'node-conditions']],
+  ['주식 권익', []],
   // Notice 005 adds computing-power timing to the existing node-purchase guide.
   ['컴퓨팅 파워 권익', ['node-basics', 'node-purchase', 'computing-power', 'reward-weights', 'node-conditions']],
 ];

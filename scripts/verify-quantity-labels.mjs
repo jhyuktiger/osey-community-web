@@ -84,16 +84,15 @@ try {
           if (locale !== 'ko') assert.equal(await page.locator('.node-choice-name').nth(index).innerText(), names[index]);
         }
         await toggle.click();
-        assert.equal(await visible().count(), 9, 'Full mode reveals all source conditions');
+        assert.equal(await visible().count(), 8, 'Full mode reveals all source conditions');
         await page.locator('.comparison-actions button').first().click();
         assert.equal(new URL(page.url()).searchParams.get('nodes'), 'explorer,warrior,sage,captain');
-        assert.equal(await visible().count(), 9);
+        assert.equal(await visible().count(), 8);
         assert.deepEqual(await tableRows.nth(0).locator('td').allTextContents(), ['1,000 U', '5,000 U', '10,000 U', '30,000 U']);
         assert.deepEqual(await tableRows.nth(1).locator('td').evaluateAll(cells => cells.map(cell => cell.textContent.match(/[\d,]+/)[0])), ['10,000', '1,000', '300', '100']);
         for (const index of [3, 4]) assert.deepEqual(await tableRows.nth(index).locator('td').allTextContents(), ['25% → 20%', '25% → 20%', '25% → 20%', '25% → 20%']);
         assert.deepEqual(await tableRows.nth(5).locator('td').allTextContents(), ['100%', '100%', '150%', '200%']);
         assert.deepEqual(await tableRows.nth(7).locator('td').allTextContents(), months[locale]);
-        assert.deepEqual(await tableRows.nth(8).locator('td').evaluateAll(cells => cells.map(cell => cell.textContent.match(/\d+%/)[0])), ['100%', '100%', '150%', '200%']);
         await toggle.click();
         assert.equal(await visible().count(), 6, 'All four nodes still have exactly six different conditions');
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');

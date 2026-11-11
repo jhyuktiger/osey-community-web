@@ -8,6 +8,7 @@ export type SiteFaq = {
   aliases: string[]; legacyIds?: string[]; sourceIds: string[];
   sources: FaqSource[]; lessons: string[]; featured?: boolean;
   status?: 'document' | 'planned' | 'check';
+  searchScope?: 'summary';
 };
 type LegacyFaq = { id: string; group: string; q: string; a: string; related: string; inquiry?: boolean };
 

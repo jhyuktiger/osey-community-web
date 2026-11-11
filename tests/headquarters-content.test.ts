@@ -33,11 +33,12 @@ test('80 editorial answers retain 98 source assignments exactly once and eight c
   assert.deepEqual(featured.map((item) => item.group).sort(), [...groups].sort());
 });
 
-test('every answer exposes source pages, original-question aliases and existing learning destinations', async () => {
+test('every answer preserves source pages and learning destinations while sensitive source wording stays in the archive', async () => {
   assert.equal(provenance.rawSources.length, 98);
   assert.equal(provenance.editorialMappings.length, 80);
   const rawById = new Map(provenance.rawSources.map((source) => [source.id, source]));
   const corrected = new Map(provenance.questionCorrections.map((item) => [item.sourceId, item.question]));
+  const withheldAliases = new Set(['hq-09-02', 'hq-09-08', 'hq-11-02', 'hq-08-01', 'hq-08-04', 'hq-10-01', 'hq-10-02', 'hq-10-03', 'hq-10-04', 'hq-10-05']);
   const guides = JSON.parse(await readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
   const guideIds = new Set(guides.map((item: { id: string }) => item.id));
   for (const answer of answers) {
@@ -52,7 +53,7 @@ test('every answer exposes source pages, original-question aliases and existing 
     const expectedPages = answer.sourceIds.flatMap((id) => {
       const source = rawById.get(id);
       assert.ok(source, `missing raw source ${id}`);
-      assert.ok(answer.aliases.includes(corrected.get(id) ?? source.question), `${id}: original question alias missing`);
+      assert.equal(answer.aliases.includes(corrected.get(id) ?? source.question), !withheldAliases.has(id), `${id}: public source alias`);
       assert.ok(!answer.aliases.includes(source.answer), `${id}: source answer leaked into aliases`);
       return source.pages.map((page) => ({ chapter: source.chapter, number: source.number, page }));
     });
@@ -113,11 +114,13 @@ test('OneAI referral terms require first-year rates, paid subscriptions and rene
   for (const pattern of [/첫해/, /50%/, /25%/, /유료 구독/, /갱신/, /매년.*조정/]) assert.match(referral, pattern);
 });
 
-test('equity allocation and daily holding incentives stay conditional on completed listing', () => {
+test('equity allocation and daily holding incentive claims stay in source provenance', () => {
   const equity = text(fromSource('hq-10-03'));
-  for (const pattern of [/상장 완료 후/, /V4~V10/, /노드/, /미국 증권사 계좌/, /락업/]) assert.match(equity, pattern);
   const incentive = text(fromSource('hq-10-04'));
-  for (const pattern of [/상장 후/, /100일/, /일일 1%/, /최종.*공식 공지/, /보장.*아|보장하지/, /가격.*위험/]) assert.match(incentive, pattern);
+  for (const pattern of [/상장 완료 후/, /V4~V10/, /미국 증권사 계좌/, /락업/]) assert.doesNotMatch(equity, pattern);
+  for (const pattern of [/상장 후/, /100일/, /일일 1%/]) assert.doesNotMatch(incentive, pattern);
+  assert.match(equity, /계약서.*확인/);
+  assert.match(incentive, /최신 공지와 계약서/);
 });
 
 test('document conflicts cannot silently become confirmed current operating rules', () => {

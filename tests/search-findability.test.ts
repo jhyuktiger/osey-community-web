@@ -43,6 +43,15 @@ test('authored aliases remain searchable in Guides after a guide title changes',
   }
 });
 
+test('historical return figures in a guide are excluded from both search surfaces', () => {
+  const guide = guides.find(item => item.id === 'staking-terms')!;
+  assert.equal(guide.searchScope, 'summary');
+  assert.match(JSON.stringify(guide.sections), /0\.15[–~-]0\.25%/u);
+  assert.doesNotMatch(JSON.stringify(index.find(item => item.id === 'guide-staking-terms')), /0\.15[–~-]0\.25%/u);
+  assert.deepEqual(filterGuides([guide], { ...defaults, q: '0.15–0.25%' }, today), []);
+  assert.deepEqual(filterGuides([guide], { ...defaults, q: guide.title }, today), [guide]);
+});
+
 test('question matches still obey guide filters and keep recoveries tied to the original query', () => {
   const state = { ...defaults, q: '원금 언제 찾아요', stage: 'start', topic: 'token', recent: true, saved: true };
   assert.deepEqual(filterGuides(guides, state, today, ['staking-howto', 'rewards-and-withdrawals']).map(guide => guide.id), ['staking-howto']);
@@ -80,7 +89,6 @@ test('all six localized builds retain tutorial discovery and guide question inte
     'src/lib/global-search.ts', 'src/lib/academy-search.ts', 'src/data/stockfi.ts', 'src/lib/guide-filters.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
     'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts',
     'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts',
-    'src/i18n/project-opening-labels.ts', 'src/data/project-opening.ts',
   ];
   const questions = {
     en: ['what is a node', 'when can I get my principal back'],

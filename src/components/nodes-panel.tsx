@@ -22,7 +22,6 @@ const rows: { label: string; note?: string; value: (node: NodeTier) => string | 
   { label: '거래 수수료 배당 가중치', note: '상대 가중치 · 현금 수익률 아님', value: node => `${node.feeWeight}%` },
   { label: 'Odyssey DAO 생태계 분배', note: '실제 분배 조건 확인 필요', value: node => node.dao ? '제공 표기' : '항목 미기재' },
   { label: 'OneAI 구독 제공 기간', value: node => node.months, render: node => <QuantityLabel locale="ko" kind="months" count={node.months} /> },
-  { label: '자료상 주식 인센티브', note: '실제 부여 조건 확인 필요', value: node => `${node.stockIncentive}% 상당` },
 ];
 
 function readSelected() {
@@ -147,13 +146,13 @@ export function NodesPanel() {
       </div>
       {compared.length ? <>
         <div className="node-comparison-summary">
-          <p role="status">{compared.length === 1 ? '1종 선택 · 전체 9항목을 확인하세요.' : showDifferences ? `차이 ${differenceCount}항목 · 같은 조건 ${commonCount}항목 생략` : `전체 9항목 · 같은 조건 ${commonCount}항목 포함`}</p>
-          {canCompareDifferences && <button type="button" aria-controls="node-comparison-data" aria-expanded={!differencesOnly} onClick={() => setDifferencesOnly(!differencesOnly)}>{differencesOnly ? '전체 9항목 보기' : '차이만 보기'}</button>}
+          <p role="status">{compared.length === 1 ? `1종 선택 · 전체 ${rows.length}항목을 확인하세요.` : showDifferences ? `차이 ${differenceCount}항목 · 같은 조건 ${commonCount}항목 생략` : `전체 ${rows.length}항목 · 같은 조건 ${commonCount}항목 포함`}</p>
+          {canCompareDifferences && <button type="button" aria-controls="node-comparison-data" aria-expanded={!differencesOnly} onClick={() => setDifferencesOnly(!differencesOnly)}>{differencesOnly ? `전체 ${rows.length}항목 보기` : '차이만 보기'}</button>}
         </div>
         <p className="comparison-scroll-hint" id="node-comparison-scroll-help"><span className="node-comparison-desktop-hint">작은 화면에서는 표를 좌우로 움직여 확인하세요.</span><span className="node-comparison-mobile-hint">표가 화면을 넘으면 좌우·위아래로 움직여 확인하세요. 항목과 노드명은 고정됩니다.</span></p>
         <div className="node-comparison-scroll" role="region" tabIndex={0} aria-label="선택한 노드 혜택 비교표" aria-describedby="node-comparison-scroll-help">
           <table id="node-comparison-data" className="node-comparison-table" style={{ '--node-count': compared.length } as CSSProperties}>
-            <caption>V5 발표자료 39쪽의 노드별 조건 · 두 컴퓨팅 혜택의 조정 시행은 2026.11.01에서 2026.11.08로 연기<span className="node-comparison-row-count">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 9항목 보기로 공통 조건도 확인할 수 있습니다.` : '전체 9항목 표시.'}</span></caption>
+            <caption>V5 발표자료 39쪽의 노드별 조건 · 두 컴퓨팅 혜택의 조정 시행은 2026.11.01에서 2026.11.08로 연기<span className="node-comparison-row-count">{showDifferences ? `차이가 있는 ${differenceCount}항목 표시. 전체 ${rows.length}항목 보기로 공통 조건도 확인할 수 있습니다.` : `전체 ${rows.length}항목 표시.`}</span></caption>
             <thead><tr><th scope="col">비교 항목</th>{compared.map(node => <th scope="col" key={node.id}>{node.ko}{secondaryDisplayName(node.ko, node.name) && <small>{node.name}</small>}</th>)}</tr></thead>
             <tbody>{comparisonRows.map(row => <tr key={row.label} className={row.differs ? undefined : 'node-comparison-common'}><th scope="row">{row.label}{row.note && <span className={styles.rowNote} data-node-note="condition">{row.note}</span>}</th>{compared.map(node => <td key={node.id}>{row.render ? row.render(node) : row.value(node)}</td>)}</tr>)}</tbody>
           </table>

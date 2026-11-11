@@ -128,7 +128,7 @@ try {
     const { context, page } = await fixture(320, 'light', false);
     try {
       await go(page);
-      assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 9);
+      assert.equal(await page.locator('.node-comparison-table tbody tr:visible').count(), 8);
       await page.locator('#node-reference-summary').click();
       assert.equal(await page.locator('#node-policy tbody tr:visible').count(), 2);
       await page.locator('[data-bot-schedule-disclosure] > summary').click();

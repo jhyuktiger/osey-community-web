@@ -1,4 +1,3 @@
-import { ProjectOpeningNote } from '@/i18n/project-opening-note';
 import type { Metadata } from 'next';
 import { ChevronDown } from 'lucide-react';
 import { NodesPanel } from '@/components/nodes-panel';
@@ -21,7 +20,6 @@ export default function NodesPage() {
   return <div className={`container participation-page ${styles.page}`}>
     <NodesHashFocus />
     <PageIntro eyebrow="ODYSSEY 노드 안내" title="네 가지 노드 조건부터 비교하세요" description="자료는 노드를 참여금액과 혜택 조건이 다른 네 가지 참여 유형으로 설명합니다." />
-    <ProjectOpeningNote locale="ko" />
     <nav className={styles.taskNav} aria-label="노드 안내 바로가기">
       <a href="#node-selection-title">노드 선택</a>
       <a href="#node-comparison-title">선택한 노드 비교</a>
@@ -39,11 +37,10 @@ export default function NodesPage() {
     <SiteHelpVideo kind="node-comparison" locale="ko" />
 
     <section className="section participation-explainer" aria-labelledby="node-rights-title">
-      <div><p className="eyebrow">혜택을 확인하는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>가입 시점별 25%·20% 컴퓨팅 파워 혜택과 거래 수수료 배당 가중치는 서로 다른 항목입니다. 주식 인센티브의 조건도 따로 확인하세요.</p></div>
+      <div><p className="eyebrow">혜택을 확인하는 방법</p><h2 id="node-rights-title">비율과 가중치를 나눠 보세요</h2><p>가입 시점별 25%·20% 컴퓨팅 파워 혜택과 거래 수수료 배당 가중치는 서로 다른 항목입니다.</p></div>
       <dl className="participation-definition-list">
         <div><dt>컴퓨팅 파워</dt><dd>Odyssey와 BOT의 파워 관련 항목입니다. 참여 금액에 대한 현금 지급률로 합산하지 않습니다.</dd></div>
         <div><dt>배당 가중치</dt><dd>100%·150%·200%는 배분에 적용하는 상대 가중치입니다. 노드 가격에 곱한 현금이 지급된다는 뜻이 아닙니다.</dd></div>
-        <div><dt>주식 인센티브</dt><dd>주식 종류, 기준 가치, 교부 주체와 지급 시점은 표만으로 확정할 수 없습니다.</dd></div>
       </dl>
     </section>
 
@@ -54,7 +51,7 @@ export default function NodesPage() {
         <li><span>02</span><div><h3>구독과 혜택 조건 확인</h3><p>V5는 OneAI Plus 자격 동시 유지를 설명합니다. 포함 구독의 등급·시작일·만료 후 조건을 함께 확인하세요.</p><GuideLink id="oneai-overview" /></div></li>
         <li><span>03</span><div><h3>공식 서비스와 운영 안내 대조</h3><p>실제 결제 자산, 네트워크, 구매 반영 절차와 문의 창구를 최신 안내에서 확인하세요.</p><GuideLink id="node-purchase" /></div></li>
       </ol>
-      <SourceNote pages="21·39·48–51">구독 유지와 주식 관련 설명은 발표자료 기준입니다. 실제 적용·교부 조건과 의무 교육 여부는 운영 안내에서 확인합니다.</SourceNote>
+      <SourceNote pages="21·39">구독 유지 조건과 의무 교육 여부는 최신 운영 안내에서 확인하세요.</SourceNote>
     </section>
 
     <section className="section participation-next" aria-labelledby="node-next-title">

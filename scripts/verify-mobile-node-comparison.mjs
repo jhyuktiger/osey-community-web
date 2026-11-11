@@ -28,17 +28,17 @@ async function check(name, run) {
   catch (error) { results.push({ name, status: 'FAIL', message: error.message }); console.error(`FAIL ${name}: ${error.message}`); process.exitCode = 1; }
 }
 const visibleRows = () => page.locator('.node-comparison-table tbody tr:visible');
-const fullToggle = () => page.getByRole('button', { name: '전체 9항목 보기', exact: true });
+const fullToggle = () => page.getByRole('button', { name: '전체 8항목 보기', exact: true });
 try {
-  await check('without JavaScript the mobile comparison retains all nine sourced conditions', async () => {
+  await check('without JavaScript the mobile comparison retains all eight sourced conditions', async () => {
     const noScript = await browser.newContext({ viewport: { width: 320, height: 1080 }, javaScriptEnabled: false });
     try {
       const plain = await noScript.newPage();
       await assertDocumentResponse(await navigateDocument(plain, `${base}/nodes`, { waitUntil: 'networkidle' }));
-      assert.equal(await plain.locator('.node-comparison-table tbody tr:visible').count(), 9);
-      assert.equal(await plain.locator('.node-comparison-table tbody td:visible').count(), 18);
+      assert.equal(await plain.locator('.node-comparison-table tbody tr:visible').count(), 8);
+      assert.equal(await plain.locator('.node-comparison-table tbody td:visible').count(), 16);
       assert.equal(await plain.locator('.node-comparison-summary').isVisible(), false);
-      assert.match(await plain.locator('.node-comparison-table caption').innerText(), /전체 9항목 표시/);
+      assert.match(await plain.locator('.node-comparison-table caption').innerText(), /전체 8항목 표시/);
       const returnLink = plain.getByRole('link', { name: '비교할 노드 바꾸기', exact: true });
       assert.equal(await returnLink.getAttribute('href'), '#node-selection-title');
       await returnLink.click();
@@ -73,13 +73,13 @@ try {
   await check('mobile shows computed differences first and can reveal every sourced condition', async () => {
     await page.setViewportSize({ width: 390, height: 1080 }); await goto();
     assert.deepEqual(await visibleRows().locator('th').evaluateAll(cells => cells.map(cell => cell.firstChild.textContent)), ['자료상 가격', '한정 발행 수량', 'OneAI 구독 제공 기간']);
-    assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 6항목/);
-    await fullToggle().click(); assert.equal(await visibleRows().count(), 9);
+    assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 5항목/);
+    await fullToggle().click(); assert.equal(await visibleRows().count(), 8);
     await page.getByRole('button', { name: '차이만 보기', exact: true }).click();
     await page.getByRole('button', { name: '전체 비교', exact: true }).click();
-    assert.equal(await visibleRows().count(), 6);
+    assert.equal(await visibleRows().count(), 5);
     assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 3항목/);
-    await fullToggle().click(); assert.equal(await visibleRows().count(), 9);
+    await fullToggle().click(); assert.equal(await visibleRows().count(), 8);
   });
   await check('all four node columns retain every label and source value in canonical order', async () => {
     await goto('/nodes?nodes=explorer,warrior,sage,captain'); await fullToggle().click();
@@ -93,7 +93,6 @@ try {
       ['거래 수수료 배당 가중치', '100%', '100%', '150%', '200%'],
       ['Odyssey DAO 생태계 분배', '항목 미기재', '항목 미기재', '제공 표기', '제공 표기'],
       ['OneAI 구독 제공 기간', '1개월', '6개월', '12개월', '36개월'],
-      ['자료상 주식 인센티브', '100% 상당', '100% 상당', '150% 상당', '200% 상당'],
     ];
     assert.deepEqual(await page.locator('.node-comparison-table tbody tr').evaluateAll(rows => rows.map(row => Array.from(row.children, cell => cell.tagName === 'TH' ? cell.firstChild.textContent : cell.textContent))), expected);
     assert.equal(await page.getByRole('link', { name: '공식 사이트·자료 확인', exact: true }).getAttribute('href'), '/support#official-links');
@@ -102,7 +101,7 @@ try {
   await check('single and empty selections avoid a misleading zero-difference summary and preserve history', async () => {
     await goto('/nodes?nodes=explorer,invalid');
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
-    assert.equal(await visibleRows().count(), 9);
+    assert.equal(await visibleRows().count(), 8);
     assert.equal(await fullToggle().count(), 0);
     assert.match(await page.locator('.node-comparison-summary').innerText(), /1종 선택/);
     await page.getByRole('button', { name: '전체 비교', exact: true }).click();
@@ -112,7 +111,7 @@ try {
     assert.ok(await page.getByText('비교할 노드를 선택해 주세요.', { exact: true }).isVisible());
     await page.goBack(); assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 4);
     await page.goBack(); assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
-    assert.equal(await visibleRows().count(), 9);
+    assert.equal(await visibleRows().count(), 8);
     await goto('/nodes?nodes=');
     await page.getByRole('button', { name: '탐험가·전사 비교하기', exact: true }).click();
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 2);
@@ -128,7 +127,7 @@ try {
     const toggle = fullToggle();
     assert.ok((await toggle.boundingBox()).height >= 44);
     await toggle.focus(); await pressKey(page, 'Enter');
-    assert.equal(await visibleRows().count(), 9);
+    assert.equal(await visibleRows().count(), 8);
     const checkbox = page.getByRole('checkbox', { name: '전사 Warrior 비교 선택', exact: true });
     await checkbox.focus(); await pressKey(page, 'Space');
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);

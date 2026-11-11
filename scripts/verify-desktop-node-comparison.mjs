@@ -24,7 +24,6 @@ const expected = [
   ['거래 수수료 배당 가중치', '100%', '100%', '150%', '200%'],
   ['Odyssey DAO 생태계 분배', '항목 미기재', '항목 미기재', '제공 표기', '제공 표기'],
   ['OneAI 구독 제공 기간', '1개월', '6개월', '12개월', '36개월'],
-  ['자료상 주식 인센티브', '100% 상당', '100% 상당', '150% 상당', '200% 상당'],
 ];
 async function goto(query = '') {
   await assertDocumentResponse(await navigateDocument(page, `${base}/nodes${query}`, { waitUntil: 'networkidle' }));
@@ -65,18 +64,18 @@ try {
         await page.evaluate(theme => { localStorage.setItem('odyssey-concept-theme', theme); document.documentElement.dataset.theme = theme; }, theme);
         assert.equal(await rows().count(), 3, `${width}/${theme} default`);
         assert.ok(await page.locator('.node-comparison-summary').isVisible());
-        assert.match(await page.locator('.node-comparison-summary').innerText(), /차이 3항목.*같은 조건 6항목/);
+        assert.match(await page.locator('.node-comparison-summary').innerText(), /차이 3항목.*같은 조건 5항목/);
         assert.match(await page.locator('.node-comparison-table caption').innerText(), /차이가 있는 3항목 표시/);
-        await toggle().click(); assert.equal(await rows().count(), 9);
+        await toggle().click(); assert.equal(await rows().count(), 8);
         assert.equal(await toggle().getAttribute('aria-expanded'), 'true');
-        assert.match(await page.locator('.node-comparison-table caption').innerText(), /전체 9항목 표시/);
+        assert.match(await page.locator('.node-comparison-table caption').innerText(), /전체 8항목 표시/);
         await page.getByRole('button', { name: '전체 비교', exact: true }).click();
         assert.deepEqual(await sourceCells(), expected);
         const notes = await page.locator('.node-comparison-table [data-node-note="condition"]:visible').allTextContents();
-        assert.deepEqual(notes, ['원문 U 단위 · 환산 별도 확인', '현재 잔량 아님', '컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026.11.08로 연기', '컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026.11.08로 연기', '상대 가중치 · 현금 수익률 아님', '실제 분배 조건 확인 필요', '실제 부여 조건 확인 필요']);
-        await toggle().click(); assert.equal(await rows().count(), 6);
+        assert.deepEqual(notes, ['원문 U 단위 · 환산 별도 확인', '현재 잔량 아님', '컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026.11.08로 연기', '컴퓨팅 혜택 · 현금 수익률 아님 · 20% 조정 시행 2026.11.08로 연기', '상대 가중치 · 현금 수익률 아님', '실제 분배 조건 확인 필요']);
+        await toggle().click(); assert.equal(await rows().count(), 5);
         assert.match(await page.locator('.node-comparison-summary').innerText(), /같은 조건 3항목/);
-        assert.match(await page.locator('.node-comparison-table caption').innerText(), /차이가 있는 6항목 표시/);
+        assert.match(await page.locator('.node-comparison-table caption').innerText(), /차이가 있는 5항목 표시/);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${width}/${theme} page overflow`);
         const audit = await new AxeBuilder({ page }).include('.node-comparison').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })), [], `${width}/${theme}`);
@@ -93,24 +92,24 @@ try {
       assert.equal(new URL(page.url()).searchParams.get('nodes'), 'explorer,warrior');
     }
     await goto('?nodes=explorer,invalid');
-    assert.equal(await rows().count(), 9); assert.equal(await toggle().count(), 0);
+    assert.equal(await rows().count(), 8); assert.equal(await toggle().count(), 0);
     assert.match(await page.locator('.node-comparison-summary').innerText(), /1종 선택/);
-    await page.getByRole('button', { name: '전체 비교', exact: true }).click(); assert.equal(await rows().count(), 6);
+    await page.getByRole('button', { name: '전체 비교', exact: true }).click(); assert.equal(await rows().count(), 5);
     assert.equal(new URL(page.url()).searchParams.get('nodes'), 'explorer,warrior,sage,captain');
     await page.getByRole('button', { name: '선택 지우기', exact: true }).click(); assert.equal(await rows().count(), 0);
-    await page.goBack(); assert.equal(await rows().count(), 6);
-    await page.goBack(); assert.equal(await rows().count(), 9);
+    await page.goBack(); assert.equal(await rows().count(), 5);
+    await page.goBack(); assert.equal(await rows().count(), 8);
     assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 1);
-    await page.goForward(); assert.equal(await rows().count(), 6);
+    await page.goForward(); assert.equal(await rows().count(), 5);
     await page.goForward(); assert.equal(await rows().count(), 0);
   });
   await check('visible mode toggle keeps keyboard focus and mode across responsive boundaries', async () => {
     await page.setViewportSize({ width: 390, height: 1080 }); await goto();
-    await toggle().focus(); await pressKey(page, 'Enter'); assert.equal(await rows().count(), 9);
+    await toggle().focus(); await pressKey(page, 'Enter'); assert.equal(await rows().count(), 8);
     for (const width of [760, 768, 1440, 320, 390]) {
       await page.setViewportSize({ width, height: 1080 }); await settled();
       assert.ok(await toggle().evaluate(item => item === document.activeElement), `${width}px focus lost`);
-      assert.equal(await rows().count(), 9, `${width}px mode lost`);
+      assert.equal(await rows().count(), 8, `${width}px mode lost`);
     }
     await pressKey(page, 'Enter'); assert.equal(await rows().count(), 3);
     for (const width of [761, 901]) {
@@ -128,7 +127,7 @@ try {
       });
     }
   });
-  await check('comparison controls provide 44px targets and touch toggles expose all nine rows', async () => {
+  await check('comparison controls provide 44px targets and touch toggles expose all eight rows', async () => {
     for (const width of [1440, 768, 760, 390, 320]) {
       await page.setViewportSize({ width, height: 1080 }); await goto();
       for (const control of await page.locator('.comparison-actions button, .node-comparison-summary button').all()) {
@@ -140,7 +139,7 @@ try {
       const mobile = await touch.newPage();
       await assertDocumentResponse(await navigateDocument(mobile, `${base}/nodes`, { waitUntil: 'networkidle' }));
       await mobile.locator('.node-comparison-summary button').tap();
-      assert.equal(await mobile.locator('.node-comparison-table tbody tr:visible').count(), 9);
+      assert.equal(await mobile.locator('.node-comparison-table tbody tr:visible').count(), 8);
     } finally { await touch.close(); }
   });
   await check('200 percent text and short viewports retain readable controls and reachable conditions', async () => {
@@ -148,7 +147,7 @@ try {
       await page.setViewportSize({ width, height: 600 }); await goto();
       await page.addStyleTag({ content: '.node-comparison p, .node-comparison button, .node-comparison caption, .node-comparison th, .node-comparison td, .node-comparison small, .node-comparison [data-node-note] { font-size: 200% !important; }' });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-      await toggle().click(); assert.equal(await rows().count(), 9);
+      await toggle().click(); assert.equal(await rows().count(), 8);
       await page.getByRole('button', { name: '전체 비교', exact: true }).click();
       const region = page.locator('.node-comparison-scroll');
       await region.evaluate(item => { item.scrollTop = item.scrollHeight; item.scrollLeft = item.scrollWidth; });
@@ -158,15 +157,15 @@ try {
       await page.locator('.node-comparison-summary').screenshot({ path: path.join(output, `large-text-${width}.png`) });
     }
   });
-  await check('no JavaScript retains all nine conditions and truthful full table caption at all widths', async () => {
+  await check('no JavaScript retains all eight conditions and truthful full table caption at all widths', async () => {
     for (const width of [1440, 768, 760, 390, 320]) {
       const plain = await browser.newContext({ viewport: { width, height: 1080 }, javaScriptEnabled: false });
       try {
         const document = await plain.newPage();
         await assertDocumentResponse(await navigateDocument(document, `${base}/nodes`, { waitUntil: 'networkidle' }));
-        assert.equal(await document.locator('.node-comparison-table tbody tr:visible').count(), 9);
+        assert.equal(await document.locator('.node-comparison-table tbody tr:visible').count(), 8);
         assert.equal(await document.locator('.node-comparison-summary').isVisible(), false);
-        assert.match(await document.locator('.node-comparison-table caption').innerText(), /전체 9항목 표시/);
+        assert.match(await document.locator('.node-comparison-table caption').innerText(), /전체 8항목 표시/);
         assert.equal(await document.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
       } finally { await plain.close(); }
     }
