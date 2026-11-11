@@ -41,6 +41,16 @@ test('everyday questions reach existing sources without conflating price, duties
   }
 });
 
+test('a question about when node benefits start leads first to the current FAQ', () => {
+  const question = '내 노드 혜택은 언제부터 받나요';
+  for (const query of [question, `  ${question}？ `]) {
+    assert.equal(searchContent(index, query)[0]?.href, '/support#qa-node-benefit-start');
+  }
+  for (const suffix of [' 99999', ' 아니다', ' EP99']) {
+    assert.deepEqual(searchContent(index, question + suffix), []);
+  }
+});
+
 test('everyday complete questions reject all added unknown, numeric, episode and negative conditions', () => {
   for (const [question] of cases) {
     for (const suffix of [' zzzz', ' 99999', ' ９９９９９', ' EP99', ' 제99편', ' 아니다', ' not']) {

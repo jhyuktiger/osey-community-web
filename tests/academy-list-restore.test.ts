@@ -6,16 +6,17 @@ import { getAcademyReturnTarget, type AcademyListPosition } from '../src/lib/aca
 
 const source = stripTypeScriptTypes(readFileSync(new URL('../src/components/academy-list-restore.tsx', import.meta.url), 'utf8'))
   .replace(/^import .*;\s*$/gm, '').replace(/^export /gm, '');
-const loadRestore = new Function('useLayoutEffect', 'getAcademyReturnTarget', 'takeAcademyListRestore', 'window', 'document', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame', `${source}\nreturn AcademyListRestore;`);
+const loadRestore = new Function('useLayoutEffect', 'useRef', 'getAcademyReturnTarget', 'takeAcademyListRestore', 'window', 'document', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame', `${source}\nreturn AcademyListRestore;`);
 
 class FixtureElement {
   id: string;
   control: boolean;
   constructor(id = '', control = false) { this.id = id; this.control = control; }
   matches() { return this.control; }
+  getClientRects() { return [{}]; }
 }
 
-function fixture(options: { hash?: string; pathname?: string; search?: string; ready?: boolean; align?: boolean; editing?: boolean; navigation?: string; saved?: AcademyListPosition } = {}) {
+function fixture(options: { hash?: string; pathname?: string; search?: string; ready?: boolean; align?: boolean; editing?: boolean; navigation?: string; saved?: AcademyListPosition; missingRow?: boolean } = {}) {
   const listeners = new Map<string, Set<() => void>>();
   const frames = new Map<number, () => void>();
   let nextFrame = 0;
@@ -24,23 +25,32 @@ function fixture(options: { hash?: string; pathname?: string; search?: string; r
   const focuses: unknown[] = [];
   const body = new FixtureElement();
   const main = new FixtureElement('main-content');
+  const readingRow = '[data-academy-results] [data-lesson-id="05"]';
+  const videoRow = '[data-published-videos] [data-video-key="06-1"]';
   const pageDocument = { body, activeElement: options.editing ? new FixtureElement('academy-search', true) : main,
     getElementById: (id: string) => headings.get(id) ?? null,
-    querySelector: () => ({ getBoundingClientRect: () => ({ top: 312 }) }),
+    querySelector: (selector: string) => rows.get(selector) ?? null,
+    addEventListener: (name: string, listener: () => void) => browser.addEventListener(name, listener),
+    removeEventListener: (name: string, listener: () => void) => browser.removeEventListener(name, listener),
   };
-  const headings = new Map(['curriculum-title', 'academy-published-videos-title'].map(id => {
+  const focusable = (id: string) => {
     const element = Object.assign(new FixtureElement(id), {
       focus(options: unknown) { focuses.push(options); pageDocument.activeElement = element; },
       scrollIntoView(options: unknown) { scrolls.push({ id, options }); },
     });
-    return [id, element] as const;
+    return element;
+  };
+  const headings = new Map(['curriculum-title', 'academy-published-videos-title'].map(id => [id, focusable(id)] as const));
+  const rows = new Map(options.missingRow ? [] : [[readingRow, 'reading-05'], [videoRow, 'video-06-1']].map(([selector, id]) => {
+    const link = focusable(id);
+    return [selector, { getBoundingClientRect: () => ({ top: 312 }), querySelector: (selector: string) => selector === 'a[href]' ? link : null }] as const;
   }));
   const location = { pathname: options.pathname ?? '/academy', search: options.search ?? '', hash: options.hash ?? '#curriculum-title' };
   const browser = { location, scrollY: 1000, scrollTo: (options: unknown) => scrolls.push(options),
     addEventListener(name: string, listener: () => void) { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name)!.add(listener); },
     removeEventListener(name: string, listener: () => void) { listeners.get(name)?.delete(listener); },
   };
-  const restore = loadRestore((effect: () => (() => void) | undefined) => { cleanup = effect(); }, getAcademyReturnTarget, () => options.saved ?? null,
+  const restore = loadRestore((effect: () => (() => void) | undefined) => { cleanup = effect(); }, (current: unknown) => ({ current }), getAcademyReturnTarget, () => options.saved ?? null,
     browser, pageDocument, { getEntriesByType: () => [{ type: options.navigation ?? 'navigate' }] },
     (callback: () => void) => { frames.set(++nextFrame, callback); return nextFrame; }, (id: number) => frames.delete(id));
   restore({ ready: options.ready ?? true, alignInitialFragment: options.align ?? false });
@@ -109,10 +119,30 @@ test('normalizing the same direct filter URL during hydration keeps its pending 
   assert.equal(page.pageDocument.activeElement.id, 'curriculum-title');
 });
 
-test('saved-row restoration remains synchronous and never schedules fragment focus', () => {
-  const page = fixture({ align: true, saved: { id: '05', target: '/academy', scrollY: 900, offset: 112 } });
-  assert.deepEqual(page.scrolls, [{ top: 1200, behavior: 'instant' }]);
-  page.flush(); assert.equal(page.focuses.length, 0); assert.equal(page.pending(), 0);
+test('saved reading and video rows restore scroll synchronously and focus the selected link after route focus', () => {
+  for (const [saved, id] of [
+    [{ id: '05', target: '/academy', scrollY: 900, offset: 112 }, 'reading-05'],
+    [{ id: '06', videoKey: '06-1', target: '/academy', scrollY: 900, offset: 112 }, 'video-06-1'],
+  ] as const) {
+    const page = fixture({ align: true, saved });
+    assert.deepEqual(page.scrolls, [{ top: 1200, behavior: 'instant' }]);
+    assert.equal(page.focuses.length, 0);
+    page.flush(1); page.pageDocument.activeElement = page.main; page.flush(1);
+    assert.equal(page.pageDocument.activeElement.id, id);
+    assert.deepEqual(page.focuses, [{ preventScroll: true }]);
+  }
+});
+
+test('a missing row uses the saved scroll and an already focused control keeps focus', () => {
+  const saved = { id: '05', target: '/academy', scrollY: 900, offset: 112 };
+  const missing = fixture({ missingRow: true, saved });
+  missing.flush();
+  assert.deepEqual(missing.scrolls, [{ top: 900, behavior: 'instant' }]);
+  assert.deepEqual(missing.focuses, []);
+  const editing = fixture({ saved, editing: true });
+  editing.flush();
+  assert.equal(editing.pageDocument.activeElement.id, 'academy-search');
+  assert.deepEqual(editing.focuses, []);
 });
 
 test('cleanup removes pending focus and every interaction listener', () => {

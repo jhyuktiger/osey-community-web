@@ -144,12 +144,14 @@ export function searchContent(index: SearchResult[], query: string, limit: numbe
   const explicitVideo = episodes.length > 0 || /(?:^| )(?:영상|동영상|비디오|videos?|動画|ビデオ|视频|影片)(?: |$)/u.test(normalized);
   const topic = questionSearchTopic(boundedQuery);
   const intendedIds: readonly string[] = topic ? searchTopicIds[topic] : [];
+  const firstResultId = topic === 'siteHelp' || topic === 'nodeBenefitStart' ? searchTopicIds[topic][0] : undefined;
   const rank = (item: SearchResult) => {
     const title = normalizeQuery(item.title);
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
       + normalized.split(' ').filter(token => findQueryToken(title, token) !== -1).length;
   };
-  const ranked = index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id)))).sort((a, b) => rank(b) - rank(a));
+  const ranked = index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id))))
+    .sort((a, b) => Number(b.id === firstResultId) - Number(a.id === firstResultId) || rank(b) - rank(a));
   return (limit === null ? ranked : ranked.slice(0, Number.isSafeInteger(limit) && limit > 0 ? limit : 24)).map(item => {
     if (!item.readingHref) return item;
     // Body excerpts describe the reading summary; episode and visible-title

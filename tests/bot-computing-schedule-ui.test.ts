@@ -119,6 +119,46 @@ test('compact summaries keep first dates visible and link to the localized canon
   }
 });
 
+test('the November 15 boundary is marked as pending near the schedule in all seven languages', async () => {
+  const load = await fixture();
+  const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
+  const confirmation = {
+    ko: /11월 15일.*포함.*본사 확인/u,
+    en: /Nov 15.*included.*confirmation.*headquarters/u,
+    'zh-CN': /11月15日.*计入.*总部确认/u,
+    ja: /11月15日.*含まれる.*本社.*確認/u,
+    es: /15 de nov.*incluido.*confirmación.*sede central/u,
+    id: /15 Nov.*termasuk.*konfirmasi.*kantor pusat/u,
+    vi: /15\/11.*tính.*xác nhận.*trụ sở chính/u,
+  };
+  for (const locale of locales) {
+    for (const props of [{}, { compact: true }, { foldSchedule: true }]) {
+      const html = renderToStaticMarkup(createElement(Notice, { locale, ...props }));
+      const note = html.match(/<p[^>]*id="bot-computing-schedule-first-period-note"[^>]*>(.*?)<\/p>/u);
+      assert.ok(note, `${locale}: the boundary needs an explicit note`);
+      assert.match(note[1], confirmation[locale], `${locale}: headquarters confirmation is pending`);
+      const notePosition = html.indexOf(note[0]);
+      if ('compact' in props) {
+        assert.ok(notePosition < html.indexOf('href="', html.indexOf('data-bot-schedule-preview')), locale);
+      } else {
+        assert.ok(notePosition < html.indexOf('<table'), locale);
+        assert.match(html, /<table[^>]*aria-describedby="bot-computing-schedule-first-period-note"/u);
+      }
+    }
+  }
+});
+
+test('the reading-sources guide links notice 005 from its source list', async () => {
+  const load = await fixture();
+  const Guide = load(path.join(root, 'src/app/guides/[id]/page.tsx')).default as (props: { params: Promise<{ id: string }> }) => Promise<ReactNode>;
+  const html = renderToStaticMarkup(await Guide({ params: Promise.resolve({ id: 'reading-sources' }) }));
+  const footer = html.match(/<aside[^>]*id="guide-source"[^>]*>[\s\S]*?<\/aside>/u)?.[0] ?? '';
+  const notice = [...footer.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gu)].find(([link]) => link.includes(`href="${sourceHref}"`))?.[0] ?? '';
+  assert.match(notice, /ODYSSEY\[2026\]005.*BOT 연산력/u);
+  assert.match(notice, /target="_blank"/u);
+  assert.match(footer, /data-media-language="ko"[\s\S]*?PNG/u);
+});
+
 // Folding keeps the page concise without requiring client JavaScript to read the evidence.
 test('folded full schedule is a native disclosure with all rows rendered on the server', async () => {
   const load = await fixture();

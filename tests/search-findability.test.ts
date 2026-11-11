@@ -9,6 +9,7 @@ import { lessons } from '../src/data/academy.ts';
 import { faqs } from '../src/data/faq-catalog.ts';
 import type { Guide } from '../src/data/content.ts';
 import { helpVideos, siteHelpVideoSeries } from '../src/data/site-help-videos.ts';
+import { siteHelpEntryLabels } from '../src/i18n/site-help-entry.ts';
 import { filterGuides, getFilterRecoveries, type GuideFilters } from '../src/lib/guide-filters.ts';
 import { createSearchIndex, searchContent, type SearchResult } from '../src/lib/global-search.ts';
 import { foreignLocales, translateData, translateSource } from '../scripts/localize-source.mjs';
@@ -67,12 +68,18 @@ test('site tutorial titles and purposes lead to one existing library destination
   assert.deepEqual(searchContent(index, '사용법 99999'), [], 'tutorial matching keeps unknown qualifiers strict');
 });
 
+test('the homepage help label leads first to the video library', () => {
+  const query = siteHelpEntryLabels.ko.title;
+  assert.equal(searchContent(index, query)[0]?.href, '/support#site-help-videos');
+  assert.deepEqual(searchContent(index, `${query} 99999`), []);
+});
+
 test('all six localized builds retain tutorial discovery and guide question intent with local destinations', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'osey-findability-search-'));
   const sources = [
     'src/lib/global-search.ts', 'src/lib/academy-search.ts', 'src/data/stockfi.ts', 'src/lib/guide-filters.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
     'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts',
-    'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/osey-game.ts',
+    'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts',
     'src/i18n/project-opening-labels.ts', 'src/data/project-opening.ts',
   ];
   const questions = {
@@ -96,6 +103,8 @@ test('all six localized builds retain tutorial discovery and guide question inte
       const filters = await import(pathToFileURL(join(directory, locale, 'src/lib/guide-filters.ts')).href);
       const content = translateData({ guides, lessons, faqs }, locale, dictionary) as { guides: Guide[]; lessons: typeof lessons; faqs: typeof faqs };
       const localized: SearchResult[] = model.createSearchIndex(content);
+      const homeHelpLabel = siteHelpEntryLabels[locale as keyof typeof siteHelpEntryLabels].title;
+      assert.equal(model.searchContent(localized, homeHelpLabel)[0]?.href, `/${locale}/support#site-help-videos`, `${locale}: ${homeHelpLabel}`);
       for (const q of ['사이트 이용 영상', '사용법 7편을 선택한 언어의 영상으로 볼 수 있어요.', ...siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description])]) {
         const query = q === helpVideos['academy-learning'].description ? purposeQuery(dictionary[q]) : dictionary[q];
         assert.ok(query, `${locale}: translated tutorial copy exists`);

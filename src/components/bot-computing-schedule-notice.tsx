@@ -11,19 +11,26 @@ type Props = {
   title?: string; className?: string; showPreview?: boolean;
 };
 
+export function BotComputingScheduleSource({ locale, id, named = false }: { locale: SiteLocale; id: string; named?: boolean }) {
+  const labels = botComputingScheduleLabels[locale];
+  const metaId = `${id}-source-meta`;
+  return <div className={styles.source}>
+    <a href={schedule.sourceHref} target="_blank" rel="noopener noreferrer" data-bot-schedule-source aria-describedby={metaId}>{named ? `${schedule.noticeId} · ${labels.title}` : labels.source}<ArrowUpRight size={16} aria-hidden="true" /></a>
+    <p id={metaId}><MediaLanguageLabel locale={locale} sourceLanguage="ko" /> · {labels.sourceFormat} · {labels.newTab}</p>
+  </div>;
+}
+
 export function BotComputingScheduleNotice({ locale, id = 'bot-computing-schedule', compact = false, foldSchedule = false, title, className = '', showPreview = true }: Props) {
   const labels = botComputingScheduleLabels[locale];
   const first = schedule.rows[0];
+  const boundaryNoteId = `${id}-first-period-note`;
   const date = (value: string) => <time dateTime={value}>{formatBotScheduleDate(value, locale)}</time>;
   const period = (start: string | null, end: string) => start
     ? <>{date(start)}<span className={styles.range}> – </span>{date(end)}</>
     : <>{labels.throughPrefix}{date(end)}{labels.throughSuffix}</>;
-  const source = <div className={styles.source}>
-    <a href={schedule.sourceHref} target="_blank" rel="noopener noreferrer" data-bot-schedule-source aria-describedby={`${id}-source-meta`}>{labels.source}<ArrowUpRight size={16} aria-hidden="true" /></a>
-    <p id={`${id}-source-meta`}><MediaLanguageLabel locale={locale} sourceLanguage="ko" /> · {labels.sourceFormat} · {labels.newTab}</p>
-  </div>;
+  const source = <BotComputingScheduleSource locale={locale} id={id} />;
   const fullSchedule = <>
-    <table className={styles.table} role="table" data-bot-schedule-table>
+    <table className={styles.table} role="table" aria-describedby={boundaryNoteId} data-bot-schedule-table>
       <caption>{labels.caption}</caption>
       <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" id={`${id}-subscription`}>{labels.subscription}</th><th role="columnheader" scope="col" id={`${id}-distribution`}>{labels.distributed}</th><th role="columnheader" scope="col" id={`${id}-rewards`}>{labels.rewards}</th></tr></thead>
       <tbody role="rowgroup">{schedule.rows.map((row, index) => <tr role="row" key={row.subscriptionEnd} data-subscription-start={row.subscriptionStart || undefined} data-subscription-end={row.subscriptionEnd} data-distributed-at={row.distributedAt} data-rewards-from={row.rewardsFrom}>
@@ -45,6 +52,7 @@ export function BotComputingScheduleNotice({ locale, id = 'bot-computing-schedul
       <div><dt>{labels.distributed}</dt><dd>{date(first.distributedAt)}</dd></div>
       <div><dt>{labels.rewards}</dt><dd>{date(first.rewardsFrom)}</dd></div>
     </dl>}
+    <p className={styles.note} id={boundaryNoteId}>{labels.firstPeriodNote(formatBotScheduleDate(first.subscriptionEnd, locale))}</p>
     {compact ? <>
       <Link className={styles.scheduleLink} href={`${localePath('/nodes', locale)}#bot-computing-schedule`} data-bot-schedule-link>{labels.fullSchedule}<ArrowUpRight size={16} aria-hidden="true" /></Link>
       {source}

@@ -383,6 +383,35 @@ async function filteredReturn(page) {
   assert.equal(await page.getByRole('button', { name: 'ODS·참여', exact: true }).getAttribute('aria-pressed'), 'true', 'Restored category stays selected');
   await retainedState(page);
 }
+async function keyboardListReturn(page, { locale }, kind) {
+  const reading = kind === 'reading';
+  const target = localized(locale, reading ? '/academy' : '/academy?q=VIP');
+  const rowSelector = reading ? '[data-academy-results] [data-lesson-id="06"]' : '[data-published-videos] [data-video-key="06-1"]';
+  const nextSelector = reading ? '[data-academy-results] [data-lesson-id="07"]' : '[data-published-videos] [data-video-key="02"]';
+  const row = page.locator(rowSelector);
+  const link = row.locator('a[href]');
+  const back = page.locator('.back-link');
+  await go(page, target);
+  await page.waitForFunction(query => document.querySelector('#academy-search')?.value === query, reading ? '' : 'VIP');
+  await row.evaluate(element => window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - 214, behavior: 'instant' }));
+  const offset = await row.evaluate(element => element.getBoundingClientRect().top);
+  await clickTo(page, link, localized(locale, `/academy/06${reading ? '#lesson-summary' : '#video-05-1'}`), { keyboard: true });
+  assert.equal(await back.getAttribute('href'), target);
+  await back.focus();
+  await pressKey(page, 'Enter');
+  await page.waitForURL(url => url.pathname + url.search === target);
+  await page.waitForFunction(({ rowSelector, offset }) => {
+    const row = document.querySelector(rowSelector);
+    return row && Math.abs(row.getBoundingClientRect().top - offset) < 12;
+  }, { rowSelector, offset });
+  await settle(page);
+  const focused = await link.evaluate(element => ({ restored: document.activeElement === element, active: document.activeElement?.id || document.activeElement?.tagName }));
+  assert.equal(focused.restored, true, `The ${kind} link must regain focus. Active element: ${focused.active}`);
+  await pressKey(page, 'Tab');
+  assert.equal(await page.locator(`${nextSelector} a[href]`).evaluate(element => document.activeElement === element), true, 'Tab advances to the next row');
+  assert.equal(await page.locator('#academy-search').inputValue(), reading ? '' : 'VIP');
+  await retainedState(page);
+}
 async function localRegression(page) {
   assert.equal(publicMode, false);
   await go(page, '/academy/03#lesson-summary');
@@ -521,6 +550,10 @@ try {
           await check('footer episode order and same-page native history', () => withPage({}, footerAndHistory));
           await check('all overview players retain navigation; reading topics stay usable', () => withPage({}, overviewAndTopics));
           for (const locale of locales) await check(`terminal ${locale}: EP08 last, whole list, summary and guide08`, () => withPage({ locale, width: 320 }, terminal));
+          for (const locale of locales) {
+            await check(`keyboard list return ${locale}: reading row`, () => withPage({ locale, width: 1440 }, (page, config) => keyboardListReturn(page, config, 'reading')));
+            await check(`keyboard list return ${locale}: filtered video row`, () => withPage({ locale }, (page, config) => keyboardListReturn(page, config, 'video')));
+          }
           await check('approved portrait bytes and fit', () => withPage({}, (page, config, context) => portrait(page, context, config.locale)));
           if (!publicMode) {
             await check('filtered Academy list return survives video continuation', () => withPage({}, filteredReturn));
