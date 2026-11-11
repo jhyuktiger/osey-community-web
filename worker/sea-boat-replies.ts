@@ -19,6 +19,7 @@ type ReplyMetadata = {
   repliedAt: number | null;
 };
 type ReplyRow = ReplyMetadata & { token: string; original: string; replyText: string | null };
+type ReplyUpdateReason = 'opened' | 'replied';
 
 export function isBoatReplyAction(action: unknown): action is ReplyAction {
   return replyActions.some(known => known === action);
@@ -60,11 +61,11 @@ function thread(row: ReplyRow, id: string) {
 
 export class SeaBoatReplies {
   private storage: ReplyStorage;
-  private onReply?: (ownerId: string, boatId: string) => void;
+  private onUpdate?: (ownerId: string, boatId: string, reason: ReplyUpdateReason) => void;
 
-  constructor(storage: ReplyStorage, onReply?: (ownerId: string, boatId: string) => void) {
+  constructor(storage: ReplyStorage, onUpdate?: (ownerId: string, boatId: string, reason: ReplyUpdateReason) => void) {
     this.storage = storage;
-    this.onReply = onReply;
+    this.onUpdate = onUpdate;
     this.storage.sql.exec(`CREATE TABLE IF NOT EXISTS sea_boat_replies (
       boatId TEXT PRIMARY KEY,
       threadId TEXT NOT NULL UNIQUE,
@@ -151,15 +152,18 @@ export class SeaBoatReplies {
       requireFields(body, 'token');
       const token = body.token;
       if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) unavailable();
-      return this.storage.transactionSync(() => {
+      const { row, claimed } = this.storage.transactionSync(() => {
         const row = this.read('token', token, now);
         if (!row || (row.ownerId !== id && row.recipientId !== null && row.recipientId !== id)) unavailable();
-        if (row.ownerId !== id && row.recipientId === null) {
+        const claimed = row.ownerId !== id && row.recipientId === null;
+        if (claimed) {
           this.storage.sql.exec('UPDATE sea_boat_replies SET recipientId = ? WHERE threadId = ?', id, row.threadId);
           row.recipientId = id;
         }
-        return thread(row, id);
+        return { row, claimed };
       });
+      if (claimed) this.onUpdate?.(row.ownerId, row.boatId, 'opened');
+      return thread(row, id);
     }
     const field = Object.hasOwn(body, 'boatId') ? 'boatId' : 'threadId';
     requireFields(body, field);
@@ -181,7 +185,7 @@ export class SeaBoatReplies {
       this.storage.sql.exec('UPDATE sea_boat_replies SET replyText = ?, repliedAt = ? WHERE threadId = ?', text, now, threadId);
       return { row: { ...row, replyText: text, repliedAt: now }, committed: true };
     });
-    if (committed) this.onReply?.(row.ownerId, row.boatId);
+    if (committed) this.onUpdate?.(row.ownerId, row.boatId, 'replied');
     return thread(row, id);
   }
 }

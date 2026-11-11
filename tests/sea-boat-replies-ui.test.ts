@@ -10,6 +10,40 @@ try { ui = await import(modulePath); } catch {}
 const ROOM = 'bd6bd955-f8dd-4238-9f76-ff6cbec63d6a';
 const TOKEN = '09c74c4c973f30395d4420ac34dfa1b79258d49f76cf097139c62340fa6532b4';
 
+test('live reply updates refresh the matching view and only a received reply shows a beach toast', () => {
+  const source = readFileSync(new URL('../public/sea/app.js', import.meta.url), 'utf8');
+  const listener = source.slice(source.indexOf("  socket.addEventListener('message',"), source.indexOf("  socket.addEventListener('close',"));
+  const socket = new EventTarget();
+  const boatId = '07c5969a-f56c-4091-8728-8bb2f7daf6d6';
+  const refreshed: string[] = [], toasts: string[] = [];
+  const context = createContext({
+    socket, epoch: 1, socketEpoch: 1, panel: null, document: { hidden: false },
+    connectionWatchdog: { heard() {} },
+    boatRepliesUi: { refresh: (id: string) => refreshed.push(id) },
+    tell: (message: string) => toasts.push(message),
+  });
+  runInContext(listener, context);
+  const deliver = (reason: string) => socket.dispatchEvent(new MessageEvent('message', {
+    data: JSON.stringify({ type: 'boat-reply-updated', boatId, reason }),
+  }));
+
+  deliver('opened');
+  assert.deepEqual(refreshed, [boatId]);
+  assert.equal(toasts.length, 0);
+  deliver('replied');
+  assert.deepEqual(refreshed, [boatId, boatId]);
+  assert.equal(toasts.length, 1);
+  context.panel = 'boat';
+  deliver('replied');
+  assert.deepEqual(refreshed, [boatId, boatId, boatId]);
+  assert.equal(toasts.length, 1, 'an open panel does not get interrupted');
+  context.socketEpoch = 2;
+  context.panel = null;
+  deliver('replied');
+  assert.deepEqual(refreshed, [boatId, boatId, boatId]);
+  assert.equal(toasts.length, 1, 'a replaced connection cannot show an old reply');
+});
+
 test('the share URL keeps the reply secret in the browser fragment', () => {
   assert.ok(ui, 'the boat reply browser module is available');
   const page = new URL('https://osey.example/sea?room=old&meet=old#old');

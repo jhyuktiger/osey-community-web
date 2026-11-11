@@ -154,7 +154,7 @@ export class SeaRoom {
     ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS sea_boats_owner ON sea_boats(ownerId)');
     // Keep the ID after deletion so delayed retries cannot create the boat again.
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_boat_launch_receipts (ownerId TEXT NOT NULL, launchId TEXT NOT NULL, boatId TEXT NOT NULL, PRIMARY KEY(ownerId, launchId)) WITHOUT ROWID');
-    this.boatReplies=new SeaBoatReplies(ctx.storage,(id,boatId)=>this.notifyGuest(id,{type:'boat-reply-updated',boatId}));
+    this.boatReplies=new SeaBoatReplies(ctx.storage,(id,boatId,reason)=>this.notifyGuest(id,{type:'boat-reply-updated',boatId,reason}));
     this.evening=new SeaEvening(ctx.storage,{
       canonicalId:id=>this.canonicalId(id),
       livePlayer:(id,now)=>this.liveGuest(id,now)?.player,

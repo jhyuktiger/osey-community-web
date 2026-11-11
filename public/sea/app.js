@@ -668,6 +668,7 @@ async function connect() {
       if (panel !== 'evening') tell('친구와 함께 본 저녁을 기록했어요.');
     } else if (value.type === 'boat-reply-updated' && typeof value.boatId === 'string') {
       boatRepliesUi.refresh(value.boatId);
+      if (value.reason === 'replied' && !panel && !document.hidden) tell('종이배에 답장이 도착했어요.');
     } else if (value.type === 'block-verification') {
       receiveVerification(value);
     } else if (value.type === 'block-verify-error') {

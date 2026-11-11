@@ -142,13 +142,20 @@ test('the room gateway delivers replies only to the authenticated pair and keeps
   assert.equal(createdBoat.status, 201);
   const { boat } = await createdBoat.json();
   const { thread } = await (await call(boats, { action: 'reply-create', boatId: boat.id }, owner)).json();
+  const updates = (messages: string[]) => messages.map(message => JSON.parse(message)).filter(message => message.type === 'boat-reply-updated');
   assert.equal((await call(boats, { action: 'reply-open', token: thread.token })).status, 401);
+  assert.equal((await call(boats, { action: 'reply-open', token: thread.token }, owner)).status, 200);
+  assert.deepEqual(updates(ownerMessages), [], 'opening your own link does not claim it');
+  assert.equal((await call(boats, { action: 'reply-open', token: thread.token }, recipient)).status, 200);
+  assert.deepEqual(updates(ownerMessages), [{ type: 'boat-reply-updated', boatId: boat.id, reason: 'opened' }]);
   assert.equal((await call(boats, { action: 'reply-open', token: thread.token }, recipient)).status, 200);
   assert.equal((await call(boats, { action: 'reply-open', token: thread.token }, stranger)).status, 404);
   assert.equal((await call(boats, { action: 'reply-send', threadId: thread.threadId, text: REPLY }, recipient)).status, 200);
   assert.equal((await call(boats, { action: 'reply-send', threadId: thread.threadId, text: REPLY }, recipient)).status, 200);
-  const updates = (messages: string[]) => messages.map(message => JSON.parse(message)).filter(message => message.type === 'boat-reply-updated');
-  assert.deepEqual(updates(ownerMessages), [{ type: 'boat-reply-updated', boatId: boat.id }]);
+  assert.deepEqual(updates(ownerMessages), [
+    { type: 'boat-reply-updated', boatId: boat.id, reason: 'opened' },
+    { type: 'boat-reply-updated', boatId: boat.id, reason: 'replied' },
+  ]);
   assert.deepEqual(updates([...publicMessages, ...recipientMessages, ...strangerMessages]), []);
 
   room = new SeaRoom(context);
