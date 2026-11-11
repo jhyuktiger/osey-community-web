@@ -3,7 +3,7 @@ import { LOCALES, type SiteLocale } from './locales.ts';
 // This shared module is deliberately outside the localization source transform.
 // These are public catalog identifiers, never URLs or visitor-provided labels.
 export const usageLessonIds = ['01', '02', '03', '04', '05', '06', '07', '08'] as const;
-export const usageGuideIds = ['botchain-carypact', 'project-overview', 'oneai-overview', 'wallet-check', 'signup-guide', 'node-basics', 'node-purchase', 'staking-terms', 'staking-howto', 'rewards-and-withdrawals', 'update-check', 'market-connection', 'issuance-supply', 'computing-power', 'return-pool', 'vip-rewards', 'reward-weights', 'node-conditions', 'reading-sources', 'stockfi-overview', 'global-meeting-2026-11-10'] as const;
+export const usageGuideIds = ['botchain-carypact', 'project-overview', 'oneai-overview', 'wallet-check', 'signup-guide', 'node-basics', 'node-purchase', 'staking-terms', 'staking-howto', 'rewards-and-withdrawals', 'update-check', 'market-connection', 'issuance-supply', 'computing-power', 'return-pool', 'vip-rewards', 'reward-weights', 'node-conditions', 'reading-sources', 'stockfi-overview'] as const;
 export const usageTopicIds = ['overview', 'nodes', 'ods', 'staking', 'rewards', 'oneai'] as const;
 export const usageVideoIds = ['lgdE_U85d4I', 'ZnJChR1Oc10', 'mBJbeowHO_I', '6fuUSlkWnpc', 'lq0XpqfWpg4', 'DM4ZV21jXyM', 'W0BkfjaXuj8', 'j_dO-7a8OSY', 'XwOawZVuo9o'] as const;
 export const usageRoutes: readonly string[] = ['/', '/about', '/start', '/academy', '/nodes', '/staking', '/guides', '/support', '/dashboard', '/search', '/share/osey', ...usageLessonIds.map(id => `/academy/${id}`), ...usageGuideIds.map(id => `/guides/${id}`)];
