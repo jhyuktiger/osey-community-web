@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from '@/i18n/document-link';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { SelectionHighlight } from './selection-highlight';
-import { SourcePdfLink } from './source-pdf-link';
+import { HeadquartersPdfCitation, PrivatePdfNote } from './private-pdf-note';
 import styles from './staking-panel.module.css';
 
 const periods = [
@@ -76,7 +76,10 @@ export function StakingPanel() {
       <p className={styles.conditionsNote}>제공된 2026년 10월 자료 기준입니다. 현재 적용 여부와 자유형 조건은 공식 확인이 필요합니다.</p>
       <div className={styles.conditionsLinks}>
         <Link className="text-link" href="/guides/staking-howto">해제·출금 조건 자세히 읽기<ArrowUpRight size={16} aria-hidden="true" /></Link>
-        <SourcePdfLink resourceId="headquarters-qa" page={12} label="본사 Q&A 12–13쪽" />
+      </div>
+      <div className={styles.conditionsSource}>
+        <HeadquartersPdfCitation locale="ko" pages="12–13" />
+        <PrivatePdfNote locale="ko" />
       </div>
     </div>
   </section>;

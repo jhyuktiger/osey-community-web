@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { sourceResourceCountLabel } from '../src/i18n/quantity-labels.ts';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey } from './browser-engine.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/guide-library-discovery');
 const locales = (process.env.TEST_LOCALES || 'ko,en,zh-CN,ja,es,id').split(',');
-const resources = JSON.parse(await fs.readFile(new URL('../src/data/resource-previews.json', import.meta.url), 'utf8'));
 const results = [], measurements = [], runtimeErrors = [];
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser();
@@ -101,14 +99,16 @@ try {
     assert.ok(await page.locator(':focus').isVisible());
   });
 
-  for (const locale of locales) await check(`source count shortcut and return context ${locale}`, async page => {
+  for (const locale of locales) await check(`official sources shortcut and return context ${locale}`, async page => {
     const route = routeFor(locale, '/guides?q=node&sort=title&view=grid');
     const destination = routeFor(locale, '/support#resources-title');
     await goto(page, route);
     await page.waitForFunction(() => document.querySelector('#guide-search')?.value === 'node');
     const shortcut = page.locator(`main a[href="${destination}"]`);
-    assert.equal(await shortcut.count(), 1, 'Guides has one compact original-source shortcut');
-    assert.equal(await shortcut.innerText(), sourceResourceCountLabel(locale, resources.length), 'Count follows the original-resource data');
+    assert.equal(await shortcut.count(), 1, 'Guides has one compact official-sources shortcut');
+    const label = '공식 자료·링크 확인';
+    const dictionary = locale === 'ko' ? {} : JSON.parse(await fs.readFile(new URL(`../src/i18n/messages/${locale}.json`, import.meta.url), 'utf8'));
+    assert.equal(await shortcut.innerText(), dictionary[label] ?? label);
     const bounds = await shortcut.boundingBox();
     assert.ok(bounds.width >= 44 && bounds.height >= 44, 'The shortcut has a 44px target');
     assert.equal(await page.locator('.source-preview').count(), 0, 'Guides does not duplicate the source cards');

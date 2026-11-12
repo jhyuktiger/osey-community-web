@@ -4,7 +4,7 @@ const resourceHosts = new Set(['www.botchain.ai', 'botchain.ai', 'dev-docs.botch
 const stockfiResourceUrls = new Set([
   'https://stockfi.notion.site/',
   'https://stockfi.pro/',
-  'https://www.globenewswire.com/de/news-release/2026/11/06/3397674/0/en/stockfi-announces-phased-launch-of-u-s-stock-tokenization-platform-on-bsc-bridging-traditional-equities-with-the-meme-ecosystem.html',
+  'https://rss.globenewswire.com/news-release/2026/11/06/3397674/0/en/stockfi-announces-phased-launch-of-u-s-stock-tokenization-platform-on-bsc-bridging-traditional-equities-with-the-meme-ecosystem.html',
 ]);
 // Bitcoin references allow reviewed documents only, not arbitrary pages on
 // these publishers' domains or GitHub account/repository actions.

@@ -11,6 +11,17 @@ import { verifyGameMedia } from './verify-game-media.mjs';
 
 const output = path.resolve('out');
 const files = [];
+const unpublishedSourcePaths = [
+  'sources/account-guide.pdf',
+  'sources/odyssey-headquarters-qa-2026-10.pdf',
+  'sources/odyssey-v5.pdf',
+  'previews/account-guide-cover.webp',
+  'previews/account-guide-summary.webp',
+  'previews/headquarters-qa-summary.webp',
+  'previews/odyssey-headquarters-qa-2026-10-cover.webp',
+  'previews/odyssey-v5-cover.webp',
+  'previews/odyssey-v5-summary.webp',
+];
 async function inspect(directory) {
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
@@ -19,7 +30,8 @@ async function inspect(directory) {
     else {
       assert.ok(entry.isFile());
       const relative = path.relative(output, file).split(path.sep).join('/');
-      assert.ok(!/(^|\/)(?:\.env[^/]*|\.git|node_modules|src|backups|AGENTS\.md|package(?:-lock)?\.json|DEPLOYMENT_MANIFEST\.json|_worker\.js)(?:\/|$)/i.test(relative), `Private or executable server file: ${relative}`);
+      assert.ok(!/(^|\/)(?:\.env[^/]*|\.git|node_modules|src|backups|private-reports|AGENTS\.md|package(?:-lock)?\.json|DEPLOYMENT_MANIFEST\.json|_worker\.js)(?:\/|$)/i.test(relative), `Private or executable server file: ${relative}`);
+      assert.ok(!unpublishedSourcePaths.includes(relative), `Unpublished source in static export: ${relative}`);
       assert.ok(!/\.(?:pem|key|map)$/i.test(relative), `No credentials/source maps: ${relative}`);
       const size = (await fs.stat(file)).size;
       assert.ok(size <= 25 * 1024 * 1024, `Static asset exceeds free limit: ${relative}`);
@@ -123,6 +135,9 @@ for (const media of gameManifest.extractedMedia.files) {
 for (const entry of files.filter(entry => entry.file.endsWith('.html'))) {
   const route = entry.file === 'index.html' ? '/' : '/' + entry.file.slice(0, -5);
   const page = await fs.readFile(path.join(output, entry.file), 'utf8');
+  for (const asset of unpublishedSourcePaths) {
+    assert.ok(!page.includes(`/${asset}`), `Unpublished source referenced by ${route}: ${asset}`);
+  }
   assert.equal(staticHeaderValue(headerText, route, 'Cache-Control'), 'public, max-age=0, must-revalidate, no-transform', `Document freshness and edge transformation policy: ${route}`);
   const expectedRobots = approved.includes(stripLocale(route)) ? 'index, follow' : 'noindex, nofollow';
   assert.ok(page.includes(`<meta name="robots" content="${expectedRobots}"`), `Indexing metadata: ${route}`);

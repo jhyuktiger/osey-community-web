@@ -66,7 +66,7 @@ try {
   });
   await check('source navigation keeps destination and keyboard focus', async () => {
     await visit('/support');
-    const link = page.getByRole('navigation', { name: '도움말 바로가기' }).getByRole('link', { name: '원문·공개 링크', exact: true });
+    const link = page.getByRole('navigation', { name: '도움말 바로가기' }).getByRole('link', { name: '공식 자료·링크 확인', exact: true });
     assert.equal(await link.getAttribute('href'), '#resources-title');
     await link.focus(); await pressKey(page, 'Enter');
     await page.waitForFunction(() => document.activeElement?.id === 'resources-title');
@@ -81,7 +81,7 @@ try {
           await visit(route);
           if (scale === 200) await page.addStyleTag({ content: 'html{font-size:200% !important}' });
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${route}/${width}/${scale}`);
-          const target = route.startsWith('/guides') ? recent() : page.getByRole('link', { name: '원문·공개 링크', exact: true });
+          const target = route.startsWith('/guides') ? recent() : page.getByRole('link', { name: '공식 자료·링크 확인', exact: true });
           assert.equal(await target.isVisible(), true);
           const bounds = await target.evaluate(el => ({ width: el.clientWidth, height: el.clientHeight, scrollWidth: el.scrollWidth, scrollHeight: el.scrollHeight, rect: el.getBoundingClientRect().toJSON() }));
           assert.ok(bounds.scrollWidth <= bounds.width + 1 && bounds.scrollHeight <= bounds.height + 1, `label unclipped ${route}/${width}/${scale}`);

@@ -11,6 +11,7 @@ import { translateData, translateSource } from '../scripts/localize-source.mjs';
 import type { SiteLocale } from '../src/i18n/locales.ts';
 import type { Guide } from '../src/data/content.ts';
 import { guideSourcePages } from '../src/data/guide-source-pages.ts';
+import { sourcePublicationCopy } from '../src/i18n/source-publication.ts';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -76,12 +77,22 @@ for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
     assert.ok(stockfi.links?.some(link => link.url.startsWith('https://stockfi.notion.site/')), 'the supplied official document remains reachable');
     const footer = await renderGuideSource(stockfi.id, locale);
     assert.doesNotMatch(footer, /href="[^"<>]*(?:odyssey-v5|headquarters-qa)[^"<>]*"/u, locale);
+    assert.doesNotMatch(footer, /data-private-pdf/u, locale);
     for (const link of stockfi.links ?? []) assert.ok(footer.includes(`href="${link.url.replaceAll('&', '&amp;')}"`), `${locale}: ${link.url}`);
     if (locale !== 'ko') assert.doesNotMatch(footer.replace(/<[^>]*>/gu, ''), /[가-힣]/u, locale);
   });
 }
 
-test('existing presentation guides keep both verified-page and full-document fallbacks', async () => {
-  assert.match(await renderGuideSource('node-basics', 'ko'), /href="\/sources\/odyssey-v5\.pdf#page=39"/u);
-  assert.match(await renderGuideSource('reading-sources', 'ko'), /href="\/sources\/odyssey-v5\.pdf"/u);
+test('presentation guides keep attribution and available notices without withdrawn PDF links', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
+    const footer = await renderGuideSource('node-basics', locale);
+    assert.ok(footer.includes(sourcePublicationCopy(locale).pdfUnavailable), locale);
+    assert.match(footer, /V5[^<]*39/u, locale);
+    assert.doesNotMatch(footer, /href="[^"]*\.pdf(?:#|")/u, locale);
+    assert.match(footer, /href="\/sources\/odyssey-node-benefits-postponement-notice\.jpg"/u, locale);
+  }
+  const general = await renderGuideSource('reading-sources', 'ko');
+  assert.ok(general.includes(sourcePublicationCopy('ko').pdfUnavailable));
+  assert.match(general, /V5\(55쪽\)/u);
+  assert.doesNotMatch(general, /href="[^"]*\.pdf(?:#|")/u);
 });

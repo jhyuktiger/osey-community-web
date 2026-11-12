@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { faqs, resolveFaq } from '../src/data/faq-catalog.ts';
+import { sourcePublicationCopy } from '../src/i18n/source-publication.ts';
 import { launchBrowser, pressKey } from './browser-engine.mjs';
 
 if (process.argv.includes('--webkit')) process.env.TEST_BROWSER_ENGINE = 'webkit';
@@ -11,10 +12,10 @@ if (process.argv.includes('--case')) process.env.TEST_CASE = process.argv[proces
 const dev = process.argv.includes('--dev');
 const passive = process.argv.includes('--passive');
 const base = process.env.TEST_BASE_URL || (passive ? 'https://osey.app' : `http://127.0.0.1:${dev ? 3000 : 3001}`);
+const headquartersPdf = '/sources/odyssey-headquarters-qa-2026-10.pdf';
 if (passive) {
   assert.ok(new URL(base).protocol === 'https:' && ['osey.app', 'www.osey.app'].includes(new URL(base).hostname), 'Passive publication checks only target the two existing production domains');
   const receipts = [];
-  const metadata = JSON.parse(await fs.readFile('src/data/resource-previews.json', 'utf8'));
   for (const host of ['https://osey.app', 'https://www.osey.app']) {
     for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi']) {
       const url = `${host}${locale === 'ko' ? '' : `/${locale}`}/support`;
@@ -26,20 +27,18 @@ if (passive) {
       for (const faq of faqs) assert.ok(html.includes(`id="${faq.id}"`), `${url}: ${faq.id}`);
       for (let n = 1; n <= 20; n++) assert.ok(html.includes(`id="faq-${n}"`), `${url}: legacy ${n}`);
       assert.ok(html.includes('data-faq-policy') && html.includes('2026-11-01'), url);
-      assert.ok(html.includes('/sources/odyssey-headquarters-qa-2026-10.pdf'), url);
+      assert.ok(html.includes('data-source-ref') && html.includes(sourcePublicationCopy(locale).pdfUnavailable), url);
+      assert.ok(!html.includes(headquartersPdf), url);
       assert.ok(html.includes('noindex, nofollow'), url);
       receipts.push({ url, status: response.status, questions: faqs.length, sha256: createHash('sha256').update(html).digest('hex'), etag: response.headers.get('etag') });
       console.log(`PASS passive ${locale}: ${host}/support`);
     }
-    const source = metadata.find(item => item.id === 'headquarters-qa').source;
-    const response = await fetch(host + source.href, { headers: { DNT: '1', 'Sec-GPC': '1' }, signal: AbortSignal.timeout(30000) });
-    assert.equal(response.status, 200);
-    const bytes = Buffer.from(await response.arrayBuffer());
-    assert.equal(bytes.length, source.bytes);
-    const sha256 = createHash('sha256').update(bytes).digest('hex');
-    assert.equal(sha256, source.sha256);
-    receipts.push({ url: host + source.href, status: response.status, bytes: bytes.length, sha256 });
-    console.log(`PASS passive original PDF: ${host}`);
+    const url = host + headquartersPdf;
+    const response = await fetch(url, { headers: { DNT: '1', 'Sec-GPC': '1', 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(30000) });
+    assert.ok([404, 410].includes(response.status), `${url}: ${response.status}`);
+    receipts.push({ url, status: response.status });
+    await response.body?.cancel();
+    console.log(`PASS passive private original PDF: ${host}`);
   }
   const directory = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/headquarters-qa/public');
   await fs.mkdir(directory, { recursive: true });
@@ -99,7 +98,7 @@ async function focusedQuestion(page, id) {
 }
 
 try {
-  for (const locale of locales) await check(`${locale}: featured answers, all/topic/search and source links at 390px`, async () => {
+  for (const locale of locales) await check(`${locale}: featured answers, all/topic/search and source citations at 390px`, async () => {
     const { context, page } = await fixture();
     try {
       await go(page, route(locale, '/support'));
@@ -111,24 +110,17 @@ try {
         if (faq.caution) assert.ok((await summary.innerText()).includes(label(locale, faq.caution)));
         if (faq.id === 'qa-node-benefit-comparison') {
           assert.ok((await summary.innerText()).includes('20%'));
-          assert.equal(await summary.locator('[data-faq-policy] time').getAttribute('datetime'), '2026-11-01');
+          assert.deepEqual(await summary.locator('[data-faq-policy] time').evaluateAll(nodes => nodes.map(node => node.dateTime)), ['2026-11-08', '2026-11-01']);
         }
       }
       await noOverflow(page);
-      const previewButton = page.locator('[data-resource-id="headquarters-qa"] .source-preview-enlarge');
-      await previewButton.click();
-      const lightbox = page.locator('#resource-lightbox');
-      await lightbox.waitFor({ state: 'visible' });
-      assert.equal(await lightbox.locator('footer a').getAttribute('href'), '/sources/odyssey-headquarters-qa-2026-10.pdf');
-      await lightbox.locator('img').evaluate(image => image.decode());
-      const geometry = await lightbox.locator('img').evaluate(image => ({ width: image.naturalWidth, height: image.naturalHeight }));
-      assert.deepEqual(geometry, { width: 679, height: 960 });
-      await pressKey(page, 'Escape');
-      await lightbox.waitFor({ state: 'hidden' });
-      assert.equal(await previewButton.evaluate(node => node === document.activeElement), true);
+      assert.equal(await page.locator(`[href^="${headquartersPdf}"], [data-resource-id="headquarters-qa"] .source-preview-enlarge`).count(), 0);
       await go(page, route(locale, '/'));
-      const materials = page.getByRole('group', { name: label(locale, '학습 자료 둘러보기'), exact: true });
-      assert.equal(await materials.locator('img').count(), 3);
+      const materials = page.getByRole('group', { name: label(locale, 'ODYSSEY 학습 자료 둘러보기'), exact: true });
+      for (const destination of ['/support#resources-title', '/academy', '/guides']) {
+        const href = new URL(route(locale, destination)).href.slice(new URL(base).origin.length);
+        assert.ok(await materials.locator(`a[href="${href}"]`).isVisible(), `${locale}: ${destination}`);
+      }
       await noOverflow(page);
       await go(page, route(locale, '/support'));
       await page.locator('#faq').screenshot({ path: path.join(output, `${locale}-390-featured.png`) });
@@ -146,9 +138,11 @@ try {
       await page.locator('#faq-search').fill(withdrawal);
       assert.ok(await page.locator('#qa-staking-principal-release').isVisible());
       await page.locator('#qa-reward-withdrawal > summary').click();
-      const sourceLinks = page.locator('#qa-reward-withdrawal a[data-source-ref]');
-      assert.equal(await sourceLinks.count(), 3);
-      for (const href of await sourceLinks.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))) assert.match(href, /^\/sources\/odyssey-headquarters-qa-2026-10\.pdf#page=(?:11|13)$/);
+      const answer = page.locator('#qa-reward-withdrawal');
+      const citations = answer.locator('[data-source-ref]');
+      assert.equal(await citations.count(), 3);
+      assert.ok(await citations.evaluateAll(nodes => nodes.every(node => !node.closest('a'))));
+      assert.equal(await answer.locator('[data-private-pdf]').innerText(), sourcePublicationCopy(locale).pdfUnavailable);
       await page.locator('#faq-search').fill('zzzz-no-match-991');
       assert.equal(await page.locator('.faq-item').count(), 0);
       await page.getByRole('button', { name: label(locale, '전체 질문 보기'), exact: true }).click();
@@ -229,9 +223,10 @@ try {
       await page.locator('[data-faq-fallback] > summary').click();
       assert.ok(await page.locator('#qa-reward-withdrawal > summary').isVisible());
       await page.locator('#qa-reward-withdrawal > summary').click();
-      assert.ok(await page.locator('#qa-reward-withdrawal a[data-source-ref]').first().isVisible());
+      assert.ok(await page.locator('#qa-reward-withdrawal [data-source-ref]').first().isVisible());
+      assert.equal(await page.locator('#qa-reward-withdrawal [data-private-pdf]').innerText(), sourcePublicationCopy(locale).pdfUnavailable);
       assert.equal(await page.locator('#faq-9').count(), 1);
-      assert.equal(await page.locator('.source-preview-action').count(), 3);
+      assert.equal(await page.locator(`[href^="${headquartersPdf}"]`).count(), 0);
       await noOverflow(page);
     } finally { await context.close(); }
   });

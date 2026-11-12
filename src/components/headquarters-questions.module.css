@@ -29,6 +29,8 @@
 .sources { margin: 8px 0 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .sources > p { margin: 0 0 8px; font-size: .8125rem; color: var(--muted); }
 .sources ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; gap: 6px 18px; }
+.sources [data-source-ref] { color: var(--muted); font-size: .8125rem; }
+.sources ul + p { margin-top: 8px; }
 .sources a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: .8125rem; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; }
 .links a { min-height: 44px; display: inline-flex; align-items: center; }

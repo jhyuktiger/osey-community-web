@@ -27,7 +27,7 @@ export const helpVideos: Record<SiteHelpVideoKind, SiteHelpVideoContent> = {
   },
   'source-check': {
     title: '출처와 원문 확인하기',
-    description: '설명의 출처 표시와 자료 이름·쪽수를 확인하고, 원문 PDF를 여는 방법을 살펴보세요.',
+    description: '자료 이름과 쪽수를 찾는 방법입니다. 영상 속 PDF 버튼은 예전 화면입니다.',
     guideHref: '/guides/reading-sources#section-1',
     guideLabel: '자료 출처 안내 읽기',
   },

@@ -1,26 +1,9 @@
-.summary { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; min-width: 0; }
-.materials { display: flex; flex-direction: column; align-items: flex-start; flex-shrink: 0; gap: 6px; min-width: 104px; min-height: 44px; border-radius: 4px; }
-.previews { display: flex; align-items: center; gap: 6px; height: 44px; }
-.thumbnail { display: block; width: 60px; height: 34px; flex-shrink: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); }
-.thumbnail[data-orientation='portrait'] { width: 32px; height: 42px; }
-.thumbnail :global(.source-preview-frame) { position: relative; width: 100%; height: 100%; }
-.thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.thumbnail :global(.source-preview-fallback) { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
-.thumbnail :global(.source-preview-fallback span) { display: none; }
-.materialLabel { color: var(--ink); font-size: .875rem; line-height: 1.6; white-space: nowrap; }
-.materialLabel strong { color: var(--blue); font-weight: 650; }
+.summary { margin-bottom: 20px; min-width: 0; }
 .counts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-width: 0; }
 .counts a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-width: 44px; min-height: 44px; font-size: .875rem; line-height: 1.6; color: var(--ink); }
 .counts strong { color: var(--blue); font-weight: 650; white-space: nowrap; }
-.materials:hover .materialLabel, .counts a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+.counts a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
 .summary a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
 @media (max-width: 760px) {
-  .summary { gap: 12px; }
   .counts { gap: 0 12px; }
-}
-@media(max-width:760px){
-  :global(html:not([lang=ko])) .summary{flex-wrap:wrap;align-items:flex-start}
-  :global(html:not([lang=ko])) .materials{flex-shrink:1;min-width:0;max-width:100%}
-  :global(html:not([lang=ko])) .materialLabel{white-space:normal;max-width:100%}
-  :global(html:not([lang=ko])) .counts{flex-basis:100%;gap:0 16px}
 }

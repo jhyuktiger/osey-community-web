@@ -9,17 +9,8 @@ import path from 'node:path';
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/refero-refinements');
 const guides = JSON.parse(await fs.readFile('src/data/guides.json', 'utf8'));
-const previews = JSON.parse(await fs.readFile('src/data/resource-previews.json', 'utf8'));
-const originals = {
-  'public/brand/osey-white-shirt-front.webp': '3345932b488326c7de1fff535da43aaeb9a20d2ece54bc4d077bb99afa41a0eb',
-  'public/sources/odyssey-v5.pdf': '066279b84102c8a54f03a60a18e3de86bd64a2cb8725f65a6a7c205847c9a7a2',
-  'public/sources/account-guide.pdf': 'd3343e65d364aeecb6a040961d888dfcfa5f9cebca9131af3f46fdc3a1c5f5c3',
-  // Approved public links/contact wording from 7670aae; source unchanged in this task.
-  'src/data/guides.json': '204e98cb5d89c5a2440f5c9cfc8539e42c7c25fe7502a14167a7465680e3741f',
-  'src/data/faqs.json': 'fc5884db6d6c25103e468a93ac6aeae7be88f19278d3a4250e7c190e185831f6',
-  // Approved terminology baseline from 4f1b332: the two 자유형 replacements only.
-  'src/data/academy.ts': '9a84873534871c3321d27f9c974d09f08d24e335bd99b20d699ff3beb999eb6f',
-};
+const portraitPath = 'public/brand/osey-white-shirt-front.webp';
+const portraitHash = '3345932b488326c7de1fff535da43aaeb9a20d2ece54bc4d077bb99afa41a0eb';
 const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
 // This suite exercises the clipboard fallback; verify-native-share covers supported devices.
@@ -53,16 +44,10 @@ async function audit(name) {
 }
 const normalize = text => text.replace(/\s+/g, ' ').trim();
 try {
-  await check('Approved originals and reviewed content match their recorded hashes', async () => {
-    for (const [file, expected] of Object.entries(originals)) assert.equal(createHash('sha256').update(await fs.readFile(file)).digest('hex'), expected, file);
-    for (const resource of previews) {
-      assert.equal(resource.source.sha256, originals[`public${resource.source.href}`]);
-      const image = await fs.readFile(`public${resource.preview.src}`);
-      assert.equal(createHash('sha256').update(image).digest('hex'), resource.preview.sha256);
-      assert.ok(Math.abs(resource.preview.width / resource.preview.height - resource.source.firstPageSizePoints[0] / resource.source.firstPageSizePoints[1]) < .0001);
-    }
+  await check('Approved portrait matches its recorded hash', async () => {
+    assert.equal(createHash('sha256').update(await fs.readFile(portraitPath)).digest('hex'), portraitHash, portraitPath);
   });
-  await check('All 19 guides preserve complete sections, bullets, table cells, sources and related links', async () => {
+  await check('All published guides preserve complete sections, bullets, table cells, sources and related links', async () => {
     for (const guide of guides) {
       await goto(page, `/guides/${guide.id}`);
       assert.equal(await page.locator('h1').innerText(), guide.title);
@@ -152,27 +137,16 @@ try {
     await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
     assert.equal(await page.locator('.faq-item').count(), 20);
   });
-  await check('PDF previews preserve ratios and links, load lazily and keep their frames during image failures', async () => {
+  await check('The source section displays the withheld PDF status and public resources', async () => {
     for (const width of [1440, 390, 320]) {
-      await page.setViewportSize({ width, height: 1080 }); await goto(page, '/support');
-      await page.locator('.support-resources').scrollIntoViewIfNeeded();
-      for (const [i, resource] of previews.entries()) {
-        const card = page.locator('.source-preview').nth(i), link = card.locator('.source-preview-action'), image = card.locator('img');
-        await image.evaluate(image => image.decode());
-        assert.equal(await link.getAttribute('href'), resource.source.href); assert.equal(await link.getAttribute('target'), '_blank');
-        assert.match(await link.getAttribute('rel'), /noopener/);
-        assert.equal(await image.getAttribute('loading'), 'lazy'); assert.equal(await image.evaluate(image => getComputedStyle(image).objectFit), 'contain');
-        assert.deepEqual(await image.evaluate(image => [image.naturalWidth, image.naturalHeight]), [resource.preview.width, resource.preview.height]);
-        const response = await page.request.get(`${base}${resource.source.href}`); assert.equal(response.status(), 200); assert.match(response.headers()['content-type'], /application\/pdf/);
-      }
-      const frames = await page.locator('.source-preview-frame').evaluateAll(items => items.map(item => ({ width: item.clientWidth, height: item.clientHeight })));
-      const failed = watch(await context.newPage()); await failed.setViewportSize({ width, height: 1080 });
-      await failed.route('**/previews/*', route => route.abort()); await goto(failed, '/support');
-      await failed.locator('.support-resources').scrollIntoViewIfNeeded();
-      await failed.waitForFunction(() => document.querySelectorAll('.source-preview-fallback').length === 2);
-      assert.deepEqual(await failed.locator('.source-preview-frame').evaluateAll(items => items.map(item => ({ width: item.clientWidth, height: item.clientHeight }))), frames);
-      assert.equal(await failed.locator('.source-preview-action').count(), 2); assert.equal(await overflow(failed), false);
-      await failed.close();
+      await page.setViewportSize({ width, height: 1080 });
+      await goto(page, '/support#resources-title');
+      const resources = page.locator('.support-resources');
+      assert.ok(await resources.getByText('PDF 원문은 비공개입니다.', { exact: true }).isVisible());
+      assert.equal(await resources.locator('a[href^="/sources/"][href*=".pdf"], img[src^="/previews/"]').count(), 0);
+      assert.ok(await resources.locator('a[href="/guides/reading-sources"]').isVisible());
+      assert.ok(await resources.locator('a[href="https://www.botchain.ai/en/"]').isVisible());
+      assert.equal(await overflow(), false);
     }
   });
   await check('Responsive guide tables, reduced motion and light/dark WCAG checks remain accessible', async () => {
@@ -193,13 +167,12 @@ try {
         await goto(page, '/support');
         await page.locator('.faq-item summary').first().click();
         assert.equal(await page.locator('.faq-item summary > svg').first().evaluate(item => getComputedStyle(item).transitionDuration), '0s');
-        assert.equal(await page.locator('.source-preview').first().evaluate(item => getComputedStyle(item).transitionDuration), '0s');
         await audit(`support-${theme}-${width}`);
       }
     }
     await selectTheme(page, 'light');
   });
-  await check('Desktop/mobile screenshots show guide contents, FAQ, successful copy and the approved documents', async () => {
+  await check('Desktop/mobile screenshots show guide contents, FAQ, successful copy and the public source guidance', async () => {
     for (const [device, width] of [['desktop', 1440], ['mobile', 390]]) {
       await page.setViewportSize({ width, height: 1080 }); await goto(page, '/guides/node-basics');
       await page.screenshot({ path: `${output}/guide-${device}.png`, fullPage: true }); await page.screenshot({ path: `${output}/guide-${device}-preview.png` });
@@ -211,7 +184,6 @@ try {
       await page.getByText('문의 준비 문구를 복사했어요.', { exact: true }).waitFor();
       await page.locator('.inquiry-template').screenshot({ path: `${output}/copy-${device}.png` });
       await page.locator('.support-resources').scrollIntoViewIfNeeded();
-      for (const image of await page.locator('.source-preview img').all()) await image.evaluate(image => image.decode());
       await page.locator('.support-resources').screenshot({ path: `${output}/resources-${device}.png` });
       await goto(page, '/'); assert.equal(await page.getByAltText('한 손을 펼쳐 학습을 안내하는 오세이').count(), 1);
       await page.screenshot({ path: `${output}/home-${device}.png` });

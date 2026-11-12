@@ -81,7 +81,7 @@ try {
         await goto(page, '/support#faq'); await filtered(page);
         await page.locator('#qa-node-price-supply summary').click(); await page.locator('#qa-node-benefit-comparison summary').click();
         const nav = page.getByRole('navigation', { name: '도움말 바로가기' });
-        for (const [label, hash] of [['이메일 문의', '#inquiry'], ['원문·공개 링크', '#resources-title'], ['질문 검색', '#faq']]) {
+        for (const [label, hash] of [['이메일 문의', '#inquiry'], ['공식 자료·링크 확인', '#resources-title'], ['질문 검색', '#faq']]) {
           await nav.getByRole('link', { name: label, exact: true }).click();
           await page.waitForURL(base + '/support' + hash);
           await page.waitForFunction(id => document.activeElement?.id === id, hash === '#inquiry' ? 'inquiry-title' : hash.slice(1));

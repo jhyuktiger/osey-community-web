@@ -20,6 +20,7 @@ import { questionSearchTopic, searchTopicIds, withLegacySearchKeywords } from '@
 import { FaqPolicyLine } from '@/i18n/faq-policy-line';
 import { nodeBenefitPolicy } from '@/data/node-policy';
 import { BotComputingScheduleNotice } from './bot-computing-schedule-notice';
+import { PrivatePdfNote } from './private-pdf-note';
 import './action-feedback.css';
 import './disclosure-motion.css';
 import styles from './headquarters-questions.module.css';
@@ -190,10 +191,11 @@ export function FaqPanel() {
           {!!faq.sources.length && <div className={styles.sources}>
             <p>본사 자료 · 2026.10 기준</p>
             <ul>{faq.sources.map(source => <li key={`${source.chapter}-${source.number}-${source.page}`}>
-              <a href={`/sources/odyssey-headquarters-qa-2026-10.pdf#page=${source.page}`} target="_blank" rel="noopener noreferrer" data-source-ref={`hq-${source.chapter}-${source.number}`}>
-                본사 문항 <span>{source.chapter}.{source.number}</span> · PDF <span>{source.page}</span><span className="sr-only"> · 한국어 원문 · 새 탭에서 열림</span>
-              </a>
+              <span data-source-ref={`hq-${source.chapter}-${source.number}`}>
+                본사 문항 <span>{source.chapter}.{source.number}</span> · PDF <span>{source.page}</span>
+              </span>
             </li>)}</ul>
+            <PrivatePdfNote locale="ko" />
             {nodePolicy && <ul><li><a href={nodeBenefitPolicy.sourceHref} target="_blank" rel="noopener noreferrer">노드 혜택 조정 시행 연기 공지<span className="sr-only"> · 한국어 JPEG 이미지 · 새 탭에서 열림</span></a></li><li><a href={nodeBenefitPolicy.originalNotice.sourceHref} target="_blank" rel="noopener noreferrer">ODYSSEY No.002 · 2026.10.16<span className="sr-only"> · 한국어 원문 · 새 탭에서 열림</span></a></li></ul>}
           </div>}
           <div className={styles.links}>
@@ -228,7 +230,7 @@ export function FaqPanel() {
       <div className="faq-results">{results.map(renderQuestion)}</div>
       {/* A direct fragment can natively open this disclosure before hydration.
           Its browser-owned open attribute is intentional; the fallback retires after enhancement. */}
-      {!enhanced && <details className={styles.fallback} data-faq-fallback="" suppressHydrationWarning><summary>전체 질문 읽기</summary><p>검색은 JavaScript를 켜면 사용할 수 있습니다. 아래에서 모든 질문과 원문을 읽을 수 있습니다.</p>{faqs.filter(faq => !faq.featured).map(renderQuestion)}</details>}
+      {!enhanced && <details className={styles.fallback} data-faq-fallback="" suppressHydrationWarning><summary>전체 질문 읽기</summary><p>검색은 JavaScript를 켜면 사용할 수 있습니다. 아래에서 모든 질문과 답변을 읽을 수 있습니다.</p>{faqs.filter(faq => !faq.featured).map(renderQuestion)}</details>}
       {results.length === 0 && <div className="library-empty"><h3>일치하는 질문이 없어요.</h3><p>짧은 단어로 다시 검색하거나 전체 카테고리로 넓혀보세요.</p><button type="button" className="button secondary" onClick={() => { clearSearch(); change({ category: '전체', view: 'all' }); }}>전체 질문 보기</button></div>}
     </section>
     <InquiryComposer email={participation.supportEmail} topics={categories.filter(group => group !== '전체')} />

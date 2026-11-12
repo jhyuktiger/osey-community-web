@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render approved PDF covers without modifying their source documents.
+"""Render archived PDF covers into the local private archive.
 
 Requires system Poppler (pdfinfo/pdftoppm) and Pillow with WebP support.
 Run with the Codex bundled Python if the system Python has no Pillow.
@@ -17,7 +17,8 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
-APPROVED_SOURCES = (
+ARCHIVE = ROOT / "private-reports" / "source-archive" / "2026-11-12"
+ARCHIVED_SOURCES = (
     ("odyssey-v5", "odyssey-v5.pdf", (960, 540),
      "066279b84102c8a54f03a60a18e3de86bd64a2cb8725f65a6a7c205847c9a7a2"),
     ("account-guide", "account-guide.pdf", (680, 880),
@@ -35,15 +36,15 @@ def main() -> None:
     for tool in ("pdfinfo", "pdftoppm"):
         if not shutil.which(tool):
             raise RuntimeError(f"Required Poppler tool is unavailable: {tool}")
-    output = ROOT / "public" / "previews"
+    output = ARCHIVE / "previews-regenerated"
     output.mkdir(parents=True, exist_ok=True)
     manifest = []
     with tempfile.TemporaryDirectory(prefix="odyssey-resource-previews-") as temporary:
-        for resource_id, filename, dimensions, approved_hash in APPROVED_SOURCES:
-            source = ROOT / "public" / "sources" / filename
+        for resource_id, filename, dimensions, expected_hash in ARCHIVED_SOURCES:
+            source = ARCHIVE / "sources" / filename
             original_hash = digest(source)
-            if original_hash != approved_hash:
-                raise ValueError(f"Input does not match the approved source: {filename}")
+            if original_hash != expected_hash:
+                raise ValueError(f"Input does not match the archived source: {filename}")
             info = subprocess.check_output(
                 ["pdfinfo", "-f", "1", "-l", "1", str(source)], text=True
             )
@@ -73,14 +74,14 @@ def main() -> None:
             manifest.append({
                 "id": resource_id,
                 "source": {
-                    "href": f"/sources/{filename}",
+                    "href": f"sources/{filename}",
                     "sha256": original_hash,
                     "bytes": source.stat().st_size,
                     "pageCount": page_count,
                     "firstPageSizePoints": size_points,
                 },
                 "preview": {
-                    "src": f"/previews/{preview.name}",
+                    "src": f"previews-regenerated/{preview.name}",
                     "page": 1,
                     "width": width,
                     "height": height,
@@ -88,7 +89,7 @@ def main() -> None:
                     "sha256": digest(preview),
                 },
             })
-    metadata = ROOT / "src" / "data" / "resource-previews.json"
+    metadata = ARCHIVE / "resource-previews-regenerated.json"
     metadata.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     for entry in manifest:
         print(f"{entry['preview']['src']}: {entry['preview']['width']}x{entry['preview']['height']}, "

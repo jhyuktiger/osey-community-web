@@ -13,10 +13,6 @@ const emulation = {
   deviceScaleFactor: 3,
   reducedMotion: 'reduce',
 };
-const sources = [
-  { title: 'ODYSSEY 사업 발표자료 V5', href: '/sources/odyssey-v5.pdf', pages: 55, width: 960, height: 540 },
-  { title: '계정 등록·활성화 가이드', href: '/sources/account-guide.pdf', pages: 13, width: 680, height: 880 },
-];
 const results = [], runtimeErrors = [], consoleErrors = [], inputDiagnostics = [], requestFailures = [], navigationDiagnostics = [];
 let browser, browserInfo, failures = 0;
 await fs.mkdir(output, { recursive: true });
@@ -87,30 +83,6 @@ async function check(name, run) {
   } finally {
     await context.close();
   }
-}
-async function resourceGeometry(page, source) {
-  const dialog = page.locator('#resource-lightbox');
-  await dialog.locator('img').evaluate(image => image.decode());
-  const geometry = await dialog.evaluate(element => {
-    const rect = element => {
-      const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
-      return { left, top, right, bottom, width, height };
-    };
-    return { dialog: rect(element), image: rect(element.querySelector('img')), stage: rect(element.querySelector('.resource-lightbox-stage')), close: rect(element.querySelector('button')), original: rect(element.querySelector('a')), width: innerWidth, height: innerHeight };
-  });
-  const within = rect => rect.left >= -1 && rect.top >= -1 && rect.right <= geometry.width + 1 && rect.bottom <= geometry.height + 1;
-  assert.ok(within(geometry.dialog), `Resource dialog fits: ${JSON.stringify(geometry)}`);
-  assert.ok(within(geometry.close) && within(geometry.original), 'Close and original-document controls remain visible');
-  assert.ok(geometry.close.width >= 44 && geometry.close.height >= 44, 'Preview close target is at least 44px');
-  assert.ok(geometry.image.left >= geometry.stage.left - 1 && geometry.image.top >= geometry.stage.top - 1 && geometry.image.right <= geometry.stage.right + 1 && geometry.image.bottom <= geometry.stage.bottom + 1, 'Complete first page fits the stage');
-  assert.ok(Math.abs(geometry.image.width / geometry.image.height - source.width / source.height) < 0.01, 'Preview preserves the original page ratio');
-  assert.ok(geometry.image.width <= source.width + 1 && geometry.image.height <= source.height + 1, 'Preview never upscales the original page');
-  await noOverflow(page);
-}
-async function closeResource(page, source) {
-  await page.getByRole('button', { name: '미리보기 닫기', exact: true }).tap();
-  await page.locator('#resource-lightbox').waitFor({ state: 'hidden' });
-  await page.waitForFunction(title => document.activeElement?.getAttribute('aria-label') === `${title} 첫 페이지 확대` && document.body.style.overflow === '', source.title);
 }
 
 try {
@@ -281,21 +253,20 @@ try {
     await screenshot(page, 'staking-mobile-390');
   });
 
-  await check('Resource first-page touch modals close with opener focus and released body scrolling', async page => {
-    await goto(page, '/support');
-    assert.equal(await page.getByRole('button', { name: /첫 페이지 확대$/ }).count(), 2);
-    for (const source of sources) {
-      await page.getByRole('button', { name: `${source.title} 첫 페이지 확대`, exact: true }).tap();
-      const dialog = page.locator('#resource-lightbox');
-      await dialog.waitFor({ state: 'visible' });
-      assert.ok(await dialog.evaluate(element => element.matches(':modal')));
-      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden');
-      assert.equal(await dialog.getByRole('link', { name: /원문 PDF 열기/ }).getAttribute('href'), source.href);
-      assert.ok(await dialog.getByText(`첫 페이지 미리보기 · 전체 ${source.pages}쪽`, { exact: true }).isVisible());
-      await focused(page, '.resource-lightbox-close');
-      await resourceGeometry(page, source);
-      await screenshot(page, `resource-${source.width > source.height ? 'landscape' : 'portrait'}-mobile-390`);
-      await closeResource(page, source);
+  await check('Published source guidance fits phone viewports and leads to the reading guide', async page => {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+      await page.setViewportSize(viewport);
+      await goto(page, '/support#resources-title');
+      const resources = page.locator('.support-resources');
+      const guide = resources.locator('a[href="/guides/reading-sources"]');
+      assert.ok(await resources.getByText('PDF 원문은 비공개입니다.', { exact: true }).isVisible());
+      assert.equal(await resources.locator('a[href^="/sources/"][href*=".pdf"], img[src^="/previews/"]').count(), 0);
+      assert.ok(await resources.locator('a[href="https://www.botchain.ai/en/"]').isVisible());
+      await noOverflow(page);
+      await guide.tap();
+      await page.waitForURL(url => url.pathname === '/guides/reading-sources');
+      assert.ok(await page.locator('h1').isVisible());
+      await noOverflow(page);
     }
   });
 
@@ -331,13 +302,6 @@ try {
       await searchClosed(page);
       await focused(page, '.global-search-toggle');
     }
-    await page.setViewportSize({ width: 844, height: 390 });
-    await goto(page, '/support');
-    const source = sources[1];
-    await page.getByRole('button', { name: `${source.title} 첫 페이지 확대`, exact: true }).tap();
-    await resourceGeometry(page, source);
-    await screenshot(page, 'resource-portrait-landscape-844x390');
-    await closeResource(page, source);
   });
 } catch (error) {
   failures++;

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { analyticsCopy } from '../src/i18n/analytics-copy.ts';
+import { sourcePublicationCopy } from '../src/i18n/source-publication.ts';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
 
 // Local interactions run only in disposable contexts. Public mode deliberately
@@ -14,7 +15,7 @@ const passive = process.env.TEST_PASSIVE === '1';
 assert.ok(local || passive, 'Non-local checks require TEST_PASSIVE=1; no production inputs or state writes');
 const engine = process.env.TEST_BROWSER_ENGINE || 'chromium';
 const output = path.resolve(process.env.TEST_REPORT_DIR || `test-results/guide-source-footer/browser/${engine}${passive ? '-public' : '-local'}`);
-const locales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id'];
+const locales = ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'];
 const routeFor = (locale, route) => `${locale === 'ko' ? '' : '/' + locale}${route}`;
 const positionKey = 'odyssey-osey-guide-list-position-v1';
 const savedKey = 'odyssey-osey-saved-guides-v1';
@@ -189,41 +190,30 @@ async function noOverflow(page, label) {
 }
 
 const sourceCases = [
-  { id: 'node-basics', fragment: '#page=39', pages: '39' },
-  { id: 'staking-terms', fragment: '#page=38', pages: '38' },
-  { id: 'vip-rewards', fragment: '#page=37', pages: '37' },
-  { id: 'node-conditions', fragment: '#page=21', pages: '21, 39, 48–51' },
-  { id: 'project-overview', fragment: '#page=16', pages: '16–19, 33–35, 41, 54' },
-  { id: 'reading-sources', fragment: '', pages: null },
-  { id: 'update-check', fragment: '', pages: null },
+  { id: 'node-basics', pages: ['39'] },
+  { id: 'staking-terms', pages: ['38'] },
+  { id: 'vip-rewards', pages: ['37'] },
+  { id: 'node-conditions', pages: ['21', '39'] },
+  { id: 'project-overview', pages: ['16–19', '33–35', '41', '54'] },
+  { id: 'reading-sources', pages: [] },
+  { id: 'update-check', pages: [] },
 ];
-const sourceLabels = {
-  ko: { start: 'V5 발표자료', full: 'V5 발표자료 전체 원문 보기', language: '원문: 한국어 · 일부 영어', tab: '새 탭에서 열림' },
-  en: { start: 'View V5 presentation', full: 'View complete V5 presentation', language: 'Original: Korean · some English', tab: 'Opens in a new tab' },
-  'zh-CN': { start: '查看V5演示资料', full: '查看完整V5演示资料', language: '原文：韩语 · 部分英语', tab: '在新标签页打开' },
-  ja: { start: 'V5発表資料', full: 'V5発表資料の全文を見る', language: '原文：韓国語 · 一部英語', tab: '新しいタブで開きます' },
-  es: { start: 'Ver presentación V5', full: 'Ver presentación V5 completa', language: 'Original: coreano · partes en inglés', tab: 'Se abre en una pestaña nueva' },
-  id: { start: 'Lihat presentasi V5', full: 'Lihat presentasi V5 lengkap', language: 'Asli: Korea · sebagian Inggris', tab: 'Terbuka di tab baru' },
-};
+const withdrawnLinks = 'a[href*="odyssey-v5.pdf"], a[href*="account-guide.pdf"], a[href*="odyssey-headquarters-qa-2026-10.pdf"]';
 
 async function sourceContract(page, locale, item) {
-  const link = page.locator('#guide-source a[href*="odyssey-v5.pdf"]');
-  assert.equal(await link.count(), 1);
-  await link.scrollIntoViewIfNeeded();
-  assert.equal(await link.isVisible(), true, 'Original PDF caption is visibly available');
-  assert.equal(await link.getAttribute('href'), `/sources/odyssey-v5.pdf${item.fragment}`);
-  assert.equal(await link.getAttribute('target'), '_blank');
-  assert.deepEqual(new Set((await link.getAttribute('rel')).split(' ')), new Set(['noopener', 'noreferrer']));
-  const text = (await link.textContent()).replace(/\s+/gu, ' ').trim(), labels = sourceLabels[locale];
-  assert.ok(text.startsWith(item.pages ? labels.start : labels.full), `${locale}/${item.id}: localized caption: ${text}`);
-  if (item.pages) assert.ok(text.includes(item.pages), `${locale}/${item.id}: every curated page range is visible`);
-  else assert.ok(!/55|#page/u.test(text), 'Document length is not a page citation');
-  assert.equal(await link.locator('[data-media-language="ko-en"]').innerText(), labels.language);
-  assert.ok(text.includes(labels.tab), `${locale}: localized new-tab announcement: ${text}`);
-  if (locale !== 'ko') assert.equal(/[가-힣]/u.test(text), false, 'Source control contains no Korean UI leak');
+  const section = page.locator('#guide-source'), status = section.locator('[data-private-pdf]');
+  await status.scrollIntoViewIfNeeded();
+  assert.equal(await status.isVisible(), true, 'Publication status is visible');
+  assert.equal(await status.innerText(), sourcePublicationCopy(locale).pdfUnavailable);
+  assert.equal(await page.locator(withdrawnLinks).count(), 0, 'Withdrawn PDF links are absent');
+  const text = await section.locator('p').first().innerText();
+  assert.ok(text.includes('V5'), 'Presentation remains attributed');
+  for (const pages of item.pages) assert.ok(text.includes(pages), `${locale}/${item.id}: cited pages ${pages}`);
+  if (item.id === 'node-basics') assert.equal(await section.locator('a[href$="odyssey-node-benefits-postponement-notice.jpg"]').count(), 1);
+  if (locale !== 'ko') assert.equal(/[가-힣]/u.test(text.replace('한눈에 이해하는 ODYSSEY_KR', '')), false, 'Source text only retains deliberately cited Korean titles');
   await noOverflow(page, `${locale}/${item.id} source`);
   if ((locale === 'ko' || locale === 'es') && item.id === 'node-basics') await page.locator('#guide-source').screenshot({ path: path.join(output, `${locale}-${page.viewportSize().width}-source-page39.png`) });
-  return { locale, id: item.id, href: await link.getAttribute('href'), text };
+  return { locale, id: item.id, text };
 }
 
 async function footerContract(page, locale, { js = !noScriptPages.has(page), screenshot = false, keyboard = true } = {}) {
@@ -357,7 +347,7 @@ try {
     });
   }
 
-  for (const locale of locales) await check(`${locale} 390 localized PDF page destinations and concise footer/settings`, async () => {
+  for (const locale of locales) await check(`${locale} 390 localized source attribution and concise footer/settings`, async () => {
     const fx = await fixture(); return fx.finish(`${locale}-source-footer`, async () => {
       const { page } = fx, sources = [];
       for (const item of sourceCases) {

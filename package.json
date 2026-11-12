@@ -31,7 +31,7 @@
     "test:refero": "node scripts/verify-refero.mjs",
     "test:review": "node scripts/verify-reading-progress.mjs && node scripts/verify-mobile-menu.mjs && node scripts/verify-journey.mjs",
     "test:learning": "node scripts/verify-home-search.mjs && node scripts/verify-academy-resume.mjs",
-    "test:lucian": "node scripts/verify-guide-bookmarks.mjs && node scripts/verify-resource-lightbox.mjs && node scripts/verify-guide-recovery.mjs",
+    "test:lucian": "node scripts/verify-guide-bookmarks.mjs && node scripts/verify-guide-recovery.mjs",
     "test:mobile-ux": "node scripts/verify-mobile-guide-filters.mjs && node scripts/verify-guide-return.mjs && node scripts/verify-mobile-node-comparison.mjs",
     "test:academy-flow": "node scripts/verify-academy-entry.mjs && node scripts/verify-academy-return.mjs && node scripts/verify-home-recent-learning.mjs",
     "test:clarity": "node scripts/verify-navigation-clarity.mjs && node scripts/verify-academy-row-clarity.mjs && node scripts/verify-terms-readability.mjs",

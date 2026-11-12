@@ -2,7 +2,7 @@ import Link from '@/i18n/document-link';
 import { ArrowUpRight, ArrowRight, BookOpen, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { guides } from '@/data/content';
-import { SourcePdfLink } from './source-pdf-link';
+import { HeadquartersPdfCitation, PrivatePdfNote } from './private-pdf-note';
 import { safeExternalUrl } from '@/lib/safety';
 
 export function ButtonLink({ href, children, secondary = false }: { href: string; children: ReactNode; secondary?: boolean }) {
@@ -11,8 +11,13 @@ export function ButtonLink({ href, children, secondary = false }: { href: string
 export function PageIntro({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return <div className="page-intro"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="lead">{description}</p></div>;
 }
-export function SourceNote({ pages, children, sourceLabel = '원문 확인', showQualification = true }: { pages: string; children?: ReactNode; sourceLabel?: string; showQualification?: boolean }) {
-  return <aside className="source-note"><Info size={18} aria-hidden="true" /><div><strong>V5 발표자료 {pages}쪽 기준</strong>{showQualification && <p>{children || '자료에 제시된 조건이며 현재 운영·적용 여부는 별도 확인이 필요합니다.'}</p>}{' '}<SourcePdfLink resourceId="odyssey-v5" page={Number(pages.match(/\d+/)?.[0] || '1')} label={sourceLabel} /></div></aside>;
+export function SourceNote({ pages, headquartersPage, children, showQualification = true }: { pages: string; headquartersPage?: number; children?: ReactNode; showQualification?: boolean }) {
+  return <aside className="source-note"><Info size={18} aria-hidden="true" /><div>
+    <strong>V5 발표자료 {pages}쪽 기준</strong>
+    {headquartersPage !== undefined && <HeadquartersPdfCitation locale="ko" pages={String(headquartersPage)} />}
+    {showQualification && <p>{children || '자료에 제시된 조건이며 현재 운영·적용 여부는 별도 확인이 필요합니다.'}</p>}
+    <PrivatePdfNote locale="ko" />
+  </div></aside>;
 }
 export function GuideLink({ id, label }: { id: string; label?: string }) {
   const guide = guides.find(item => item.id === id);

@@ -121,7 +121,7 @@ try {
         await noOverflow(page);
         await visit(page, '/support');
         await measureText(page, '.faq-item summary small', 13, width, theme);
-        await measureText(page, '.support-resources .source-preview-meta, .support-resources .source-preview-source', 13, width, theme);
+        await measureText(page, '.support-resources .support-source-status', 14, width, theme);
         await measureText(page, '.support-source-status', 14, width, theme);
         await noOverflow(page);
         const a11y = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();

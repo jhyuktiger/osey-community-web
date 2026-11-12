@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
+import { assertDocumentResponse, launchBrowser, navigateDocument, waitForDocumentRequests } from './browser-engine.mjs';
 
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3001').replace(/\/$/, '');
 const output = path.resolve(process.env.TEST_REPORT_DIR || 'test-results/media-languages');
@@ -11,20 +11,24 @@ const widths = (process.env.TEST_WIDTHS || '320,390,1440').split(',').map(Number
 assert.ok(locales.length && locales.every(locale => allLocales.includes(locale)), 'TEST_LOCALES contains supported editions');
 assert.ok(widths.length && widths.every(width => Number.isInteger(width) && width >= 320), 'TEST_WIDTHS contains viewport widths of at least 320px');
 
-// Expectations describe the supplied media, independently of the UI's page edition.
-// The V5 deck contains some English; the account guide and published EP01/EP02 are Korean.
-const sources = [
-  { id: 'odyssey-v5', href: '/sources/odyssey-v5.pdf', language: 'ko-en', pages: 55 },
-  { id: 'account-guide', href: '/sources/account-guide.pdf', language: 'ko', pages: 13 },
-];
-const wording = {
-  ko: { video: '영상: 한국어', ko: '원문: 한국어', 'ko-en': '원문: 한국어 · 일부 영어' },
-  en: { video: 'Video: Korean', ko: 'Original: Korean', 'ko-en': 'Original: Korean · some English' },
-  'zh-CN': { video: '视频：韩语', ko: '原文：韩语', 'ko-en': '原文：韩语 · 部分英语' },
-  ja: { video: '動画：韓国語', ko: '原文：韓国語', 'ko-en': '原文：韓国語 · 一部英語' },
-  es: { video: 'Vídeo: coreano', ko: 'Original: coreano', 'ko-en': 'Original: coreano · partes en inglés' },
-  id: { video: 'Video: Korea', ko: 'Asli: Korea', 'ko-en': 'Asli: Korea · sebagian Inggris' },
-  vi: { video: 'Video: tiếng Hàn', ko: 'Bản gốc: tiếng Hàn', 'ko-en': 'Bản gốc: tiếng Hàn · một phần tiếng Anh' },
+// The published Academy video is Korean, independently of the page edition.
+const videoLanguageLabels = {
+  ko: '영상: 한국어',
+  en: 'Video: Korean',
+  'zh-CN': '视频：韩语',
+  ja: '動画：韓国語',
+  es: 'Vídeo: coreano',
+  id: 'Video: Korea',
+  vi: 'Video: tiếng Hàn',
+};
+const privateSourceLabels = {
+  ko: 'PDF 원문은 비공개입니다.',
+  en: 'The original PDF is private.',
+  'zh-CN': '原始 PDF 未公开。',
+  ja: 'PDF原文は非公開です。',
+  es: 'El PDF original es privado.',
+  id: 'PDF asli tidak tersedia untuk umum.',
+  vi: 'Tệp PDF gốc không được công khai.',
 };
 const videoUrl = 'https://www.youtube.com/watch?v=lgdE_U85d4I';
 const embedUrl = 'https://www.youtube-nocookie.com/embed/lgdE_U85d4I';
@@ -87,7 +91,7 @@ async function verifyLabel(scope, locale, kind, language) {
   const label = languageLabel(scope, kind, language);
   assert.equal(await label.count(), 1, 'Each media item exposes its own original language once');
   assert.equal(await label.isVisible(), true, 'The source language is visible before opening media');
-  assert.equal((await label.innerText()).trim(), wording[locale][kind === 'video' ? 'video' : language]);
+  assert.equal((await label.innerText()).trim(), videoLanguageLabels[locale]);
   const bounds = await label.evaluate(element => {
     const rect = element.getBoundingClientRect();
     return { x: rect.x, right: rect.right, width: rect.width, height: rect.height, viewport: innerWidth };
@@ -122,7 +126,7 @@ async function capture(page, scope, locale, width, name) {
   await scope.scrollIntoViewIfNeeded();
   for (const image of await scope.locator('img').all()) {
     if (!await image.isVisible()) continue;
-    // A large resource list can extend past the viewport. Trigger each lazy
+    // A large section can extend past the viewport. Trigger each lazy
     // image separately, then verify its real pixels before capturing the list.
     await image.scrollIntoViewIfNeeded();
     const element = await image.elementHandle();
@@ -151,8 +155,8 @@ async function verifyVideo(page, locale, width, screenshots = true) {
   assert.ok(placement.labelBottom <= placement.frameTop, 'Language is available before the embedded player');
   const external = section.locator(`a[href="${videoUrl}"]`);
   await verifyExternal(external, videoUrl);
-  await verifyDescription(external, wording[locale].video);
-  await verifyDescription(iframe, wording[locale].video);
+  await verifyDescription(external, videoLanguageLabels[locale]);
+  await verifyDescription(iframe, videoLanguageLabels[locale]);
   assert.equal(new URL(await iframe.getAttribute('src')).searchParams.has('autoplay'), false);
   assert.equal((await iframe.getAttribute('allow') || '').split(';').some(value => value.trim() === 'autoplay'), false);
   const box = await iframe.boundingBox();
@@ -162,50 +166,16 @@ async function verifyVideo(page, locale, width, screenshots = true) {
   if (screenshots) await capture(page, section, locale, width, 'ep01');
 }
 
-async function verifyResources(page, locale, width, { lightbox = false, screenshots = true, javaScriptEnabled = true } = {}) {
-  const list = page.locator('.source-preview-list');
-  assert.equal(await page.locator('.source-preview').count(), 2, 'Both supplied PDF items remain separate');
-  assert.equal(await page.locator('dialog[open]').count(), 0, 'Language is shown while the original and preview remain unopened');
-  for (const source of sources) {
-    const card = page.locator('.source-preview').filter({ has: page.locator(`.source-preview-action[href="${source.href}"]`) });
-    const label = await verifyLabel(card, locale, 'document', source.language);
-    assert.equal(await label.getAttribute('id'), `${source.id}-language`, 'Controls share a stable language description for the correct resource');
-    const original = card.locator('.source-preview-action');
-    const cover = card.locator('.source-preview-cover-link');
-    await verifyExternal(original, source.href);
-    await verifyExternal(cover, source.href);
-    await verifyDescription(original, wording[locale][source.language]);
-    await verifyDescription(cover, wording[locale][source.language]);
-    if (javaScriptEnabled) {
-      const opener = card.locator('.source-preview-enlarge');
-      await opener.waitFor({ state: 'visible' });
-      await verifyDescription(opener, wording[locale][source.language]);
-      if (lightbox) {
-        await opener.focus();
-        await pressKey(page, 'Enter');
-        const dialog = page.locator('#resource-lightbox');
-        await dialog.waitFor({ state: 'visible' });
-        assert.equal(await dialog.evaluate(element => element.matches(':modal')), true);
-        const modalLabel = await verifyLabel(dialog, locale, 'document', source.language);
-        const modalLink = dialog.locator(`a[href="${source.href}"]`);
-        await verifyExternal(modalLink, source.href);
-        assert.ok((await dialog.locator('#resource-lightbox-kind').innerText()).includes(String(source.pages)), 'Preview retains the correct page count');
-        assert.ok((await modalLabel.innerText()).includes(wording[locale][source.language]), 'Enlarging preserves the source language, independently of edition');
-        assert.ok(await dialog.evaluate(element => element.contains(document.activeElement)), 'Keyboard opening places focus inside the preview');
-        await pressKey(page, 'Escape');
-        await dialog.waitFor({ state: 'hidden' });
-        // Native close() hides the dialog before the queued close event and
-        // React effect cleanup restore scrolling and the original opener.
-        const openerElement = await opener.elementHandle();
-        try {
-          await page.waitForFunction(element => document.body.style.overflow === '' && document.activeElement === element, openerElement, { timeout: 5000 });
-        } finally { await openerElement.dispose(); }
-        assert.equal(await opener.evaluate(element => element === document.activeElement), true, 'Closing restores the exact media opener');
-        assert.equal(await page.evaluate(() => document.body.style.overflow), '', 'Closing releases background scrolling');
-      }
-    }
-  }
-  if (screenshots) await capture(page, list, locale, width, 'resources');
+
+async function verifyResources(page, locale, width, screenshots = true) {
+  const resources = page.locator('.support-resources');
+  const status = resources.locator('[data-private-pdf]');
+  assert.ok(await status.isVisible(), 'The withheld PDF status is visible without opening media');
+  assert.equal((await status.innerText()).trim(), privateSourceLabels[locale]);
+  assert.equal(await resources.locator('a[href^="/sources/"][href*=".pdf"], img[src^="/previews/"]').count(), 0);
+  assert.ok(await resources.locator(`a[href="${routeFor(locale, '/guides/reading-sources')}"]`).isVisible());
+  assert.ok(await resources.locator('a[href="https://www.botchain.ai/en/"]').isVisible());
+  if (screenshots) await capture(page, resources, locale, width, 'resources');
 }
 
 try {
@@ -217,14 +187,14 @@ try {
         const hero = page.locator('.hero-feature');
         await verifyLabel(hero, locale, 'video', 'ko');
         assert.equal(await hero.getAttribute('href'), routeFor(locale, '/academy/01'));
-        assert.ok((await accessibleText(hero)).includes(wording[locale].video), 'The featured lesson exposes its language alongside its accessible name');
+        assert.ok((await accessibleText(hero)).includes(videoLanguageLabels[locale]), 'The featured lesson exposes its language alongside its accessible name');
         await capture(page, hero, locale, width, 'home');
 
         await go(page, locale, '/academy');
         const row = page.locator('[data-lesson-id="01"]');
         await verifyLabel(row, locale, 'video', 'ko');
         const lessonLink = row.locator('.lesson-link');
-        assert.ok((await accessibleText(lessonLink)).includes(wording[locale].video), 'Academy exposes language before selecting EP01');
+        assert.ok((await accessibleText(lessonLink)).includes(videoLanguageLabels[locale]), 'Academy exposes language before selecting EP01');
         assert.equal(await lessonLink.getAttribute('href').then(value => new URL(value, base).pathname), routeFor(locale, '/academy/01'));
         assert.equal(await page.locator('[data-lesson-id]:not([data-lesson-id="01"]):not([data-lesson-id="05"]):not([data-lesson-id="03"]):not([data-lesson-id="04"]):not([data-lesson-id="06"]) [data-media-kind="video"]').count(), 0, 'Unpublished videos are not assigned a language badge');
 
@@ -238,35 +208,26 @@ try {
         assert.equal(await page.locator('#lesson-summary').count(), 1, 'Its available learning summary is preserved');
 
         await go(page, locale, '/support#resources-title');
-        await verifyResources(page, locale, width, { lightbox: width === widths[0] });
+        await verifyResources(page, locale, width);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
       } finally { await waitForDocumentRequests(page); await context.close(); }
     });
   });
 
   await runMatrix(locales.filter(value => value === 'ko' || value === 'es').flatMap(locale => widths.filter(value => value === 390 || value === 1440).map(width => ({ locale, width }))), async ({ locale, width }) => {
-    await check(`${locale} ${width}: direct PDF actions identify the correct original before leaving`, async () => {
+    await check(`${locale} ${width}: unpublished PDF links are absent across related pages`, async () => {
       const { context, page } = await fixture(width);
       try {
         for (const route of ['/about', '/start', '/guides/signup-guide', '/nodes', '/staking', '/guides/node-basics']) {
           await go(page, locale, route);
-          const links = page.locator('main a[href^="/sources/"][href*=".pdf"]');
-          assert.ok(await links.count() > 0, `${route}: existing direct PDF links remain available`);
-          for (const link of await links.all()) {
-            const href = await link.getAttribute('href');
-            const source = sources.find(item => item.href === href.split('#')[0]);
-            assert.ok(source, `${route}: the action still opens a supplied PDF`);
-            await verifyExternal(link, href);
-            assert.ok((await accessibleText(link)).includes(wording[locale][source.language]), `${route}: the direct action names its actual source language`);
-            await verifyLabel(link, locale, 'document', source.language);
-          }
+          assert.equal(await page.locator('main a[href^="/sources/"][href*=".pdf"], main img[src^="/previews/"]').count(), 0, route);
         }
       } finally { await waitForDocumentRequests(page); await context.close(); }
     });
   });
 
   for (const locale of locales.filter(value => value === 'ko' || value === 'es')) {
-    await check(`${locale} 320: media language and original actions work without JavaScript`, async () => {
+    await check(`${locale} 320: media language and source status work without JavaScript`, async () => {
       const { context, page } = await fixture(320, false);
       try {
         await go(page, locale, '');
@@ -274,7 +235,7 @@ try {
         await go(page, locale, '/academy/01');
         await verifyVideo(page, locale, 320, false);
         await go(page, locale, '/support#resources-title');
-        await verifyResources(page, locale, 320, { screenshots: false, javaScriptEnabled: false });
+        await verifyResources(page, locale, 320, false);
       } finally { await waitForDocumentRequests(page); await context.close(); }
     });
   }

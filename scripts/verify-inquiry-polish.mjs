@@ -68,7 +68,7 @@ try {
       await revealInquirySubject(page);
       await page.locator('#inquiry-subject').fill('작성 중인 제목 fixture');
       await page.locator('#inquiry-template').fill('작성 중인 본문 fixture');
-      await nav.getByRole('link', { name: '원문·공개 링크', exact: true }).click();
+      await nav.getByRole('link', { name: '공식 자료·링크 확인', exact: true }).click();
       await page.waitForFunction(() => document.activeElement?.id === 'resources-title');
       await page.goBack(); await focusedHeading(page, false);
       assert.equal(await page.locator('#faq-search').inputValue(), '노드');
