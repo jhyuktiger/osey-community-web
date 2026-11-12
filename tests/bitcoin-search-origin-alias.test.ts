@@ -31,7 +31,7 @@ function fixture(locale: SiteLocale) {
   const module = { exports: {} as Model };
   vm.runInNewContext(localizedCode.get(locale)!, {
     module, exports: module.exports, window: browser, URL, URLSearchParams,
-    require: (id: string) => id.endsWith('search-origin.ts') ? require('../src/i18n/search-origin.ts') : id.endsWith('osey-game.ts') ? require('../src/i18n/osey-game.ts') : require(id),
+    require: (id: string) => id.startsWith('../i18n/') ? require('../src/' + id.slice(3)) : require(id),
   });
   return {
     model: module.exports,

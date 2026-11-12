@@ -1,4 +1,4 @@
-import { findQueryToken, matchesQuery, normalizeQuery, queryEpisodes, searchableSections } from './search.ts';
+import { findQueryToken, matchesQuery, normalizeQuery, queryEpisodes, queryReadingOrder, searchableSections } from './search.ts';
 import { getPublishedLessons, getPublishedVideos } from './academy-videos.ts';
 import type { Guide, GuideSection } from '../data/content';
 import type { Lesson } from '../data/academy';
@@ -11,11 +11,16 @@ import { helpVideos, siteHelpVideoSeries } from '../data/site-help-videos.ts';
 import { questionSearchTopic, relatedSearchTopics, searchTopicIds, withLegacySearchKeywords } from '../i18n/search-intents.ts';
 import { withStockfiGuideAliases } from '../data/stockfi.ts';
 import { readingUpdateSearchText } from './academy-search.ts';
-import { oseyGameLocale, oseyGameSearchEntry } from '../i18n/osey-game.ts';
+import { isOseyGameHref, oseyGameLocale, oseyGameSearchEntry } from '../i18n/osey-game.ts';
+import { moonlightHref, moonlightPageId, moonlightSearchEntry } from '../i18n/moonlight-search.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
-export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
+export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; bitcoinReadingOrder?: number; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
 type Faq = { id?: string; q: string; a: string; group: string; aliases?: string[]; legacyIds?: string[]; detail?: string; caution?: string; searchScope?: 'summary'; searchDescription?: string };
+
+export function isStandaloneSearchResult(item: Pick<SearchResult, 'id' | 'href'>): boolean {
+  return (item.id === 'page-game' && isOseyGameHref(item.href)) || (item.id === moonlightPageId && item.href === moonlightHref);
+}
 
 const pages: SearchResult[] = [
   { id: 'page-start', kind: '페이지', title: '처음 시작하기', description: '프로젝트 이해부터 참여 조건 확인까지, 순서별 시작 가이드', href: '/start', text: '처음 시작하기 신규 가입 참여 준비 시작 가이드' },
@@ -33,6 +38,7 @@ const pages: SearchResult[] = [
     sources: siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]),
   },
   { ...oseyGameSearchEntry(oseyGameLocale('/search')), kind: '페이지' },
+  { ...moonlightSearchEntry(oseyGameLocale('/search')), kind: '페이지' },
 ];
 
 function sectionSources(section: GuideSection): string[] {
@@ -63,7 +69,7 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
       description: '비트코인 학습에 사용한 공개 원문과 추가 읽을거리', href: '/academy/bitcoin/resources',
       text: [bitcoinCourseTitle, ...resources.flatMap(bitcoinSourceText), ...resources.flatMap(bitcoinSourceAliases)].join(' '), sources: resources.flatMap(bitcoinSourceText),
     }] : []),
-    ...lessons.map(lesson => {
+    ...lessons.map((lesson, position) => {
       // A quiz distractor can be false by design. Search excerpts use only the
       // authored teaching text and public source descriptions, never quiz text.
       const sources = [lesson.summary, ...lesson.sections.flatMap(section => [section.heading, ...section.paragraphs]), lesson.example,
@@ -71,7 +77,7 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
       ];
       const readingHref = `/academy/bitcoin/${lesson.slug}#bitcoin-summary`;
       return { id: lesson.id, kind: 'Academy' as const, title: lesson.title, description: lesson.summary,
-        courseLabel: bitcoinCourseTitle, href: readingHref, readingHref,
+        courseLabel: bitcoinCourseTitle, bitcoinReadingOrder: position + 1, href: readingHref, readingHref,
         text: [bitcoinCourseTitle, lesson.title, ...(lesson.aliases || []), ...sources].join(' '), sources,
       };
     }),
@@ -144,6 +150,12 @@ export function searchContent(index: SearchResult[], query: string, limit: numbe
   if (!normalized) return index.filter(item => item.kind === '페이지');
   const boundedQuery = query.slice(0, 160);
   const episodes = queryEpisodes(boundedQuery);
+  // A localized part label can refer to an article in the Bitcoin course. Keep bare N편,
+  // explicit EP labels and supplements tied to published video metadata.
+  const bitcoinReading = /비트코인|bitcoin|比特币|ビットコイン/iu.test(normalized) ? queryReadingOrder(boundedQuery) : null;
+  // The course name identifies metadata rather than article body text. Also keep
+  // the original Korean course query usable after choosing another site language.
+  const matchingQuery = bitcoinReading ? bitcoinReading.query.replace(/비트코인(?:\s*기초)?|bitcoin|比特币|ビットコイン/giu, ' ') : boundedQuery;
   const explicitVideo = episodes.length > 0 || /(?:^| )(?:영상|동영상|비디오|videos?|動画|ビデオ|视频|影片)(?: |$)/u.test(normalized);
   const topic = questionSearchTopic(boundedQuery);
   const intendedIds: readonly string[] = topic ? searchTopicIds[topic] : [];
@@ -153,7 +165,7 @@ export function searchContent(index: SearchResult[], query: string, limit: numbe
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)
       + normalized.split(' ').filter(token => findQueryToken(title, token) !== -1).length;
   };
-  const ranked = index.filter(item => episodes.every(episode => item.videoEpisodeLabel === episode) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, boundedQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id))))
+  const ranked = index.filter(item => (bitcoinReading ? item.bitcoinReadingOrder === bitcoinReading.order : episodes.every(episode => item.videoEpisodeLabel === episode)) && (matchesQuery(`${item.title} ${item.description} ${item.text}`, matchingQuery) || intendedIds.includes(item.id) || item.idAliases?.some(id => intendedIds.includes(id))))
     .sort((a, b) => Number(b.id === firstResultId) - Number(a.id === firstResultId) || rank(b) - rank(a));
   return (limit === null ? ranked : ranked.slice(0, Number.isSafeInteger(limit) && limit > 0 ? limit : 24)).map(item => {
     if (!item.readingHref) return item;

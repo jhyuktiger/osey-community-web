@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import {
   isReadingLessonId,
+  normalizeReadingProgress,
   parseReadingProgress,
   READING_PROGRESS_KEY,
   toggleReadingProgress,
@@ -65,7 +66,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-function toggleRead(id: string) {
+function changeRead(id: string, mark: boolean) {
   if (!isReadingLessonId(id)) return;
   let readIds = snapshot.readIds;
   let storage: Storage | undefined;
@@ -81,7 +82,7 @@ function toggleRead(id: string) {
   } catch {
     storage = undefined;
   }
-  const next = toggleReadingProgress(readIds, id);
+  const next = mark ? normalizeReadingProgress([...readIds, id]) : toggleReadingProgress(readIds, id);
   try {
     if (!storage) throw new Error('Reading progress storage unavailable');
     storage.setItem(READING_PROGRESS_KEY, JSON.stringify(next));
@@ -93,10 +94,13 @@ function toggleRead(id: string) {
   }
 }
 
+function toggleRead(id: string) { changeRead(id, false); }
+function markRead(id: string) { changeRead(id, true); }
+
 function getSnapshot() { return snapshot; }
 function getServerSnapshot() { return serverSnapshot; }
 
 export function useReadingProgress() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  return { ...state, toggleRead };
+  return { ...state, toggleRead, markRead };
 }

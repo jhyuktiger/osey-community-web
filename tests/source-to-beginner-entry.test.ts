@@ -9,6 +9,8 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { translateData, translateSource } from '../scripts/localize-source.mjs';
 import type { SiteLocale } from '../src/i18n/locales.ts';
+import { filterGuides } from '../src/lib/guide-filters.ts';
+import type { Guide } from '../src/data/content.ts';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -102,4 +104,48 @@ test('the new beginner action is limited to the source guide and preserves exist
   assert.equal((html.match(/href="\/guides\?q=sources&amp;view=grid"/g) ?? []).length, 2);
   assert.ok(html.includes('href="/guides/update-check?from=%2Fguides%3Fq%3Dsources%26view%3Dgrid"'));
   assert.ok(section(html, 2).includes('href="/academy/01?learning=overview#lesson-summary"'));
+});
+
+test('the source guide distinguishes and links guide-only browsing and full-site search in every language', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
+    const render = await guideFixture(locale);
+    const html = await render();
+    const search = section(html, 3);
+    const prefix = locale === 'ko' ? '' : `/${locale}`;
+    for (const href of [`${prefix}/guides`, `${prefix}/search`]) {
+      assert.ok(search.includes(`href="${href}"`), `${locale}: the described search destination is actionable`);
+    }
+    assert.doesNotMatch(html, /href="[^"]*(?:odyssey-v5|account-guide|headquarters-qa)[^"]*\.pdf(?:[?#][^"]*)?"/u,
+      `${locale}: finding the privacy notice never reopens withdrawn originals`);
+    if (locale !== 'ko') assert.doesNotMatch(search, /[가-힣]/u);
+  }
+});
+
+test('the source guide revision and first source table include its linked November schedule', async () => {
+  const render = await guideFixture();
+  const html = await render();
+  const revision = html.match(/class="guide-meta"[\s\S]*?<time dateTime="([\d-]+)"/u)?.[1];
+  assert.ok(revision && revision >= '2026-11-08', 'the revision cannot predate the linked notice');
+  assert.match(section(html, 1), /ODYSSEY\[2026\]005[\s\S]*?2026\.11\.08/u,
+    'the source table identifies the same document as the existing footer link');
+});
+
+test('private PDF and download questions find the source guide through the guide library in all languages', () => {
+  const raw: Guide[] = JSON.parse(readFileSync(path.join(root, 'src/data/guides.json'), 'utf8'));
+  for (const [locale, queries] of [
+    ['ko', ['PDF 비공개', 'PDF 다운로드', '원문 PDF']],
+    ['en', ['private PDF', 'PDF download', 'original PDF']],
+    ['zh-CN', ['PDF 未公开', 'PDF 下载', '原始 PDF']],
+    ['ja', ['PDF 非公開', 'PDF ダウンロード', 'PDF 原文']],
+    ['es', ['PDF privado', 'descargar PDF', 'PDF original']],
+    ['id', ['PDF tidak publik', 'unduh PDF', 'PDF asli']],
+    ['vi', ['PDF không công khai', 'tải PDF', 'PDF gốc']],
+  ] as const) {
+    const dictionary = locale === 'ko' ? {} : JSON.parse(readFileSync(path.join(root, `src/i18n/messages/${locale}.json`), 'utf8'));
+    const catalog = locale === 'ko' ? raw : translateData(raw, locale, dictionary) as Guide[];
+    for (const q of queries) {
+      const result = filterGuides(catalog, { q, stage: 'all', topic: 'all', sort: 'recommended', recent: false, saved: false }, null);
+      assert.ok(result.some(item => item.id === 'reading-sources'), `${locale}: ${q} leads to the privacy explanation`);
+    }
+  }
 });

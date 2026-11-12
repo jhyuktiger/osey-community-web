@@ -12,11 +12,10 @@ import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from './search-empty-actions';
 import { SearchRelatedTopics } from './search-related-topics';
 import { ResultCount, SearchAllResultsLabel } from '@/i18n/search-count-components';
-import { createSearchIndex, searchContent, relatedSearches, type SearchResult } from '@/lib/global-search';
+import { createSearchIndex, searchContent, relatedSearches, isStandaloneSearchResult, type SearchResult } from '@/lib/global-search';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import { siteHelpDestinationHref } from '@/lib/site-help-video-navigation';
-import { OseyGameLink } from '@/i18n/osey-game-link';
-import { isOseyGameHref } from '@/i18n/osey-game';
+import { StandaloneGameLink } from '@/i18n/osey-game-link';
 import './global-search.css';
 
 const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides });
@@ -132,7 +131,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       const snapshot = parseSearchReturn(value, url, restoredResults.map(item => item.id));
       // A standalone game unloads this component. Only its own native Back
       // may bootstrap history; refresh and ordinary entry retain closed search.
-      if (documentReturn && snapshot?.selectedId !== 'page-game') return;
+      if (documentReturn && !restoredResults.some(item => item.id === snapshot?.selectedId && isStandaloneSearchResult(item))) return;
       if (!snapshot) { dialog.current?.close(); return; }
       documentPending = documentReturn;
       const originalFocus = document.activeElement;
@@ -233,12 +232,12 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       <p className="global-search-count" role="status">{query.trim() ? <ResultCount locale="ko" count={results.length} top={allResults.length > results.length} /> : '처음이라면, 여기서 시작하세요.'}</p>
       <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
         {results.map(item => {
-          const game = item.id === 'page-game' && isOseyGameHref(item.href);
-          const Icon = game ? Gamepad2 : icons[item.kind];
+          const standalone = isStandaloneSearchResult(item);
+          const Icon = standalone && item.id === 'page-game' ? Gamepad2 : icons[item.kind];
           const kind = item.courseLabel || (item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind);
           const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
           const href = item.id === 'page-site-help-videos' ? siteHelpDestinationHref(pathname, item.href) : item.href;
-          if (game) return <OseyGameLink locale="ko" id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></OseyGameLink>;
+          if (standalone) return <StandaloneGameLink href={item.href} id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></StandaloneGameLink>;
           return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>

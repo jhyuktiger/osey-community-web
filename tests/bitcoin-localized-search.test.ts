@@ -15,7 +15,7 @@ test('all six localized Bitcoin indexes retain course identity, reading anchors 
   const sources = [
     'src/lib/global-search.ts', 'src/lib/academy-search.ts', 'src/data/stockfi.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
     'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts',
-    'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts',
+    'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts', 'src/i18n/moonlight-search.ts',
   ];
   try {
     for (const locale of foreignLocales) {
@@ -31,7 +31,8 @@ test('all six localized Bitcoin indexes retain course identity, reading anchors 
         lessons: typeof lessons; bitcoinLessons: typeof bitcoinLessons; bitcoinResources: typeof bitcoinResources;
       };
       const index = model.createSearchIndex({ guides: [], faqs: [], ...translated });
-      for (const lesson of translated.bitcoinLessons) {
+      const orderLabel = { en: 'lesson', 'zh-CN': '第', ja: '第', es: 'lección', id: 'pelajaran', vi: 'bài' }[locale as 'en' | 'zh-CN' | 'ja' | 'es' | 'id' | 'vi'];
+      for (const [position, lesson] of translated.bitcoinLessons.entries()) {
         const result = model.searchContent(index, lesson.title).find((item: SearchResult) => item.id === lesson.id);
         assert.ok(result, `${locale}: ${lesson.id}`);
         assert.equal(result.href, `/${locale}/academy/bitcoin/${lesson.slug}#bitcoin-summary`);
@@ -43,10 +44,26 @@ test('all six localized Bitcoin indexes retain course identity, reading anchors 
         assert.equal(lesson.minutes, original.minutes);
         assert.equal(lesson.check.correct, original.check.correct);
         assert.deepEqual(lesson.sourceIds, original.sourceIds);
+        assert.deepEqual(model.searchContent(index, `${dictionary[bitcoinCourseTitle]} ${position + 1}편`).map((item: SearchResult) => item.href), [`/${locale}/academy/bitcoin/${lesson.slug}#bitcoin-summary`]);
+        const localOrder = orderLabel === '第' ? `第${position + 1}${locale === 'ja' ? '編' : '篇'}` : `${orderLabel} ${position + 1}`;
+        for (const query of [`${dictionary[bitcoinCourseTitle]} ${localOrder}`, `비트코인 ${position + 1}편`]) {
+          assert.deepEqual(model.searchContent(index, query).map((item: SearchResult) => item.href), [`/${locale}/academy/bitcoin/${lesson.slug}#bitcoin-summary`], `${locale}: ${query}`);
+        }
       }
       assert.deepEqual(model.searchContent(index, 'EP.02').map((item: SearchResult) => item.href), [`/${locale}/academy/05#video-02`]);
       assert.deepEqual(translated.bitcoinResources.map((item: { id: string; url: string; checkedAt: string }) => [item.id, item.url, item.checkedAt]), bitcoinResources.map(item => [item.id, item.url, item.checkedAt]));
       assert.ok(model.searchContent(index, '').some((item: SearchResult) => item.id === 'page-bitcoin-resources' && item.href === `/${locale}/academy/bitcoin/resources`));
+      const moonlight = {
+        en: ['Moonlight Beach', 'beach'], 'zh-CN': ['月光星沙', '海滩'], ja: ['月明かりの星砂', '浜辺'],
+        es: ['Playa a la luz de la luna', 'playa'], id: ['Pantai Cahaya Bulan', 'pantai'], vi: ['Bãi biển Ánh Trăng', 'bãi biển'],
+      }[locale as 'en' | 'zh-CN' | 'ja' | 'es' | 'id' | 'vi']!;
+      for (const query of [...moonlight, '달빛별모래']) {
+        const result = model.searchContent(index, query).find((item: SearchResult) => item.id === 'page-moonlight');
+        assert.ok(result, `${locale}: ${query}`);
+        assert.equal(result.title, moonlight[0]);
+        assert.equal(result.href, '/sea', 'the site locale must not invent a beach language route or parameter');
+        assert.doesNotMatch(result.description, /[가-힣]/u);
+      }
     }
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

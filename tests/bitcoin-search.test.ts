@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { lessons } from '../src/data/academy.ts';
-import type { BitcoinLesson, BitcoinResource } from '../src/data/bitcoin-academy.ts';
+import { bitcoinLessons, type BitcoinLesson, type BitcoinResource } from '../src/data/bitcoin-academy.ts';
 import { createSearchIndex, searchContent } from '../src/lib/global-search.ts';
 import { createSearchPreview } from '../src/lib/search-preview.ts';
 
@@ -38,6 +38,40 @@ test('Bitcoin reading results use a separate identity and course without inventi
   assert.equal(result.videoHref, undefined);
   assert.equal(result.videoEpisode, undefined);
   assert.equal(result.videoEpisodeLabel, undefined);
+});
+
+test('Bitcoin part numbers follow the authored reading order while standalone and explicit episodes keep their video meaning', () => {
+  const index = createSearchIndex({ ...legacyContent, bitcoinLessons });
+  for (const [position, lesson] of bitcoinLessons.entries()) {
+    for (const query of [`비트코인 ${position + 1}편`, `비트코인 기초 제${position + 1}편`]) {
+      const results = searchContent(index, query);
+      assert.deepEqual(results.map(item => item.id), [lesson.id], query);
+      assert.equal(results[0].href, `/academy/bitcoin/${lesson.slug}#bitcoin-summary`);
+      assert.equal(results[0].videoHref, undefined);
+      assert.equal(results[0].videoEpisodeLabel, undefined);
+    }
+  }
+  for (const query of ['비트코인 0편', '비트코인 9편', '비트코인 1편 2편', '비트코인 EP1', '비트코인 episode 1', '비트코인 第1集', '비트코인 5-1편', '비트코인 1편 99999', '비트코인 1편 지갑']) {
+    assert.deepEqual(searchContent(index, query), [], query);
+  }
+  assert.deepEqual(searchContent(index, '1편').map(item => item.href), ['/academy/01#video-01']);
+  assert.deepEqual(searchContent(index, '5-1편').map(item => item.href), ['/academy/06#video-05-1']);
+  const source = '비트코인 백서는 중앙의 금융기관을 거치지 않고 전자적으로 가치를 주고받는 방법을 제안했습니다.';
+  const first = searchContent(index, '비트코인 1편 백서')[0];
+  assert.equal(first.id, bitcoinLessons[0].id);
+  assert.equal(createSearchPreview(first, '비트코인 1편 백서')?.text, source);
+});
+
+test('the Moonlight Beach homepage title and beach aliases reach its existing standalone route', () => {
+  const index = createSearchIndex(legacyContent);
+  for (const query of ['달빛별모래', '해변', '밤바다', 'Moonlight Beach']) {
+    const result = searchContent(index, query).find(item => item.id === 'page-moonlight');
+    assert.ok(result, query);
+    assert.equal(result.title, '달빛별모래');
+    assert.equal(result.href, '/sea');
+  }
+  assert.equal(index.filter(item => item.id === 'page-moonlight').length, 1);
+  assert.deepEqual(searchContent(index, '달빛별모래 99999'), []);
 });
 
 test('Bitcoin examples produce reading excerpts without leaking quiz distractors or answers into search', () => {

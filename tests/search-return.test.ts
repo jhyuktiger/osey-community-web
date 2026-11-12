@@ -130,7 +130,7 @@ test('the installed seven-locale compiler keeps strict current-language search a
     const source = translateSource(readFileSync(path.join(root, file), 'utf8'), { locale, file, dictionary: {} });
     const { code } = swc.transformSync(source, { filename: file, jsc: { parser: { syntax: 'typescript' }, target: 'es2022' }, module: { type: 'commonjs' } });
     const module = { exports: {} as Model };
-    vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => id.endsWith('search-origin.ts') ? require('../src/i18n/search-origin.ts') : id.endsWith('osey-game.ts') ? require('../src/i18n/osey-game.ts') : require(id) });
+    vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => id.startsWith('../i18n/') ? require('../src/' + id.slice(3)) : require(id) });
     const prefix = locale === 'ko' ? '' : `/${locale}`;
     const result = module.exports.searchResultHref(`${prefix}/guides/node-basics`, `${prefix}/search?q=node&shown=48`);
     assert.equal(result, `${prefix}/guides/node-basics?${new URLSearchParams({ from: `${prefix}/search?q=node&shown=48` })}`);

@@ -71,6 +71,19 @@ test('cold document Back restores the saved game modal query, selected result an
   f.cleanup();
 });
 
+test('cold document Back restores the Moonlight Beach search and rejects a stale beach result', async () => {
+  const beach = await fixture('back_forward', { query: '달빛별모래', selectedId: 'page-moonlight' });
+  beach.flush();
+  assert.equal(beach.dialog.open, true);
+  assert.equal(beach.state[2], '달빛별모래');
+  assert.equal(beach.results.scrollTop, 81);
+  beach.cleanup();
+  const stale = await fixture('back_forward', { query: 'game', selectedId: 'page-moonlight' });
+  stale.flush();
+  assert.equal(stale.dialog.open, false);
+  stale.cleanup();
+});
+
 test('refresh and ordinary entry cannot reopen a stale game modal', async () => {
   for (const type of ['reload', 'navigate']) {
     const f = await fixture(type); f.flush();

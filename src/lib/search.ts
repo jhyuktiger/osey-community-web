@@ -43,6 +43,20 @@ export function findQueryToken(text: string, token: string, from = 0): number {
 export function queryEpisodes(raw: string): string[] {
   return [...new Set(normalizeQuery(raw.slice(0, 160)).split(' ').filter(token => episodeToken.test(token)).map(token => token.slice('episode'.length).replace('part', '-')))];
 }
+/** Authored article-order labels, used only after the caller identifies a course. */
+export function queryReadingOrder(raw: string): { order: number; query: string } | null {
+  if (queryEpisodes(raw).some(episode => episode.includes('-'))) return null;
+  const orders: number[] = [];
+  let query = foldLatinSearchText(raw.slice(0, 160));
+  for (const pattern of [
+    new RegExp(`${episodeStart}${/(?:제\s*)?(\d+)\s*편/u.source}${episodeEnd}`, 'gu'),
+    new RegExp(`${episodeStart}${/(?:第\s*)?(\d+)\s*[篇课編課]/u.source}${episodeEnd}`, 'gu'),
+    /(?<![\p{L}\p{N}])(?:part|lesson|leccion|pelajaran|bai|phan)\s+(\d+)(?![\p{L}\p{N}])/gu,
+  ]) {
+    query = query.replace(pattern, (_label, order: string) => { orders.push(Number(order)); return ' '; });
+  }
+  return orders.length === 1 && !queryEpisodes(query).length ? { order: orders[0], query } : null;
+}
 export function matchesQuery(text: string, query: string): boolean {
   const haystack = normalizeQuery(text);
   return normalizeQuery(query.slice(0, 160)).split(' ').filter(Boolean).every(token => findQueryToken(haystack, token) !== -1);

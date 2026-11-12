@@ -1,4 +1,9 @@
 .resume { margin-top: 24px; }
+.recentTopic { margin-top: 14px; }
+.recentTopic > a { max-width: 100%; }
+.recentTopic > a > span { min-width: 0; overflow-wrap: anywhere; }
+.recentLabel { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.recentTitle { display: block; line-height: 1.7; }
 .resume .resumeTitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .resume .complete { margin-bottom: 4px; font-size: 16px; }
 .completeActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-top: 12px; }

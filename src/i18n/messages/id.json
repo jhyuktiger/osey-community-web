@@ -2726,5 +2726,16 @@
   "ODYSSEY 자료 출처": "Sumber ODYSSEY",
   "주제별 가이드와 공식 링크를 찾기": "Temukan panduan berdasarkan topik dan tautan resmi",
   "자료 이름과 쪽수를 찾는 방법입니다. 영상 속 PDF 버튼은 예전 화면입니다.": "Pelajari cara menemukan judul sumber dan nomor halaman. Tombol PDF di video berasal dari versi situs sebelumnya.",
-  "검색은 JavaScript를 켜면 사용할 수 있습니다. 아래에서 모든 질문과 답변을 읽을 수 있습니다.": "Aktifkan JavaScript untuk menggunakan pencarian. Semua pertanyaan dan jawaban dapat dibaca di bawah ini."
+  "검색은 JavaScript를 켜면 사용할 수 있습니다. 아래에서 모든 질문과 답변을 읽을 수 있습니다.": "Aktifkan JavaScript untuk menggunakan pencarian. Semua pertanyaan dan jawaban dapat dibaca di bawah ini.",
+  "PDF 비공개": "PDF tidak publik",
+  "PDF 다운로드": "unduh PDF",
+  "원문 PDF": "PDF asli",
+  "이 사이트는 V5 발표자료와 2026년 10월 본사 Q&A를 참고합니다. 노드 혜택 비율 공고와 BOT 지급 일정 공지는 목적과 날짜를 구분해 읽으세요. V5 발표자료·계정 가이드·본사 Q&A의 PDF 원문은 비공개이며 다운로드를 제공하지 않습니다.": "Situs ini merujuk pada presentasi V5 dan tanya jawab kantor pusat edisi Oktober 2026. Bedakan tujuan dan tanggal pengumuman persentase manfaat node dengan pengumuman jadwal distribusi BOT. PDF asli presentasi V5, panduan akun, dan tanya jawab kantor pusat tidak tersedia untuk umum maupun untuk diunduh di sini.",
+  "ODYSSEY[2026]005호 · BOT 연산력 지급 및 수익 배분 일정 안내 · 2026.11.08": "ODYSSEY[2026]005 · Jadwal distribusi daya komputasi BOT dan pembagian pendapatan · 2026.11.08",
+  "노드 구매(인정) 기간별 BOT 연산력 지급일·수익 배분 시작일의 6개 구간 · 혜택 비율 조정·현금 출금 일정과 구분 · 표 이후 집계·지급 주기는 본사 확인 필요": "Enam periode yang menunjukkan tanggal distribusi daya komputasi BOT dan mulai pembagian pendapatan menurut periode pembelian (pengakuan) node · Terpisah dari perubahan persentase manfaat dan jadwal penarikan tunai · Siklus penghitungan dan distribusi setelah tabel memerlukan konfirmasi kantor pusat",
+  "처음 시작하기에서 준비 순서대로 읽거나 가이드 자료실에서 안내를 찾아보세요. 자료실에서는 단계와 주제를 함께 선택하고, 카드와 목록 보기를 바꿀 수 있습니다. ‘최근 수정 30일’을 선택하면 최근 30일 안에 고친 글을 찾습니다. 자주 묻는 질문에서는 답변을 검색하고, 인용한 본사 Q&A의 문항과 쪽수를 확인할 수 있습니다.": "Baca bagian Mulai di sini sesuai urutan persiapan atau cari panduan di pustaka panduan. Anda dapat memilih tahap dan topik sekaligus serta beralih antara tampilan kartu dan daftar. Pilih «Diperbarui dalam 30 hari» untuk menemukan tulisan yang diperbaiki dalam periode itu. Cari jawaban di Pertanyaan Umum dan lihat nomor pertanyaan serta halaman tanya jawab kantor pusat yang dikutip.",
+  "가이드 자료실은 가이드의 제목·본문·표에서 검색합니다. 영상과 학습 글, 자주 묻는 질문까지 함께 찾으려면 전체 검색을 이용하세요. 오디세이·오딧세이·Odyssey·ODS·ODYS는 검색할 때 함께 찾으며, ODYS는 검색 별칭입니다. 각 안내와 검색 상태를 공유 경로로 저장해 같은 화면을 다시 열 수 있습니다.": "Pustaka panduan mencari judul, teks, dan tabel panduan. Gunakan pencarian seluruh situs untuk menemukan video, artikel pembelajaran, dan pertanyaan umum sekaligus. Pencarian mencakup variasi ejaan ODYSSEY dalam bahasa Korea, Odyssey, ODS, dan alias pencarian ODYS. Simpan tautan berbagi panduan atau status pencarian untuk membuka kembali tampilan yang sama.",
+  "PDF 원문 비공개 안내": "PDF asli tidak tersedia untuk umum",
+  "V5 발표자료, 계정 가이드, 본사 Q&A의 PDF 원문과 미리보기는 공개하지 않습니다. 이 문서들의 PDF 다운로드는 제공하지 않습니다. 가이드에서는 문서명과 인용 쪽수를 확인하고, 공개된 공지 이미지는 원문 링크로 볼 수 있습니다.": "PDF asli dan pratinjau presentasi V5, panduan akun, dan tanya jawab kantor pusat tidak tersedia untuk umum. Dokumen tersebut tidak disediakan untuk diunduh dalam PDF. Panduan mencantumkan nama dokumen dan halaman yang dikutip; gambar pengumuman publik dapat dilihat melalui tautan sumber aslinya.",
+  "전체 검색": "Cari di seluruh situs"
 }

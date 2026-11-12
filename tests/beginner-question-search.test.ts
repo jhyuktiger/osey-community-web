@@ -77,7 +77,7 @@ test('native beginner questions retain the same source IDs and local routes in a
   const sources = [
     'src/lib/global-search.ts', 'src/lib/academy-search.ts', 'src/lib/guide-filters.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
     'src/data/stockfi.ts', 'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts', 'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts',
-    'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts',
+    'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts', 'src/i18n/moonlight-search.ts',
   ];
   try {
     for (const locale of foreignLocales) {

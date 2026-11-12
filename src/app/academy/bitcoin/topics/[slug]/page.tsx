@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ExternalResource } from '@/components/ui';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
+import { BitcoinTopicVisit } from '@/components/bitcoin-recent-topic';
 import { SearchReturnLink } from '@/components/search-return-link';
 import { BitcoinTopicReturnLink } from '@/components/bitcoin-topic-return-link';
 import { BitcoinRelatedTopicLink } from '@/components/bitcoin-topic-link';
@@ -33,6 +34,7 @@ export default async function BitcoinTopic({ params }: Props) {
   const related = guide.related.flatMap(value => bitcoinStudyGuides.find(item => item.slug === value) ?? []);
   return <div className="container lesson-page" data-bitcoin-topic={guide.id}>
     <BitcoinReadingEntry id={guide.id} targetId="topic-summary" />
+    <BitcoinTopicVisit slug={slug} />
     <header id="topic-summary" tabIndex={-1} className={styles.topicEntry} aria-labelledby="topic-title">
       <BitcoinTopicReturnLink locale="ko" topicSlug={slug} className="text-link back-link" fallback={<SearchReturnLink locale="ko" className="text-link back-link" expectedPathname={`/academy/bitcoin/topics/${slug}`} fallback={<Link href={`/academy/bitcoin#bitcoin-group-${group.id}`} className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{group.title}</Link>} />} />
       <div className="lesson-page-intro"><p className="eyebrow">비트코인 주제별 해설</p><h1 id="topic-title">{guide.title}</h1><p className="lead">{guide.summary}</p></div>

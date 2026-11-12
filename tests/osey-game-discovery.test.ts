@@ -159,6 +159,17 @@ test('full search uses a native game result without appending the visitor search
   }
 });
 
+test('full search uses the standalone Moonlight Beach anchor in every language', async () => {
+  for (const locale of locales) {
+    const page = await fixture(locale);
+    const html = page.render('src/app/search/search-page-content.tsx', 'SearchPageContent', { query: 'Moonlight Beach', ready: false });
+    const beach = html.match(/<a\b[^>]*id="search-page-result-page-moonlight"[^>]*>/)?.[0];
+    assert.ok(beach, locale);
+    assert.match(beach, /href="\/sea"/);
+    assert.doesNotMatch(beach, /data-next-link|from=|q=|lang=|prefetch/);
+  }
+});
+
 test('game destination validation accepts only canonical local language routes', async () => {
   const file = path.join(root, 'src/i18n/osey-game.ts');
   assert.ok(existsSync(file), 'The shared game contract exists');

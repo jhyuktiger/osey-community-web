@@ -7,16 +7,16 @@ import { Suspense, useRef, type ReactNode } from 'react';
 import { academyResultHref, clearAcademyListPosition, continueAcademyListRestore, getAcademyReturnTarget, rememberAcademyListPosition, type AcademyLessonIntent } from '@/lib/academy-return';
 import { getLearningPathContext } from '@/i18n/topic-learning';
 
-type Props = { id: string; children: ReactNode; className?: string; intent?: AcademyLessonIntent; videoKey?: string; prefetchPolicy?: 'intent' };
+type Props = { id: string; children: ReactNode; className?: string; intent?: AcademyLessonIntent; videoKey?: string; prefetchPolicy?: 'intent'; onNavigate?: () => void };
 
-export function AcademyLessonLink({ id, children, className, intent = 'page', videoKey, prefetchPolicy }: Props) {
+export function AcademyLessonLink({ id, children, className, intent = 'page', videoKey, prefetchPolicy, onNavigate }: Props) {
   const FallbackLink = prefetchPolicy === 'intent' ? IntentLink : Link;
-  return <Suspense fallback={<FallbackLink {...(prefetchPolicy === 'intent' ? {} : { prefetch: false })} href={academyResultHref(id, null, intent, null, videoKey)} className={className}>{children}</FallbackLink>}>
-    <AcademyLessonTarget id={id} className={className} intent={intent} videoKey={videoKey} prefetchPolicy={prefetchPolicy}>{children}</AcademyLessonTarget>
+  return <Suspense fallback={<FallbackLink {...(prefetchPolicy === 'intent' ? {} : { prefetch: false })} href={academyResultHref(id, null, intent, null, videoKey)} className={className} onNavigate={onNavigate}>{children}</FallbackLink>}>
+    <AcademyLessonTarget id={id} className={className} intent={intent} videoKey={videoKey} prefetchPolicy={prefetchPolicy} onNavigate={onNavigate}>{children}</AcademyLessonTarget>
   </Suspense>;
 }
 
-function AcademyLessonTarget({ id, children, className, intent, videoKey, prefetchPolicy }: Props) {
+function AcademyLessonTarget({ id, children, className, intent, videoKey, prefetchPolicy, onNavigate }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const params = useSearchParams();
   const pathname = usePathname();
@@ -31,6 +31,7 @@ function AcademyLessonTarget({ id, children, className, intent, videoKey, prefet
         rememberAcademyListPosition({ id, videoKey, target: getAcademyReturnTarget(from), scrollY: window.scrollY, offset: row.getBoundingClientRect().top });
       } else clearAcademyListPosition();
     } else continueAcademyListRestore(id, from);
+    onNavigate?.();
   };
   // Both directions of same-page video navigation use native anchors so the
   // return to the primary player does not depend on a stale router hash.

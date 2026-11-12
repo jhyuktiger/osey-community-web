@@ -10,10 +10,10 @@ type Model = typeof import('../src/lib/search-return.ts');
 type BrowserEvent = { state?: Record<string, unknown>; persisted?: boolean };
 const require = createRequire(import.meta.url);
 const key = 'oseySearchSelectionV1';
-async function fixture(locale = 'ko', navigationType = 'navigate') {
+async function fixture(locale = 'ko', navigationType = 'navigate', beach = false) {
   const prefix = locale === 'ko' ? '' : '/' + locale;
-  const target = prefix + '/search?q=game&shown=48';
-  const selection: SearchPosition = { id: 'search-page-result-page-game', href: '/game?lang=' + (locale === 'zh-CN' ? 'zh' : locale), target, scrollY: 640, offset: 180 };
+  const target = prefix + '/search?q=' + (beach ? 'beach' : 'game') + '&shown=48';
+  const selection: SearchPosition = { id: beach ? 'search-page-result-page-moonlight' : 'search-page-result-page-game', href: beach ? '/sea' : '/game?lang=' + (locale === 'zh-CN' ? 'zh' : locale), target, scrollY: 640, offset: 180 };
   let address = new URL(target, 'https://osey.app');
   const listeners = new Map<string, Set<(event: BrowserEvent) => void>>();
   const history = { state: { __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: { preserve: true }, independent: 'keep' } as Record<string, unknown>,
@@ -27,7 +27,7 @@ async function fixture(locale = 'ko', navigationType = 'navigate') {
   const { code } = swc.transformSync(source, { filename: file, jsc: { parser: { syntax: 'typescript' }, target: 'es2022' }, module: { type: 'commonjs' } });
   const module = { exports: {} as Model };
   vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, window: browser,
-    require: (id: string) => id.endsWith('search-origin.ts') ? require('../src/i18n/search-origin.ts') : id.endsWith('osey-game.ts') ? require('../src/i18n/osey-game.ts') : require(id) });
+    require: (id: string) => id.startsWith('../i18n/') ? require('../src/' + id.slice(3)) : require(id) });
   const model = module.exports;
   return { model, selection, history,
     navigate(url: string) { address = new URL(url, address); },
@@ -73,6 +73,24 @@ test('a cold document Back bootstraps one game result and consumes only its hist
   assert.equal(f.take(), null, 'pageshow and popstate cannot focus the consumed result twice');
   unsubscribe(); const second = f.model.subscribeSearchRestore(() => updates++);
   assert.equal(f.take(), null, 'resubscribing cannot bootstrap a consumed marker'); second();
+});
+
+test('all seven search modules retain the exact Moonlight Beach position for one cold Back', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi']) {
+    const f = await fixture(locale, 'back_forward', true);
+    for (const change of [{ id: 'search-page-result-page-about' }, { href: '/sea/' }, { href: '/sea?lang=en' }, { href: '/sea#beach' }, { href: '/en/sea' }, { href: '/academy' }, { href: 'https://osey.app/sea' }]) {
+      f.model.rememberSearchPosition({ ...f.selection, ...change });
+      assert.equal(f.history.state[key], undefined, locale + ' ' + JSON.stringify(change));
+    }
+    f.model.rememberSearchPosition(f.selection);
+    assert.equal(JSON.stringify(f.history.state[key]), JSON.stringify(f.selection));
+    const unsubscribe = f.model.subscribeSearchRestore(() => {});
+    assert.equal(JSON.stringify(f.take()), JSON.stringify(f.selection));
+    f.dispatch('pageshow', { persisted: true }); f.pop();
+    assert.equal(f.take(), null);
+    assert.equal(f.model.searchResultHref(f.selection.href, f.selection.target), '/sea');
+    unsubscribe();
+  }
 });
 
 test('reload, ordinary entry, forged state and another query cannot trigger cold game focus', async () => {

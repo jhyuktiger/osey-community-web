@@ -14,9 +14,8 @@ import { SearchEmptyActions } from '@/components/search-empty-actions';
 import { SearchRelatedTopics } from '@/components/search-related-topics';
 import { SearchMoreLabel, SearchWindowCount } from '@/i18n/search-count-components';
 import { SEARCH_RESULT_BATCH } from '@/lib/search-result-window';
-import { createSearchIndex, searchContent, relatedSearches } from '@/lib/global-search';
-import { OseyGameLink } from '@/i18n/osey-game-link';
-import { isOseyGameHref } from '@/i18n/osey-game';
+import { createSearchIndex, searchContent, relatedSearches, isStandaloneSearchResult } from '@/lib/global-search';
+import { StandaloneGameLink } from '@/i18n/osey-game-link';
 import styles from './search.module.css';
 
 const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides });
@@ -91,11 +90,11 @@ export function SearchPageContent({ query, ready, shown = SEARCH_RESULT_BATCH }:
       {!!results.length && <ul className={styles.list} aria-label="통합 검색 결과" data-search-total={allResults.length}
         onFocusCapture={event => { focusedResult.current = event.target instanceof HTMLElement ? event.target : null; }}
         onBlurCapture={event => { if (event.relatedTarget) focusedResult.current = null; }}>{results.map(item => {
-        const game = item.id === 'page-game' && isOseyGameHref(item.href);
-        const Icon = game ? Gamepad2 : icons[item.kind];
+        const standalone = isStandaloneSearchResult(item);
+        const Icon = standalone && item.id === 'page-game' ? Gamepad2 : icons[item.kind];
         const kind = item.courseLabel || (item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind);
         const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
-        if (game) return <li key={item.id}><OseyGameLink locale="ko" id={`search-page-result-${item.id}`} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}`) as HTMLAnchorElement | null)} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></OseyGameLink></li>;
+        if (standalone) return <li key={item.id}><StandaloneGameLink href={item.href} id={`search-page-result-${item.id}`} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}`) as HTMLAnchorElement | null)} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></StandaloneGameLink></li>;
         return <li key={item.id}><Link id={`search-page-result-${item.id}`} href={searchResultHref(item.href, searchTarget)} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}`) as HTMLAnchorElement | null)} prefetch={ready ? null : false} className={`search-page-result ${styles.result}`}><Icon size={20} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="search-result-kind">{kind}</span>{destination && <> · <span className={styles.destination}>{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={18} aria-hidden="true" /></Link>{item.readingHref && item.videoHref && <nav className={styles.actions} aria-label="선택한 학습 자료" aria-describedby={`search-page-result-${item.id}`}>{item.href !== item.readingHref && <Link id={`search-page-result-${item.id}-reading`} href={searchResultHref(item.readingHref, searchTarget)} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}-reading`) as HTMLAnchorElement | null)} prefetch={ready ? null : false} data-search-reading-link="">학습 요약 읽기</Link>}{item.href !== item.videoHref && <Link id={`search-page-result-${item.id}-video`} href={searchResultHref(item.videoHref, searchTarget)} data-search-result-action="" onNavigate={() => rememberResult(document.getElementById(`search-page-result-${item.id}-video`) as HTMLAnchorElement | null)} prefetch={ready ? null : false} data-search-video-link="">영상 보기</Link>}</nav>}</li>;
       })}</ul>}
       {results.length < allResults.length && <div className={styles.more}><button ref={moreButton} type="button" className="button secondary" data-search-more disabled={!ready} onClick={showMore}><SearchMoreLabel locale="ko" /></button></div>}

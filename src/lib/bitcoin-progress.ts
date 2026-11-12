@@ -1,12 +1,14 @@
 import { bitcoinLessons } from '../data/bitcoin-academy.ts';
+import { bitcoinRecentTopic, parseBitcoinRecentTopic, type BitcoinRecentTopic } from '../i18n/bitcoin-recent-topic.ts';
 
 export const BITCOIN_PROGRESS_KEY = 'osey-academy-bitcoin-progress-v1';
 export const BITCOIN_LESSON_IDS = bitcoinLessons.map(lesson => lesson.id);
 export type BitcoinLessonId = (typeof bitcoinLessons)[number]['id'];
-type ProgressValue = { readIds: readonly string[]; lastVisitedId: string | null };
+type ProgressValue = { readIds: readonly string[]; lastVisitedId: string | null; recentTopic?: BitcoinRecentTopic };
 export type BitcoinProgressSnapshot = {
   readIds: readonly BitcoinLessonId[];
   lastVisitedId: BitcoinLessonId | null;
+  recentTopic?: BitcoinRecentTopic;
   storageAvailable: boolean;
 };
 type ProgressStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -15,13 +17,15 @@ export function isBitcoinLessonId(value: unknown): value is BitcoinLessonId {
   return typeof value === 'string' && BITCOIN_LESSON_IDS.some(id => id === value);
 }
 
-function normalize(value: unknown): Pick<BitcoinProgressSnapshot, 'readIds' | 'lastVisitedId'> {
+function normalize(value: unknown): Pick<BitcoinProgressSnapshot, 'readIds' | 'lastVisitedId' | 'recentTopic'> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return { readIds: [], lastVisitedId: null };
-  const input = value as { readIds?: unknown; lastVisitedId?: unknown };
+  const input = value as { readIds?: unknown; lastVisitedId?: unknown; recentTopic?: unknown };
   const validIds = new Set(Array.isArray(input.readIds) ? input.readIds.filter(isBitcoinLessonId) : []);
+  const recentTopic = parseBitcoinRecentTopic(input.recentTopic);
   return {
     readIds: BITCOIN_LESSON_IDS.filter(id => validIds.has(id)),
     lastVisitedId: isBitcoinLessonId(input.lastVisitedId) ? input.lastVisitedId : null,
+    ...(recentTopic ? { recentTopic } : {}),
   };
 }
 
@@ -45,18 +49,23 @@ export function createBitcoinProgressStore(getStorage: () => ProgressStorage) {
 
   function update(value: ProgressValue, storageAvailable: boolean) {
     const progress = normalize(value);
-    if (snapshot.storageAvailable === storageAvailable && snapshot.lastVisitedId === progress.lastVisitedId &&
+    if (snapshot.storageAvailable === storageAvailable && snapshot.lastVisitedId === progress.lastVisitedId && snapshot.recentTopic?.href === progress.recentTopic?.href &&
       snapshot.readIds.length === progress.readIds.length && snapshot.readIds.every((id, index) => id === progress.readIds[index])) return;
     snapshot = { ...progress, storageAvailable };
     listeners.forEach(listener => listener());
   }
 
-  function mergePendingReads(persisted: ReturnType<typeof parseBitcoinProgress>) {
+  function mergePendingProgress(persisted: ReturnType<typeof parseBitcoinProgress>) {
     // A newer persisted record wins over stale reads and visits. Only known
-    // local additions can merge safely without resurrecting a removed read.
+    // local additions and a topic unchanged by the other tab can carry over.
     const baseline = failedWriteBaseline === undefined ? undefined : parseBitcoinProgress(failedWriteBaseline);
     const additions = baseline ? snapshot.readIds.filter(id => !baseline.readIds.includes(id) && !persisted.readIds.includes(id)) : [];
-    return { progress: { readIds: [...persisted.readIds, ...additions], lastVisitedId: persisted.lastVisitedId }, pending: additions.length > 0 };
+    const pendingTopic = baseline && snapshot.recentTopic?.href !== baseline.recentTopic?.href &&
+      persisted.recentTopic?.href === baseline.recentTopic?.href ? snapshot.recentTopic : undefined;
+    return {
+      progress: { ...persisted, readIds: [...persisted.readIds, ...additions], ...(pendingTopic ? { recentTopic: pendingTopic } : {}) },
+      pending: additions.length > 0 || Boolean(pendingTopic),
+    };
   }
 
   function refresh() {
@@ -66,8 +75,8 @@ export function createBitcoinProgressStore(getStorage: () => ProgressStorage) {
       // unchanged persisted baseline. A genuinely changed value can still sync.
       if (!snapshot.storageAvailable) {
         if (raw === failedWriteBaseline) return;
-        const merged = mergePendingReads(parseBitcoinProgress(raw));
-        // Reading cannot persist pending additions. Keep their latest baseline
+        const merged = mergePendingProgress(parseBitcoinProgress(raw));
+        // Refresh cannot save pending changes. Keep their latest baseline
         // and temporary-state note until a later explicit mutation succeeds.
         failedWriteBaseline = merged.pending ? raw : undefined;
         update(merged.progress, !merged.pending);
@@ -78,8 +87,9 @@ export function createBitcoinProgressStore(getStorage: () => ProgressStorage) {
     } catch { update(snapshot, false); }
   }
 
-  function change(id: string, kind: 'toggle-read' | 'mark-read' | 'visit') {
-    if (!isBitcoinLessonId(id)) return;
+  function change(value: string, kind: 'toggle-read' | 'mark-read' | 'visit' | 'visit-topic') {
+    const recentTopic = kind === 'visit-topic' ? bitcoinRecentTopic(value) : null;
+    if (kind === 'visit-topic' ? !recentTopic : !isBitcoinLessonId(value)) return;
     let current: ProgressValue = snapshot;
     let storage: ProgressStorage | undefined;
     let observedRaw: string | null | undefined;
@@ -88,13 +98,18 @@ export function createBitcoinProgressStore(getStorage: () => ProgressStorage) {
       observedRaw = storage.getItem(BITCOIN_PROGRESS_KEY);
       const persisted = parseBitcoinProgress(observedRaw);
       if (snapshot.storageAvailable) current = persisted;
-      else if (observedRaw !== failedWriteBaseline) current = mergePendingReads(persisted).progress;
+      else if (observedRaw !== failedWriteBaseline) current = mergePendingProgress(persisted).progress;
     } catch { storage = undefined; }
-    const next = kind === 'visit'
-      ? { readIds: current.readIds, lastVisitedId: id }
-      : { readIds: current.readIds.includes(id)
-        ? kind === 'toggle-read' ? current.readIds.filter(value => value !== id) : current.readIds
-        : [...current.readIds, id], lastVisitedId: current.lastVisitedId };
+    if (recentTopic && snapshot.storageAvailable && observedRaw !== undefined && current.recentTopic?.href === recentTopic.href) {
+      update(current, true);
+      return;
+    }
+    const next = recentTopic
+      ? { ...current, recentTopic }
+      : kind === 'visit' ? { ...current, lastVisitedId: value }
+      : { ...current, readIds: current.readIds.includes(value)
+        ? kind === 'toggle-read' ? current.readIds.filter(id => id !== value) : current.readIds
+        : [...current.readIds, value] };
     const progress = normalize(next);
     try {
       if (!storage) throw new Error('Bitcoin progress storage unavailable');
@@ -115,5 +130,6 @@ export function createBitcoinProgressStore(getStorage: () => ProgressStorage) {
     toggleRead: (id: string) => change(id, 'toggle-read'),
     markRead: (id: string) => change(id, 'mark-read'),
     visit: (id: string) => change(id, 'visit'),
+    visitTopic: (href: string) => change(href, 'visit-topic'),
   };
 }

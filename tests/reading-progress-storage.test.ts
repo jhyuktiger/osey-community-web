@@ -5,7 +5,7 @@ import test from 'node:test';
 import * as progress from '../src/lib/reading-progress.ts';
 
 type Snapshot = { readIds: readonly string[]; storageAvailable: boolean };
-type State = Snapshot & { toggleRead: (id: string) => void };
+type State = Snapshot & { toggleRead: (id: string) => void; markRead: (id: string) => void };
 type Subscription = (listener: () => void) => () => void;
 
 // Execute the real hook with only React's subscription boundary and browser I/O
@@ -58,6 +58,28 @@ function harness(initial: string | null = null) {
     remount() { unsubscribe(); unsubscribe = subscribe(() => {}); },
   };
 }
+
+test('mark-and-next preserves existing checks and is idempotent across delayed other-tab changes', () => {
+  const page = harness('["01"]');
+  page.externalWrite('["01","03"]');
+  page.state().markRead('02');
+  page.state().markRead('02');
+  assert.deepEqual(page.state().readIds, ['01', '02', '03']);
+  assert.equal(page.stored(), '["01","02","03"]');
+  page.state().markRead('unknown');
+  assert.equal(page.stored(), '["01","02","03"]');
+});
+
+test('mark-and-next keeps a failed write through same-tab navigation without toggling the check off', () => {
+  const page = harness('["01"]');
+  page.blockWrite();
+  page.state().markRead('02');
+  page.remount();
+  page.state().markRead('02');
+  assert.deepEqual(page.state().readIds, ['01', '02']);
+  assert.equal(page.state().storageAvailable, false);
+  assert.equal(page.stored(), '["01"]');
+});
 
 test('a delayed other-tab event preserves a newer local read check and its next undo', () => {
   const page = harness();
