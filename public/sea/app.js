@@ -28,12 +28,13 @@ import { isSkippingChallengeToken } from './skipping-challenge.js';
 import { eveningSchedule, isAtEveningLookout } from './evening-event.js';
 import { renderEveningPanel } from './evening-ui.js';
 import { createHarborMap } from './harbor-map.js';
-import { SLED_RACE } from './sled-race.js';
+import { SLED_COURSE_REVISION, SLED_RACE } from './sled-race.js';
 import { bindSledSteering } from './sled-controls.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
 const $ = selector => root.querySelector(selector);
+const SLED_UPDATE_NOTICE = '새 썰매 코스를 이용하려면, 페이지를 새로고침해 주세요.';
 const chrome = $('#sea-chrome');
 const cover = $('#sea-sheet-cover');
 const sheetBody = $('#sea-sheet-body');
@@ -597,6 +598,7 @@ async function connect() {
   socket = new WebSocket(scheme + '//' + location.host + roomPath('/socket'));
   socket.addEventListener('open', () => {
     if (epoch !== socketEpoch) return;
+    socket.send(JSON.stringify({ type: 'sled-course', revision: SLED_COURSE_REVISION }));
     reconnectAttempt = 0; moderationState = { canJoin: true, restrictedUntil: null, lockedUntil: null }; connectionWatchdog.reset(); connectionState('connected');
     // Also resend a resting pose so a restored connection can catch up after
     // its first movement-bound check, even when the person is standing still.
@@ -659,7 +661,7 @@ async function connect() {
     } else if (value.type === 'sled-blocked') {
       if (sledRequest) {
         clearSledRequest();
-        const messages = { busy: '썰매를 타는 중인 여행자가 있어요. 잠시 뒤 다시 눌러 주세요.', approach: '출발 표지 가까이에서 멈춘 뒤 다시 눌러 주세요.', unavailable: '지금 동작을 마친 뒤 썰매를 탈 수 있어요.' };
+        const messages = { busy: '썰매를 타는 중인 여행자가 있어요. 잠시 뒤 다시 눌러 주세요.', approach: '출발 표지 가까이에서 멈춘 뒤 다시 눌러 주세요.', unavailable: '지금 동작을 마친 뒤 썰매를 탈 수 있어요.', update: SLED_UPDATE_NOTICE };
         tell(messages[value.reason] || '잠시 뒤 다시 눌러 주세요.');
       }
     } else if (value.type === 'evening-memory' && value.evening?.schedule) {
@@ -679,7 +681,8 @@ async function connect() {
     } else if (value.type === 'meet-created' || value.type === 'meet-error') {
       receiveMeetReply(value);
     } else if(value.type==='travel-blocked') {
-      finishTravelRequest();suppressDockGuidance();tell(value.reason==='wait'?'이동한 뒤 잠시만 기다려 주세요.':'도착할 자리가 비어 있지 않아요. 잠시 후 다시 눌러 주세요.');
+      const messages = { wait: '이동한 뒤 잠시만 기다려 주세요.', update: SLED_UPDATE_NOTICE };
+      finishTravelRequest();suppressDockGuidance();tell(messages[value.reason] || '도착할 자리가 비어 있지 않아요. 잠시 후 다시 눌러 주세요.');
     } else if (value.type === 'pose' && value.player?.id) {
       players.set(value.player.id, value.player); syncPlayers();
     } else if(value.type==='beach-action-blocked'&&value.id==='dog'){

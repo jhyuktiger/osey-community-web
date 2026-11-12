@@ -1,18 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SLED_RACE, sampleSledRace, type SledRace, type SledInput } from '../public/sea/sled-race.js';
+import { SLED_COURSE_REVISION, SLED_RACE, sampleSledRace, type SledRace, type SledInput } from '../public/sea/sled-race.js';
 import { SLED_COURSE, isNearSledStart } from '../public/sea/sled-course.js';
 import { findHarborArrival, findHarborPath, isStandable, projectToHarbor } from '../public/sea/harbor-layout.js';
 
 function race(left: SledInput[] = [], right: SledInput[] = []): SledRace {
   return {
-    mode: 'race', startedAt: 1000,
+    mode: 'race', startedAt: 1000, courseRevision: SLED_COURSE_REVISION,
     riders: [
-      { playerId: 'a', slot: 0, from: { x: -11.3, z: 58.1, rotation: 0 }, inputs: left },
-      { playerId: 'b', slot: 1, from: { x: -8.8, z: 58.1, rotation: 0 }, inputs: right },
+      { playerId: 'a', slot: 0, from: { ...SLED_COURSE.approach, x: -11.3, rotation: 0 }, inputs: left },
+      { playerId: 'b', slot: 1, from: { ...SLED_COURSE.approach, x: -8.8, rotation: 0 }, inputs: right },
     ],
   };
 }
+
+test('the deployed checkpoint without a course revision keeps its original start and timing', () => {
+  const legacy = race();
+  delete legacy.courseRevision;
+  legacy.riders[0].from.z = legacy.riders[1].from.z = 57.95;
+  const boarding = sampleSledRace(legacy, SLED_RACE.goMs - 1);
+  assert.deepEqual(boarding.map(({ x, z }) => [x, z]), [[-11.8, 56.5], [-8.2, 56.5]]);
+  const samples = sampleSledRace(legacy, SLED_RACE.maxMs);
+  assert.deepEqual(samples.map(({ finishMs }) => Math.round(finishMs! - SLED_RACE.goMs)), [3831, 3831]);
+  assert.deepEqual(sampleSledRace({ ...legacy, courseRevision: 1 }, SLED_RACE.maxMs), samples);
+});
+
+test('a straight descent and a sustained turn both take six to eight timed seconds', () => {
+  const inputAt = SLED_RACE.goMs + SLED_RACE.pushMs + 125;
+  const event = race([{ at: inputAt, direction: -1 }, { at: inputAt + 1200, direction: 0 }]);
+  const samples = sampleSledRace(event, SLED_RACE.maxMs);
+  for (const sample of samples) {
+    assert.notEqual(sample.finishMs, null, 'both racers finish');
+    const raceTime = sample.finishMs! - SLED_RACE.goMs;
+    assert.ok(raceTime >= 6000 && raceTime <= 8000, `timed descent was ${raceTime}ms`);
+    assert.equal(sampleSledRace(event, sample.finishMs! + SLED_RACE.afterFinishMs)[sample.slot].phase, 'done');
+  }
+  assert.ok(samples[0].finishMs! > samples[1].finishMs! + 150, 'steering changes the timed result');
+
+  const solo = { ...event, mode: 'solo' as const, riders: [race().riders[0]] };
+  const soloTime = sampleSledRace(solo, SLED_RACE.maxMs)[0].finishMs! - SLED_RACE.goMs;
+  assert.ok(soloTime >= 6000 && soloTime <= 8000, `timed solo descent was ${soloTime}ms`);
+  assert.ok(soloTime - SLED_RACE.pushMs >= 6000, 'the straight solo slide lasts six seconds after the push');
+});
 
 test('both riders board side by side and an equal run ties from the same start clock', () => {
   const event = race();
@@ -66,21 +95,38 @@ test('opposing steers maintain body clearance without walls between the starting
     const distance = Math.hypot(first.x - second.x, first.z - second.z);
     assert.ok(distance >= 1.27, `bodies overlap at ${at}: ${distance}`);
   }
+  for (const sample of sampleSledRace(converging, SLED_RACE.maxMs)) {
+    assert.notEqual(sample.finishMs, null, 'both racers finish after a sustained inward turn');
+    assert.ok(sample.finishMs! - SLED_RACE.goMs <= 8000, 'even a sustained inward turn takes no more than eight seconds');
+    assert.ok(isStandable(sample.x, sample.z));
+  }
   const solo: SledRace = { ...race(center(1)), mode: 'solo', riders: [race(center(1)).riders[0]] };
   const openSlope = sampleSledRace(solo, 5000)[0];
   assert.ok(openSlope.x > SLED_RACE.starts[1].x, 'a sled can cross the other starting position');
 });
 
 test('racers can swap sides when a downhill gap opens', () => {
-  const event = race(
-    [{ at: 1700, direction: -1 }, { at: 3227, direction: 1 }, { at: 5100, direction: 0 }],
-    [{ at: 1700, direction: -1 }, { at: 2339, direction: 0 }, { at: 4312, direction: -1 }, { at: 4698, direction: 0 }],
-  );
-  const [left, right] = sampleSledRace(event, 5160);
+  const steerAt = SLED_RACE.goMs + SLED_RACE.pushMs + 25;
+  const event = race([{ at: steerAt, direction: -1 }, { at: steerAt + 1250, direction: 1 }]);
+  const [left, right] = sampleSledRace(event, SLED_RACE.goMs + 5100);
   assert.equal(left.phase, 'slide');
   assert.equal(right.phase, 'slide');
   assert.ok(left.x > right.x + .25);
   assert.ok(Math.abs(left.z - right.z) > 1.6);
+});
+
+test('racers can switch sides across most of the slope and still finish within eight seconds', () => {
+  const start = SLED_RACE.goMs;
+  const event = race(
+    [{ at: start, direction: -1 }, { at: start + 2400, direction: 1 }],
+    [{ at: start, direction: 1 }, { at: start + 1725, direction: -1 }, { at: start + 4800, direction: 0 }],
+  );
+  for (const sample of sampleSledRace(event, SLED_RACE.maxMs)) {
+    assert.notEqual(sample.finishMs, null, 'both racers finish after weaving');
+    const duration = sample.finishMs! - start;
+    assert.ok(duration <= 8000, `the weave took ${duration}ms`);
+    assert.ok(isStandable(sample.x, sample.z));
+  }
 });
 
 test('the wide landing and shared ridge connect to the footpath but the live slope stays reserved', () => {

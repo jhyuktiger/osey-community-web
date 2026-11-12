@@ -12,6 +12,7 @@ export type SledRideSample = {
   progress: number; seat: number; velocity: number; boardX: number; boardZ: number;
 };
 export const SLED_SLOPE: Readonly<{ minX: number; maxX: number; finishZ: number }>;
+export const SLED_DECK_BACK_Z: number;
 export function sledDownhillGrade(x: number, z: number): number;
 export function duneTerrainHeight(x: number, z: number): number;
 export function isNearSledStart(point: HarborPoint): boolean;

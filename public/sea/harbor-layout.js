@@ -1,18 +1,18 @@
 import * as actions from './harbor-actions.js';
 import { MINING_SITE,MINING_INSTALLATION,MINING_INSTALLATION_OBSTACLES } from './mining-rules.js';
 import { coastalShoreZ, coastalApronY } from './shoreline.js';
-import { SLED_COURSE, SLED_SLOPE, duneTerrainHeight, isNearSledStart } from './sled-course.js';
+import { SLED_COURSE, SLED_DECK_BACK_Z, SLED_SLOPE, duneTerrainHeight, isNearSledStart } from './sled-course.js';
 
 export const BEACH_BOUNDS = { minX: -34.4, maxX: 34.4, minZ: 1.1, maxZ: 40.2 };
 export const BEACH_SURFACE = { width: 70, depth: 40, centerZ: 20.8 };
-// An uphill footpath links the start deck and the broad dismount area.
-const dunePaths = [
-  {minX:SLED_SLOPE.minX-1,maxX:-1.5,minZ:BEACH_BOUNDS.maxZ,maxZ:43.55},
-  {minX:-14.1,maxX:-1.5,minZ:56.5,maxZ:59.5},
-  {minX:-4.1,maxX:-1.5,minZ:43.55,maxZ:59.5},
-];
 // Actual animated head/hand radius peaks at .630m; retain space for two guests.
 export const PLAYER_CLEARANCE = 1.28;
+// An uphill footpath links the start deck and the broad dismount area.
+const dunePaths = [
+  {minX:SLED_SLOPE.minX-1,maxX:-1.5,minZ:BEACH_BOUNDS.maxZ,maxZ:SLED_SLOPE.finishZ+.35},
+  {minX:SLED_SLOPE.minX-1,maxX:-1.5,minZ:SLED_COURSE.start.z,maxZ:SLED_DECK_BACK_Z},
+  {minX:SLED_SLOPE.maxX+PLAYER_CLEARANCE+.12,maxX:-1.5,minZ:SLED_SLOPE.finishZ+.35,maxZ:SLED_DECK_BACK_Z},
+];
 export const HARBOR_TREES = [
   {x:-7.9,z:7.6,height:3.4,lean:-.1}, {x:8.8,z:3.6,height:3.6,lean:.07},
   {x:-9.2,z:1.9,height:2.75,lean:-.08}, {x:4.6,z:11,height:3.8,lean:.05},

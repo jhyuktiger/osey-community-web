@@ -18,7 +18,7 @@ import { blockVerificationNode, nearbyBlockVerificationNode } from './block-veri
 import { fitParkView } from './park-camera.js';
 import { createRenderQuality } from './render-quality.js';
 import { MINING_SITE,MINING_INSTALLATION,MINING_DURATION_MS,MINING_STRIKES,MINING_BOAT_EFFECT,miningPhase,isNearMiningSite } from './mining-rules.js';
-import { SLED_COURSE, isNearSledStart } from './sled-course.js';
+import { SLED_COURSE, SLED_DECK_BACK_Z, isNearSledStart } from './sled-course.js';
 import { SLED_RACE, sampleSledRace } from './sled-race.js';
 import { createSledSite } from './sled-site.js';
 export const SEA_WALK_SPEED = 1.00;
@@ -146,8 +146,9 @@ export function createOseyWorld(THREE, mount, callbacks) {
   // The rear dune shares both the beach's last row and the room's height field.
   const rearEdge = terrainZs[terrainZs.length - 1];
   const dunePositions = [], duneColors = [], duneIndices = [];
-  const duneDepths = Array.from({ length: 60 }, (_, row) => row * .36);
-  for (let depth = 23; depth < 42; depth += 2.4) duneDepths.push(depth);
+  const fineDuneDepth = SLED_DECK_BACK_Z - rearEdge + 1.2;
+  const duneDepths = Array.from({ length: Math.ceil(fineDuneDepth / .36) + 1 }, (_, row) => row * .36);
+  for (let depth = duneDepths.at(-1) + 2.4; depth < 42; depth += 2.4) duneDepths.push(depth);
   // Vertex colors multiply the sand palette, so light tints retain its dusk and night colors.
   const duneSandTint = new THREE.Color(0xfffbf4), duneGrassTint = new THREE.Color(0xdff6ff);
   const duneWhite = new THREE.Color(0xffffff), duneTint = new THREE.Color();
@@ -1282,7 +1283,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
         sledViewport.landscape=THREE.MathUtils.lerp(sledViewport.landscape,landscape,lensEase);
       }
       const shortView=sledViewport.landscape;
-      if(pair)orbitYaw-=.24*shortView;
+      if(pair){orbitYaw-=.29*shortView;orbitElevation-=.10*shortView;}
       desiredTarget.set(point.x-(pair ? 0 : .30),point.y+.57,point.z-(pair ? .78 : 1.38));
       distance = orbitDistance + .65*sledViewport.portrait - 1.15*shortView;
       viewFov = 58 + 6*sledViewport.portrait - 7*shortView;
@@ -1292,15 +1293,17 @@ export function createOseyWorld(THREE, mount, callbacks) {
       if(partnerAvatar){
         const other=partnerAvatar.group.position;
         const distanceBetween=point.distanceTo(other);
-        const closeness=1-THREE.MathUtils.smoothstep(distanceBetween,5.5+3.7*shortView,9.2+4*shortView);
+        // A wide view can hold opposite sides of the hill at the same stage of the race.
+        const separation=THREE.MathUtils.lerp(distanceBetween,Math.abs(other.z-point.z),shortView);
+        const closeness=1-THREE.MathUtils.smoothstep(separation,5.5,9.2);
         const aimShare=(.46+.04*shortView)*closeness;
         desiredTarget.x+=(other.x-point.x)*aimShare;
         desiredTarget.y+=(other.y-point.y)*aimShare;
         desiredTarget.z+=(other.z-point.z)*aimShare;
         const screenGap=Math.abs((other.x-point.x)*Math.cos(orbitYaw)-(other.z-point.z)*Math.sin(orbitYaw));
         const halfFrustum=Math.tan(THREE.MathUtils.degToRad(viewFov/2))*camera.aspect;
-        const usableHalfFrustum=halfFrustum*(1-.22*shortView);
-        const neededHalfWidth=screenGap*(.62-.08*shortView)+1-.45*shortView;
+        const usableHalfFrustum=halfFrustum*(1-.13*shortView);
+        const neededHalfWidth=screenGap*(.62-.10*shortView)+1-.45*shortView;
         framing=Math.min(4,Math.max(0,neededHalfWidth/usableHalfFrustum+.30*shortView-distance))*closeness;
       }
       sledFraming=THREE.MathUtils.lerp(sledFraming,framing,immediate ? 1 : 1-Math.exp(-dt*4));

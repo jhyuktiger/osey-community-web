@@ -4,10 +4,10 @@ import { MINING_INSTALLATION } from './mining-rules.js';
 import { EVENING_LOOKOUT, isAtEveningLookout } from './evening-event.js';
 import { SKIPPING_SPOTS } from './skipping-rules.js';
 import { coastalShoreZ } from './shoreline.js';
-import { SLED_COURSE } from './sled-course.js';
+import { SLED_COURSE, SLED_DECK_BACK_Z } from './sled-course.js';
 import { SLED_RACE } from './sled-race.js';
 
-const extent = { west: -36.8, east: 36.8, sea: -12.5, rear: 61.5 };
+const extent = { west: -36.8, east: 36.8, sea: -12.5, rear: SLED_DECK_BACK_Z + 3.5 };
 const surfaceSize = 800;
 const clamp = value => Math.min(1, Math.max(0, value));
 
@@ -124,8 +124,8 @@ function drawMap(canvas, places) {
   const edge = coastalPath(0);
   fill([{ x: 0, y: 0 }, { x: 1, y: 0 }, ...edge.reverse()], sand);
   hill(-31, 59, .245, .182, 7);
-  hill(-9, 55, .232, .153, 7);
-  hill(17, 61.5, .298, .189, 7);
+  hill(-9, SLED_COURSE.start.z - 2.5, .232, .153, 7);
+  hill(17, 64, .298, .189, 7);
   hill(24, 34, .142, .10, 4);
   hill(-25, 36, .13, .09, 4);
 
@@ -165,7 +165,7 @@ function drawMap(canvas, places) {
   for (const item of MINING_INSTALLATION.nodes) dot(pixels(item), .006, '#f2dc9b');
 
   // Footpaths and compact symbols follow the physical harbor layout.
-  line([[-7.5, 38], [-3.3, 42.1], [-3.3, SLED_COURSE.approach.z], [SLED_COURSE.approach.x, SLED_COURSE.approach.z]], '#f8f0cf', .012);
+  line([[-7.5, 38], [-2.45, 42.1], [-2.45, SLED_COURSE.approach.z], [SLED_COURSE.approach.x, SLED_COURSE.approach.z]], '#f8f0cf', .012);
   line([[-15, 26.5], [-13, 21], [-8, 15], [-4, 8], [0, 1]], '#fff0cb', .021);
   line([[-28, 17], [-20, 13], [-11, 10], [0, 8], [10, 11], [22, 15], [29, 17]], '#fff0cb', .016);
   for (const tree of HARBOR_TREES) {

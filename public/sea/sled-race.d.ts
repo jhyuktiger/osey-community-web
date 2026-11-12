@@ -9,11 +9,12 @@ export type SledRider = {
   start?: Readonly<HarborPoint>;
   inputs: SledInput[];
 };
-export type SledRace = { startedAt: number; mode: 'solo' | 'race'; riders: SledRider[] };
+export type SledRace = { startedAt: number; mode: 'solo' | 'race'; courseRevision?: 1 | 2; riders: SledRider[] };
 export type SledRaceSample = SledRideSample & { playerId: string; slot: 0 | 1; finishMs: number | null };
+export const SLED_COURSE_REVISION: 2;
 export const SLED_RACE: Readonly<{
   starts: readonly [Readonly<HarborPoint>, Readonly<HarborPoint>];
   minX: number; maxX: number; finishZ: number;
-  goMs: number; afterFinishMs: number; maxMs: number;
+  goMs: number; pushMs: number; afterFinishMs: number; maxMs: number;
 }>;
 export function sampleSledRace(race: SledRace, elapsedMs: number): SledRaceSample[];

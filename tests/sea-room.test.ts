@@ -279,17 +279,28 @@ test('two sled racers share one start, steer independently and receive the same 
     let now = 10000, alarmAt = 0;
     Date.now = () => now;
     const guest = async () => (await (await f.call('/session', 'POST', { roomId: ROOM })).json()).me;
-    const alice = await guest(), bob = await guest(), carol = await guest();
+    const alice = await guest(), bob = await guest(), carol = await guest(), dana = await guest();
     const entry = f.rooms.get(ROOM)!;
     entry.ctx.storage.setAlarm = async (at: number) => { alarmAt = at; };
     const connect = async (id: string) => {
       await entry.room.fetch(new Request('https://sea.internal/socket', { headers: { 'x-sea-guest-id': id, Upgrade: 'websocket' } }));
       return boundary.accepted.at(-1)!;
     };
-    const actor = await connect(alice.id), peer = await connect(bob.id), viewer = await connect(carol.id);
+    const actor = await connect(alice.id), peer = await connect(bob.id), viewer = await connect(carol.id), stale = await connect(dana.id);
     const send = (socket: typeof actor, type: string, payload = {}) => entry.room.webSocketMessage(socket, JSON.stringify({ type, ...payload }));
     const events = (socket: typeof actor, type: string) => socket.messages.map(message => JSON.parse(message)).filter(event => event.type === type);
 
+    send(actor, 'sled-course', { revision: 2, extra: true });
+    send(actor, 'sled-ready');
+    assert.equal(events(actor, 'sled-blocked').at(-1)?.reason, 'update');
+    send(stale, 'sled-course', { revision: 1 });
+    send(stale, 'sled-start');
+    assert.equal(events(stale, 'sled-blocked').at(-1)?.reason, 'update');
+    const stalePose = stale.data.player;
+    send(stale, 'travel', { zone: 'sled' });
+    assert.equal(events(stale, 'travel-blocked').at(-1)?.reason, 'update');
+    assert.deepEqual(stale.data.player, stalePose, 'an old page must not land on a ridge outside its map');
+    for (const socket of [actor, peer, viewer]) send(socket, 'sled-course', { revision: 2 });
     send(actor, 'sled-ready');
     assert.equal(events(actor, 'sled-blocked').at(-1)?.reason, 'approach');
     send(actor, 'travel', { zone: 'sled' });
@@ -298,23 +309,40 @@ test('two sled racers share one start, steer independently and receive the same 
     const blockEnd = now + 20000;
     entry.db.prepare('INSERT INTO sea_block_round VALUES (1,?,?,?)').run(ROOM, blockEnd, '[]');
 
+    const peerLobbyEvents = events(peer, 'sled-lobby').length;
     send(actor, 'sled-ready', { playerId: bob.id });
-    assert.equal(events(peer, 'sled-lobby').length, 0);
+    assert.equal(events(peer, 'sled-lobby').length, peerLobbyEvents);
     send(actor, 'sled-ready');
     assert.equal(events(peer, 'sled-lobby').at(-1).waitingId, alice.id);
+    assert.equal(events(stale, 'sled-lobby').some(event => event.waitingId), false);
     assert.equal(events(peer, 'sled-race').length, 0);
     const alias = await connect(alice.id);
+    assert.equal(events(alias, 'snapshot')[0].sledLobby.waitingId, null);
+    send(alias, 'sled-unready');
+    assert.equal(events(peer, 'sled-lobby').at(-1).waitingId, alice.id, 'a stale tab cannot cancel the new lobby');
+    send(alias, 'sled-course', { revision: 2 });
+    assert.equal(events(alias, 'sled-lobby').at(-1).waitingId, alice.id);
     send(alias, 'sled-ready');
     assert.equal(events(peer, 'sled-race').length, 0, 'two tabs are still one racer');
     now += 500;
+    const spectatorHome = stale.data.player;
+    const outsideRunner = { x: -2.85, z: 42.75 };
+    assert.ok(isStandable(outsideRunner.x, outsideRunner.z));
+    stale.data.player = { ...spectatorHome, ...outsideRunner };
+    send(peer, 'sled-ready');
+    assert.equal(events(peer, 'sled-blocked').at(-1)?.reason, 'busy', 'a spectator can occupy the space of an outward dismount');
+    assert.equal(events(peer, 'sled-race').length, 0);
+    stale.data.player = spectatorHome;
     send(peer, 'sled-ready');
     const start = events(viewer, 'sled-race').at(-1);
     assert.equal(start.race.mode, 'race');
     assert.equal(start.race.startedAt, now);
+    assert.equal(start.race.courseRevision, 2);
     assert.deepEqual(start.race.riders.map((rider: {slot:number}) => rider.slot), [0, 1]);
     assert.deepEqual(start.race.riders.map((rider: {from:{x:number}}) => rider.from.x), [actor.data.player.x, peer.data.player.x].sort((a,b)=>a-b));
     assert.deepEqual(events(actor, 'sled-race').at(-1), start);
     assert.deepEqual(events(peer, 'sled-race').at(-1), start);
+    assert.equal(events(stale, 'sled-race').length, 0);
     assert.equal(events(viewer, 'sled-lobby').at(-1).waitingId, null);
     assert.ok(alarmAt > now && alarmAt < blockEnd);
 
@@ -336,7 +364,11 @@ test('two sled racers share one start, steer independently and receive the same 
     entry.room.webSocketClose(alias, 1000, '', true);
     f.reload();
     const restored = await connect(alice.id);
-    assert.deepEqual(events(restored, 'snapshot')[0].sledRace, steering.race);
+    assert.equal(events(restored, 'snapshot')[0].sledRace, null);
+    send(restored, 'sled-steer', { direction: 0 });
+    assert.deepEqual(events(viewer, 'sled-race').at(-1), steering, 'a stale alias cannot steer the new race');
+    send(restored, 'sled-course', { revision: 2 });
+    assert.deepEqual(events(restored, 'sled-race').at(-1), steering);
     now = alarmAt;
     await entry.room.alarm();
     const result = events(viewer, 'sled-result').at(-1);
@@ -372,7 +404,14 @@ test('a sled pairing expires, can be cancelled, and leaves solo mode available',
     const [actor,peer] = boundary.accepted;
     const send = (socket: typeof actor, type: string, payload = {}) => entry.room.webSocketMessage(socket, JSON.stringify({ type, ...payload }));
     const latest = (socket: typeof actor, type: string) => socket.messages.map(message => JSON.parse(message)).filter(event => event.type === type).at(-1);
+    for (const socket of [actor, peer]) send(socket, 'sled-course', { revision: 2 });
     send(actor,'travel',{zone:'sled'});send(peer,'travel',{zone:'sled'});
+    entry.db.prepare('INSERT INTO sea_sled_activity VALUES (1,?)').run(JSON.stringify({ lobby: { waitingId: rider.id, expiresAt: now + 30000 } }));
+    f.reload();
+    send(peer, 'sled-ready');
+    assert.equal(latest(peer, 'sled-race'), undefined, 'a restored legacy lobby cannot be matched on the new course');
+    assert.equal(latest(peer, 'sled-lobby').waitingId, friend.id);
+    send(peer, 'sled-unready');
     send(actor,'sled-ready');
     send(peer,'sled-unready');
     assert.equal(latest(peer,'sled-lobby').waitingId,rider.id,'another guest cannot clear the waiting slot');
@@ -389,6 +428,36 @@ test('a sled pairing expires, can be cancelled, and leaves solo mode available',
     now=alarmAt;await entry.room.alarm();
     assert.equal(latest(actor,'sled-result').results[0].playerId,friend.id);
   } finally {Date.now=originalNow;boundary.restore();f.close();}
+});
+
+test('an unversioned sled checkpoint remains visible and steerable until its legacy finish', async () => {
+  const f = fixture(), boundary = socketBoundary(), originalNow = Date.now;
+  try {
+    let now = 12800, alarmAt = 0;
+    Date.now = () => now;
+    const { me } = await (await f.call('/session', 'POST', { roomId: ROOM })).json();
+    const entry = f.rooms.get(ROOM)!;
+    entry.ctx.storage.setAlarm = async (at: number) => { alarmAt = at; };
+    const race = {
+      startedAt: 10000, mode: 'solo',
+      riders: [{ playerId: me.id, slot: 0, from: { x: -10, z: 57.95, rotation: Math.PI }, inputs: [] }],
+    };
+    entry.db.prepare('INSERT INTO sea_sled_activity VALUES (1,?)').run(JSON.stringify({ race, lobby: { waitingId: null, expiresAt: null } }));
+    f.reload();
+    await entry.room.fetch(new Request('https://sea.internal/socket', { headers: { 'x-sea-guest-id': me.id, Upgrade: 'websocket' } }));
+    const [rider] = boundary.accepted;
+    const latest = (type: string) => rider.messages.map(message => JSON.parse(message)).filter(event => event.type === type).at(-1);
+    assert.deepEqual(latest('snapshot').sledRace, race);
+    entry.room.webSocketMessage(rider, JSON.stringify({ type: 'sled-steer', direction: 1 }));
+    assert.equal(latest('sled-race').race.riders[0].inputs[0].direction, 1);
+    assert.equal(latest('sled-race').race.courseRevision, undefined);
+    now = alarmAt;
+    await entry.room.alarm();
+    const [result] = latest('sled-result').results;
+    assert.equal(result.playerId, me.id);
+    assert.ok(result.timeMs > 3000 && result.timeMs < 5000);
+    assert.ok(isStandable(result.player.x, result.player.z));
+  } finally { Date.now = originalNow; boundary.restore(); f.close(); }
 });
 
 test('two different nearby guests verify the same block from different nodes in one room', async () => {

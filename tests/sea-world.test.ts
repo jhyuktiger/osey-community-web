@@ -12,6 +12,7 @@ import { BEACH_BOUNDS, PLAYER_CLEARANCE, groundHeightAt, isStandable, benchAppro
 import { bindSeaControls } from '../public/sea/controls.js';
 import { SKIPPING_SPOTS,resolveSkippingThrow,sampleSkippingReplay } from '../public/sea/skipping-rules.js';
 import { SLED_COURSE } from '../public/sea/sled-course.js';
+import { SLED_COURSE_REVISION } from '../public/sea/sled-race.js';
 
 type Pose = { x: number; z: number; rotation: number; moving: boolean };
 const engine = worldModule as {
@@ -94,12 +95,12 @@ const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - e
 test('spectators see both guests board, steer independently and dismount without moving the viewer', () => {
   const f = fixture({width:390,height:844});
   try {
-    const from = { x:-11.8,z:57.95,rotation:Math.PI,moving:false };
+    const from = { x:-11.8,z:SLED_COURSE.approach.z,rotation:Math.PI,moving:false };
     const other = { ...from, x:-8.2 };
     f.world.setLocalAvatar({ id:'viewer' });
     f.world.syncPlayers([{ id:'rider', ...from },{ id:'other', ...other }]);
     const riders=[{playerId:'rider',slot:0,from,inputs:[]},{playerId:'other',slot:1,from:other,inputs:[]}];
-    const race={startedAt:100,mode:'race',riders};
+    const race={startedAt:100,mode:'race',courseRevision:SLED_COURSE_REVISION,riders};
     assert.ok(f.world.applySledRace(race,0));
     assert.ok(f.world.watchSledRide('rider'));
     assert.ok(Math.abs(f.camera().position.z-from.z)<12,'Distant spectators see the rider as soon as they open the view');
@@ -130,13 +131,13 @@ test('spectators see both guests board, steer independently and dismount without
 test('the mobile riding camera includes a nearby racer without restarting on steering packets', () => {
   const f=fixture({width:390,height:844});
   try {
-    const from={x:-11.8,z:57.95,rotation:Math.PI,moving:false};
+    const from={x:-11.8,z:SLED_COURSE.approach.z,rotation:Math.PI,moving:false};
     const other={...from,x:-8.2};
     f.world.setLocalAvatar({id:'rider'});
     f.world.syncPlayers([{id:'other',...other}]);
     f.world.setPose(from);
     const riders=[{playerId:'rider',slot:0,from,inputs:[]},{playerId:'other',slot:1,from:other,inputs:[]}];
-    const race={startedAt:100,mode:'race',riders};
+    const race={startedAt:100,mode:'race',courseRevision:SLED_COURSE_REVISION,riders};
     assert.ok(f.world.applySledRace(race,0));
     f.tick(170);
     const previous=f.world.getPose();
@@ -151,14 +152,14 @@ test('the mobile riding camera includes a nearby racer without restarting on ste
     assert.equal(f.sledFinishes.length,0);
     f.tick(190,50);
     assert.equal(f.sledFinishes.length,1,'Crossing the finish stops the local timer only once');
-    assert.ok(f.sledFinishes[0]>3000&&f.sledFinishes[0]<8000);
+    assert.ok(f.sledFinishes[0]>=6000&&f.sledFinishes[0]<=8000);
   } finally { f.close(); }
 });
 
 test('a short landscape sled view keeps both riders readable while the phone rotates mid-race', () => {
   const f=fixture({width:390,height:844});
   try {
-    const from={x:-11.8,z:57.95,rotation:Math.PI,moving:false};
+    const from={x:-11.8,z:SLED_COURSE.approach.z,rotation:Math.PI,moving:false};
     const other={...from,x:-8.2};
     f.world.setLocalAvatar({id:'rider'});
     f.world.syncPlayers([{id:'other',...other}]);
@@ -167,17 +168,17 @@ test('a short landscape sled view keeps both riders readable while the phone rot
       {playerId:'rider',slot:0,from,inputs:[{at:2325,direction:-1}]},
       {playerId:'other',slot:1,from:other,inputs:[{at:2325,direction:1}]},
     ];
-    assert.ok(f.world.applySledRace({startedAt:100,mode:'race',riders},0));
+    assert.ok(f.world.applySledRace({startedAt:100,mode:'race',courseRevision:SLED_COURSE_REVISION,riders},0));
     f.tick(170);
     const priorZ=f.world.getPose().z, camera=f.camera(), initialFov=camera.fov;
     f.resize(667,375);
     f.tick(1);
     const fovChange=Math.abs(camera.fov-initialFov);
     assert.ok(f.world.getPose().z<priorZ,'Rotating must keep the race moving forward');
-    f.tick(120);
+    f.tick(280);
     const avatars=f.scene().children.filter((node:any)=>riders.some(rider=>rider.playerId===node.userData.oseyPlayerId));
     assert.equal(avatars.length,2);
-    for (const [width,height] of [[667,375],[844,390]]) {
+    for (const [width,height] of [[667,375],[568,320],[844,390]]) {
       f.resize(width,height);
       f.tick(1);
       for (const avatar of avatars) {
@@ -185,8 +186,8 @@ test('a short landscape sled view keeps both riders readable while the phone rot
         const head=avatar.position.clone().add(new THREE.Vector3(0,1.55,0)).project(camera);
         const tag=avatar.getObjectByName('name-tag').getWorldPosition(new THREE.Vector3()).project(camera);
         const bodyHeight=(head.y-feet.y)*height/2;
-        assert.ok(bodyHeight>=60,`Seated rider at ${width}×${height} is ${bodyHeight.toFixed(1)} px high`);
-        assert.ok(Math.abs(head.x)<.8&&feet.y>-.73&&tag.y<.7,'Racers and nameplates stay within the central play area');
+        assert.ok(bodyHeight>=Math.min(60,height*.16),`Seated rider at ${width}×${height} is ${bodyHeight.toFixed(1)} px high`);
+        assert.ok(Math.abs(head.x)<.8&&feet.y>-.73&&tag.y<.7&&Math.abs(tag.x)<1-148/width,`Racer and nameplate at ${width}×${height}: head x ${head.x.toFixed(2)}, feet y ${feet.y.toFixed(2)}, tag x ${tag.x.toFixed(2)}, tag y ${tag.y.toFixed(2)}`);
       }
     }
     assert.ok(fovChange<3,'Rotating should ease the camera transition');
@@ -946,7 +947,7 @@ test('click navigation escapes a reconciled guest overlap before continuing to t
   }finally{f.close();}
 });
 
-test('the rendered sand and actual controls share the full beach footprint and terrain heights',()=>{
+test('the rendered sand and actual controls share the beach and extended dune elevations',()=>{
   const f=fixture();
   try {
     for(const [x,z]of [[-33,3],[33,4],[-32,39],[32,39],[0,39]]){
@@ -958,6 +959,13 @@ test('the rendered sand and actual controls share the full beach footprint and t
     assert.ok(sand,'clickable terrain is the actual visible sand');
     const p=sand.geometry.attributes.position;
     for(let i=0;i<p.count;i+=37)assert.ok(Math.abs(p.getY(i)+sand.position.y-groundHeightAt(p.getX(i)+sand.position.x,p.getZ(i)+sand.position.z))<1e-6,'Float32 terrain vertices match the shared height field');
+    const dune=f.scene().getObjectByName('coastal-inland-dunes');
+    const ray=new THREE.Raycaster();
+    for (const { x, z } of [SLED_COURSE.start, SLED_COURSE.approach, SLED_COURSE.finish, { x: -16.5, z: 60 }, { x: -5, z: 50 }]) {
+      ray.set(new THREE.Vector3(x,12,z),new THREE.Vector3(0,-1,0));
+      const [surface]=ray.intersectObject(dune,false);
+      assert.ok(surface && Math.abs(surface.point.y-groundHeightAt(x,z))<.025,`Rendered dune supports the sled at ${x}, ${z}`);
+    }
   }finally{f.close();}
 });
 
