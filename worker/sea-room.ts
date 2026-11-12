@@ -44,7 +44,7 @@ type MeetInviteRow=HarborPoint & {token:string;ownerId:string;createdAt:number;e
 type SledLobby={waitingId:string|null;expiresAt:number|null;courseRevision?:typeof SLED_COURSE_REVISION};
 type SledResult={type:'sled-result';startedAt:number;mode:SledRace['mode'];results:{playerId:string;timeMs:number|null;player:SeaPlayer}[];serverNow:number};
 type SledCheckpoint={race?:SledRace;lobby:SledLobby;result?:SledResult};
-const SLED_WAIT_MS=30_000,SLED_RESULT_MS=15_000,SLED_INPUT_STEP_MS=75;
+const SLED_WAIT_MS=90_000,SLED_RESULT_MS=15_000,SLED_INPUT_STEP_MS=75;
 const emptySledLobby:SledLobby={waitingId:null,expiresAt:null};
 const sledLandingMinX=SLED_RACE.minX-.78,sledLandingMaxX=SLED_RACE.maxX+.78;
 const sledLandingPoints=Array.from({length:Math.ceil((sledLandingMaxX-sledLandingMinX)/.85)+1},(_,index)=>Math.min(sledLandingMaxX,sledLandingMinX+.85*index))
@@ -191,6 +191,9 @@ export class SeaRoom {
     ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS sea_identity_aliases_owner ON sea_identity_aliases(ownerId)');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_recovery_codes (ownerId TEXT PRIMARY KEY, codeHash TEXT NOT NULL UNIQUE, expiresAt INTEGER NOT NULL) WITHOUT ROWID');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_recovery_limits (id TEXT PRIMARY KEY, windowAt INTEGER NOT NULL, attempts INTEGER NOT NULL) WITHOUT ROWID');
+    // One hashed confirmation per linked device allows a lost-response retry.
+    // A receipt never authorizes a second device to redeem the consumed code.
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_recovery_receipts (principalId TEXT PRIMARY KEY, codeHash TEXT NOT NULL, expiresAt INTEGER NOT NULL) WITHOUT ROWID');
     // Policies are one row per existing canonical guest plus the room lock.
     // Receipts and reports are immutable and admission-capped, never histories
     // of private letters or recovery credentials.
@@ -349,16 +352,19 @@ export class SeaRoom {
       });
       return seaJson({code,expiresAt});
     }
+    const codeHash=typeof body.code==='string'&&/^osey-[a-f0-9]{64}$/.test(body.code)?await recoveryCodeHash(body.code):undefined;
+    const receipt=codeHash?this.rows<{codeHash:string;expiresAt:number}>('SELECT codeHash,expiresAt FROM sea_recovery_receipts WHERE principalId = ?',principalId)[0]:undefined;
+    if(receipt&&receipt.codeHash===codeHash&&receipt.expiresAt>Date.now()&&this.hasAlias(principalId))return seaJson({recovered:true});
     const limited=this.recoveryBudget([{id:`redeem:${principalId}`,limit:SEA_RECOVERY_LIMITS.redeems,windowMs:SEA_RECOVERY_LIMITS.redeemWindowMs},{id:'redeem:room',limit:SEA_RECOVERY_LIMITS.roomRedeems,windowMs:SEA_RECOVERY_LIMITS.redeemWindowMs}]);
     if(limited)return limited;
-    if(typeof body.code!=='string'||!/^osey-[a-f0-9]{64}$/.test(body.code))throw new SeaError(400,'recovery_invalid');
-    const codeHash=await recoveryCodeHash(body.code);
+    if(!codeHash)throw new SeaError(400,'recovery_invalid');
     this.ctx.storage.transactionSync(()=>{
       const row=this.rows<RecoveryRow>('SELECT ownerId,codeHash,expiresAt FROM sea_recovery_codes WHERE codeHash = ?',codeHash)[0];
       if(!row||row.expiresAt<=Date.now()||row.ownerId===principalId||this.canonicalId(row.ownerId)!==row.ownerId||!this.getProfile(row.ownerId))throw new SeaError(400,'recovery_invalid');
       if(this.canonicalId(principalId)!==principalId||!this.emptyRecoveryTarget(principalId))throw new SeaError(409,'recovery_target_not_empty');
       this.ctx.storage.sql.exec('INSERT INTO sea_identity_aliases(id,ownerId) VALUES(?,?)',principalId,row.ownerId);
       this.ctx.storage.sql.exec('DELETE FROM sea_recovery_codes WHERE ownerId = ? AND codeHash = ?',row.ownerId,codeHash);
+      this.ctx.storage.sql.exec('INSERT INTO sea_recovery_receipts(principalId,codeHash,expiresAt) VALUES(?,?,?)',principalId,codeHash,Date.now()+SEA_RECOVERY_LIMITS.redeemWindowMs);
     });
     // Existing target sockets cannot keep writing under the now-retired local
     // profile. A reconnect resolves to the same canonical avatar as the owner.
@@ -703,10 +709,18 @@ export class SeaRoom {
     this.broadcastSled({type:'sled-race',race,serverNow:now},true);
     return this.scheduleRoomAlarm();
   }
-  private steerSledRide(guestId:string,value:Record<string,unknown>,now:number) {
-    const direction=value.direction;
-    if((direction!==-1&&direction!==0&&direction!==1)||Object.keys(value).some(key=>key!=='type'&&key!=='direction'))return;
-    return this.recordSledSteer(guestId,direction,now);
+  private steerSledRide(socket:SeaSocket,guestId:string,value:Record<string,unknown>,now:number) {
+    const {direction,controlId,sequence,startedAt}=value;
+    if(direction!==-1&&direction!==0&&direction!==1)return;
+    const fields=Object.keys(value).length;
+    if(fields===2)return this.recordSledSteer(guestId,direction,now);
+    const race=this.sledRace;
+    if(fields!==5||!race||race.startedAt!==startedAt||!race.riders.some(rider=>rider.playerId===guestId))return;
+    if(!isRoomId(controlId)||typeof sequence!=='number'||!Number.isInteger(sequence)||sequence<1||sequence>512)return;
+    const alarm=this.recordSledSteer(guestId,direction,now);
+    // Echo even an unchanged direction so a provisional release cannot linger.
+    sendSocketEvent(socket,{type:'sled-race',race,serverNow:now,steerAck:{controlId,sequence}});
+    return alarm;
   }
   private recordSledSteer(guestId:string,direction:SledDirection,now:number) {
     const race=this.sledRace,rider=race?.riders.find(item=>item.playerId===guestId);
@@ -909,9 +923,12 @@ export class SeaRoom {
           const old = this.getProfile(id);
           if(!old&&this.policyUntil('room'))throw new SeaError(403,'room_locked');
           if(this.policyUntil(id)){
-            if(!old||['nickname','gender','color','badge'].some(key=>Object.hasOwn(body,key)))throw new SeaError(403,'temporarily_restricted');
+            if(!old||(body.profileIfNew!==true&&['nickname','gender','color','badge'].some(key=>Object.hasOwn(body,key))))throw new SeaError(403,'temporarily_restricted');
             return profile(old);
           }
+          // Cached browser appearance seeds a first visit without editing a
+          // profile that another device has already accepted for this room.
+          if(old&&body.profileIfNew===true)return profile(old);
           if (!old && this.rows<{ n: number }>('SELECT COUNT(*) AS n FROM sea_profiles')[0].n >= SEA_LIMITS.profiles) throw new SeaError(409, 'room_full');
           const value: SeaProfile = { id, nickname: nickname(body.nickname, old?.nickname ?? `여행자${id.slice(0, 4)}`), gender: seaGender(body.gender, old?.gender), color: seaColor(body.color, old?.color), badge:seaBadge(body.badge,id,old?.badge) };
           this.ctx.storage.sql.exec('INSERT INTO sea_profiles (id,nickname,gender,color,badge,nextNumber,createdAt) VALUES (?,?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET nickname=excluded.nickname, gender=excluded.gender, color=excluded.color, badge=excluded.badge', id, value.nickname, value.gender, value.color, value.badge, Date.now());
@@ -1105,7 +1122,7 @@ export class SeaRoom {
       return;
     }
     if(value.type==='sled-steer'){
-      if(this.sledRace?.courseRevision!==SLED_COURSE_REVISION||data.sledCourseRevision===SLED_COURSE_REVISION)return this.steerSledRide(data.player.id,value,now);
+      if(this.sledRace?.courseRevision!==SLED_COURSE_REVISION||data.sledCourseRevision===SLED_COURSE_REVISION)return this.steerSledRide(socket,data.player.id,value,now);
       return;
     }
     if(this.isSledRider(data.player.id)){
@@ -1237,16 +1254,18 @@ export class SeaRoom {
   webSocketClose(socket: SeaSocket, _code: number, _reason: string, _wasClean: boolean) {
     const now=Date.now();
     this.settleSledActivity(now);
+    // Switching to a messenger can briefly hide the beach while the invite is shared.
+    const keepWaiting = _code === 1000 && _reason === 'background';
     const data = attachment(socket);
     if (data && !this.hasAlias(data.player.id) && !this.policyUntil(data.player.id)) {
       const latest = this.players().find(player=>player.id===data.player.id) ?? data.player;
       if(!this.isSledRider(data.player.id))this.saveRestingPose(latest,now);
       if(!this.ctx.getWebSockets().some(peer=>peer!==socket&&attachment(peer)?.player.id===data.player.id)){
         this.cancelMining(this.miningRow(data.player.id));
-        void this.withdrawSledReady(data.player.id,now);
+        if (!keepWaiting) void this.withdrawSledReady(data.player.id,now);
         void this.recordSledSteer(data.player.id,0,now);
       }else if(data.sledCourseRevision===SLED_COURSE_REVISION&&!this.hasRegisteredSledSocket(data.player.id,socket)){
-        void this.withdrawSledReady(data.player.id,now);
+        if (!keepWaiting) void this.withdrawSledReady(data.player.id,now);
         if(this.sledRace?.courseRevision===SLED_COURSE_REVISION)void this.recordSledSteer(data.player.id,0,now);
       }
     }
@@ -1290,6 +1309,12 @@ export async function handleSeaRequest(request: Request, env: SeaEnv): Promise<R
     if (socket && request.headers.get('Upgrade')) headers.set('Upgrade', request.headers.get('Upgrade')!);
     const forwarded = new Request(`https://sea.internal${session ? '/session' : roomMatch![2]}`, { method: request.method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
     const response = await env.SEA_ROOMS.get(env.SEA_ROOMS.idFromName(roomId.toLowerCase())).fetch(forwarded);
+    if(roomMatch?.[2]==='/recovery'&&body?.action==='redeem'&&response.ok){
+      const result=new Response(response.body,{status:response.status,headers:response.headers});
+      const secure=localHttp?'':'; Secure';
+      for(const name of ['osey_sea_room','osey_sea_home'])result.headers.append('Set-Cookie',`${name}=${roomId.toLowerCase()}; Max-Age=31536000; Path=/api/sea${secure}; HttpOnly; SameSite=Lax`);
+      return result;
+    }
     if (reports && response.ok) {
       const prepared = await response.json() as { report: Record<string,unknown> };
       const receipt = await env.SEA_OPERATIONS!.get(env.SEA_OPERATIONS!.idFromName('osey-sea-operations-v1')).fetch(new Request('https://operations.internal/ingest/report', { method:'POST',headers:{'Content-Type':'application/json','x-sea-source':'room-gateway'},body:JSON.stringify({...prepared.report,roomId:roomId.toLowerCase()}) }));

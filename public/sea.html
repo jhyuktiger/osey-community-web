@@ -65,6 +65,7 @@
               <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 12 4.5 6h9L21 12H3Z"/><path d="M12 3v9M5.5 9 12 3l6.5 6H5.5Z"/></svg>
               <span class="sea-button-label">내 종이배</span>
               <span id="sea-boat-count" class="sea-count">—</span>
+              <span id="sea-unread-replies" class="sea-reply-badge" aria-hidden="true" hidden></span>
             </button>
             <button class="sea-header-button sea-invite-button" type="button" data-action="invite" aria-label="친구 초대하기">
               <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 12.5a4 4 0 0 0 6 0l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7"/><path d="M15.5 11.5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg>
@@ -206,8 +207,8 @@
           </div>
           <div class="sea-mobile-park-actions">
             <p id="sea-park-feedback" role="status" aria-atomic="true" hidden></p>
-            <button id="sea-mobile-mining-reward" class="sea-primary" type="button" data-action="skipping" hidden disabled>
-              <span>물수제비 하기</span>
+            <button id="sea-mobile-mining-reward" class="sea-primary" type="button" data-action="mining-rewards" hidden disabled>
+              <span>보상 사용하기</span>
               <span id="sea-mobile-mining-coins"></span>
             </button>
           </div>

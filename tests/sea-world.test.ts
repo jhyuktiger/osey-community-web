@@ -1415,6 +1415,55 @@ test('the local identity label renders above a friend at the shared initial spaw
   } finally { f.close(); }
 });
 
+test('paper boats share a single colored body mesh and release shared resources after the final user', () => {
+  const f = fixture();
+  let geometryDisposals = 0, materialDisposals = 0;
+  try {
+    f.world.addBoat({ id: 'paper-a', color: '#1755e8' });
+    f.world.addBoat({ id: 'paper-b', color: '#1755e8', mine: true });
+    f.world.addBoat({ id: 'paper-c', color: '#ead8ae' });
+    const body = (id: string) => f.scene().children.find((node: any) => node.userData.oseyBoatId === id).getObjectByName('paper-boat-body');
+    const first = body('paper-a'), second = body('paper-b'), third = body('paper-c');
+    assert.ok(first?.isMesh, 'all twelve paper folds render in one body mesh');
+    assert.equal(first.geometry.attributes.position.count, 36);
+    assert.equal(first.geometry, second.geometry, 'same-color boats share their immutable folded geometry');
+    assert.notEqual(first.geometry, third.geometry, 'each paper color retains its own face shades');
+    assert.equal(first.material, second.material);
+    assert.equal(first.material, third.material);
+    assert.equal(first.material.vertexColors, true);
+    const base = new THREE.Color('#1755e8'), bright = base.clone().lerp(new THREE.Color(0xffffff), .25);
+    const colors = first.geometry.attributes.color;
+    near(colors.getX(0), Math.fround(base.r));
+    near(colors.getY(0), Math.fround(base.g));
+    near(colors.getX(6), Math.fround(bright.r));
+    first.geometry.addEventListener('dispose', () => geometryDisposals++);
+    first.material.addEventListener('dispose', () => materialDisposals++);
+    assert.equal(f.world.removeBoat('paper-a'), true);
+    assert.equal(geometryDisposals, 0, 'removing one boat leaves another boat’s shared body valid');
+    f.tick();
+    assert.equal(f.world.removeBoat('paper-b'), true);
+    assert.equal(geometryDisposals, 1, 'unused body geometry is released immediately');
+    assert.equal(materialDisposals, 0, 'the common material remains available for other colors');
+  } finally { f.close(); }
+  assert.equal(geometryDisposals, 1, 'world cleanup does not dispose an already removed geometry twice');
+  assert.equal(materialDisposals, 1);
+});
+
+test('identity labels update their own ancestors without traversing the entire scene before rendering', () => {
+  const f = fixture();
+  try {
+    const scene = f.scene(), updateMatrixWorld = scene.updateMatrixWorld;
+    let fullTraversals = 0;
+    scene.updateMatrixWorld = function(...args: any[]) { fullTraversals++; return updateMatrixWorld.apply(this, args); };
+    f.world.addBoat({ id: 'label-check' });
+    f.world.syncPlayers([{ id: 'friend', nickname: 'friend', x: 2, z: 4, rotation: 0, moving: false }]);
+    f.tick(3);
+    assert.equal(fullTraversals, 0, 'the renderer owns the full traversal, labels only need avatar ancestors');
+    const friend = scene.children.find((node: any) => node.userData.oseyPlayerId === 'friend');
+    assert.ok(friend.children.find((node: any) => node.isSprite).visible);
+  } finally { f.close(); }
+});
+
 test('deleting a colliding boat leaves the same placement as a freshly restored snapshot', () => {
   let livePosition: { x: number; z: number };
   const f = fixture();

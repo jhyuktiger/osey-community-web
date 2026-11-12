@@ -23,8 +23,10 @@ export function waitForSeaEntrance(root) {
     };
     try {
       const room = invitation.get('room');
-      if (room && sessionStorage.getItem('osey.sea.return-room') === room) {
-        sessionStorage.removeItem('osey.sea.return-room');
+      const returningHome = room && sessionStorage.getItem('osey.sea.return-room') === room;
+      const recovered = room && sessionStorage.getItem('osey.sea.recovered-room') === room;
+      if (returningHome || recovered) {
+        if (returningHome) sessionStorage.removeItem('osey.sea.return-room');
         enter();
         return;
       }

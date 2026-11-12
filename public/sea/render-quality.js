@@ -17,6 +17,7 @@ export function createRenderQuality(options = {}) {
   let duration = 0, count = 0, cadenceCount = 0, slowWindows = 0, fastWindows = 0;
   let ringIndex = 0, ringSize = 0, sampledDuration = 0, sampledCount = 0;
   let fps = null, cadenceLimited = false, lastRatioChange = -Infinity;
+  let cadenceProbe = null, probeCooldownUntil = 0;
 
   function getReport() {
     return {mode, pixelRatio, fps, sampleDurationMs: sampledDuration, sampleCount: sampledCount, status, cadenceLimited, estimate: 'browser-frame-timing'};
@@ -37,6 +38,7 @@ export function createRenderQuality(options = {}) {
     if (value !== 'auto' && value !== 'clear' && value !== 'save') return false;
     if (mode === value) return true;
     mode = value;
+    cadenceProbe = null;
     if (value === 'clear') pixelRatio = ceiling;
     else if (value === 'save') pixelRatio = Math.min(ceiling, 1);
     level = levels.indexOf(pixelRatio);
@@ -77,12 +79,33 @@ export function createRenderQuality(options = {}) {
     fps = sampledCount * 1000 / sampledDuration; status = 'measuring';
     duration = 0; count = 0; cadenceCount = 0;
 
-    if (mode === 'auto' && !cadenceLimited) {
-      slowWindows = windowFps < 42 ? slowWindows + 1 : 0;
-      fastWindows = windowFps >= 55 ? fastWindows + 1 : 0;
+    if (mode === 'auto') {
       let nextLevel = level;
-      if (slowWindows >= 3 && timestamp - lastRatioChange >= 5000) nextLevel = Math.min(level + 1, levels.length - 1);
-      else if (fastWindows >= 10 && timestamp - lastRatioChange >= 12000) nextLevel = Math.max(level - 1, 0);
+      if (cadenceProbe) {
+        cadenceProbe.windows++;
+        cadenceProbe.fps += windowFps;
+        if (cadenceProbe.windows >= 3) {
+          const measuredFps = cadenceProbe.fps / cadenceProbe.windows;
+          const improved = measuredFps >= cadenceProbe.baselineFps * 1.15 && measuredFps >= cadenceProbe.baselineFps + 4;
+          if (!improved) nextLevel = cadenceProbe.originalLevel;
+          cadenceProbe = null;
+          probeCooldownUntil = timestamp + 30000;
+          slowWindows = 0; fastWindows = 0;
+        }
+      } else {
+        slowWindows = windowFps < 42 ? slowWindows + 1 : 0;
+        fastWindows = windowFps >= 55 ? fastWindows + 1 : 0;
+        if (cadenceLimited) {
+          // CPU submission time cannot distinguish a browser FPS cap from GPU
+          // pressure. Try one smaller buffer, then restore clarity if FPS stays
+          // capped. A cooldown prevents repeated no-benefit resolution changes.
+          if (slowWindows >= 3 && timestamp >= probeCooldownUntil && timestamp - lastRatioChange >= 5000 && level < levels.length - 1) {
+            cadenceProbe = { originalLevel: level, baselineFps: windowFps, windows: 0, fps: 0 };
+            nextLevel = level + 1;
+          }
+        } else if (slowWindows >= 3 && timestamp - lastRatioChange >= 5000) nextLevel = Math.min(level + 1, levels.length - 1);
+        else if (fastWindows >= 10 && timestamp - lastRatioChange >= 12000) nextLevel = Math.max(level - 1, 0);
+      }
       if (nextLevel !== level) {
         level = nextLevel; pixelRatio = levels[level]; lastRatioChange = timestamp;
         reset(timestamp); publish(); return true;

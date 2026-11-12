@@ -18,8 +18,9 @@ export function buildBoatReplyUrl(location, roomId, token) {
   return url.href;
 }
 
-export function createBoatRepliesUi({ document, request, location, getRoomId, copy, onInviteOpened }) {
+export function createBoatRepliesUi({ document, request, location, getRoomId, copy, onInviteOpened, onRead }) {
   let currentView;
+  const readThreads = new Set();
   const ask = (action, fields = {}) => request({ action, ...fields });
   const boatName = number => '종이배 ' + String(number).padStart(2, '0');
   function node(tag, className, text) {
@@ -191,7 +192,7 @@ export function createBoatRepliesUi({ document, request, location, getRoomId, co
       const result = await ask('reply-open', { threadId: thread.threadId });
       redraw(result.thread);
     }, readFailed);
-    if (!ownerEmpty) view.reload = owner ? { boatId: thread.boatId, load: reload } : null;
+    if (!ownerEmpty) view.reload = { boatId: thread.boatId, load: reload };
     const actions = node('div', 'sea-reply-actions');
     actions.append(button('새로고침', reload));
     if (back) actions.append(back());
@@ -228,6 +229,10 @@ export function createBoatRepliesUi({ document, request, location, getRoomId, co
       content.push(actions, confirm);
     } else content.push(actions);
     view.show(...content);
+    if (owner && thread.reply && !document.hidden && !readThreads.has(thread.threadId)) {
+      readThreads.add(thread.threadId);
+      void ask('reply-read', { threadId: thread.threadId }).then(() => onRead?.()).catch(() => readThreads.delete(thread.threadId));
+    }
   }
   function renderOwner(boatId) {
     const view = region();
@@ -282,7 +287,7 @@ export function createBoatRepliesUi({ document, request, location, getRoomId, co
         }), 'sea-boat-row');
         const title = node('span', 'sea-boat-title', boatName(thread.number));
         const kind = thread.role === 'owner' ? '내가 공유한 배' : '받은 배';
-        const status = thread.role === 'recipient' && thread.status === 'answered' ? '답장 보냄' : statusLabels[thread.status];
+        const status = thread.unread ? '새 답장' : thread.role === 'recipient' && thread.status === 'answered' ? '답장 보냄' : statusLabels[thread.status];
         row.replaceChildren(title, node('span', 'sea-boat-meta', kind + ' · ' + status));
         list.append(row);
       }

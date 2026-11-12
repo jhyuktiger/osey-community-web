@@ -105,6 +105,9 @@ svg { flex-shrink: 0; }
 .sea-self-tag { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--sea-blue); color: var(--sea-surface); font-size: 10px; font-weight: 700; }
 #sea-self-name { display: inline-block; max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sea-count { min-width: 14px; color: var(--sea-blue); text-align: center; font-variant-numeric: tabular-nums; }
+.sea-header-button[data-action="fleet"] { position: relative; }
+.sea-reply-badge { position: absolute; top: -4px; right: -3px; min-width: 18px; height: 18px; padding-inline: 4px; border: 2px solid var(--sea-surface); border-radius: 12px; background: var(--sea-blue); color: #fff; font-size: 10px; font-weight: 700; line-height: 14px; text-align: center; font-variant-numeric: tabular-nums; }
+.sea-reply-badge[hidden] { display: none; }
 .sea-invite-button { background: #dfe9ff; color: var(--sea-blue); box-shadow: none; }
 
 .sea-scene-top { position: absolute; top: calc(var(--sea-header-height) + env(safe-area-inset-top) + 16px); left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

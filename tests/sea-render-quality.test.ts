@@ -145,6 +145,41 @@ test('low-work cadence throttling is reported but does not trigger automatic qua
   assert.equal(quality.getReport().fps, null, 'one FPS background-like throttling is excluded');
 });
 
+test('a bounded lower-resolution probe distinguishes low-CPU GPU pressure from fixed browser cadence', () => {
+  const reports: any[] = [];
+  const quality = makeQuality({devicePixelRatio: 3, onReport: (report: unknown) => reports.push(report)});
+  const timer = clock(quality);
+  timer.frames(180, 1000 / 30, 3);
+  assert.equal(quality.getPixelRatio(), 1.25, 'sustained low-work 30fps gets one provisional resolution step');
+  timer.frames(300, 1000 / 60, 3);
+  assert.equal(quality.getPixelRatio(), 1.25, 'the lower resolution remains when actual frame cadence improves');
+  assert.ok((quality.getReport().fps ?? 0) > 55);
+  assert.ok(reports.some(report => report.pixelRatio === 1.25));
+});
+
+test('a resolution probe restores clarity when it cannot improve a fixed 30fps cadence', () => {
+  const ratios: number[] = [];
+  const quality = makeQuality({devicePixelRatio: 3, onReport: report => {
+    if (ratios.at(-1) !== report.pixelRatio) ratios.push(report.pixelRatio);
+  }});
+  const timer = clock(quality);
+  timer.frames(900, 1000 / 30, 3);
+  assert.deepEqual(ratios, [1.6, 1.25, 1.6]);
+  assert.equal(quality.getReport().pixelRatio, 1.6);
+  assert.equal(quality.getReport().cadenceLimited, true);
+});
+
+test('manual quality selection cancels an in-progress resolution probe', () => {
+  const quality = makeQuality({devicePixelRatio: 3});
+  const timer = clock(quality);
+  timer.frames(180, 1000 / 30, 3);
+  assert.equal(quality.getPixelRatio(), 1.25);
+  quality.setMode('save');
+  timer.frames(450, 1000 / 30, 3);
+  assert.equal(quality.getReport().pixelRatio, 1);
+  assert.equal(quality.getReport().mode, 'save');
+});
+
 test('manual modes remain fixed under pressure and changing modes starts fresh measurements', async () => {
   const quality = await makeQuality({devicePixelRatio: 3});
   const timer = clock(quality);

@@ -466,7 +466,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     disposeBranch(person.speech);person.speech=null;person.speechUntil=0;wake();return true;
   }
   function updateIdentityLabels(dt){
-    camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
     var list=[localAvatar,...[...remotePlayers.values()].sort(function(a,b){return String(a.identity.id).localeCompare(String(b.identity.id));})],rectangles=[];
     var height=Math.max(1,mount.clientHeight||650),width=Math.max(1,mount.clientWidth||410),pixelScale=height/(2*Math.tan(camera.fov*Math.PI/360));
     var cameraUp=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),cameraRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
@@ -732,22 +732,38 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (isStandable(nx,position.z,people)) position.x = nx;
     if (isStandable(position.x,nz,people)) position.z = nz;
   }
+  var boatBodies = new Map(), boatBodyMaterial = null;
   function boatGeometry(color) {
     var group = new THREE.Group();
     var baseColor = new THREE.Color(color || '#ebc69a');
-    var bright = baseColor.clone().lerp(new THREE.Color(0xffffff), 0.25);
-    var dark = baseColor.clone().multiplyScalar(0.78);
-    var faceMats = [material(baseColor, { side: THREE.DoubleSide }), material(bright, { side: THREE.DoubleSide }), material(dark, { side: THREE.DoubleSide })];
-    function triangle(a, b, c, m) {
-      var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(a.concat(b, c), 3)); geo.computeVertexNormals(); mesh(geo, faceMats[m], group);
+    var key = baseColor.getHexString(), body = boatBodies.get(key);
+    if (!body) {
+      var bright = baseColor.clone().lerp(new THREE.Color(0xffffff), 0.25);
+      var dark = baseColor.clone().multiplyScalar(0.78);
+      var shades = [baseColor, bright, dark], vertices = [], colors = [];
+      function triangle(a, b, c, shade) {
+        vertices.push(...a, ...b, ...c);
+        var face = shades[shade];
+        for (var vertex = 0; vertex < 3; vertex++) colors.push(face.r, face.g, face.b);
+      }
+      var a = [-0.72, 0.27, 0], b = [0.72, 0.27, 0], f1 = [-0.38, 0.12, 0.30], f2 = [0.38, 0.12, 0.30], r1 = [-0.38, 0.12, -0.30], r2 = [0.38, 0.12, -0.30], bottom = [0, -0.12, 0];
+      triangle(a, f1, bottom, 0); triangle(f1, f2, bottom, 0); triangle(f2, b, bottom, 1);
+      triangle(a, bottom, r1, 2); triangle(r1, bottom, r2, 0); triangle(r2, bottom, b, 1);
+      triangle(a, [-0.32, 0.22, 0], f1, 1); triangle(b, f2, [0.32, 0.22, 0], 1);
+      triangle(a, r1, [-0.32, 0.22, 0], 0); triangle(b, [0.32, 0.22, 0], r2, 0);
+      triangle([-0.39, 0.17, 0], [0.0, 0.72, 0], [0.39, 0.17, 0], 1);
+      triangle([-0.39, 0.17, 0.005], [0.0, 0.72, 0.005], [-0.01, 0.18, 0.055], 0);
+      var geometry = rememberGeometry(new THREE.BufferGeometry());
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geometry.computeVertexNormals();
+      body = { geometry: geometry, users: 0 };
+      boatBodies.set(key, body);
     }
-    var a = [-0.72, 0.27, 0], b = [0.72, 0.27, 0], f1 = [-0.38, 0.12, 0.30], f2 = [0.38, 0.12, 0.30], r1 = [-0.38, 0.12, -0.30], r2 = [0.38, 0.12, -0.30], bottom = [0, -0.12, 0];
-    triangle(a, f1, bottom, 0); triangle(f1, f2, bottom, 0); triangle(f2, b, bottom, 1);
-    triangle(a, bottom, r1, 2); triangle(r1, bottom, r2, 0); triangle(r2, bottom, b, 1);
-    triangle(a, [-0.32, 0.22, 0], f1, 1); triangle(b, f2, [0.32, 0.22, 0], 1);
-    triangle(a, r1, [-0.32, 0.22, 0], 0); triangle(b, [0.32, 0.22, 0], r2, 0);
-    triangle([-0.39, 0.17, 0], [0.0, 0.72, 0], [0.39, 0.17, 0], 1);
-    triangle([-0.39, 0.17, 0.005], [0.0, 0.72, 0.005], [-0.01, 0.18, 0.055], 0);
+    if (!boatBodyMaterial) boatBodyMaterial = material(0xffffff, { side: THREE.DoubleSide, vertexColors: true });
+    body.users++;
+    group.userData.boatBodyKey = key;
+    mesh(body.geometry, boatBodyMaterial, group).name = 'paper-boat-body';
     return group;
   }
   function hashId(id) {
@@ -830,10 +846,15 @@ export function createOseyWorld(THREE, mount, callbacks) {
     id = String(id); var boat = boatMap.get(id); if (!boat) return false;
     scene.remove(boat.group);
     boat.group.traverse(function(obj) {
+      if (obj.name === 'paper-boat-body') return;
       if (obj.geometry && geometries.has(obj.geometry)) { obj.geometry.dispose(); geometries.delete(obj.geometry); }
       var mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
       mats.forEach(function(mat) { if (materials.has(mat) && mat !== lampGlow) { if (mat.map && textures.has(mat.map)) { mat.map.dispose(); textures.delete(mat.map); } mat.dispose(); materials.delete(mat); } });
     });
+    var bodyKey = boat.group.userData.boatBodyKey, body = boatBodies.get(bodyKey);
+    if (body && --body.users === 0) {
+      body.geometry.dispose(); geometries.delete(body.geometry); boatBodies.delete(bodyKey);
+    }
     boatMap.delete(id); allocateBoatPositions();
     if (focusedBoat === id) clearFocus();
     wake(); return true;
@@ -1065,16 +1086,17 @@ export function createOseyWorld(THREE, mount, callbacks) {
     sledViewport=null;
     cameraRig.frame({yaw:pair ? .32 : .66,elevation:pair ? .43 : .38,distance:pair ? 9.3 : 8.4}); publishView();
   }
-  function applySledRace(race, elapsedMs = 0) {
+  function applySledRace(race, elapsedMs = 0, provisional = false) {
     if (disposed || !Number.isFinite(race?.startedAt) || !Array.isArray(race.riders) || !race.riders.length) return false;
     if (sledRace?.race.startedAt > race.startedAt) return false;
     if (sledRace?.race.startedAt === race.startedAt) {
       sledRace.race=race;
+      sledRace.provisional=provisional;
       return true;
     }
     if (sledRace) clearSledRace();
     const age = Number.isFinite(elapsedMs) ? Math.max(0,elapsedMs) : 0;
-    sledRace={race,localStart:performance.now()-age,reportedFinish:false};
+    sledRace={race,localStart:performance.now()-age,reportedFinish:false,provisional};
     for(const rider of race.riders){petActions.delete(rider.playerId);skippingActions.delete(rider.playerId);}
     if (isSledRider(localIdentity.id)) {
       clearFocus(); if(cameraRig.getState().stargazing)setStargazing(false);
@@ -1461,7 +1483,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if(localSledSample){
       position.set(localSledSample.x,0,localSledSample.z);
       showSledAvatar(localAvatar,localSledSample,dt);
-      if(Number.isFinite(localSledSample.finishMs)&&!sledRace.reportedFinish){
+      if(Number.isFinite(localSledSample.finishMs)&&!sledRace.reportedFinish&&!sledRace.provisional){
         sledRace.reportedFinish=true;
         notify('onSledLocalFinish',{timeMs:localSledSample.finishMs-SLED_RACE.goMs});
       }
@@ -1683,7 +1705,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     avatarControllers.forEach(function(controller) { controller.dispose(); }); avatarControllers.clear();
     atmosphere.dispose();marineLife.dispose();eveningScene.dispose();wadingRipples.dispose();beachLife.dispose();miningSite.dispose();skippingSite.dispose();petActions.clear();skippingActions.clear();
     geometries.forEach(function(geometry) { geometry.dispose(); }); materials.forEach(function(mat) { mat.dispose(); }); textures.forEach(function(texture) { texture.dispose(); });
-    geometries.clear(); materials.clear(); textures.clear(); boatMap.clear(); remotePlayers.clear();
+    geometries.clear(); materials.clear(); textures.clear(); boatMap.clear(); boatBodies.clear(); remotePlayers.clear();
     renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss();
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
   }

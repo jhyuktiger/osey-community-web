@@ -20,6 +20,7 @@ test('live reply updates refresh the matching view and only a received reply sho
     socket, epoch: 1, socketEpoch: 1, panel: null, document: { hidden: false },
     connectionWatchdog: { heard() {} },
     boatRepliesUi: { refresh: (id: string) => refreshed.push(id) },
+    refreshReplyNotice() {},
     tell: (message: string) => toasts.push(message),
   });
   runInContext(listener, context);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import WebSocket from 'ws';
 import { HARBOR_SEATS, EMOTES, emoteById } from '../public/sea/harbor-actions.js';
-import { PLAYER_CLEARANCE, findHarborPath } from '../public/sea/harbor-layout.js';
+import { benchApproach, PLAYER_CLEARANCE, findHarborPath } from '../public/sea/harbor-layout.js';
 import { MINING_SITE } from '../public/sea/mining-rules.js';
 
 // This active test creates disposable rooms and boats. Never run it against production.
@@ -99,6 +99,7 @@ async function verifyEmoteRuntime() {
   const sender=await connect(ownerJar,room),peer=await connect(peerJar,room),isolated=await connect(otherJar,otherRoom);
   const initial=await sender.waitFor(event=>event.type==='snapshot','emote owner snapshot');
   await peer.waitFor(event=>event.type==='snapshot','emote peer snapshot');await isolated.waitFor(event=>event.type==='snapshot','emote isolated snapshot');
+  await isolated.waitFor(event=>event.type==='block-verification','emote isolated verification state');
   const isolationMark=isolated.mark(),point=initial.players.find(player=>player.id===owner.me.id);
   const body={type:'pose',x:point.x,z:point.z,rotation:0,moving:false};
   for(const gesture of EMOTES) {
@@ -228,6 +229,7 @@ async function verifySocialBeachRuntime() {
   const peerSnapshot=await peer.waitFor(event=>event.type==='snapshot','social peer snapshot');
   const duplicateSnapshot=await duplicate.waitFor(event=>event.type==='snapshot','social duplicate snapshot');
   await isolated.waitFor(event=>event.type==='snapshot','social isolated snapshot');
+  await isolated.waitFor(event=>event.type==='block-verification','social isolated verification state');
   assert.equal(duplicateSnapshot.players.length,2,'Duplicate tabs keep one public avatar');
   let ownerPose=ownerSnapshot.players.find(player=>player.id===owner.me.id),peerPose=peerSnapshot.players.find(player=>player.id===peerProfile.me.id);
   assert.ok(ownerPose&&peerPose,'Both canonical starting poses appear in real snapshots');
@@ -279,20 +281,23 @@ async function verifySocialBeachRuntime() {
     }
     return accepted;
   };
-  peerPose=await walk(peer,sender,peerProfile.me.id,peerPose,{x:3.3,z:8},[ownerPose]);
-  ownerPose=await walk(sender,peer,owner.me.id,ownerPose,{x:3.4,z:3.4},[peerPose]);
+  // Keep this prop fixture outside the creatures' patrols at every clock phase.
+  peerPose=await walk(peer,sender,peerProfile.me.id,peerPose,{x:6.2,z:6},[ownerPose]);
+  ownerPose=await walk(sender,peer,owner.me.id,ownerPose,{x:2.4,z:4.4},[peerPose]);
   assert.ok(Math.hypot(ownerPose.x-3.4,ownerPose.z-4.4)<1.55,'The authenticated visitor actually reaches kicking distance');
   const actionId=crypto.randomUUID(),invalidBeachMark=peer.mark();
   sender.ws.send(JSON.stringify({type:'beach-life',id:'volleyball',actionId,action:'kick',at:1,x:99,z:99,rotation:Math.PI/2,text:privateText}));
   await delay(180);
   assert.equal(peer.events.slice(invalidBeachMark).some(event=>event.type==='beach-life'),false,'Claimed coordinates and arbitrary payload cannot start a prop action');
   const kickMarks=[sender,peer,duplicate].map(connection=>connection.mark()),kickedAt=Date.now()/1000;
-  sender.ws.send(JSON.stringify({type:'beach-life',id:'volleyball',actionId,rotation:Math.PI/2}));
+  sender.ws.send(JSON.stringify({type:'beach-life',id:'volleyball',actionId,rotation:0}));
   const kicks=await Promise.all([sender,peer,duplicate].map((connection,index)=>connection.waitFor(event=>event.type==='beach-life'&&event.actionId===actionId,'minimal shared ball relay',kickMarks[index])));
   const kick=kicks[0];
-  assert.deepEqual(kick,{type:'beach-life',id:'volleyball',action:'kick',actionId,at:kick.at,x:3.4,z:4.4,rotation:kick.rotation});
+  const {endX,endZ,...action}=kick;
+  assert.deepEqual(action,{type:'beach-life',id:'volleyball',action:'kick',actionId,at:kick.at,x:3.4,z:4.4,rotation:kick.rotation});
   assert.ok(Number.isFinite(kick.at)&&kick.at>=kickedAt-1&&kick.at<=Date.now()/1000+1);
-  assert.ok(Math.abs(kick.rotation-Math.PI/2)<1e-8);
+  assert.ok(Math.abs(kick.rotation-Math.PI/2)<1e-8,'The room derives the kick from the accepted approach');
+  assert.ok(Number.isFinite(endX)&&Number.isFinite(endZ)&&endX>kick.x&&endX<=kick.x+2.16+1e-8&&Math.abs(endZ-kick.z)<1e-8,'The room fixes the roll endpoint along the kick direction');
   for(const event of kicks)assert.deepEqual(event,kick,'The room sends one canonical prop position and time to all peers');
   pass('a normal accepted approach and minimal WebSocket request relay one canonical shared ball action');
 
@@ -324,9 +329,12 @@ async function verifyMiningRuntime() {
   const forgedMark=peer.mark();
   sender.ws.send(JSON.stringify({type:'pose',x:MINING_SITE.x,z:MINING_SITE.z+1.85,rotation:0,moving:false,action:'mine',actionId:firstId,actionProgress:1}));
   await delay(180);assert.equal(peer.events.slice(forgedMark).some(event=>event.type==='pose'&&event.player.action==='mine'),false,'An unauthenticated action nonce cannot produce a mining avatar');
-  const target={x:MINING_SITE.x,z:MINING_SITE.z+MINING_SITE.approachRadius},path=findHarborPath(position,target,[other]);
-  assert.ok(path.length,'The disposable miner has an ordinary walkable approach to the rock');
-  for(const waypoint of path) {
+  const target={x:MINING_SITE.x,z:MINING_SITE.z+MINING_SITE.approachRadius};
+  // Use the inland side of the crab patrol for a deterministic live approach.
+  const checkpoints=[position,{x:0,z:.8},{x:-6,z:.8},target];
+  const legs=checkpoints.slice(1).map((point,index)=>findHarborPath(checkpoints[index],point,[other]));
+  assert.ok(legs.every(path=>path.length),'The disposable miner has an ordinary walkable approach to the rock');
+  for(const waypoint of legs.flat()) {
     const from={x:position.x,z:position.z},dx=waypoint.x-from.x,dz=waypoint.z-from.z,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.35));
     for(let index=1;index<=steps;index++) {
       await delay(100);const mark=peer.mark(),x=from.x+dx*index/steps,z=from.z+dz*index/steps;
@@ -490,12 +498,23 @@ try {
   assert.equal(landed.player.action,undefined,'A resting pose clears the prior jump');
   pass('jump and landing are delivered to a real peer without stale action state');
 
-  await delay(700);
-  const seat=HARBOR_SEATS[0],seatMark=socketB.mark();
+  const approachMark=socketB.mark();
+  rejoined.ws.send(JSON.stringify({type:'travel',zone:'bench'}));
+  const approach=await socketB.waitFor(event=>event.type==='travel'&&event.zone==='bench'&&event.player.id===a.me.id,'server-selected bench approach',approachMark);
+  const seat=HARBOR_SEATS.find(candidate=>{
+    const point=benchApproach(candidate);
+    return candidate.benchId===approach.benchId&&Math.hypot(point.x-approach.player.x,point.z-approach.player.z)<1e-6;
+  });
+  assert.ok(seat,'Bench travel arrives at the approach for a real seat');
+  const seatMark=socketB.mark();
   const seatedPose={type:'pose',x:seat.x,z:seat.z,rotation:seat.rotation,moving:false,action:'sit',seatId:seat.id,actionProgress:1};
   rejoined.ws.send(JSON.stringify(seatedPose));
   const seated=await socketB.waitFor(event=>event.type==='pose'&&event.player.id===a.me.id&&event.player.action==='sit','remote seating',seatMark);
   assert.equal(seated.player.seatId,seat.id); assert.equal(seated.player.x,seat.x);
+  const peerApproachMark=socketB.mark();
+  socketB.ws.send(JSON.stringify({type:'travel',zone:'bench'}));
+  await socketB.waitFor(event=>event.type==='travel'&&event.zone==='bench'&&event.player.id===b.me.id,'peer bench approach',peerApproachMark);
+  await delay(120);
   const correctionMark=socketB.mark();
   socketB.ws.send(JSON.stringify(seatedPose));
   const corrected=await socketB.waitFor(event=>event.type==='pose-correction','seat occupancy correction',correctionMark);
@@ -525,6 +544,7 @@ try {
   const socketC = await connect(jars.c, isolatedRoomId);
   const isolatedSnapshot = await socketC.waitFor(event => event.type === 'snapshot', 'isolated snapshot');
   assert.ok(isolatedSnapshot.players.length === 1 && isolatedSnapshot.boats.length === 0, 'Other room has its own players and boats');
+  await socketC.waitFor(event => event.type === 'block-verification', 'isolated verification state');
   const isolationMark = socketC.mark();
   const finalBoat = await json(await request(`/rooms/${roomId}/boats`, { body: { text: '' }, jar: jars.a }), 201, 'Blank boat after deletion');
   retainedBoats.push({ room: roomId, jar: jars.a, id: finalBoat.boat.id });

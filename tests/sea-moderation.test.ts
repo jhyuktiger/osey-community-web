@@ -52,6 +52,9 @@ test('restriction closes duplicate sockets and blocks writes while preserving ow
     assert.equal((await f.request('/socket','GET',undefined,A)).status,403);
     const state=await(await f.request('/moderation-state')).json();assert.deepEqual(state,{canJoin:false,restrictedUntil:receipt.expiresAt,lockedUntil:null});
     const session=await(await f.guest(A)).json();assert.equal(session.me.nickname,'Owner');assert.equal(session.mine[0].text,'SYNTHETIC PRIVATE LETTER');
+    const seeded=await f.request('/session','POST',{profileIfNew:true,nickname:'Cached',gender:'female',color:'rose',badge:'sun'},A);
+    assert.equal(seeded.status,200,'cached preferences remain a read for an existing restricted profile');
+    assert.deepEqual((await seeded.json()).me,session.me,'a seed flag cannot bypass the profile write restriction');
     assert.equal((await f.request(`/boats/${boat.id}`,'GET',undefined,A)).status,200);
     assert.equal((await f.request('/recovery','POST',{action:'create'},A)).status,200);
     assert.equal((await f.request(`/boats/${boat.id}`,'DELETE',undefined,A)).status,204);

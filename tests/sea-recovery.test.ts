@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { SeaRoom, handleSeaRequest } from '../worker/sea-room.ts';
 import { MINING_SITE } from '../public/sea/mining-rules.js';
+// @ts-expect-error Standalone browser module has no build step.
+import { formatRecoveryBackup, parseRecoveryBackup, restoreRecoveryBackup } from '../public/sea/recovery-backup.js';
 
 const ROOM='44444444-4444-4444-8444-444444444444';
 const OTHER_ROOM='55555555-5555-4555-8555-555555555555';
@@ -48,7 +50,7 @@ test('a one-use room recovery preserves canonical ownership, private text and bo
     const created=await f.create(owner.cookie);
     assert.match(created.code,/^osey-[a-f0-9]{64}$/);assert.equal(created.expiresAt,10000+30*24*60*60*1000);
     const result=await f.recovery(target.cookie,{action:'redeem',code:created.code});
-    assert.equal(result.status,200);assert.deepEqual(await result.json(),{recovered:true});assert.equal(result.headers.get('Cache-Control'),'no-store');assert.equal(result.headers.has('Set-Cookie'),false);
+    assert.equal(result.status,200);assert.deepEqual(await result.json(),{recovered:true});assert.equal(result.headers.get('Cache-Control'),'no-store');
     f.reload();
     for(const cookie of [owner.cookie,target.cookie]){
       const restored=await f.session(cookie);assert.deepEqual(restored.me,owner.me);assert.deepEqual(restored.mine,[launched.boat]);
@@ -56,6 +58,87 @@ test('a one-use room recovery preserves canonical ownership, private text and bo
     }
     assert.deepEqual(f.rooms.get(ROOM)!.db.prepare('SELECT * FROM sea_boats').all(),before,'linking never moves or rewrites a boat');
     const third=await f.session();assert.deepEqual(await(await f.recovery(third.cookie,{action:'redeem',code:created.code})).json(),{error:'recovery_invalid'});
+  }finally{f.close();}
+});
+
+test('a response lost after redemption can be retried by the same device across reload without reusing the code on another device',async()=>{
+  const f=fixture();try{
+    const owner=await f.session(),target=await f.session(),third=await f.session(),created=await f.create(owner.cookie);
+    const committed=await f.recovery(target.cookie,{action:'redeem',code:created.code});
+    assert.equal(committed.status,200);
+    // The browser did not receive this response or its cookies.
+    f.reload();
+    const retry=await f.recovery(target.cookie,{action:'redeem',code:created.code});
+    assert.equal(retry.status,200);assert.deepEqual(await retry.json(),{recovered:true});
+    assert.equal((await f.session(target.cookie)).me.id,owner.me.id);
+    assert.equal((await f.recovery(third.cookie,{action:'redeem',code:created.code})).status,400);
+    assert.equal((await f.recovery(target.cookie,{action:'redeem',code:'osey-'+'b'.repeat(64)})).status,400);
+    const db=f.rooms.get(ROOM)!.db;
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sea_identity_aliases').get()!.n,1);
+    assert.equal(JSON.stringify(db.prepare('SELECT * FROM sea_recovery_receipts').all()).includes(created.code),false);
+  }finally{f.close();}
+});
+
+test('cross-device recovery selects the restored beach as home and keeps the guest credential private',async()=>{
+  const f=fixture();try{
+    const owner=await f.session(),fresh=await f.session(undefined,OTHER_ROOM),created=await f.create(owner.cookie);
+    await f.session(fresh.cookie,ROOM);
+    const response=await f.recovery(fresh.cookie,{action:'redeem',code:created.code});
+    assert.equal(response.status,200);
+    const updates=response.headers.getSetCookie();
+    assert.equal(updates.length,2);
+    assert.ok(updates.some(value=>value.startsWith('osey_sea_home='+ROOM+';')));
+    assert.ok(updates.some(value=>value.startsWith('osey_sea_room='+ROOM+';')));
+    assert.ok(updates.every(value=>value.endsWith('; Secure; HttpOnly; SameSite=Lax')));
+    assert.ok(updates.every(value=>!value.includes(created.code)&&!value.includes('osey_sea_guest')));
+    const cookie=String(fresh.cookie).split('; ').filter(value=>value.startsWith('osey_sea_guest=')).concat(updates.map(value=>value.split(';')[0])).join('; ');
+    const next=await(await f.call('/session',{},cookie)).json();
+    assert.equal(next.roomId,ROOM);assert.equal(next.homeRoomId,ROOM);assert.equal(next.me.id,owner.me.id);
+    f.advance(900000);f.reload();
+    assert.equal((await f.recovery(fresh.cookie,{action:'redeem',code:created.code})).status,400,'confirmation receipts expire while the restored identity remains linked');
+  }finally{f.close();}
+});
+
+test('a confirmation retry cannot consume a newly rotated backup or link an already recovered device to another owner',async()=>{
+  const f=fixture();try{
+    const owner=await f.session(),target=await f.session(),other=await f.session(),fresh=await f.session();
+    const original=await f.create(owner.cookie);
+    assert.equal((await f.recovery(target.cookie,{action:'redeem',code:original.code})).status,200);
+    const rotated=await f.create(owner.cookie),otherBackup=await f.create(other.cookie);
+    assert.equal((await f.recovery(target.cookie,{action:'redeem',code:original.code})).status,200);
+    assert.equal((await f.recovery(target.cookie,{action:'redeem',code:otherBackup.code})).status,409);
+    assert.equal((await f.session(target.cookie)).me.id,owner.me.id);
+    assert.equal((await f.recovery(fresh.cookie,{action:'redeem',code:rotated.code})).status,200);
+    const next=await f.session();
+    assert.equal((await f.recovery(next.cookie,{action:'redeem',code:otherBackup.code})).status,200);
+  }finally{f.close();}
+});
+
+test('the browser backup flow restores a private letter from another initial beach and retries a dropped commit response',async()=>{
+  const f=fixture();try{
+    const owner=await f.session(undefined,ROOM,{nickname:'Saved owner',gender:'female',color:'rose'});
+    const launched=await(await f.call(`/rooms/${ROOM}/boats`,{text:'SYNTHETIC CROSS DEVICE LETTER'},owner.cookie)).json();
+    const created=await f.create(owner.cookie),fresh=await f.session(undefined,OTHER_ROOM);
+    const backup=parseRecoveryBackup(formatRecoveryBackup(created.code,ROOM),OTHER_ROOM);
+    let cookie:string=fresh.cookie,dropResponse=true;
+    const request=async(path:string,options:{method:string;body:any})=>{
+      const response=await f.call(path.replace('/api/sea',''),options.body,cookie,options.method);
+      if(path.endsWith('/recovery')&&dropResponse){dropResponse=false;assert.equal(response.status,200);throw Error('response lost after commit');}
+      const jar=new Map(cookie.split('; ').map(value=>value.split('=') as [string,string]));
+      for(const update of response.headers.getSetCookie()){
+        const [key,value]=update.split(';')[0].split('=');jar.set(key,value);
+      }
+      cookie=[...jar].map(([key,value])=>key+'='+value).join('; ');
+      const value=await response.json();if(!response.ok)throw Error(value.error);return value;
+    };
+    await assert.rejects(restoreRecoveryBackup({request,backup}),/response lost after commit/);
+    f.reload();
+    assert.equal(await restoreRecoveryBackup({request,backup}),ROOM);
+    const restored=await request('/api/sea/session',{method:'POST',body:{}});
+    assert.equal(restored.roomId,ROOM);assert.equal(restored.homeRoomId,ROOM);
+    assert.deepEqual(restored.me,owner.me);assert.deepEqual(restored.mine,[launched.boat]);
+    const outsider=await f.session();
+    assert.equal((await f.recovery(outsider.cookie,{action:'redeem',code:created.code})).status,400);
   }finally{f.close();}
 });
 

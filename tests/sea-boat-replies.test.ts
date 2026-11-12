@@ -77,6 +77,26 @@ test('a recipient can send one bounded reply and both guests can reread the pair
   assert.equal(f.db.prepare('SELECT text FROM sea_boats WHERE id = ?').get(BOAT)?.text, ORIGINAL);
 });
 
+test('unread replies survive reconnects and reading on one device clears the shared owner notice', t => {
+  const f = fixture(); t.after(f.close);
+  const { token, threadId } = f.create();
+  f.call(RECIPIENT, 'reply-open', { token });
+  f.call(RECIPIENT, 'reply-send', { threadId, text: REPLY }, 1200);
+  const inbox = () => f.call(OWNER, 'reply-list') as { threads: { unread?: boolean }[] };
+  assert.equal(inbox().threads[0].unread, true);
+  const reconnected = new SeaBoatReplies(sqliteStorage(f.db));
+  assert.equal((reconnected.handle(OWNER, { action: 'reply-list' }) as { threads: { unread: boolean }[] }).threads[0].unread, true);
+  f.call(OWNER, 'reply-open', { threadId });
+  assert.equal(inbox().threads[0].unread, true, 'fetching a thread alone does not mark an unseen reply as read');
+  assert.throws(() => f.call(STRANGER, 'reply-read', { threadId }), unavailable);
+  assert.throws(() => f.call(RECIPIENT, 'reply-read', { threadId }), unavailable);
+  assert.deepEqual(f.call(OWNER, 'reply-read', { threadId }, 1300), { read: true });
+  assert.equal(inbox().threads[0].unread, false);
+  assert.equal((reconnected.handle(OWNER, { action: 'reply-list' }) as { threads: { unread: boolean }[] }).threads[0].unread, false);
+  f.call(OWNER, 'reply-read', { threadId }, 1400);
+  assert.equal(f.db.prepare('SELECT ownerReadAt FROM sea_boat_replies WHERE threadId = ?').get(threadId)?.ownerReadAt, 1300);
+});
+
 test('revocation and expiry remove access, and a new link cannot reuse the old thread', t => {
   const f = fixture(); t.after(f.close);
   const link = f.create();
@@ -181,7 +201,7 @@ test('an accepted pair stays in both inboxes after its bearer link expires', t =
     const value=f.call(reader,'reply-open',{threadId},expiresAt+1001);
     assert.equal('thread' in value && value.thread?.reply?.text,REPLY);
     const inbox=f.call(reader,'reply-list',{},expiresAt+1002);
-    assert.ok('threads' in inbox && inbox.threads.some(item=>item.threadId===threadId));
+    assert.ok('threads' in inbox && inbox.threads?.some(item=>item.threadId===threadId));
   }
   assert.throws(()=>f.call(STRANGER,'reply-open',{threadId},expiresAt+1003),unavailable);
 });

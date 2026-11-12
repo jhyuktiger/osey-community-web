@@ -350,10 +350,24 @@ test('two sled racers share one start, steer independently and receive the same 
     send(viewer, 'sled-steer', { direction: -1 });
     send(actor, 'sled-steer', { direction: 0.5 });
     send(actor, 'sled-steer', { direction: -1, at: 1 });
+    const command = { controlId: '33333333-3333-4333-8333-333333333333', sequence: 1, startedAt: start.race.startedAt };
+    send(actor, 'sled-steer', { direction: -1, ...command, startedAt: start.race.startedAt - 1 });
+    send(actor, 'sled-steer', { direction: -1, ...command, sequence: 0 });
+    send(viewer, 'sled-steer', { direction: -1, ...command });
     send(actor, 'travel', { zone: 'dock' });
     assert.equal(events(viewer, 'sled-race').length, 1);
     assert.equal(events(actor, 'travel-blocked').at(-1)?.reason, 'unavailable');
-    send(actor, 'sled-steer', { direction: -1 });
+    assert.equal(events(actor, 'sled-race').some(event => event.steerAck), false);
+    send(actor, 'sled-steer', { direction: -1, ...command });
+    const confirmed = events(actor, 'sled-race').at(-1);
+    assert.deepEqual(confirmed.steerAck, { controlId: command.controlId, sequence: 1 });
+    assert.deepEqual(confirmed.race, events(viewer, 'sled-race').at(-1).race);
+    const confirmedInput = confirmed.race.riders.find((rider: {playerId:string}) => rider.playerId === alice.id).inputs.at(-1);
+    assert.deepEqual(confirmedInput, { at: 2850, direction: -1 }, 'only the server receipt clock determines the scoring input');
+    send(actor, 'sled-steer', { direction: -1, ...command, sequence: 2 });
+    assert.deepEqual(events(actor, 'sled-race').at(-1).steerAck, { controlId: command.controlId, sequence: 2 });
+    assert.equal(events(viewer, 'sled-race').length, 2, 'an unchanged direction is acknowledged without broadcasting a redundant race');
+    assert.equal(events(viewer, 'sled-race').some(event => event.steerAck), false);
     send(peer, 'sled-steer', { direction: 1 });
     const steering = events(viewer, 'sled-race').at(-1);
     assert.equal(steering.race.riders.find((rider: {playerId:string}) => rider.playerId === alice.id).inputs.at(-1).direction, -1);
@@ -418,15 +432,22 @@ test('a sled pairing expires, can be cancelled, and leaves solo mode available',
     send(actor,'sled-unready');
     assert.equal(latest(peer,'sled-lobby').waitingId,null);
     send(actor,'sled-ready');
-    assert.equal(alarmAt,now+30000);
+    assert.equal(alarmAt,now+90000);
+    entry.room.webSocketClose(actor,1000,'background',true);
+    const sockets = entry.ctx.getWebSockets();
+    sockets.splice(sockets.indexOf(actor),1);
+    await entry.room.fetch(new Request('https://sea.internal/socket', { headers: { 'x-sea-guest-id': rider.id, Upgrade: 'websocket' } }));
+    const resumed = boundary.accepted.at(-1)!;
+    send(resumed,'sled-course',{revision:2});
+    assert.equal(latest(resumed,'sled-lobby').waitingId,rider.id,'returning from a share keeps the waiting position');
     f.reload();now=alarmAt;
     await entry.room.alarm();
     assert.equal(latest(peer,'sled-lobby').waitingId,null);
     send(peer,'sled-start');
-    assert.equal(latest(actor,'sled-race').race.mode,'solo');
-    assert.equal(latest(actor,'sled-race').race.riders.length,1);
+    assert.equal(latest(resumed,'sled-race').race.mode,'solo');
+    assert.equal(latest(resumed,'sled-race').race.riders.length,1);
     now=alarmAt;await entry.room.alarm();
-    assert.equal(latest(actor,'sled-result').results[0].playerId,friend.id);
+    assert.equal(latest(resumed,'sled-result').results[0].playerId,friend.id);
   } finally {Date.now=originalNow;boundary.restore();f.close();}
 });
 
@@ -1285,6 +1306,36 @@ test('new guests receive separate live beach positions while duplicate tabs reus
   }
 });
 
+test('cached appearance seeds a new room while an existing or recovered profile remains authoritative', async () => {
+  const f = fixture();
+  try {
+    const cached = { nickname: 'Cached look', gender: 'female', color: 'rose', badge: 'shell', profileIfNew: true };
+    const initial = await f.call('/session', 'POST', { roomId: ROOM, ...cached });
+    const cookie = f.cookies(initial);
+    const first = (await initial.json()).me;
+    assert.equal(first.nickname, cached.nickname);
+    assert.equal(first.gender, cached.gender);
+    assert.equal(first.color, cached.color);
+    assert.equal(first.badge, cached.badge);
+
+    const edited = await f.call('/session', 'POST', { roomId: ROOM, nickname: 'Mobile latest', gender: 'male', color: 'mint', badge: 'star' }, cookie);
+    assert.equal(edited.status, 200);
+    const latest = (await edited.json()).me;
+    f.reload();
+    const reloaded = await f.call('/session', 'POST', { roomId: ROOM, ...cached }, cookie);
+    assert.deepEqual((await reloaded.json()).me, latest, 'stale preferences cannot become an implicit profile edit');
+
+    const visited = await f.call('/session', 'POST', { roomId: OTHER_ROOM, ...cached }, cookie);
+    const visitor = (await visited.json()).me;
+    assert.equal(visitor.id, first.id);
+    assert.equal(visitor.nickname, cached.nickname, 'a first visit to another room can reuse the chosen public appearance');
+    assert.equal(visitor.color, cached.color);
+
+    const explicit = await f.call('/session', 'POST', { roomId: ROOM, nickname: 'Explicit save' }, cookie);
+    assert.equal((await explicit.json()).me.nickname, 'Explicit save', 'existing profile form callers still edit normally');
+  } finally { f.close(); }
+});
+
 test('profile badge changes are whitelisted, persist across reloads and omission preserves the accepted badge', async () => {
   const f=fixture();
   try {
@@ -1478,7 +1529,7 @@ test('room reload restores only bounded validated public prop checkpoints and ig
     assert.deepEqual(JSON.parse(boundary.accepted.at(-1)!.messages[0]).effects,[accepted],'oversized checkpoint lists are ignored entirely');
     assert.deepEqual(peer.data.player,identity,'public effects cannot replace authenticated guest metadata');
     const publicTables=entry.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>row.name);
-    assert.deepEqual(publicTables.sort(),['sea_block_round','sea_boat_launch_receipts','sea_boat_replies','sea_boats','sea_coin_ledger','sea_coin_wallet','sea_evening_memories','sea_evening_offers','sea_identity_aliases','sea_meet_invites','sea_mining_state','sea_moderation_policies','sea_moderation_receipts','sea_prepared_reports','sea_profiles','sea_recovery_codes','sea_recovery_limits','sea_resting_poses','sea_skipping_attempts','sea_skipping_challenge_plays','sea_skipping_challenges','sea_skipping_scores','sea_sled_activity'],'beach prop effects add no storage beyond the explicit guest, boat, operations and game tables');
+    assert.deepEqual(publicTables.sort(),['sea_block_round','sea_boat_launch_receipts','sea_boat_replies','sea_boats','sea_coin_ledger','sea_coin_wallet','sea_evening_memories','sea_evening_offers','sea_identity_aliases','sea_meet_invites','sea_mining_state','sea_moderation_policies','sea_moderation_receipts','sea_prepared_reports','sea_profiles','sea_recovery_codes','sea_recovery_limits','sea_recovery_receipts','sea_resting_poses','sea_skipping_attempts','sea_skipping_challenge_plays','sea_skipping_challenges','sea_skipping_scores','sea_sled_activity'],'beach prop effects add no storage beyond the explicit guest, boat, operations and game tables');
   } finally {Date.now=originalNow;boundary.restore();f.close();}
 });
 

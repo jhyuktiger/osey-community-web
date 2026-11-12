@@ -1,7 +1,7 @@
 import { isRoomId, letterText, newGuestToken, SeaError } from './sea-core.ts';
 
 const REPLY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const replyActions = ['reply-list', 'reply-create', 'reply-open', 'reply-send', 'reply-revoke'] as const;
+const replyActions = ['reply-list', 'reply-create', 'reply-open', 'reply-send', 'reply-revoke', 'reply-read'] as const;
 type ReplyAction = typeof replyActions[number];
 
 interface ReplyStorage {
@@ -17,9 +17,10 @@ type ReplyMetadata = {
   recipientId: string | null;
   expiresAt: number;
   repliedAt: number | null;
+  ownerReadAt: number | null;
 };
 type ReplyRow = ReplyMetadata & { token: string; original: string; replyText: string | null };
-type ReplyUpdateReason = 'opened' | 'replied';
+type ReplyUpdateReason = 'opened' | 'replied' | 'read' | 'revoked';
 
 export function isBoatReplyAction(action: unknown): action is ReplyAction {
   return replyActions.some(known => known === action);
@@ -77,6 +78,8 @@ export class SeaBoatReplies {
       repliedAt INTEGER
     ) WITHOUT ROWID`);
     this.storage.sql.exec('CREATE INDEX IF NOT EXISTS sea_boat_replies_recipient ON sea_boat_replies(recipientId,expiresAt)');
+    const columns = Array.from(this.storage.sql.exec<{name:string}>('PRAGMA table_info(sea_boat_replies)'));
+    if (!columns.some(column => column.name === 'ownerReadAt')) this.storage.sql.exec('ALTER TABLE sea_boat_replies ADD COLUMN ownerReadAt INTEGER');
   }
 
   remove(boatId: string) {
@@ -91,11 +94,11 @@ export class SeaBoatReplies {
     switch (body.action) {
       case 'reply-list': {
         requireFields(body);
-        const rows = this.storage.sql.exec<ReplyMetadata>(`SELECT r.threadId,r.boatId,b.number,b.ownerId,r.recipientId,r.expiresAt,r.repliedAt
+        const rows = this.storage.sql.exec<ReplyMetadata>(`SELECT r.threadId,r.boatId,b.number,b.ownerId,r.recipientId,r.expiresAt,r.repliedAt,r.ownerReadAt
           FROM sea_boat_replies r JOIN sea_boats b ON b.id=r.boatId
           WHERE (r.recipientId IS NOT NULL OR r.expiresAt > ?) AND (b.ownerId = ? OR r.recipientId = ?)
           ORDER BY COALESCE(r.repliedAt,r.createdAt) DESC,r.threadId`, now, id, id);
-        return { threads: Array.from(rows, row => summary(row, id)) };
+        return { threads: Array.from(rows, row => ({ ...summary(row, id), ...(row.ownerId === id && row.repliedAt !== null ? { unread: row.ownerReadAt === null } : {}) })) };
       }
       case 'reply-create':
         requireFields(body, 'boatId');
@@ -108,15 +111,28 @@ export class SeaBoatReplies {
         if (!text.trim()) throw new SeaError(400, 'invalid_text');
         return this.send(id, requestId(body.threadId), text, now);
       }
+      case 'reply-read': {
+        requireFields(body, 'threadId');
+        const row = this.read('threadId', requestId(body.threadId), now);
+        if (!row || row.ownerId !== id) unavailable();
+        if (row.repliedAt !== null && row.ownerReadAt === null) {
+          this.storage.sql.exec('UPDATE sea_boat_replies SET ownerReadAt = ? WHERE threadId = ? AND ownerReadAt IS NULL', now, row.threadId);
+          this.onUpdate?.(id, row.boatId, 'read');
+        }
+        return { read: true };
+      }
       case 'reply-revoke': {
         requireFields(body, 'threadId');
         const threadId = requestId(body.threadId);
-        return this.storage.transactionSync(() => {
+        const revoked = this.storage.transactionSync(() => {
           const row = this.read('threadId', threadId, now);
           if (!row || row.ownerId !== id) unavailable();
           this.remove(row.boatId);
-          return { revoked: true };
+          return row;
         });
+        this.onUpdate?.(id, revoked.boatId, 'revoked');
+        if (revoked.recipientId) this.onUpdate?.(revoked.recipientId, revoked.boatId, 'revoked');
+        return { revoked: true };
       }
       default:
         throw new SeaError(400, 'invalid_boat_reply_action');
