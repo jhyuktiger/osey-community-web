@@ -23,6 +23,8 @@ import { SLED_RACE, sampleSledRace } from './sled-race.js';
 import { createSledSite } from './sled-site.js';
 export const SEA_WALK_SPEED = 1.00;
 export const SEA_RUN_SPEED = 1.98;
+const SLED_CORRECTION_MS = 180;
+const SLED_DISPLAY_FIELDS = ['x','z','boardX','boardZ','rotation','pitch','lean'];
 
 export function cameraRelativeDirection(x, z, yaw) {
   x = Number.isFinite(x) ? x : 0;
@@ -1086,17 +1088,51 @@ export function createOseyWorld(THREE, mount, callbacks) {
     sledViewport=null;
     cameraRig.frame({yaw:pair ? .32 : .66,elevation:pair ? .43 : .38,distance:pair ? 9.3 : 8.4}); publishView();
   }
-  function applySledRace(race, elapsedMs = 0, provisional = false) {
+  function sledCorrectionWeight(correction, age) {
+    return 1 - THREE.MathUtils.smoothstep(age - correction.at, 0, SLED_CORRECTION_MS);
+  }
+  function reconcileSledDisplay(race) {
+    const age = performance.now() - sledRace.localStart;
+    const before = sampleSledRace(sledRace.race, age);
+    const after = sampleSledRace(race, age);
+    for (const sample of after) {
+      const previous = before.find(item => item.playerId === sample.playerId);
+      // A repeated acknowledgement must not prolong an existing correction.
+      if (!previous || SLED_DISPLAY_FIELDS.every(field => previous[field] === sample[field])) continue;
+      const active = sledRace.corrections.get(sample.playerId);
+      const weight = active ? sledCorrectionWeight(active, age) : 0;
+      const correction = { at: age };
+      for (const field of SLED_DISPLAY_FIELDS) {
+        correction[field] = previous[field] - sample[field] + weight * (active?.[field] ?? 0);
+      }
+      sledRace.corrections.set(sample.playerId, correction);
+    }
+  }
+  function sampleSledDisplay(age) {
+    const samples = sampleSledRace(sledRace.race, age);
+    for (const sample of samples) {
+      const correction = sledRace.corrections.get(sample.playerId);
+      if (!correction) continue;
+      const weight = sledCorrectionWeight(correction, age);
+      if (weight === 0) sledRace.corrections.delete(sample.playerId);
+      else for (const field of SLED_DISPLAY_FIELDS) sample[field] += correction[field] * weight;
+    }
+    return samples;
+  }
+  function applySledRace(race, elapsedMs = 0, provisional = false, reconcile = true) {
     if (disposed || !Number.isFinite(race?.startedAt) || !Array.isArray(race.riders) || !race.riders.length) return false;
     if (sledRace?.race.startedAt > race.startedAt) return false;
     if (sledRace?.race.startedAt === race.startedAt) {
+      // Retain the displayed pose while converging to a revised history.
+      // Fresh local input skips this step, and finish timing stays canonical.
+      if (reconcile && race !== sledRace.race) reconcileSledDisplay(race);
       sledRace.race=race;
       sledRace.provisional=provisional;
       return true;
     }
     if (sledRace) clearSledRace();
     const age = Number.isFinite(elapsedMs) ? Math.max(0,elapsedMs) : 0;
-    sledRace={race,localStart:performance.now()-age,reportedFinish:false,provisional};
+    sledRace={race,localStart:performance.now()-age,reportedFinish:false,provisional,corrections:new Map()};
     for(const rider of race.riders){petActions.delete(rider.playerId);skippingActions.delete(rider.playerId);}
     if (isSledRider(localIdentity.id)) {
       clearFocus(); if(cameraRig.getState().stargazing)setStargazing(false);
@@ -1400,7 +1436,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     // A new selection or restoration cannot inherit time before that event.
     actionDt=Math.min(actionDt,Math.max(0,actionNow-localActionStartedAt));
     lastTime = timestamp; elapsed += dt;
-    const sledSamples=sledRace?sampleSledRace(sledRace.race,frameWorkStarted-sledRace.localStart):[];
+    const sledSamples=sledRace?sampleSledDisplay(frameWorkStarted-sledRace.localStart):[];
     const localSledSample=sledSamples.find(sample=>sample.playerId===localIdentity.id);
     var beforeX = position.x, beforeZ = position.z, hadSeatAction = action === 'sit';
     var substeps = Math.max(1,Math.ceil(dt/.04)), movementDt = dt/substeps;

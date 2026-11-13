@@ -18,7 +18,7 @@ export function createSledPrediction({ controlId, onRace, now = () => performanc
     sequence = 0;
   }
 
-  function publish() {
+  function publish(reconcile = true) {
     if (expiry !== null) cancel(expiry);
     expiry = null;
     if (!canonical) return;
@@ -39,7 +39,7 @@ export function createSledPrediction({ controlId, onRace, now = () => performanc
       displayRace = { ...canonical, riders };
       expiry = schedule(publish, pending[0].sentAt + predictionLifetime - time);
     }
-    onRace(displayRace, Math.max(0, time - localStart), pending.length > 0);
+    onRace(displayRace, Math.max(0, time - localStart), pending.length > 0, reconcile);
   }
 
   function receive(race, elapsedMs, localPlayerId, ack) {
@@ -64,7 +64,7 @@ export function createSledPrediction({ controlId, onRace, now = () => performanc
     const at = Math.max(SLED_RACE.goMs, Math.floor(elapsed / 25) * 25);
     sequence++;
     pending = [...pending.slice(1 - pendingLimit), { at, direction, sequence, sentAt }];
-    publish();
+    publish(false);
     return { type: 'sled-steer', direction, controlId, sequence, startedAt: canonical.startedAt };
   }
 

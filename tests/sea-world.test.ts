@@ -12,7 +12,7 @@ import { BEACH_BOUNDS, PLAYER_CLEARANCE, groundHeightAt, isStandable, benchAppro
 import { bindSeaControls } from '../public/sea/controls.js';
 import { SKIPPING_SPOTS,resolveSkippingThrow,sampleSkippingReplay } from '../public/sea/skipping-rules.js';
 import { SLED_COURSE } from '../public/sea/sled-course.js';
-import { SLED_COURSE_REVISION } from '../public/sea/sled-race.js';
+import { sampleSledRace, SLED_COURSE_REVISION, SLED_RACE, type SledRace } from '../public/sea/sled-race.js';
 
 type Pose = { x: number; z: number; rotation: number; moving: boolean };
 const engine = worldModule as {
@@ -191,6 +191,51 @@ test('a short landscape sled view keeps both riders readable while the phone rot
       }
     }
     assert.ok(fovChange<3,'Rotating should ease the camera transition');
+  } finally { f.close(); }
+});
+
+test('sled steering responds locally and eases late confirmations without moving the rider off the board', () => {
+  const f = fixture({width:844,height:390});
+  try {
+    const race: SledRace = {startedAt:100,mode:'race',courseRevision:SLED_COURSE_REVISION,riders:SLED_RACE.starts.map((point,slot)=>({
+      playerId:slot===0?'rider':'other',slot:slot===0?0:1,from:{...point,rotation:Math.PI},inputs:[],
+    }))};
+    const withInput = (inputs: SledRace['riders'][number]['inputs']): SledRace => ({...race,riders:[{...race.riders[0],inputs},race.riders[1]]});
+    const predicted = withInput([{at:3000,direction:-1}]);
+    const accepted = withInput([{at:3225,direction:-1}]);
+    const released = withInput([{at:3225,direction:-1},{at:3275,direction:0}]);
+    const assertPose = (sample: {x:number;z:number;rotation:number;boardX:number;boardZ:number}) => {
+      const pose = f.world.getPose();
+      const board = f.scene().getObjectByName('dune-sled-in-motion-0');
+      near(pose.x,sample.x); near(pose.z,sample.z); near(pose.rotation,sample.rotation);
+      near(board.position.x,sample.boardX); near(board.position.z,sample.boardZ); near(board.rotation.y,sample.rotation);
+    };
+    f.world.setLocalAvatar({id:'rider'});
+    f.world.syncPlayers([{id:'other',...race.riders[1].from}]);
+    f.world.applySledRace(race,0);
+    f.tick(1,3000);
+    f.world.applySledRace(predicted,3000,true,false);
+    f.tick(1,16);
+    assertPose(sampleSledRace(predicted,3016)[0]);
+
+    f.tick(1,234);
+    const visibleBeforeAck = sampleSledRace(predicted,3250)[0];
+    assert.ok(Math.abs(visibleBeforeAck.rotation-sampleSledRace(accepted,3250)[0].rotation)>.2,'the 225ms correction reproduces a visible jump');
+    f.world.applySledRace(accepted,3250,false,true);
+    f.tick(1,0);
+    assertPose(visibleBeforeAck);
+
+    f.tick(1,90);
+    const midway = f.world.getPose();
+    f.world.applySledRace(released,3340,false,true);
+    f.tick(1,0);
+    assertPose({...midway,boardX:midway.x,boardZ:midway.z});
+    f.tick(1,90);
+    f.world.applySledRace(structuredClone(released),3430,false,true);
+    f.tick(1,90);
+    assertPose(sampleSledRace(released,3520)[0]);
+    f.tick(1,8500);
+    near(f.sledFinishes[0],sampleSledRace(released,SLED_RACE.maxMs)[0].finishMs!-SLED_RACE.goMs);
   } finally { f.close(); }
 });
 

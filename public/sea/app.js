@@ -1533,7 +1533,7 @@ chrome.append(sledClock);
 let sledLocalTime = null;
 const sledPrediction = createSledPrediction({
   controlId: THREE.MathUtils.generateUUID(),
-  onRace: (race, elapsedMs, provisional) => world?.applySledRace(race, elapsedMs, provisional),
+  onRace: (race, elapsedMs, provisional, reconcile) => world?.applySledRace(race, elapsedMs, provisional, reconcile),
 });
 const sledSteering = bindSledSteering({ target: window, buttons: sledSteeringButtons, onSteer(direction) {
   if (!ownSled() || socket?.readyState !== WebSocket.OPEN) return;

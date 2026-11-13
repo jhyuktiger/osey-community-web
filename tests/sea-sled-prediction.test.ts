@@ -8,12 +8,12 @@ function fixture() {
   let time = 5000, timerId = 0;
   const controlId = '33333333-3333-4333-8333-333333333333';
   const timers = new Map<number, { run: () => void; at: number }>();
-  const views: { race: SledRace; elapsed: number; provisional: boolean }[] = [];
+  const views: { race: SledRace; elapsed: number; provisional: boolean; reconcile: boolean }[] = [];
   const prediction = createSledPrediction({ controlId,
     now: () => time,
     schedule(run: () => void, delay: number) { timers.set(++timerId, { run, at: time + delay }); return timerId; },
     cancel: (id: number) => timers.delete(id),
-    onRace: (race: SledRace, elapsed: number, provisional: boolean) => views.push({ race, elapsed, provisional }),
+    onRace: (race: SledRace, elapsed: number, provisional: boolean, reconcile: boolean) => views.push({ race, elapsed, provisional, reconcile }),
   });
   const race: SledRace = { startedAt: 20000, mode: 'race', courseRevision: SLED_COURSE_REVISION, riders: [
     { playerId: 'self', slot: 0, from: { x: -11.8, z: 66.5, rotation: Math.PI }, inputs: [] },
@@ -32,6 +32,7 @@ test('steering bends the rendered local ride before the server reply and reconci
   assert.deepEqual(packet, { type: 'sled-steer', direction: 1, controlId: f.controlId, sequence: 1, startedAt: f.race.startedAt });
   const preview = f.views.at(-1)!;
   assert.equal(preview.provisional, true);
+  assert.equal(preview.reconcile, false, 'fresh local input never waits for pose easing');
   assert.ok(sampleSledRace(preview.race, 3150)[0].lean > 0.1, 'the rider leans during the network wait');
   assert.equal(sampleSledRace(f.race, 3150)[0].lean, 0, 'provisional steering never mutates the server race');
   assert.equal(preview.race.riders[1], f.race.riders[1], 'the friend keeps their own inputs');
@@ -40,7 +41,7 @@ test('steering bends the rendered local ride before the server reply and reconci
     { ...f.race.riders[0], inputs: [{ at: 3150, direction: 1 }] }, f.race.riders[1],
   ] };
   f.prediction.receive(authoritative, 3150, 'self', { controlId: f.controlId, sequence: 1 });
-  assert.deepEqual(f.views.at(-1), { race: authoritative, elapsed: 3150, provisional: false });
+  assert.deepEqual(f.views.at(-1), { race: authoritative, elapsed: 3150, provisional: false, reconcile: true });
   assert.equal(f.timers.size, 0);
 });
 
@@ -69,6 +70,7 @@ test('an unacknowledged turn expires and clearing a race cancels its last predic
   f.advance(1);
   assert.equal(f.views.at(-1)!.race, f.race);
   assert.equal(f.views.at(-1)!.provisional, false);
+  assert.equal(f.views.at(-1)!.reconcile, true, 'an expired prediction eases back to the authoritative path');
   f.prediction.steer(0);
   f.prediction.clear();
   assert.equal(f.timers.size, 0);
