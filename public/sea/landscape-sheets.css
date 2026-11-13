@@ -1,3 +1,31 @@
+/* Keep the close button and footer visible while long invite details scroll. */
+@media (orientation: portrait) and (max-width: 599px),
+       (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
+  #sea-app:is([data-panel="invite"], [data-panel="sled-result"]) {
+    --sea-sheet-left: max(18px, env(safe-area-inset-left));
+    --sea-sheet-right: max(18px, env(safe-area-inset-right));
+    --sea-sheet-top: calc(12px + env(safe-area-inset-top));
+  }
+  #sea-app:is([data-panel="invite"], [data-panel="sled-result"]) #sea-sheet-cover { padding-top: var(--sea-sheet-top); }
+  #sea-app:is([data-panel="invite"], [data-panel="sled-result"]) .sea-sheet {
+    max-height: min(86dvh, calc(var(--sea-overlay-height, 100dvh) - var(--sea-sheet-top)));
+  }
+  #sea-app:is([data-panel="invite"], [data-panel="sled-result"]) :is(.sea-sheet-header, #sea-sheet-body, .sea-sheet-footer) {
+    padding-inline: var(--sea-sheet-left) var(--sea-sheet-right);
+  }
+  #sea-app:is([data-panel="invite"], [data-panel="sled-result"]) .sea-sheet-footer {
+    padding-block: 10px max(12px, env(safe-area-inset-bottom));
+  }
+  #sea-app[data-panel="invite"] .sea-invite-card { margin-bottom: 12px; padding: 14px 16px; }
+  #sea-app[data-panel="invite"] .sea-invite-brand { margin-bottom: 8px; }
+  #sea-app[data-panel="invite"] #sea-sheet-body > .sea-color-options { margin-block: 12px; }
+  #sea-app[data-panel="invite"] .sea-choice:has(> input[name="sea-greeting"]) { padding-block: 9px; }
+  #sea-app[data-panel="invite"] .sea-choice:has(> input[name="sea-greeting"]) > span:last-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 950px),
        (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) and (pointer: coarse) {
   /* These panels already have their own short-screen layout. */
@@ -85,6 +113,7 @@
     font-size: 12px;
   }
   #sea-app[data-panel="invite"] .sea-choice:has(> input[name="sea-greeting"]) > span:last-child { white-space: normal; word-break: keep-all; }
+  #sea-app[data-panel="invite"] :is(.sea-sheet-header, .sea-sheet-footer) { padding-inline: 18px; }
   #sea-app[data-panel="invite"] .sea-invite-actions { width: 100%; }
 
   #sea-app:is([data-panel="explore"], [data-panel="places"]) .sea-menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

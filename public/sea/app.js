@@ -32,6 +32,7 @@ import { SLED_COURSE_REVISION, SLED_RACE } from './sled-race.js';
 import { bindSledSteering } from './sled-controls.js';
 import { createSledPrediction } from './sled-prediction.js';
 import { formatRecoveryBackup, parseRecoveryBackup, restoreRecoveryBackup } from './recovery-backup.js';
+import { isImeKeyEvent } from './ime-key.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
@@ -855,6 +856,7 @@ function openCompose({ useMiningGlow = false } = {}) {
 }
 function closePanel(focus = true, playSound = true) {
   const closingProfile = panel === 'profile';
+  const closingInvite = panel === 'invite';
   if (panel && playSound) harborAudio.play('close');
   if (panel === 'invite') resetMeetInvite();
   if (panel === 'profile' && me) world?.setLocalAvatar({ ...me, color: palette[me.color].hex });
@@ -863,7 +865,10 @@ function closePanel(focus = true, playSound = true) {
   if (panel === 'report') { guestReporter?.dispose(); guestReporter = null; reportTarget = null; }
   panelScope.advance(null);saving=false;
   sheetBody.replaceChildren(); sheetFooter.replaceChildren(); sheetFooter.hidden = true; $('#sea-sheet-feedback').hidden=true; cover.hidden = true; chrome.inert = exitOpen(); $('#sea-world').inert = exitOpen(); panel = null; delete root.dataset.panel; world?.setControlsLocked(worldControlsLocked()); world?.setPaused(document.hidden||exitOpen());
-  if (focus && lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
+  if (focus) {
+    if (lastFocus?.isConnected && lastFocus.getClientRects().length) lastFocus.focus({ preventScroll: true });
+    else if (closingInvite) (waitingForSled() ? sledWaiting.querySelector('button') : $('#sea-world')).focus({ preventScroll: true });
+  }
   if (closingProfile && needsFirstStep && !ownBoats().length) $('#sea-first-step').hidden = false;
   resumeIncomingExperienceSoon();
 }
@@ -891,6 +896,10 @@ function openPanel(name, id = null) {
   requestAnimationFrame(() => {
     if (!ownsPanel()) return;
     const close = cover.querySelector('.sea-sheet-close');
+    if (name === 'invite' || name === 'sled-result') {
+      close.focus({ preventScroll: true });
+      return;
+    }
     let target = sheetBody.querySelector('[role="tab"][aria-selected="true"]') || sheetBody.querySelector('input,textarea,button') || close;
     if (shortTouchLandscape.matches && target.matches('textarea, input:not([readonly]):not([type="radio"]):not([type="checkbox"])')) target = close;
     target.focus({ preventScroll: true });
@@ -1039,7 +1048,11 @@ function renderPanel() {
     const nameHelp = paragraph('이름은 1~16자로 적어 주세요.', 'sea-name-help'); nameHelp.id = 'sea-name-help';
     const nameError = paragraph('', 'sea-name-error'); nameError.id = 'sea-name-error'; nameError.hidden = true; nameError.setAttribute('role', 'alert');
     input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); nameError.hidden = true; });
-    input.addEventListener('keydown', event => { if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || event.repeat || saving) return; event.preventDefault(); saveProfile(sheetFooter.querySelector('[data-action="save-profile"]')); });
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || isImeKeyEvent(event) || event.defaultPrevented || event.repeat || saving) return;
+      event.preventDefault();
+      saveProfile(sheetFooter.querySelector('[data-action="save-profile"]'));
+    });
     nameGroup.append(label, input, nameHelp, nameError);
     sheetBody.append(nameGroup, choices([['male', '남자 캐릭터'], ['female', '여자 캐릭터']], 'sea-gender', profileDraft.gender, 'sea-profile-grid'));
     sheetBody.append(choices(Object.entries(palette).map(([key, value]) => [key, value.label]), 'sea-avatar-color', profileDraft.color));
@@ -2045,6 +2058,7 @@ exitGuard=createSeaExitGuard({document,mount:root,onConfirmNavigate:url=>locatio
 });
 cover.addEventListener('keydown', event => {
   event.stopPropagation();
+  if (isImeKeyEvent(event) || event.defaultPrevented) return;
   if (event.key === 'Escape') { event.preventDefault(); if (!saving) dismissPanel(); return; }
   if (event.key !== 'Tab') return;
   const items = [...cover.querySelectorAll('button,input,textarea,a[href]')].filter(node => {

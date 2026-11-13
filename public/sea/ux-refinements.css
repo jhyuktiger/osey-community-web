@@ -4,8 +4,8 @@
 .sea-name-group .sea-label { margin-top: 0; }
 .sea-name-help { margin-top: 8px; color: var(--sea-muted); font-size: 12px; line-height: 1.6; }
 .sea-name-error { margin-top: 7px; color: var(--sea-danger); font-size: 13px; line-height: 1.6; word-break: keep-all; }
-.sea-invite-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
-.sea-invite-actions > button { width: 100%; min-height: 48px; padding-inline: 10px; font-size: 14px; }
+.sea-invite-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sea-invite-actions > button { width: 100%; min-width: 0; min-height: 48px; padding: 8px 10px; white-space: normal; overflow-wrap: anywhere; }
 /* A live status remains available to assistive technology; panel feedback is
    shown inside the active sheet rather than over its header or close button. */
 #sea-app[data-panel] #sea-notice { top: 0; left: 0; width: 1px; max-width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap; transform: none; box-shadow: none; }
@@ -74,7 +74,7 @@
 .sea-verification-card button { min-height:44px; padding:8px 12px; }
 .sea-meet-invite { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .sea-meet-invite p { flex:1 1 160px; margin:0; color:var(--sea-muted); font-size:12px; line-height:1.5; }
-.sea-meet-invite button { flex:0 0 auto; min-height:44px; padding:8px 12px; }
+.sea-meet-invite button { flex:0 1 auto; min-width:0; max-width:100%; min-height:44px; padding:8px 12px; overflow-wrap:anywhere; }
 .sea-mobile-park-actions, #sea-mobile-mining-reward { display:none; }
 @media (max-width: 599px), (max-width: 900px) and (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape),
        (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
