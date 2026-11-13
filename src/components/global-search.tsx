@@ -21,12 +21,19 @@ import './global-search.css';
 const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides });
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
 
+function isCompositionKey(event: KeyboardEvent) {
+  // Some IME key events report 229 before isComposing becomes true or after it clears.
+  return event.isComposing || event.keyCode === 229;
+}
+
 export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const resultsArea = useRef<HTMLDivElement>(null);
+  const composing = useRef(false);
+  const composingEscape = useRef<KeyboardEvent | null>(null);
   const generation = useRef(0);
   const restoring = useRef(false);
   const navigating = useRef(false);
@@ -93,7 +100,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k' && !event.isComposing) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k' && !composing.current && !isCompositionKey(event)) {
         event.preventDefault();
         if (dialog.current?.open) closeSearch(); else {
           showSearch();
@@ -194,7 +201,11 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
 
   return <>
     <button ref={toggle} type="button" className="icon-button global-search-toggle" disabled={!ready} aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
-    <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onClose={() => {
+    <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onCancel={event => {
+      if (composing.current || composingEscape.current) event.preventDefault();
+    }} onClose={() => {
+      composing.current = false;
+      composingEscape.current = null;
       setOpen(false);
       if (!navigating.current) clearReturn();
       navigating.current = false;
@@ -205,7 +216,18 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       if ((!previous?.isConnected || !previous.getClientRects().length) && (active === document.body || dialog.current?.contains(active))) toggle.current?.focus({ preventScroll: true });
       opener.current = null;
     }} onKeyDown={event => {
-      if (event.nativeEvent.isComposing) return;
+      if (composing.current || isCompositionKey(event.nativeEvent)) {
+        if (event.key === 'Escape' || event.code === 'Escape') {
+          // Let the IME handle the key. If the browser also requests a dialog close,
+          // guard its cancel event even if composition ends before it arrives.
+          const key = event.nativeEvent;
+          composingEscape.current = key;
+          window.setTimeout(() => {
+            if (composingEscape.current === key) composingEscape.current = null;
+          }, 0);
+        }
+        return;
+      }
       if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].includes(event.key)) event.currentTarget.dataset.searchKeyboard = 'true';
       if (event.key === 'Escape') { event.preventDefault(); closeSearch(); return; }
       if (event.key !== 'Tab') return;
@@ -219,8 +241,8 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeSearch();
     }}>
       <div className="global-search-heading"><div><p className="eyebrow">FIND YOUR NEXT STEP</p><h2 id="global-search-title">궁금한 내용을 한곳에서</h2></div><button type="button" className="icon-button" aria-label="통합 검색 닫기" onClick={closeSearch}><X size={20} aria-hidden="true" /></button></div>
-      <div className="global-search-field"><Search size={20} aria-hidden="true" /><label className="sr-only" htmlFor="global-search-input">가이드·학습·질문 통합 검색</label><input ref={input} id="global-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="global-search-results" aria-activedescendant={selected ? `search-result-${selected.id}` : undefined} autoComplete="off" maxLength={160} placeholder="노드, 가입, 스테이킹…" value={query} onChange={event => { clearReturn(); setQuery(event.target.value); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); }} onKeyDown={event => {
-        if (event.nativeEvent.isComposing) return;
+      <div className="global-search-field"><Search size={20} aria-hidden="true" /><label className="sr-only" htmlFor="global-search-input">가이드·학습·질문 통합 검색</label><input ref={input} id="global-search-input" type="text" inputMode="search" enterKeyHint="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="global-search-results" aria-activedescendant={selected ? `search-result-${selected.id}` : undefined} autoComplete="off" maxLength={160} placeholder="노드, 가입, 스테이킹…" value={query} onChange={event => { clearReturn(); setQuery(event.target.value); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); }} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }} onBlur={() => { composing.current = false; }} onKeyDown={event => {
+        if (composing.current || isCompositionKey(event.nativeEvent)) return;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
           if (results.length) setActive(current => (current + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length);
