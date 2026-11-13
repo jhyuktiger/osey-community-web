@@ -16,9 +16,9 @@ test('body-only actual catalog query shows its matching original sentence and ke
   assert.deepEqual(searchContent(index, '중도').map(item => item.id), ['page-site-help-videos', 'guide-staking-terms', 'guide-staking-howto', 'lesson-04', 'faq-15']);
   const preview = createSearchPreview(index.find(item => item.id === 'guide-staking-howto')!, '중도');
   assert.ok(preview);
-  assert.equal(preview.text, '제7장 6번은 만기 전 중도 해지가 불가능하다고 명시합니다.');
+  assert.equal(preview.text, '중도 해지가 가능한지도 예치 전에 확인하세요.');
   assert.equal(preview.leading, true);
-  assert.equal(preview.trailing, true);
+  assert.equal(preview.trailing, false);
   assert.ok(guides.find((guide: { id: string }) => guide.id === 'staking-howto').sections.some((section: { text?: string }) => section.text?.includes(preview.text)));
   assert.deepEqual(marked(preview), ['중도']);
 });

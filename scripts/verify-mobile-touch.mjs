@@ -240,14 +240,14 @@ try {
     assert.equal(await page.locator('button[type="submit"], input[type="number"]').count(), 0);
     await noOverflow(page);
     await screenshot(page, 'nodes-mobile-390');
-    await goto(page, '/staking?period=180');
-    await page.waitForFunction(() => document.querySelector('input[name="staking-period"]:checked')?.value === '180');
+    await goto(page, '/staking?period=540');
+    await page.waitForFunction(() => document.querySelector('input[name="staking-period"]:checked')?.value === '540');
     await page.locator('.staking-period').filter({ hasText: '360일' }).tap();
     assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '360');
     assert.equal(new URL(page.url()).searchParams.get('period'), '360');
     assert.match(await page.locator('.staking-selected-value').innerText(), /2\.5/);
     assert.ok(await page.getByText('기간 선택은 자료의 조건을 확인하는 기능입니다. 예치 신청이나 예상 수익 계산을 진행하지 않습니다.', { exact: true }).isVisible());
-    assert.ok(await page.getByRole('button', { name: '공식 스테이킹 서비스 연결 준비 중', exact: true }).isDisabled());
+    assert.equal(await page.getByRole('link', { name: '공식 사이트·자료 확인', exact: true }).getAttribute('href'), '/support#official-links');
     assert.equal(await page.locator('button[type="submit"], input[type="number"]').count(), 0);
     await noOverflow(page);
     await screenshot(page, 'staking-mobile-390');

@@ -76,7 +76,7 @@
 .participation-official-action { align-self: center; min-width: 0; }
 .participation-official-action .button { width: 100%; white-space: normal; text-align: center; }
 .participation-official-action p { margin: 0 0 16px; font-size: 15px; line-height: 1.85; }
-.staking-periods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; min-width: 0; border: 0; margin: 0; padding: 0; }
+.staking-periods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-width: 0; border: 0; margin: 0; padding: 0; }
 .staking-period { position: relative; min-width: 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; }
 .staking-period:hover { border-color: var(--blue); }
 .staking-period.selected { background: var(--soft); border-color: var(--blue); }
@@ -128,7 +128,7 @@
   .participation-step-list { grid-template-columns: 1fr; gap: 24px; }
   .participation-step-list h3 { font-size: 23px; }
   .participation-step-list p { font-size: 18px; }
-  .staking-periods { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .staking-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .staking-period { padding: 18px 14px; }
   .staking-period-label { font-size: 16px; }
   .staking-period > strong { font-size: 30px; margin-top: 20px; }
@@ -142,7 +142,6 @@
   .node-choice { padding: 18px 12px; }
   .node-choice-name { font-size: 22px; }
   .node-amount { font-size: 26px; }
-  .staking-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {

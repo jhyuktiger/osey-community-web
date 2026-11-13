@@ -16,7 +16,7 @@ import { foreignLocales, translateData, translateSource } from '../scripts/local
 
 const guides: Guide[] = JSON.parse(readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
 const defaults: GuideFilters = { q: '', stage: 'all', topic: 'all', sort: 'recommended', recent: false, saved: false };
-const today = Date.parse('2026-11-03T12:00:00+09:00');
+const today = Date.parse('2026-11-13T12:00:00+09:00');
 const index = createSearchIndex({ guides, lessons, faqs });
 // The Academy tutorial mentions introductory episode counts. Keep explicit
 // episode queries strict and exercise its purpose through the final sentence.

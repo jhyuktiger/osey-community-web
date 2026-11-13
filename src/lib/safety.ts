@@ -1,10 +1,12 @@
 const resourceHosts = new Set(['www.botchain.ai', 'botchain.ai', 'dev-docs.botchain.ai', 'apps.apple.com', 'carypact.notion.site', 't.me', 'www.odyssey.site', 'www.youtube.com']);
-// Public issuer material inspected on 2026-11-08. Keep transactional DApp
+// Reviewed public issuer material. Keep transactional DApp
 // fragments, referral parameters and other articles outside this exact list.
 const stockfiResourceUrls = new Set([
   'https://stockfi.notion.site/',
   'https://stockfi.pro/',
   'https://rss.globenewswire.com/news-release/2026/11/06/3397674/0/en/stockfi-announces-phased-launch-of-u-s-stock-tokenization-platform-on-bsc-bridging-traditional-equities-with-the-meme-ecosystem.html',
+  'https://stockfivip.medium.com/stockfi-and-the-next-phase-of-stock-tokenization-e004b3201d9f',
+  'https://stockfivip.medium.com/feed',
 ]);
 // Bitcoin references allow reviewed documents only, not arbitrary pages on
 // these publishers' domains or GitHub account/repository actions.

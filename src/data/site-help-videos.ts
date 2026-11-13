@@ -44,8 +44,8 @@ export const helpVideos: Record<SiteHelpVideoKind, SiteHelpVideoContent> = {
     guideLabel: '노드 비교해 보기',
   },
   'staking-period': {
-    title: '스테이킹 기간별 조건 보기',
-    description: '기간을 눌러 자료상 배수를 비교하고, 원금 해제와 중도 해지 조건을 확인해 보세요. 예치 신청 화면은 아닙니다.',
+    title: '스테이킹 기간 비교 방법 · 이전 화면',
+    description: '기간별 배수와 중도 해지 조건을 찾는 방법입니다. 영상에는 변경 전 옵션이 나옵니다. 최신 기간과 배수는 스테이킹 안내에서 확인하세요.',
     guideHref: '/staking#staking-selection-title',
     guideLabel: '기간별 조건 확인',
   },

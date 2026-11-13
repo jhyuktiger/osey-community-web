@@ -15,13 +15,12 @@ const browser = await launchBrowser();
 const results = [], measurements = [], errors = [], blocked = [], consoleErrors = [], requestFailures = [];
 const blockedRequests = new WeakSet();
 const periods = [
-  { days: 0, label: '자유형', multiplier: '1.0', description: '자유형의 기준 비율 M을 사용합니다. 해제와 출금 방식은 운영 조건을 확인하세요.' },
-  { days: 30, label: '30일', multiplier: '1.3', description: '자료에 제시된 30일 기간형입니다. 적용 기준과 예치 시작일·종료일을 함께 확인하세요.' },
-  { days: 90, label: '90일', multiplier: '1.6', description: '자료에 제시된 90일 기간형입니다. 기간 중 해제 가능 여부와 만기 처리를 확인하세요.' },
-  { days: 180, label: '180일', multiplier: '2.0', description: '자료에 제시된 180일 기간형입니다. 적용 자산과 자동 복리, 만기 조건을 확인하세요.' },
-  { days: 360, label: '360일', multiplier: '2.5', description: '자료에 제시된 360일 기간형입니다. 장기 예치 조건과 VIP 실적 인정 기준은 별도로 확인하세요.' },
+  { days: 0, label: '자유형', multiplier: 'M', description: '자유형의 기준 비율 M을 사용합니다. 해제와 출금 방식은 운영 조건을 확인하세요.' },
+  { days: 360, label: '360일', multiplier: '2.5M', description: '360일 기간형입니다. 적용 M과 만기 처리 방식은 공식 운영 안내에서 확인하세요.' },
+  { days: 540, label: '540일', multiplier: '2.7M', description: '540일 기간형입니다. 원금 해제와 중도 해지 조건은 공식 확인이 필요합니다.' },
+  { days: 720, label: '720일', multiplier: '3M', description: '720일 기간형입니다. 원금 해제와 중도 해지 조건은 공식 확인이 필요합니다.' },
 ];
-const caution = '배수는 당시 적용되는 M을 기준으로 합니다. 비율이 높게 표기되어 있어도 실제 지급 수량이나 현금 수익이 보장되는 것은 아닙니다.';
+const caution = '배수만으로 실제 지급 수량이나 현금 수익을 계산할 수 없습니다.';
 await fs.mkdir(output, { recursive: true });
 
 async function fixture(width, theme = 'light') {
@@ -56,7 +55,7 @@ async function check(name, run) {
 async function selected(page, period, locale = 'ko') {
   await page.waitForFunction(days => document.querySelector('input[name="staking-period"]:checked')?.value === String(days), period.days);
   assert.equal(await page.locator('.staking-selected-value > span').innerText(), `${text(locale, '선택한 기간 ·')} ${text(locale, period.label)}`);
-  assert.equal((await page.locator('.staking-selected-value strong').innerText()).replace(/\s/gu, ''), `${period.multiplier}M`);
+  assert.equal((await page.locator('.staking-selected-value strong').innerText()).replace(/\s/gu, ''), period.multiplier);
   assert.equal(await page.locator('.staking-selected-copy h3').innerText(), `${text(locale, period.label)} ${text(locale, '조건을 읽는 방법')}`);
   assert.deepEqual(await page.locator('.staking-selected-copy p').allInnerTexts(), [text(locale, period.description), text(locale, caution)]);
   assert.equal(await page.locator('[data-selection-inquiry="staking"]').getAttribute('href'), `${localePath('/support', locale)}?inquiry=staking-${period.days}#inquiry`, 'contextual inquiry keeps the selected period and language');
@@ -103,22 +102,21 @@ async function geometry(page, name) {
 }
 async function commonConditions(page, locale) {
   const conditions = page.locator('[data-staking-key-conditions]');
-  assert.equal(await conditions.locator('h3').innerText(), text(locale, '기간형 해제 조건'));
+  assert.equal(await conditions.locator('h3').innerText(), text(locale, '해제·출금 조건 확인'));
   assert.deepEqual(await conditions.locator('dt').allInnerTexts(), ['원금 해제', '중도 해지'].map(value => text(locale, value)));
-  assert.deepEqual(await conditions.locator('dd').allInnerTexts(), ['자료는 기간형 원금이 선택한 기간에 걸쳐 나누어 해제되는 것으로 설명합니다.', '본사 Q&A의 360일 예시에서는 만기 전 전체 스테이킹을 끝낼 수 없다고 안내합니다.'].map(value => text(locale, value)));
-  assert.ok((await conditions.innerText()).includes(text(locale, '제공된 2026년 10월 자료 기준입니다. 현재 적용 여부와 자유형 조건은 공식 확인이 필요합니다.')));
+  assert.deepEqual(await conditions.locator('dd').allInnerTexts(), ['기간에 따라 원금이 언제 해제되고 출금 가능한지 공식 운영 안내에서 확인하세요.', '본사 Q&A의 360일 예시에서는 만기 전 전체 스테이킹을 끝낼 수 없다고 안내합니다.'].map(value => text(locale, value)));
+  assert.ok((await conditions.innerText()).includes(text(locale, '2026년 10월 본사 Q&A의 360일 예시는 당시 조건을 설명합니다. 현재 예치 건의 해제·출금 조건은 공식 확인이 필요합니다.')));
   assert.equal(await conditions.locator(`a[href="${localePath('/guides/staking-howto', locale)}"]`).count(), 1, 'release guide remains in the current language');
-  const source = conditions.locator('a[href$="#page=12"]');
-  assert.equal(await source.count(), 1, 'original Q&A source retains its page anchor');
-  assert.ok((await source.getAttribute('href')).includes('headquarters-qa'), 'Q&A original source is preserved');
-  assert.equal(await source.getAttribute('target'), '_blank');
+  assert.equal(await conditions.locator('a[href*="headquarters-qa"]').count(), 0, 'the private Q&A PDF has no public link');
+  assert.equal(await conditions.locator('[data-private-pdf]').count(), 1, 'the private Q&A retains its source citation');
+  assert.match(await conditions.locator('[data-private-pdf]').evaluate(note => note.previousElementSibling.textContent), /12–13/);
 }
 
 try {
   const matrix = locales.flatMap(locale => [390, 1440].map(width => ({ locale, width, theme: 'light' })));
   if (locales.includes('ko')) matrix.push({ locale: 'ko', width: 320, theme: 'light' }, { locale: 'ko', width: 390, theme: 'dark' }, { locale: 'ko', width: 1440, theme: 'dark' });
   for (const { locale, width, theme } of matrix) {
-    await check(`${locale} ${width}px ${theme}: compact selected result preserves all five periods and cautions`, async () => {
+    await check(`${locale} ${width}px ${theme}: compact selected result shows four current periods and cautions`, async () => {
       const { context, page } = await fixture(width, theme);
       try {
         await assertDocumentResponse(await navigateDocument(page, `${base}${localePath('/staking', locale)}`, { waitUntil: 'load' }), '/staking');
@@ -132,6 +130,8 @@ try {
         assert.equal(await details.getAttribute('aria-atomic'), 'true');
         assert.equal(await page.locator('.staking-selection button').count(), 0, 'the explanation panel offers no transaction buttons');
         assert.equal(await page.locator('[data-selection-inquiry="staking"]').count(), 1);
+        assert.deepEqual(await page.locator('input[name="staking-period"]').evaluateAll(inputs => inputs.map(input => Number(input.value))), periods.map(period => period.days));
+        assert.ok((await page.locator('[data-help-video-kind="staking-period"]').first().innerText()).includes(text(locale, '스테이킹 기간 비교 방법 · 이전 화면')));
         for (const period of periods) {
           await page.locator(`.staking-period:has(input[value="${period.days}"])`).click();
           await selected(page, period, locale);
@@ -151,9 +151,10 @@ try {
   if (locales.includes('ko')) await check('period direct URLs, invalid input, history and keyboard preserve selection without automatic scrolling', async () => {
     const { context, page } = await fixture(390);
     try {
-      for (const query of ['period=360', 'period=invalid', 'period=-1', 'period=60']) {
+      for (const query of ['period=360', 'period=540', 'period=720', 'period=invalid', 'period=-1', 'period=60', 'period=180']) {
         await assertDocumentResponse(await navigateDocument(page, `${base}/staking?${query}`, { waitUntil: 'load' }), `/staking?${query}`);
-        await selected(page, query === 'period=360' ? periods[4] : periods[0]);
+        await selected(page, periods.find(period => `period=${period.days}` === query) ?? periods[0]);
+        assert.equal(await page.locator('[data-staking-retired-period]').count(), Number(query === 'period=180'));
       }
       const first = page.locator('input[name="staking-period"][value="0"]');
       await page.locator('.staking-periods').scrollIntoViewIfNeeded();

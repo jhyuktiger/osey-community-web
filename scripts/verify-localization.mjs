@@ -46,10 +46,10 @@ try{
     // Use the dedicated bookmark class so unrelated reading controls are excluded.
     const bookmark=page.locator('[data-guide-bookmark="node-basics"]').first();await bookmark.click();
     assert.ok((await page.evaluate(()=>JSON.parse(localStorage.getItem('odyssey-osey-saved-guides-v1')||'[]'))).includes('node-basics'));
-    await go(page,prefix+'/staking');await page.locator('label').filter({has:page.locator('input[name="staking-period"][value="30"]')}).click();await page.waitForURL(url=>url.searchParams.get('period')==='30');
+    await go(page,prefix+'/staking');await page.locator('label').filter({has:page.locator('input[name="staking-period"][value="540"]')}).click();await page.waitForURL(url=>url.searchParams.get('period')==='540');
     await page.locator('header details summary').click();
     const korean=page.locator('nav a[lang="ko"]').filter({visible:true});
-    await korean.click();await page.waitForURL(url=>url.pathname==='/staking'&&url.searchParams.get('period')==='30');
+    await korean.click();await page.waitForURL(url=>url.pathname==='/staking'&&url.searchParams.get('period')==='540');
     await go(page,'/academy/03');assert.equal(await page.getByRole('button',{name:'읽음 표시 취소',exact:true}).getAttribute('aria-pressed'),'true');
     await go(page,'/guides/node-basics');assert.ok((await page.evaluate(()=>JSON.parse(localStorage.getItem('odyssey-osey-saved-guides-v1')||'[]'))).includes('node-basics'));
    }finally{await waitForDocumentRequests(page);await context.close();}

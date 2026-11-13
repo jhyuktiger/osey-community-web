@@ -30,6 +30,14 @@ test('StockFi Korean spelling and spacing variants find the same guide and added
   }
 });
 
+test('the StockFi trading-hours question finds the guide and its plain-language explanation', () => {
+  const query = 'StockFi 24시간 거래';
+  const [guide] = stockfiResults(query);
+  assert.equal(guide?.id, 'guide-stockfi-overview');
+  assert.ok(guide.sources?.some(source => source.includes('실제 체결 가격이 달라질 수 있습니다')));
+  assert.ok(filterGuides(guides, { ...filters, q: query }, null).some(item => item.id === 'stockfi-overview'));
+});
+
 test('added aliases keep unknown qualifiers and episode intent strict and never manufacture body excerpts', () => {
   for (const query of ['스톡파이 zzz-unmatched', '미국주식 99999', 'StockFi 99999', 'StockFi EP.08']) {
     assert.deepEqual(stockfiResults(query), [], query);

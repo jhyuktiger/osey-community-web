@@ -147,14 +147,15 @@ try {
       await goto(page, '/academy');
       await page.getByRole('button', { name: 'ODS·참여', exact: true }).click();
       await aligned('.filter-pills', '[aria-pressed="true"]');
-      await goto(page, '/staking?period=180');
+      await goto(page, '/staking?period=540');
+      await page.waitForFunction(() => document.querySelector('input[name="staking-period"]:checked')?.value === '540');
       await aligned('.staking-periods', '.selected');
       await page.getByRole('radio', { checked: true }).focus();
       await pressKey(page, 'ArrowRight');
-      assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '360');
+      assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '720');
       await aligned('.staking-periods', '.selected');
       await page.goBack();
-      await page.waitForFunction(() => document.querySelector('input[name="staking-period"]:checked')?.value === '180');
+      await page.waitForFunction(() => document.querySelector('input[name="staking-period"]:checked')?.value === '540');
       await aligned('.staking-periods', '.selected');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `staking ${width}`);
       await goto(page, '/'); await openSearch(); await page.locator('#global-search-input').fill('node');
@@ -205,7 +206,7 @@ try {
       await page.screenshot({ path: `${output}/academy-${device}.png`, fullPage: true });
       await page.locator('.academy-curriculum').evaluate(section => window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - 120, behavior: 'instant' }));
       await page.screenshot({ path: `${output}/academy-${device}-preview.png` });
-      await goto(page, '/staking?period=180'); await aligned('.staking-periods', '.selected');
+      await goto(page, '/staking?period=540'); await aligned('.staking-periods', '.selected');
       await page.locator('.staking-selection').screenshot({ path: `${output}/staking-selection-${device}.png` });
     }
     assert.deepEqual(errors, []);

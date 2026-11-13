@@ -1,27 +1,29 @@
 import type { Metadata } from 'next';
+import { Info } from 'lucide-react';
 import { StakingPanel } from '@/components/staking-panel';
 import { SiteHelpVideo } from '@/components/site-help-video';
-import { PageIntro, SourceNote, GuideLink, ButtonLink } from '@/components/ui';
+import { PageIntro, GuideLink, ButtonLink } from '@/components/ui';
 import '@/components/participation.css';
 
 export const metadata: Metadata = {
   title: '스테이킹 안내',
-  description: 'ODYSSEY 발표자료의 자유형·30·90·180·360일 스테이킹과 M 배수, 만기·출금 확인 사항을 읽어보세요.',
+  description: 'ODS 스테이킹의 자유형(M), 360일(2.5M), 540일(2.7M), 720일(3M)과 예치 전 확인할 조건을 안내합니다.',
 };
 
 export default function StakingPage() {
   return <div className="container participation-page">
-    <PageIntro eyebrow="ODS 스테이킹 안내" title="예치 전에 기간과 기준을 확인하세요" description="자료에 제시된 ODS 스테이킹 구조와 기간별 배수를 살펴보세요. 적용 조건과 만기·출금 사항도 확인하세요." />
-    <SiteHelpVideo kind="staking-period" locale="ko" />
-    <SourceNote pages="36·38">V5는 초기 일일 ODS 배출의 30%를 PoS 스테이킹 생산 항목으로 설명합니다. 이는 전체 배분 기준이며 개인의 고정 수령량이 아닙니다.</SourceNote>
+    <PageIntro eyebrow="ODS 스테이킹 안내" title="예치 전에 기간과 기준을 확인하세요" description="ODS 스테이킹의 기간별 배수를 비교하고, 예치 전에 확인할 조건을 살펴보세요." />
+    <aside className="source-note">
+      <Info size={18} aria-hidden="true" />
+      <div><strong>ODYSSEY 스테이킹 모델 변경 안내 기준</strong><p>30일·90일·180일 옵션은 신규 선택에서 제외됐습니다. 적용 시작일과 기존 예치 건의 처리 방식은 공식 확인이 필요합니다.</p></div>
+    </aside>
     <StakingPanel />
+    <SiteHelpVideo kind="staking-period" locale="ko" />
 
     <section className="section participation-explainer" aria-labelledby="staking-m-title">
-      <div><p className="eyebrow">기준 비율 M</p><h2 id="staking-m-title">M은 상황에 따라 조정되는 기준입니다</h2><p>V5 38쪽은 자유형 스테이킹의 일일 기준 비율 M을 시장과 가격에 따라 0.15%~0.25% 범위에서 조정하는 값으로 설명합니다.</p></div>
+      <div><p className="eyebrow">기준 비율 M</p><h2 id="staking-m-title">M은 상황에 따라 조정되는 기준입니다</h2><p>변경 안내에는 기간별 배수가 나와 있습니다. 현재 적용 M과 정산 방식은 공식 운영 안내에서 확인하세요.</p></div>
       <dl className="participation-definition-list">
-        <div><dt>기간별 배수</dt><dd>1.0·1.3·1.6·2.0·2.5M은 적용 M에 대한 배수입니다. 현재 지급률을 확정하는 값은 아닙니다.</dd></div>
-        <div><dt>자동 복리</dt><dd>자료는 전일 원금과 당일 수익을 다음 원금으로 적용하는 구조를 설명합니다. 실제 적용 자산과 방식은 운영 조건을 확인하세요.</dd></div>
-        <div><dt>동적 보상</dt><dd>스테이킹의 등급 차액 보상은 별도 기준입니다. 정적 비율, VIP 가중치와 하나의 수익률로 합산하지 않습니다.</dd></div>
+        <div><dt>기간별 배수</dt><dd>예를 들어 360일형의 2.5M은 기준 비율 M에 2.5를 곱한다는 뜻입니다.</dd></div>
       </dl>
     </section>
 

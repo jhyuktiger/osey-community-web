@@ -58,48 +58,49 @@ try {
           if (await note.count()) linked.push({ text: await note.innerText(), rect: await note.boundingBox() });
         }
         const first = await page.locator('.staking-period').first().boundingBox();
-        assert.ok(linked.some(note => /M.*조정.*기준 비율/.test(note.text) && /배수/.test(note.text) && note.rect.y + note.rect.height <= first.y), 'plain M and multiplier definition must be described before choosing a period');
-        assert.equal(await group.getByRole('radio').count(), 5);
+        assert.ok(linked.some(note => /M.*기준 비율/.test(note.text) && /표기된 숫자를 곱합니다/.test(note.text) && note.rect.y + note.rect.height <= first.y), 'plain M and multiplier definition must be described before choosing a period');
+        assert.equal(await group.getByRole('radio').count(), 4);
         await noOverflow(page);
         await page.locator('.staking-selection').screenshot({ path: `${output}/staking-${width}.png` });
       } finally { await context.close(); }
     }
   });
 
-  await check('source amounts, period multipliers, history and financial limitations remain unchanged', async () => {
+  await check('current period multipliers, history and financial limitations are clear', async () => {
     const { context, page } = await fixture();
     try {
       await visit(page, '/staking');
-      const periods = [['자유형', '1.0', '0'], ['30일', '1.3', '30'], ['90일', '1.6', '90'], ['180일', '2.0', '180'], ['360일', '2.5', '360']];
+      const periods = [['자유형', 'M', '0'], ['360일', '2.5M', '360'], ['540일', '2.7M', '540'], ['720일', '3M', '720']];
       for (const [label, multiplier, days] of periods) {
         const choice = page.locator('.staking-period').filter({ hasText: label });
-        assert.equal(await choice.locator('strong').innerText(), `${multiplier}M`);
+        assert.equal(await choice.locator('strong').innerText(), multiplier);
         const rect = await choice.boundingBox();
         assert.ok(rect.height >= 44 && rect.width >= 44);
         await choice.click();
         await page.waitForURL(url => (url.searchParams.get('period') || '0') === days);
-        assert.equal(await page.locator('.staking-selected-value strong').innerText(), `${multiplier}M`);
+        assert.equal(await page.locator('.staking-selected-value strong').innerText(), multiplier);
       }
       await page.goBack();
-      assert.equal(await page.locator('input[value="180"]').isChecked(), true);
-      assert.match(await page.locator('.participation-explainer').innerText(), /0\.15%~0\.25%/);
-      assert.match(await page.locator('.source-note').first().innerText(), /30%.*고정 수령량이 아닙니다/s);
-      assert.match(await page.locator('.staking-selected-copy').innerText(), /실제 지급 수량이나 현금 수익이 보장되는 것은 아닙니다/);
+      await page.waitForFunction(() => document.querySelector('input[name="staking-period"]:checked')?.value === '540');
+      assert.match(await page.locator('.participation-explainer').innerText(), /현재 적용 M과 정산 방식은 공식 운영 안내에서 확인하세요/);
+      assert.match(await page.locator('.source-note').first().innerText(), /30일·90일·180일 옵션은 신규 선택에서 제외됐습니다/);
+      assert.match(await page.locator('.staking-selected-copy').innerText(), /배수만으로 실제 지급 수량이나 현금 수익을 계산할 수 없습니다/);
       assert.match(await page.locator('#staking-period-help').innerText(), /예치 신청이나 예상 수익 계산을 진행하지 않습니다/);
-      assert.equal(await page.getByRole('button', { name: '공식 스테이킹 서비스 연결 준비 중' }).isDisabled(), true);
+      assert.equal(await page.getByRole('link', { name: '공식 사이트·자료 확인', exact: true }).getAttribute('href'), '/support#official-links');
       assert.match(await page.locator('.participation-next').innerText(), /지갑 연결이나 예치·출금을 진행하지 않습니다/);
     } finally { await context.close(); }
   });
 
-  await check('Academy staking lesson uses the same free-period name without changing its caution', async () => {
+  await check('Academy staking lesson presents the new model and labels the earlier video', async () => {
     const { context, page } = await fixture();
     try {
       await visit(page, '/academy/04');
-      const content = await page.locator('#lesson-summary').innerText();
-      assert.match(content, /자유형과 기간형 선택의 차이/);
-      assert.match(content, /자료는 자유형과 30·90·180·360일/);
+      const content = await page.locator('.lesson-body .reading').innerText();
+      assert.match(content, /자유형 M · 360일 2\.5M · 540일 2\.7M · 720일 3M/);
+      assert.match(content, /30일·90일·180일은 새 옵션에서 빠졌습니다/);
       assert.doesNotMatch(content, /유동형/);
-      assert.match(content, /실제 지급을 보장하지 않습니다/);
+      assert.match(content, /시행일과 기존 예치에 적용되는 기준/);
+      assert.match(await page.locator('#video-04 [data-video-notice]').innerText(), /이전 ODS 스테이킹 모델/);
     } finally { await context.close(); }
   });
 

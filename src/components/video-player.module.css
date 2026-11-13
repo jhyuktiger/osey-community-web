@@ -4,6 +4,7 @@
 .header { min-width: 0; }
 .title { margin: 0 0 12px; font-weight: 650; font-size: 17px; line-height: 1.6; }
 .title.episode { margin-bottom: 8px; color: var(--blue); font-size: 14px; letter-spacing: .04em; }
+.notice { margin: 0 0 14px; padding: 10px 14px; border-inline-start: 2px solid var(--blue); background: var(--soft); font-size: 14px; line-height: 1.6; }
 .video .frame { margin-bottom: 8px; border: 1px solid var(--line); }
 .portraitVideo .frame { width: min(100%, calc(clamp(320px, 56svh, 480px) * 9 / 16)); margin-inline: auto; aspect-ratio: 9 / 16; }
 .video :global([data-video-navigation]) { margin-bottom: 12px; }

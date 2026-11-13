@@ -54,12 +54,12 @@ try {
       await searchPage('스테이킹', '/staking'); await period(0);
       await page.goBack(); await period(360);
       await page.goForward(); await period(0);
-      await page.locator('input[name="staking-period"][value="90"]').focus();
-      await pressKey(page, 'Space'); await period(90);
-      assert.equal(new URL(page.url()).searchParams.get('period'), '90');
+      await page.locator('input[name="staking-period"][value="540"]').focus();
+      await pressKey(page, 'Space'); await period(540);
+      assert.equal(new URL(page.url()).searchParams.get('period'), '540');
       await page.goBack(); await period(0);
-      await page.goForward(); await period(90);
-      await page.reload({ waitUntil: 'networkidle' }); await period(90);
+      await page.goForward(); await period(540);
+      await page.reload({ waitUntil: 'networkidle' }); await period(540);
     });
   }
   assert.deepEqual(errors, []);

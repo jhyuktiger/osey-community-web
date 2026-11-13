@@ -39,8 +39,8 @@ try {
     await page.locator('.node-choice').nth(3).click(); assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 3);
   });
   await check('Staking periods show sourced multipliers and cannot place a stake', async () => {
-    await goto('/staking?period=180');
-    assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '180');
+    await goto('/staking?period=540');
+    await page.waitForFunction(() => document.querySelector('input[name="staking-period"]:checked')?.value === '540');
     await page.locator('.staking-period').filter({ hasText: '360일' }).click();
     assert.equal(await page.getByRole('radio', { checked: true }).inputValue(), '360');
     assert.match(await page.locator('.staking-selected-value').innerText(), /2\.5/);

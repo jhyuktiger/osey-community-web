@@ -21,9 +21,10 @@ type VideoPlayerProps = {
   durationSeconds?: number;
   shortTitle?: string;
   navigation?: ReactNode;
+  notice?: string;
 };
 
-export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage, inquiryHref, languageLabelId = 'video-original-language', anchorId, episodeLabel, titleAlreadyShown = false, durationSeconds, shortTitle, navigation }: VideoPlayerProps) {
+export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage, inquiryHref, languageLabelId = 'video-original-language', anchorId, episodeLabel, titleAlreadyShown = false, durationSeconds, shortTitle, navigation, notice }: VideoPlayerProps) {
   const id = url && youtubeVideoId(url);
   if (!id) return <div className={styles.pending}><span className="quiet-label">영상 공개 준비 중</span><p>지금은 아래 학습 요약을 먼저 읽어보세요</p></div>;
   const compactTitle = episodeLabel && (titleAlreadyShown || shortTitle);
@@ -33,6 +34,7 @@ export function VideoPlayer({ url, title, aspect = 'landscape', originalLanguage
       {(originalLanguage || durationSeconds) && <p className={styles.language}>{originalLanguage && <MediaLanguageLabel locale="ko" sourceLanguage={originalLanguage} kind="video" id={languageLabelId} />}{originalLanguage && durationSeconds && <span aria-hidden="true"> · </span>}<AcademyVideoDuration locale="ko" seconds={durationSeconds} className={styles.duration} plain={Boolean(originalLanguage)} /></p>}
       <SummaryJump locale="ko" videoFragment={episodeLabel ? `#video-${episodeLabel}` : undefined} />
     </div>
+    {notice && <p className={styles.notice} data-video-notice>{notice}</p>}
     <YouTubeEmbed key={id} videoId={id} title={title} describedBy={originalLanguage ? languageLabelId : undefined} className={`youtube-player ${styles.frame}`} />
     {navigation}
     <div className={styles.links} data-video-actions>

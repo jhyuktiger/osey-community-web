@@ -165,7 +165,7 @@ try {
       try {
         for (const selection of [
           { route: '/nodes?nodes=explorer,warrior#node-comparison-title', kind: 'nodes', id: 'nodes-explorer-warrior', source: '/nodes', parameter: 'nodes', value: 'explorer,warrior' },
-          { route: '/staking?period=90#staking-selection-title', kind: 'staking', id: 'staking-90', source: '/staking', parameter: 'period', value: '90' },
+          { route: '/staking?period=540#staking-selection-title', kind: 'staking', id: 'staking-540', source: '/staking', parameter: 'period', value: '540' },
         ]) {
           await go(page, locale, selection.route);
           const action = page.locator(`[data-selection-inquiry="${selection.kind}"]`);

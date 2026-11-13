@@ -4,14 +4,17 @@ import { safeExternalUrl, youtubeVideoId } from '../src/lib/safety.ts';
 import { matchesQuery, searchableSections } from '../src/lib/search.ts';
 import { bitcoinResources } from '../src/data/bitcoin-academy.ts';
 
-test('StockFi references allow only the reviewed public homepages and exact release', () => {
+test('StockFi references allow only the reviewed public sources', () => {
   const release = 'https://rss.globenewswire.com/news-release/2026/11/06/3397674/0/en/stockfi-announces-phased-launch-of-u-s-stock-tokenization-platform-on-bsc-bridging-traditional-equities-with-the-meme-ecosystem.html';
-  for (const url of ['https://stockfi.notion.site/', 'https://stockfi.pro/', release]) assert.equal(safeExternalUrl(url), url);
+  const article = 'https://stockfivip.medium.com/stockfi-and-the-next-phase-of-stock-tokenization-e004b3201d9f';
+  const feed = 'https://stockfivip.medium.com/feed';
+  for (const url of ['https://stockfi.notion.site/', 'https://stockfi.pro/', release, article, feed]) assert.equal(safeExternalUrl(url), url);
   for (const url of [
     'https://stockfi.net/', 'https://stockfi.pro/#/node-sale', 'https://stockfi.pro/?ref=someone',
     'https://stockfi.pro/admin', 'https://stockfi.notion.site/unknown', 'https://stockfi.pro.evil.test/',
     'http://stockfi.pro/', 'https://user@stockfi.pro/', 'https://stockfi.pro:443/', `${release}?ref=x`,
     'https://www.globenewswire.com/another-article', 'https://rss.globenewswire.com/another-article',
+    'https://stockfivip.medium.com/another-article', `${article}?ref=x`, `${feed}/`, `${feed}?ref=x`,
   ]) assert.equal(safeExternalUrl(url), null, url);
 });
 

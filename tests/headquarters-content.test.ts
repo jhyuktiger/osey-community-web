@@ -81,9 +81,10 @@ test('account activation excludes a node and principal release does not imply ea
   assert.match(text(fromSource('hq-03-01')), /노드.*포함되지/);
   const principal = fromSource('hq-07-03');
   assert.equal(principal.id, fromSource('hq-07-06').id);
-  assert.match(text(principal), /선형.*해제/);
-  assert.match(text(principal), /해제된 원금.*T\+1/);
-  assert.match(text(principal), /중도 해지.*불가|중도 해지할 수 없/);
+  assert.match(principal.a, /2026년 10월.*기간에 걸쳐 원금이 조금씩 풀리고/);
+  assert.match(principal.a, /풀린 금액은 T\+1/);
+  assert.match(principal.a, /360일 예시에서는 만기 전에 예치 전체를 끝낼 수 없/);
+  assert.match(principal.detail ?? '', /540일·720일에 적용되는 일정과 수수료는 최신 공식 안내/);
 });
 
 test('reward withdrawal keeps USDT referral exceptions separate from token rewards and principal', () => {

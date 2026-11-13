@@ -30,7 +30,7 @@ const tutorialTitles = {
   'source-check': '출처와 원문 확인하기',
   'term-help': '어려운 용어 뜻 보기',
   'node-comparison': '원하는 노드만 비교하기',
-  'staking-period': '스테이킹 기간별 조건 보기',
+  'staking-period': '스테이킹 기간 비교 방법 · 이전 화면',
   'academy-learning': 'Academy에서 학습하기',
   'search-inquiry': '검색하고 문의하기',
   'language-device': '언어 바꾸고 화면 살펴보기',

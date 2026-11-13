@@ -80,8 +80,8 @@ test('selected node handoff carries only catalog names in canonical comparison o
   }
 });
 
-test('staking handoff accepts only the five published periods without private query data', () => {
-  for (const [days, label] of [[0, '자유형'], [30, '30일'], [90, '90일'], [180, '180일'], [360, '360일']] as const) {
+test('staking handoff accepts current periods without private query data', () => {
+  for (const [days, label] of [[0, '자유형'], [360, '360일'], [540, '540일'], [720, '720일']] as const) {
     const context = {
       id: `staking-${days}`, title: `스테이킹 기간 · ${label}`, topic: '스테이킹',
       sourceHref: `/staking?period=${days}#staking-selection-title`, selection: true,
@@ -91,6 +91,15 @@ test('staking handoff accepts only the five published periods without private qu
     const message = composeInquiryBody('직접 쓴 질문', '상세 상황', context);
     assert.equal(message, `직접 쓴 질문\n\n상세 상황:\n상세 상황\n\n선택한 조건: ${context.title}\nhttps://osey.app${context.sourceHref}`);
     assert.ok(!message.includes('PRIVATE') && !message.includes('evil.example'));
+  }
+});
+
+test('prior staking inquiry URLs preserve their context and mark the period as historical', () => {
+  for (const [days, label] of [[30, '30일'], [90, '90일'], [180, '180일']] as const) {
+    assert.deepEqual(resolveInquiryContext(`staking-${days}`), {
+      id: `staking-${days}`, title: `기존 안내 기간 · ${label}`, topic: '스테이킹',
+      sourceHref: `/staking?period=${days}#staking-selection-title`, selection: true,
+    });
   }
 });
 
@@ -224,11 +233,14 @@ test('the real locale compiler resolves translated context and prefixes only tru
       assert.equal(selectedNodes.topic, dictionary['노드']);
       assert.equal(selectedNodes.sourceHref, `/${locale}/nodes?nodes=explorer,warrior#node-comparison-title`);
       assert.equal(compiled.inquiryContextHref('nodes-explorer-warrior'), `/${locale}/support?inquiry=nodes-explorer-warrior#inquiry`);
-      const staking = compiled.resolveInquiryContext('staking-90');
-      assert.equal(staking.title, `${dictionary['스테이킹 기간 ·']} ${dictionary['90일']}`);
+      const staking = compiled.resolveInquiryContext('staking-540');
+      assert.equal(staking.title, `${dictionary['스테이킹 기간 ·']} ${dictionary['540일']}`);
       assert.equal(staking.topic, dictionary['스테이킹']);
-      assert.equal(staking.sourceHref, `/${locale}/staking?period=90#staking-selection-title`);
-      assert.equal(compiled.composeInquiryBody('Question', '', staking), `Question\n\n${dictionary['선택한 조건:']} ${staking.title}\nhttps://osey.app/${locale}/staking?period=90#staking-selection-title`);
+      assert.equal(staking.sourceHref, `/${locale}/staking?period=540#staking-selection-title`);
+      assert.equal(compiled.composeInquiryBody('Question', '', staking), `Question\n\n${dictionary['선택한 조건:']} ${staking.title}\nhttps://osey.app/${locale}/staking?period=540#staking-selection-title`);
+      const priorStaking = compiled.resolveInquiryContext('staking-90');
+      assert.equal(priorStaking.title, `${dictionary['기존 안내 기간 ·']} ${dictionary['90일']}`);
+      assert.equal(priorStaking.sourceHref, `/${locale}/staking?period=90#staking-selection-title`);
     }
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });

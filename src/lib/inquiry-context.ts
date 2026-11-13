@@ -9,8 +9,10 @@ import { getLearningTopicForContent } from '../i18n/learning-path-context.ts';
 export type InquiryContext = { id: string; title: string; topic: string; sourceHref: string; videoUrl?: string; selection?: boolean; searchQuery?: string; returnHref?: string };
 
 const stakingPeriods = [
-  { days: 0, label: '자유형' }, { days: 30, label: '30일' }, { days: 90, label: '90일' },
-  { days: 180, label: '180일' }, { days: 360, label: '360일' },
+  { days: 0, label: '자유형' }, { days: 360, label: '360일' },
+  { days: 540, label: '540일' }, { days: 720, label: '720일' },
+  { days: 30, label: '30일', retired: true }, { days: 90, label: '90일', retired: true },
+  { days: 180, label: '180일', retired: true },
 ];
 
 /** Only published identifiers are accepted. Titles, topics and paths are never URL input. */
@@ -25,7 +27,9 @@ export function resolveInquiryContext(value: unknown): InquiryContext | null {
   }
   if (value.startsWith('staking-')) {
     const period = stakingPeriods.find(item => String(item.days) === value.slice(8));
-    return period ? { id: value, title: `스테이킹 기간 · ${period.label}`, topic: '스테이킹', sourceHref: `/staking?period=${period.days}#staking-selection-title`, selection: true } : null;
+    if (!period) return null;
+    const title = period.retired ? `기존 안내 기간 · ${period.label}` : `스테이킹 기간 · ${period.label}`;
+    return { id: value, title, topic: '스테이킹', sourceHref: `/staking?period=${period.days}#staking-selection-title`, selection: true };
   }
   if (value.startsWith('video-')) {
     const video = getPublishedVideos(lessons).find(item => item.key === value.slice(6));

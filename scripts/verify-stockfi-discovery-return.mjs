@@ -26,7 +26,7 @@ assert.ok(!publicMode || locales.every(locale => ['ko', 'en'].includes(locale)),
 const output = path.resolve(process.env.TEST_REPORT_DIR || path.join(root, `test-results/stockfi-discovery-return-2026-11-08/${publicMode ? 'public' : 'qa'}`), engine);
 const catalog = JSON.parse(await fs.readFile(path.join(root, 'src/data/guides.json'), 'utf8'));
 const stockfi = catalog.find(guide => guide.id === 'stockfi-overview');
-assert.ok(stockfi && stockfi.sections.length === 6 && stockfi.links.length === 3, 'The intended six-section, three-source StockFi guide exists');
+assert.ok(stockfi && stockfi.sections.length === 6 && stockfi.links.length === 5, 'The intended six-section StockFi guide includes the original article and publisher feed');
 const readingKey = 'odyssey-osey-reading-progress-v1', savedKey = 'odyssey-osey-saved-guides-v1';
 const seedReading = ['01', '02'], seedSaved = ['node-basics'];
 const report = {
