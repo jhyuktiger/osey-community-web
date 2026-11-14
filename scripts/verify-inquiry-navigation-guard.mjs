@@ -5,6 +5,7 @@ import {launchBrowser,navigateDocument,assertDocumentResponse,pressKey} from './
 import {revealInquirySubject} from './inquiry-fixture.mjs';
 
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3003';
+const origin=new URL(base).origin;
 const output=path.resolve(process.env.TEST_REPORT_DIR||'test-results/inquiry-navigation-guard');
 const locales=(process.env.TEST_LOCALES||'ko,en,zh-CN,ja,es,id').split(',');
 const results=[],errors=[];
@@ -18,7 +19,13 @@ async function check(name,run){
 try{
  for(const locale of locales){
   for(const width of (process.env.TEST_WIDTHS||'390,1440').split(',').map(Number)){
-   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+   const mobile=width<=760;
+   const context=await browser.newContext({viewport:{width,height:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',serviceWorkers:'block',extraHTTPHeaders:{DNT:'1','Sec-GPC':'1'}});
+   await context.route('**/*',route=>{
+    const request=route.request(),url=new URL(request.url());
+    return url.origin===origin&&['GET','HEAD'].includes(request.method())&&!/^\/(?:api|cdn-cgi)(?:\/|$)/.test(url.pathname)&&request.resourceType()!=='media'
+     ?route.continue():route.abort();
+   });
    const page=await context.newPage();page.setDefaultTimeout(5000);
    page.on('pageerror',e=>errors.push(`${locale}@${width}: ${e.message}`));
    const prefix=locale==='ko'?'':`/${locale}`;
@@ -32,6 +39,54 @@ try{
     return page.locator(width<=760?'[data-language-dialog]':'[data-language-switcher]');
    };
    const modal=page.locator('#inquiry-leave-dialog');
+   await check(`Stacked Escape preserves the underlying language picker and search ${locale}@${width}`,async()=>{
+    const draft='Unsent private inquiry fixture';
+    const message=page.locator('#inquiry-template');
+    const progressKey='odyssey-osey-reading-progress-v1';
+    const progress=JSON.stringify(['01','05']);
+    await page.evaluate(({progressKey,progress})=>localStorage.setItem(progressKey,progress),{progressKey,progress});
+    await message.fill(draft);
+
+    const language=await openLanguage();
+    const languageTrigger=page.locator('[data-language-switcher] summary');
+    const languageLink=language.locator(`a[hreflang="${locale==='en'?'ko':'en'}"]`);
+    const search=page.locator('#global-search-dialog');
+    await languageLink.focus();
+    await pressKey(page,'Enter');
+    await modal.waitFor({state:'visible'});
+    await pressKey(page,'Control+k');
+    assert.equal(await search.isVisible(),false,'The search shortcut cannot cover the confirmation');
+    await pressKey(page,'Escape');
+    await modal.waitFor({state:'hidden'});
+    assert.equal(await languageLink.isVisible(),true);
+    assert.equal(await languageLink.evaluate(link=>link===document.activeElement),true);
+    await pressKey(page,'Escape');
+    await languageLink.waitFor({state:'hidden'});
+    assert.equal(await languageTrigger.evaluate(trigger=>trigger===document.activeElement),true);
+
+    const searchTrigger=page.locator('.global-search-toggle');
+    const input=page.locator('#global-search-input');
+    await searchTrigger.click();
+    await input.fill('OneAI');
+    const selected=await input.getAttribute('aria-activedescendant');
+    assert.ok(selected);
+    await pressKey(page,'Enter');
+    await modal.waitFor({state:'visible'});
+    await pressKey(page,'Control+k');
+    assert.equal(await search.isVisible(),true,'The search shortcut cannot close the underlying search');
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'inquiry-keep-writing');
+    await pressKey(page,'Escape');
+    await modal.waitFor({state:'hidden'});
+    assert.equal(await input.evaluate(element=>element===document.activeElement),true);
+    assert.equal(await input.inputValue(),'OneAI');
+    assert.equal(await input.getAttribute('aria-activedescendant'),selected);
+    await pressKey(page,'Escape');
+    await search.waitFor({state:'hidden'});
+    assert.equal(await searchTrigger.evaluate(trigger=>trigger===document.activeElement),true);
+    assert.equal(await message.inputValue(),draft);
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),progressKey),progress);
+    assert.equal(page.url(),base+route);
+   });
    await check(`dirty language cancel preserves draft and preference ${locale}@${width}`,async()=>{
     await revealInquirySubject(page);
     await page.locator('#inquiry-subject').fill('Draft subject fixture');

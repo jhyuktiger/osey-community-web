@@ -876,7 +876,14 @@ function dismissPanel() {
   if (panel === 'boat-reply-invite') clearIncomingReplyHash(selectedId);
   closePanel();
 }
-function openPanel(name, id = null) {
+function dismissBoatDeleteConfirmation() {
+  const confirmation = sheetBody.querySelector('.sea-confirm');
+  if (!confirmation || confirmation.hidden) return false;
+  confirmation.hidden = true;
+  sheetBody.querySelector('[data-action="delete-question"]').focus({ preventScroll: true });
+  return true;
+}
+function openPanel(name, id = null, opener = document.activeElement) {
   const waitingInvite = name === 'invite' && waitingForSled() && !ownSled() && !sledRequest;
   if(exitOpen()||skippingOpen()||(sledLocked()&&!waitingInvite)||stargazing)return;
   if (saving && panel === 'profile') return;
@@ -886,7 +893,7 @@ function openPanel(name, id = null) {
   emoteMenu?.close();
   closeCameraMenu(); closeChatMenu();
   harborAudio.play('open');
-  stopWalking(); if (!panel) lastFocus = document.activeElement;
+  stopWalking(); if (!panel) lastFocus = opener;
   panel = name; panelScope.advance(name,id);root.dataset.panel = name; selectedId = id; saving = false; $('#sea-sheet-feedback').hidden=true;world?.setControlsLocked(true,{preserveEmote:['explore','places','social'].includes(name)}); chrome.inert = true; $('#sea-world').inert = true; cover.hidden = false; $('#sea-notice').hidden = true;
   world?.setPaused(document.hidden || name === 'mining-info');
   if (name === 'profile') profileDraft = { ...me, badge: badgeById(me.badge)?.id || badgeForGuest(me.id).id };
@@ -1945,14 +1952,14 @@ root.addEventListener('click', async event => {
     if (!ready || panel || exitOpen() || document.hidden || destroyed) return;
     mobileRunning = !mobileRunning; refreshRunChoice(); requestRunning(keyboardRunning || mobileRunning); return;
   }
-  if (['profile', 'fleet', 'invite', 'help'].includes(action)) { openPanel(action); return; }
+  if (['profile', 'fleet', 'invite', 'help'].includes(action)) { openPanel(action, null, action === 'fleet' ? trigger : undefined); return; }
   if (action === 'go-dock') { closePanel(); go('dock'); return; }
   if (action === 'save-profile') { await saveProfile(trigger); return; }
   if (action === 'launch') { await launch(trigger); return; }
   if (action === 'locate') { const id = selectedId; closePanel(); world.focusBoat(id); $('#sea-return-camera').hidden = false; return; }
   if (action === 'camera') { world?.resetView(); if (sledWatching) { sledWatching = false; updateSledHud(); } closeCameraMenu();$('#sea-world').focus({preventScroll:true});return; }
   if (action === 'delete-question') { sheetBody.querySelector('.sea-confirm').hidden = false; sheetBody.querySelector('[data-action="delete-cancel"]').focus({ preventScroll: true }); return; }
-  if (action === 'delete-cancel') { sheetBody.querySelector('.sea-confirm').hidden = true; sheetBody.querySelector('[data-action="delete-question"]').focus({ preventScroll: true }); return; }
+  if (action === 'delete-cancel') { dismissBoatDeleteConfirmation(); return; }
   if (action === 'delete-confirm') { await deleteCurrent(trigger); return; }
   if (action === 'copy-invite') { await copyInvite(); return; }
   if (action === 'native-share') {
@@ -2059,7 +2066,11 @@ exitGuard=createSeaExitGuard({document,mount:root,onConfirmNavigate:url=>locatio
 cover.addEventListener('keydown', event => {
   event.stopPropagation();
   if (isImeKeyEvent(event) || event.defaultPrevented) return;
-  if (event.key === 'Escape') { event.preventDefault(); if (!saving) dismissPanel(); return; }
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    if (!event.repeat && !saving && !dismissBoatDeleteConfirmation()) dismissPanel();
+    return;
+  }
   if (event.key !== 'Tab') return;
   const items = [...cover.querySelectorAll('button,input,textarea,a[href]')].filter(node => {
     if (node.disabled || node.tabIndex < 0 || node.closest('[hidden]')) return false;

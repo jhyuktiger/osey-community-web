@@ -101,7 +101,10 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k' && !composing.current && !isCompositionKey(event)) {
+        if (event.defaultPrevented) return;
         event.preventDefault();
+        // Keep an open confirmation or language sheet in charge of its own focus.
+        if (document.querySelector('dialog[open]:not(#global-search-dialog)')) return;
         if (dialog.current?.open) closeSearch(); else {
           showSearch();
           if (dialog.current) dialog.current.dataset.searchKeyboard = 'true';

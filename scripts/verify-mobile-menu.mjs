@@ -113,6 +113,37 @@ try {
     await closedMenu();
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'menu-toggle');
   });
+  await check('Stacked Escape closes the inquiry prompt before the mobile menu and restores each opener', async () => {
+    const route = '/support#inquiry';
+    const response = await navigateDocument(page, `${base}${route}`, { waitUntil: 'networkidle' });
+    await assertDocumentResponse(response, route);
+    const message = page.locator('#inquiry-template');
+    await page.locator('#inquiry-topic:not(:disabled)').waitFor();
+    const draft = 'Draft for the stacked Escape test';
+    await message.fill(draft);
+
+    const toggle = page.locator('#menu-toggle');
+    await toggle.click();
+    const menu = page.locator('#mobile-navigation');
+    const academyLink = menu.getByRole('link', { name: 'OSEY Academy', exact: true });
+    await academyLink.focus();
+    await pressKey(page, 'Enter');
+    const prompt = page.locator('#inquiry-leave-dialog');
+    await prompt.waitFor({ state: 'visible' });
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'inquiry-keep-writing');
+
+    await pressKey(page, 'Escape');
+    await prompt.waitFor({ state: 'hidden' });
+    assert.equal(await menu.isVisible(), true, 'One Escape dismisses only the inquiry prompt');
+    assert.equal(await academyLink.evaluate(link => link === document.activeElement), true, 'Focus returns to the link that opened the prompt');
+    assert.equal(await message.inputValue(), draft);
+    assert.equal(page.url(), `${base}${route}`);
+
+    await pressKey(page, 'Escape');
+    await closedMenu();
+    assert.equal(await toggle.evaluate(button => button === document.activeElement), true, 'The next Escape restores focus to the menu toggle');
+    assert.equal(await message.inputValue(), draft);
+  });
   await check('Selecting a different page still closes the menu and focuses the destination content', async () => {
     await openMenu();
     await page.locator('#mobile-navigation').getByRole('link', { name: 'OSEY Academy', exact: true }).focus();

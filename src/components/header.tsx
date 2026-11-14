@@ -113,6 +113,8 @@ export function Header() {
     const inDisclosure = (target: EventTarget | null) => target === toggle || (target instanceof Node && menu?.contains(target));
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // A modal above the menu owns Escape and restores focus to its originating link.
+        if (event.defaultPrevented || document.querySelector('dialog[open]')) return;
         setOpen(false);
         toggle?.focus();
       } else if (event.key === 'Tab' && !event.defaultPrevented && inDisclosure(event.target)) {
