@@ -451,6 +451,54 @@ test('a sled pairing expires, can be cancelled, and leaves solo mode available',
   } finally {Date.now=originalNow;boundary.restore();f.close();}
 });
 
+test('an invited rider cannot replace a host who is returning from a mobile share', async () => {
+  const f = fixture(), boundary = socketBoundary(), originalNow = Date.now;
+  try {
+    let now = 10000;
+    Date.now = () => now;
+    const guest = async () => (await (await f.call('/session', 'POST', { roomId: ROOM })).json()).me;
+    const host = await guest(), invitee = await guest();
+    const entry = f.rooms.get(ROOM)!;
+    const connect = async (id: string) => {
+      await entry.room.fetch(new Request('https://sea.internal/socket', { headers: { 'x-sea-guest-id': id, Upgrade: 'websocket' } }));
+      return boundary.accepted.at(-1)!;
+    };
+    const actor = await connect(host.id), peer = await connect(invitee.id);
+    const send = (socket: typeof actor, type: string, payload = {}) => entry.room.webSocketMessage(socket, JSON.stringify({ type, ...payload }));
+    const latest = (socket: typeof actor, type: string) => socket.messages.map(message => JSON.parse(message)).filter(event => event.type === type).at(-1);
+    for (const socket of [actor, peer]) {
+      send(socket, 'sled-course', { revision: 2 });
+      send(socket, 'travel', { zone: 'sled' });
+    }
+    send(actor, 'sled-ready');
+    const expiresAt = latest(peer, 'sled-lobby').expiresAt;
+    entry.room.webSocketClose(actor, 1000, 'background', true);
+    const sockets = entry.ctx.getWebSockets();
+    sockets.splice(sockets.indexOf(actor), 1);
+
+    now += 1000;
+    send(peer, 'sled-ready');
+    assert.equal(latest(peer, 'sled-blocked')?.reason, 'waiting-reconnect');
+    send(peer, 'sled-start');
+    assert.equal(latest(peer, 'sled-blocked')?.reason, 'busy');
+    assert.equal(latest(peer, 'sled-race'), undefined);
+    assert.equal(latest(peer, 'sled-lobby').waitingId, host.id);
+
+    f.reload();
+    const resumed = await connect(host.id);
+    send(peer, 'sled-ready');
+    assert.equal(latest(peer, 'sled-blocked')?.reason, 'waiting-reconnect');
+    assert.equal(latest(peer, 'sled-race'), undefined, 'a socket alone has not registered to race');
+    send(resumed, 'sled-course', { revision: 2 });
+    assert.equal(latest(resumed, 'sled-lobby').waitingId, host.id);
+    assert.equal(latest(resumed, 'sled-lobby').expiresAt, expiresAt);
+    send(peer, 'sled-ready');
+    const race = latest(peer, 'sled-race');
+    assert.deepEqual(new Set(race.race.riders.map((rider: { playerId: string }) => rider.playerId)), new Set([host.id, invitee.id]));
+    assert.deepEqual(latest(resumed, 'sled-race'), race);
+  } finally { Date.now = originalNow; boundary.restore(); f.close(); }
+});
+
 test('an unversioned sled checkpoint remains visible and steerable until its legacy finish', async () => {
   const f = fixture(), boundary = socketBoundary(), originalNow = Date.now;
   try {

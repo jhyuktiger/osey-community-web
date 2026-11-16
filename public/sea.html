@@ -115,11 +115,13 @@
             </section>
           </div>
           <div class="sea-scene-settings">
-            <div class="sea-room-pill" aria-label="현재 바닷가 연결 상태">
+            <button class="sea-room-pill" type="button" data-action="connection" aria-haspopup="dialog">
+              <span class="sea-sr-only">연결 상태 확인. </span>
               <span class="sea-connection-dot" aria-hidden="true"></span>
               <span id="sea-room-status">연결하는 중</span>
-              <span class="sea-room-people"><span id="sea-room-count">—</span>명</span>
-            </div>
+              <span id="sea-room-short-status" aria-hidden="true">연결 중</span>
+              <span class="sea-room-people" hidden><span id="sea-room-count">—</span>명</span>
+            </button>
             <div class="sea-atmosphere-picker" role="group" aria-label="바다 풍경 선택">
               <button type="button" data-atmosphere="day" aria-pressed="false">낮</button>
               <button type="button" data-atmosphere="sunset" aria-pressed="true">노을</button>

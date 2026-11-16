@@ -65,7 +65,8 @@ let pendingReply = requestedRoom ? getBoatReplyToken(location) : null;
 let pendingSkipping = requestedRoom && isSkippingChallengeToken(params.get('skip')) ? params.get('skip') : null;
 const invited = Boolean(requestedRoom && (params.has('hello') || pendingReply || pendingSkipping));
 let pendingMeet = requestedRoom && isMeetInviteToken(params.get('meet')) ? params.get('meet') : null;
-let meetInvite = null, meetRequest = null, meetTimer;
+let meetInvite = null, meetRequest = null, meetTimer, meetExpiryTimer;
+let meetLinkSelected = false;
 let blockVerification = null, verificationExpiry, verifyingNode = null, verifyTimer;
 const profileKey = 'osey.sea.profile.v1';
 const atmosphereKey = 'osey.sea.atmosphere.v1';
@@ -533,7 +534,18 @@ function connectionState(state) {
   const interruptedMeet = !connected && Boolean(meetRequest);
   skippingGame?.setConnected(connected);refreshSkippingEntry();
   root.dataset.connection = state;
-  $('#sea-room-status').textContent = connected ? '같은 해변에 연결됨' : state === 'restricted' ? '이 해변 이용이 잠시 제한됐어요' : state === 'locked' ? '해변 입장이 잠시 제한됐어요' : state === 'full' ? '해변 자리가 가득 찼어요' : state === 'connecting' ? '해변에 연결하는 중' : '연결을 다시 기다리는 중';
+  const [status, shortStatus] = {
+    connected: ['같은 해변에 연결됨', ''],
+    connecting: ['해변에 연결하는 중', '연결 중'],
+    disconnected: ['연결을 다시 기다리는 중', '연결 끊김'],
+    restricted: ['이 해변 이용이 잠시 제한됐어요', '이용 제한'],
+    locked: ['해변 입장이 잠시 제한됐어요', '입장 제한'],
+    full: ['해변 자리가 가득 찼어요', '자리 없음'],
+  }[state];
+  $('#sea-room-status').textContent = status;
+  $('#sea-room-short-status').textContent = shortStatus;
+  $('#sea-room-short-status').hidden = connected;
+  $('.sea-room-people').hidden = !connected;
   refreshConnectionDetail();
   if (!connected) {
     clearSledExperience();
@@ -558,9 +570,9 @@ function finishTravelRequest() {
   changeInteraction();
   resumeIncomingExperienceSoon();
 }
-function startTravel(destination, packet, useMiningGlow = false) {
+function startTravel(destination, packet, { useMiningGlow = false, openSledChoices = false } = {}) {
   const fadeStart = reducedMotion.matches ? null : performance.now();
-  travelRequest = { zone: destination, epoch: socketEpoch, useMiningGlow, fadeStart };
+  travelRequest = { zone: destination, epoch: socketEpoch, useMiningGlow, openSledChoices, fadeStart };
   if (fadeStart !== null) root.dataset.travelling = 'true';
   poseSender.reset();
   world.setControlsLocked(true);
@@ -597,6 +609,7 @@ function arriveAtDestination(value) {
     if (value.zone === 'dock' && requested?.zone === 'dock') {
       dockGuidance.arrive(world.getPosition(), { useMiningGlow: requested.useMiningGlow, action: avatarAction, canOpen: connected && !panel && !stargazing && !document.hidden });
     } else if (value.zone === 'bench' && value.benchId) world?.sitOnBench(value.benchId);
+    else if (value.zone === 'sled' && requested?.zone === 'sled' && requested.openSledChoices && !panel && !document.hidden) openPanel('sled');
     refreshDockGuidance();
   };
   clearTimeout(travelTimer);
@@ -692,7 +705,13 @@ async function connect() {
     } else if (value.type === 'sled-blocked') {
       if (sledRequest) {
         clearSledRequest();
-        const messages = { busy: '썰매를 타는 중인 여행자가 있어요. 잠시 뒤 다시 눌러 주세요.', approach: '출발 표지 가까이에서 멈춘 뒤 다시 눌러 주세요.', unavailable: '지금 동작을 마친 뒤 썰매를 탈 수 있어요.', update: SLED_UPDATE_NOTICE };
+        const messages = {
+          busy: '썰매를 타는 중인 여행자가 있어요. 잠시 뒤 다시 눌러 주세요.',
+          approach: '출발 표지 가까이에서 멈춘 뒤 다시 눌러 주세요.',
+          unavailable: '지금 동작을 마친 뒤 썰매를 탈 수 있어요.',
+          'waiting-reconnect': '친구가 해변에 다시 연결하면 경주에 참가할 수 있어요.',
+          update: SLED_UPDATE_NOTICE,
+        };
         tell(messages[value.reason] || '잠시 뒤 다시 눌러 주세요.');
       }
     } else if (value.type === 'evening-memory' && value.evening?.schedule) {
@@ -858,7 +877,6 @@ function closePanel(focus = true, playSound = true) {
   const closingProfile = panel === 'profile';
   const closingInvite = panel === 'invite';
   if (panel && playSound) harborAudio.play('close');
-  if (panel === 'invite') resetMeetInvite();
   if (panel === 'profile' && me) world?.setLocalAvatar({ ...me, color: palette[me.color].hex });
   rememberComposeDraft();
   disposeMuseum(); recoveryBackup = null;
@@ -887,7 +905,6 @@ function openPanel(name, id = null, opener = document.activeElement) {
   const waitingInvite = name === 'invite' && waitingForSled() && !ownSled() && !sledRequest;
   if(exitOpen()||skippingOpen()||(sledLocked()&&!waitingInvite)||stargazing)return;
   if (saving && panel === 'profile') return;
-  if (panel === 'invite' && name !== 'invite') resetMeetInvite();
   if (!ready && name !== 'help') return;
   rememberComposeDraft(); if (panel === 'report' && name !== 'report') { guestReporter?.dispose(); guestReporter = null; reportTarget = null; } if (name !== 'recovery') recoveryBackup = null; suppressDockGuidance(); mining.cancel();
   emoteMenu?.close();
@@ -897,6 +914,11 @@ function openPanel(name, id = null, opener = document.activeElement) {
   panel = name; panelScope.advance(name,id);root.dataset.panel = name; selectedId = id; saving = false; $('#sea-sheet-feedback').hidden=true;world?.setControlsLocked(true,{preserveEmote:['explore','places','social'].includes(name)}); chrome.inert = true; $('#sea-world').inert = true; cover.hidden = false; $('#sea-notice').hidden = true;
   world?.setPaused(document.hidden || name === 'mining-info');
   if (name === 'profile') profileDraft = { ...me, badge: badgeById(me.badge)?.id || badgeForGuest(me.id).id };
+  if (name === 'invite') {
+    meetLinkSelected = id === 'meet';
+    if (meetRequest && !isCurrentMeetSpot(meetRequest.anchor)) finishMeetRequest();
+    if (meetInvite && !isCurrentMeetSpot(meetInvite.anchor)) clearMeetLink();
+  }
   renderPanel();
   sheetBody.scrollTop = 0;
   const ownsPanel=panelScope.capture();
@@ -1142,7 +1164,7 @@ function renderPanel() {
   } else if (panel === 'invite') {
     sheetTitle.textContent = '같은 해변으로 친구 초대';
     const card = el('div', 'sea-invite-card'); const brand = el('div', 'sea-brand-lockup sea-invite-brand'); const logo = document.createElement('img'); logo.src = '/sea/assets/brand/moonlight-symbol.svg'; logo.className = 'sea-platform-symbol'; logo.alt = ''; logo.width = 36; logo.height = 36; brand.append(logo, el('span', '', '오세이 · 달빛별모래')); card.append(brand, paragraph(greetings[greeting]), el('span', '', '달빛별모래에서 같이 놀아요')); sheetBody.append(card);
-    const input = el('input', 'sea-readonly-link'); input.id = 'sea-invite-link'; input.readOnly = true; input.value = inviteUrl(); input.setAttribute('aria-label', '친구 초대 링크');
+    const input = el('input', 'sea-readonly-link'); input.id = 'sea-invite-link'; input.readOnly = true; input.setAttribute('aria-label', '친구 초대 링크');
     const meetRow = el('div', 'sea-meet-invite');
     const meetStatus = paragraph('', 'sea-note'); meetStatus.id = 'sea-meet-status'; meetStatus.setAttribute('role', 'status');
     meetRow.append(meetStatus, button('create-meet', '이 자리 링크 만들기', 'sea-menu-item'));
@@ -1384,30 +1406,41 @@ async function updateEvening(action) {
     if(!destroyed&&panel==='evening')renderPanel();
   }
 }
-function inviteUrl() {
+function isCurrentMeetSpot(anchor) {
+  const position = world?.getPosition();
+  return anchor.roomId === roomId && anchor.guestId === me?.id && position && Math.hypot(anchor.x - position.x, anchor.z - position.z) <= .25;
+}
+function liveMeetInvite() {
+  return meetInvite?.expiresAt > Date.now() && isCurrentMeetSpot(meetInvite.anchor) ? meetInvite : null;
+}
+function inviteUrl(invite = null) {
   const url = new URL('/sea', location.origin);
   url.searchParams.set('room', roomId);
   url.searchParams.set('hello', greeting);
-  if (meetInvite?.expiresAt > Date.now()) url.searchParams.set('meet', meetInvite.token);
+  if (invite) url.searchParams.set('meet', invite.token);
   return url.href;
+}
+function clearMeetLink() {
+  clearTimeout(meetExpiryTimer);
+  meetInvite = null;
 }
 function resetMeetInvite() {
   clearTimeout(meetTimer);
-  meetInvite = null;
   meetRequest = null;
+  clearMeetLink();
 }
 function refreshMeetInvite(message) {
   const status = $('#sea-meet-status'), control = $('[data-action="create-meet"]'), input = $('#sea-invite-link');
   const copy = sheetFooter.querySelector('[data-action="copy-invite"]');
   const share = sheetFooter.querySelector('[data-action="native-share"]');
   if (!status || !control || !input || !copy || !share) return;
-  const live = meetInvite?.expiresAt > Date.now();
-  const pending = Boolean(meetRequest);
-  status.textContent = message || (meetRequest ? '서 있는 자리의 링크를 만드는 중이에요.' : live ? '친구가 이 자리 가까이로 와요. 자리 링크는 15분 동안 열려요.' : '지금 서 있는 자리로 바로 부를 수 있어요.');
+  const live = meetLinkSelected ? liveMeetInvite() : null;
+  const pending = meetLinkSelected && Boolean(meetRequest);
+  status.textContent = (meetLinkSelected && message) || (pending ? '서 있는 자리의 링크를 만드는 중이에요.' : live ? '친구가 이 자리 가까이로 와요. 자리 링크는 15분 동안 열려요.' : '지금 서 있는 자리로 바로 부를 수 있어요.');
   control.textContent = live ? '자리 링크 새로 만들기' : '이 자리 링크 만들기';
   control.disabled = !connected || pending;
   input.disabled = pending;
-  input.value = pending ? '' : inviteUrl();
+  input.value = pending ? '' : inviteUrl(live);
   input.setAttribute('aria-label', live ? '자리 초대 링크' : '친구 초대 링크');
   copy.disabled = share.disabled = pending;
   copy.textContent = live ? '자리 링크 복사' : '링크 복사';
@@ -1420,24 +1453,35 @@ function finishMeetRequest(message) {
   meetRequest = null;
   refreshMeetInvite(message);
 }
-function createMeetInvite() {
-  if (panel !== 'invite' || meetRequest || !connected || socket?.readyState !== WebSocket.OPEN) return;
-  clearTimeout(meetTimer);
-  meetInvite = null;
-  meetRequest = crypto.randomUUID();
+function createMeetInvite({ reuse = false } = {}) {
+  if (panel !== 'invite' || !connected || socket?.readyState !== WebSocket.OPEN) return;
+  const alreadySelected = meetLinkSelected;
+  meetLinkSelected = true;
+  // Reopening the sheet for the same spot can share the existing link without spending another creation slot.
+  if (meetRequest || ((reuse || !alreadySelected) && liveMeetInvite())) { refreshMeetInvite(); return; }
+  const pose = world?.getPose();
+  if (!pose) return;
+  const id = crypto.randomUUID();
+  meetRequest = { id, anchor: { roomId, guestId: me.id, x: pose.x, z: pose.z } };
   refreshMeetInvite();
   try {
-    sendPose(world?.getPose(), true);
-    socket.send(JSON.stringify({ type: 'meet-create', requestId: meetRequest }));
+    sendPose(pose, true);
+    socket.send(JSON.stringify({ type: 'meet-create', requestId: id }));
     meetTimer = setTimeout(() => finishMeetRequest('링크를 만들지 못했어요. 다시 눌러 주세요.'), 4500);
   } catch { finishMeetRequest('해변에 다시 연결한 뒤 링크를 만들 수 있어요.'); }
 }
 function receiveMeetReply(value) {
-  if (value.requestId && value.requestId === meetRequest && panel === 'invite') {
+  if (value.requestId && value.requestId === meetRequest?.id) {
     if (value.type === 'meet-created' && isMeetInviteToken(value.token) && Number.isFinite(value.expiresAt) && value.expiresAt > Date.now()) {
-      meetInvite = { token: value.token, expiresAt: value.expiresAt };
+      clearMeetLink();
+      const invite = { token: value.token, expiresAt: value.expiresAt, anchor: meetRequest.anchor };
+      meetInvite = invite;
       finishMeetRequest();
-      meetTimer = setTimeout(() => { meetInvite = null; refreshMeetInvite('자리 링크가 만료됐어요. 새 링크를 만들 수 있어요.'); }, Math.max(0, value.expiresAt - Date.now()));
+      meetExpiryTimer = setTimeout(() => {
+        if (meetInvite !== invite) return;
+        clearMeetLink();
+        refreshMeetInvite(!meetRequest && isCurrentMeetSpot(invite.anchor) ? '자리 링크가 만료됐어요. 새 링크를 만들 수 있어요.' : undefined);
+      }, Math.max(0, value.expiresAt - Date.now()));
     } else finishMeetRequest('자리 링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');
   } else if (value.type === 'meet-error' && !value.requestId && travelRequest?.zone === 'meet') {
     finishTravelRequest();
@@ -1511,13 +1555,13 @@ async function readBoat(id) {
   try { const result = await api(roomPath('/boats/' + encodeURIComponent(id))); if(!publicBoats.has(id))return;ownRecords.set(id, result.boat); if (isCurrent()) renderPanel(); }
   catch (error) { if (isCurrent()) showInlineError(error.message); }
 }
-function go(destination, { useMiningGlow = false } = {}) {
+function go(destination, { useMiningGlow = false, openSledChoices = false } = {}) {
   dismissFirstStep();
   if (!ready || !world || panel || exitOpen() || skippingOpen() || sledLocked() || document.hidden || destroyed || travelRequest) return;
   if(!connected||socket?.readyState!==WebSocket.OPEN){tell('해변과 다시 연결된 뒤 이동해 주세요.');return;}
   suppressDockGuidance(); mining.cancel(); stopWalking(); requestRunning(mobileRunning);
   if (destination === 'dock') dockGuidance.request({ useMiningGlow });
-  startTravel(destination, { type: 'travel', zone: destination }, useMiningGlow);
+  startTravel(destination, { type: 'travel', zone: destination }, { useMiningGlow, openSledChoices });
 }
 function chooseMapDestination(destination) {
   if (panel !== 'map') return;
@@ -1822,14 +1866,17 @@ async function deleteCurrent(trigger) {
   finally { if(isCurrent())saving = false; if (trigger.isConnected) trigger.disabled = false; }
 }
 function shareableInviteUrl() {
-  if (panel !== 'invite' || meetRequest) return null;
-  if (meetInvite && meetInvite.expiresAt <= Date.now()) {
-    clearTimeout(meetTimer);
-    meetInvite = null;
-    refreshMeetInvite('자리 링크가 만료됐어요. 새 링크를 만들 수 있어요.');
+  if (panel !== 'invite') return null;
+  if (!meetLinkSelected) return inviteUrl();
+  if (meetRequest) return null;
+  const invite = liveMeetInvite();
+  if (meetInvite && !invite) {
+    const expired = meetInvite.expiresAt <= Date.now();
+    clearMeetLink();
+    refreshMeetInvite(expired ? '자리 링크가 만료됐어요. 새 링크를 만들 수 있어요.' : undefined);
     return null;
   }
-  return inviteUrl();
+  return inviteUrl(invite);
 }
 async function copyInvite(expectedUrl) {
   const url = shareableInviteUrl();
@@ -1863,13 +1910,13 @@ root.addEventListener('click', async event => {
   if (action === 'map') { openPanel('map'); return; }
   if (action === 'sled-find') { go('sled'); return; }
   if (action === 'sled-cancel') { cancelSledWaiting(); return; }
-  if (action === 'sled-invite') { openPanel('invite'); createMeetInvite(); return; }
+  if (action === 'sled-invite') { openPanel('invite', 'meet'); createMeetInvite({ reuse: true }); return; }
   if (action === 'sled-ready' || action === 'sled-solo') {
     closePanel(false);
     requestSled(action === 'sled-ready' ? 'ready' : 'solo');
     return;
   }
-  if (action === 'sled-again') { closePanel(false); go('sled'); return; }
+  if (action === 'sled-again') { closePanel(false); go('sled', { openSledChoices: true }); return; }
   if (action === 'sled-watch') {
     const target = sledWatchTarget();
     if (!target || sledLocked()) return;
@@ -1905,7 +1952,7 @@ root.addEventListener('click', async event => {
     return;
   }
   if (action === 'verify-block') { verifyBlock(trigger.dataset.node); return; }
-  if (action === 'invite-meet') { openPanel('invite'); createMeetInvite(); return; }
+  if (action === 'invite-meet') { openPanel('invite', 'meet'); createMeetInvite({ reuse: true }); return; }
   if (action === 'create-meet') { createMeetInvite(); return; }
   if (action === 'back-to-entrance') { location.reload(); return; }
   if (action === 'confirm-site') { exitGuard.open(brandLink); return; }

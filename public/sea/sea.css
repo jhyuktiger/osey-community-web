@@ -139,7 +139,11 @@ svg { flex-shrink: 0; }
 .sea-boat-effect { display: block; width: fit-content; margin-top: 5px; padding: 2px 7px; border: 1px solid #b47c3040; border-radius: 7px; background: #e4bd751a; color: #79501c; font-size: 11px; line-height: 1.5; }
 .sea-detail-meta .sea-boat-effect { margin-top: 0; }
 .sea-room-pill { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 160px; min-height: 30px; padding: 6px 9px; border: 1px solid #d6e4ff24; border-radius: 12px; background: var(--sea-glass-dark); box-shadow: none; color: var(--sea-night-text); font-size: 11px; line-height: 1.45; }
+.sea-room-pill:is(:hover, :active) { box-shadow: inset 0 0 0 1px #819ac680; }
 .sea-connection-dot { width: 5px; height: 5px; flex-shrink: 0; background: #c8d8ed; border-radius: 50%; }
+#sea-app[data-connection="connecting"] .sea-connection-dot { background: #c68533; }
+#sea-app:is([data-connection="disconnected"], [data-connection="full"], [data-connection="locked"], [data-connection="restricted"]) .sea-connection-dot { background: #e77366; }
+#sea-room-short-status { display: none; }
 .sea-room-people { display: inline-flex; gap: 2px; padding-left: 6px; border-left: 1px solid #d6e4ff38; font-variant-numeric: tabular-nums; }
 .sea-scene-settings { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .sea-atmosphere-picker { display: flex; align-items: center; padding: 3px; border: 1px solid var(--sea-glass-edge); border-radius: 15px; background: var(--sea-glass-light); box-shadow: var(--sea-glass-shadow); }
@@ -562,14 +566,15 @@ input.sea-readonly-link { font-size: 16px; }
   #sea-app[data-mining-glow="true"] #sea-mobile-menu::after { content: ""; position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: #ba843d; }
   .sea-scene-top { top: calc(60px + env(safe-area-inset-top)); left: max(14px,env(safe-area-inset-left)); right: max(14px,env(safe-area-inset-right)); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .sea-place-stack { display: contents; }
-  .sea-zone-line { min-height: 28px; gap: 6px; max-width: calc(100% - 56px); font-size: 12px; line-height: 1.4; }
+  .sea-zone-line { min-width: 0; min-height: 28px; gap: 6px; font-size: 12px; line-height: 1.4; }
   #sea-zone { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sea-location-dot { width: 5px; height: 5px; flex-shrink: 0; }
   .sea-scene-top .sea-destination-nav, .sea-scene-settings > :not(.sea-room-pill),
   #sea-app[data-zone="mine"] #sea-skipping-entry { display: none; }
   .sea-scene-settings { display: contents; }
-  .sea-room-pill { min-height: 26px; max-width: 56px; flex-wrap: nowrap; gap: 5px; padding: 3px 7px; border-radius: 12px; font-size: 11px; }
+  .sea-room-pill { flex: 0 0 auto; justify-content: center; min-width: 44px; min-height: 44px; flex-wrap: nowrap; gap: 5px; padding: 3px 8px; border-radius: 12px; font-size: 11px; white-space: nowrap; }
   #sea-room-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  #sea-room-short-status { display: inline; }
   .sea-room-people { padding: 0; border: 0; }
   .sea-mining-card { display: none; }
   #sea-app:is([data-mining="starting"],[data-mining="active"],[data-mining="finishing"]) .sea-mining-card { display: block; position: absolute; top: 50px; left: 0; right: 0; width: auto; max-width: none; margin: 0; padding: 10px 64px 10px 12px; border-radius: 16px; }

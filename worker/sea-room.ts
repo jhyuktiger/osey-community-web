@@ -676,9 +676,16 @@ export class SeaRoom {
     const players=this.players(),player=players.find(item=>item.id===guest.id)??guest;
     const ineligible=this.sledEligibility(player,now);
     if(ineligible)return reject(ineligible);
-    let waiting=players.find(item=>item.id===this.sledLobby.waitingId);
-    if(this.sledLobby.waitingId&&(!waiting||!this.hasRegisteredSledSocket(waiting.id)||this.sledEligibility(waiting,now))){
-      void this.withdrawSledReady(this.sledLobby.waitingId,now);waiting=undefined;
+    const waitingId=this.sledLobby.waitingId;
+    let waiting=players.find(item=>item.id===waitingId);
+    if(waitingId){
+      const unavailable=waiting ? this.sledEligibility(waiting,now) : !this.getProfile(waitingId)||this.hasAlias(waitingId)||this.policyUntil(waitingId,now);
+      if(unavailable){
+        void this.withdrawSledReady(waitingId,now);waiting=undefined;
+      }else if(!waiting||!this.hasRegisteredSledSocket(waitingId)){
+        // A mobile share can leave the waiting rider without a registered socket until they return.
+        return reject(mode==='race'?'waiting-reconnect':'busy');
+      }
     }
     if(mode==='solo'&&waiting&&waiting.id!==player.id)return reject('busy');
     if(mode==='race'&&(!waiting||waiting.id===player.id)){
