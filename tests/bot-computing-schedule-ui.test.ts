@@ -85,22 +85,20 @@ test('seven-language schedule renders the six supplied rows and revised original
     assert.match(html, /PNG/u);
     assert.doesNotMatch(html, /25%|20%|2026-11-01/u, `${locale}: benefit-rate history stays in its own notice`);
     assert.doesNotMatch(html, /2026-12-(?:1[3-9]|2\d|3[01])/u, `${locale}: no extrapolated dates`);
-    if (locale === 'ko') assert.match(rows[0][0], /11월 15일<\/time>\s*이전/u);
+    if (locale === 'ko') assert.match(rows[0][0], /11월 15일<\/time>\s*까지/u);
     else assert.doesNotMatch(html.replace(/<[^>]*>/gu, ''), /[가-힣]/u, locale);
   }
 });
 
-// The revised notice uses purchase/recognition and revenue-sharing terms. Its
-// ambiguous recurrence sentence must not become a promise in the public UI.
-test('Korean schedule keeps the source wording and defers the unconfirmed cadence', async () => {
+test('Korean schedule reflects the first batch update and defers the unconfirmed cadence', async () => {
   const load = await fixture();
   const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
   for (const props of [{}, { compact: true }, { foldSchedule: true }]) {
     const html = renderToStaticMarkup(createElement(Notice, { locale: 'ko', ...props }));
     const text = html.replace(/<[^>]*>/gu, '');
-    for (const label of ['노드 구매(인정) 기간', 'BOT 연산력 지급일', 'BOT 수익 배분 시작일']) assert.ok(text.includes(label), label);
-    assert.match(text, /11월 15일\s*이전/u);
-    assert.doesNotMatch(text, /11월\s*15일(?:까지|을?\s*포함)|마감일\s*포함/u, 'no inclusive first-cutoff claim');
+    for (const label of ['노드 청약 기간', 'BOT 컴퓨팅 파워 지급일', 'BOT 보상 시작일']) assert.ok(text.includes(label), label);
+    assert.match(text, /11월 15일\s*까지/u);
+    assert.doesNotMatch(text, /11월 15일\s*이전|첫 구간에 포함되는지는 본사 확인 중/u);
     assert.doesNotMatch(text, /(?:5일\s*단위|매\s*5일|5일마다|매주\s*(?:5일|월요일)|매\s*월요일)/u, 'no promised five-day or Monday recurrence');
     if (!('compact' in props)) assert.ok(text.includes(pendingCycles), 'the public note defers confirmation until headquarters clarifies');
   }
@@ -119,24 +117,26 @@ test('compact summaries keep first dates visible and link to the localized canon
   }
 });
 
-test('the November 15 boundary is marked as pending near the schedule in all seven languages', async () => {
+test('the November 16 update confirms the cutoff and explains the DApp account check in all seven languages', async () => {
   const load = await fixture();
   const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
   const confirmation = {
-    ko: /11월 15일.*포함.*본사 확인/u,
-    en: /Nov 15.*included.*confirmation.*headquarters/u,
-    'zh-CN': /11月15日.*计入.*总部确认/u,
-    ja: /11月15日.*含まれる.*本社.*確認/u,
-    es: /15 de nov.*incluido.*confirmación.*sede central/u,
-    id: /15 Nov.*termasuk.*konfirmasi.*kantor pusat/u,
-    vi: /15\/11.*tính.*xác nhận.*trụ sở chính/u,
+    ko: /11월 15일까지.*청약을 마친.*1차 지급 대상/u,
+    en: /by Nov 15.*first allocation/u,
+    'zh-CN': /11月15日（含）.*首批/u,
+    ja: /11月15日までに.*初回/u,
+    es: /hasta el 15 de nov.*primera asignación/u,
+    id: /hingga 15 Nov.*alokasi pertama/u,
+    vi: /đến hết ngày 15\/11.*đợt cấp đầu tiên/u,
   };
   for (const locale of locales) {
     for (const props of [{}, { compact: true }, { foldSchedule: true }]) {
       const html = renderToStaticMarkup(createElement(Notice, { locale, ...props }));
       const note = html.match(/<p[^>]*id="bot-computing-schedule-first-period-note"[^>]*>(.*?)<\/p>/u);
       assert.ok(note, `${locale}: the boundary needs an explicit note`);
-      assert.match(note[1], confirmation[locale], `${locale}: headquarters confirmation is pending`);
+      assert.match(note[1], confirmation[locale], `${locale}: the November 15 cutoff is inclusive`);
+      assert.match(html, /data-bot-first-batch[^>]*>[^<]*<time dateTime="2026-11-16"/u, `${locale}: distinct first batch source date`);
+      assert.match(html, /data-bot-account-check[^>]*>[^<]*ODYSSEY DApp/u, `${locale}: use the DApp account to check allocation`);
       const notePosition = html.indexOf(note[0]);
       if ('compact' in props) {
         assert.ok(notePosition < html.indexOf('href="', html.indexOf('data-bot-schedule-preview')), locale);
@@ -154,7 +154,8 @@ test('the reading-sources guide links notice 005 from its source list', async ()
   const html = renderToStaticMarkup(await Guide({ params: Promise.resolve({ id: 'reading-sources' }) }));
   const footer = html.match(/<aside[^>]*id="guide-source"[^>]*>[\s\S]*?<\/aside>/u)?.[0] ?? '';
   const notice = [...footer.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gu)].find(([link]) => link.includes(`href="${sourceHref}"`))?.[0] ?? '';
-  assert.match(notice, /ODYSSEY\[2026\]005.*BOT 연산력/u);
+  assert.match(notice, /ODYSSEY\[2026\]005.*이전 공고 원문 보기/u);
+  assert.match(footer, /<time dateTime="2026-11-08"/u);
   assert.match(notice, /target="_blank"/u);
   assert.match(footer, /data-media-language="ko"[\s\S]*?PNG/u);
 });

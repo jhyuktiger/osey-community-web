@@ -49,14 +49,15 @@ export function buildFaqCatalog(legacy: readonly LegacyFaq[], edited: readonly S
   return [...answers, ...siteHelp];
 }
 
-// Notice 005 updates BOT distribution timing only. Keep the supplied October
-// Q&A unchanged and retain its separate ODS and other benefit explanations.
+// The November 16 notice confirms the first BOT allocation. Keep the October
+// Q&A intact as the source for the separately dated ODS and benefit explanations.
 const currentQuestions = (headquartersQuestions as SiteFaq[]).map(item => item.id !== 'qa-node-benefit-start' ? item : {
   ...item,
-  a: '11월 15일이 첫 구간에 포함되는지는 본사 확인 중입니다. 2026년 11월 8일 공지 ODYSSEY[2026]005호는 첫 구간을 “11월 15일 이전”으로 표기했습니다. 이 구간의 BOT 연산력 지급일은 11월 16일, 수익 배분 시작일은 11월 17일입니다. 표에는 12월 10일 구매(인정)분까지 6개 구간이 나와 있습니다. 표 이후 집계·지급 주기는 본사 확인 후 안내합니다.',
-  searchDescription: '11월 15일이 첫 구간에 포함되는지는 본사 확인 중입니다.',
-  detail: 'BOT 연산력 지급일과 수익 배분 시작일은 서로 다릅니다. 수익 배분 시작일은 현금 출금일이나 수익 보장을 뜻하지 않습니다. 전체 구간과 원문은 컴퓨팅 파워 가이드에서 확인하세요.' + '\n\n' + '2026년 10월 본사 Q&A의 기존 설명: ' + item.a + ' ' + (item.detail || ''),
-  aliases: [...item.aliases, 'BOT 지급 일정', 'BOT 컴퓨팅 파워 지급 일정', 'BOT 연산력', '수익 배분 일정', '구매 인정', '11월 15일', '11월 16일', '11월 17일', '2026.11.16', '2026.11.17', 'ODYSSEY[2026]005'],
+  status: 'document' as const,
+  a: 'ODYSSEY 글로벌 운영부의 2026년 11월 16일 공지에 따르면 11월 15일까지 노드 청약을 완료한 사용자가 1차 지급 대상입니다. BOT 컴퓨팅 파워는 11월 16일 일괄 지급하며, 보상은 11월 17일부터 발생합니다.',
+  searchDescription: '11월 15일까지 노드 청약을 완료한 사용자가 1차 지급 대상입니다.',
+  detail: '보상 시작일은 현금 출금일과 다릅니다. 후속 지급 일정은 11월 8일 005호 공지의 표에서 확인할 수 있습니다. 표 이후 집계·지급 주기는 본사 확인 후 안내합니다.' + '\n\n' + '2026년 10월 본사 Q&A의 기존 설명: ' + item.a + ' ' + (item.detail || ''),
+  aliases: [...item.aliases, 'BOT 지급 일정', 'BOT 컴퓨팅 파워 지급 일정', 'BOT 연산력', '수익 배분 일정', 'BOT 보상 시작일', 'BOT 지급 내역', 'BOT DApp 지급 내역', '구매 인정', '11월 15일', '11월 16일', '11월 17일', '2026.11.15', '2026.11.16', '2026.11.17', 'ODYSSEY[2026]005'],
 });
 export const faqs = buildFaqCatalog(legacyFaqs, currentQuestions, legacyTargets);
 const byId = new Map(faqs.flatMap(item => [item.id, ...(item.legacyIds || [])].map(id => [id, item] as const)));
