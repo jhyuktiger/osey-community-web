@@ -50,6 +50,47 @@ try {
     await page.waitForFunction(() => document.activeElement?.id === 'home-search');
     assert.equal(await page.locator('#home-search').inputValue(), '오디세이, 어떤 프로젝트인가요?');
   });
+  await check('home and full search preserve Korean composition until the next Enter', async () => {
+    const webkit = browser.browserType().name() === 'webkit';
+    if (webkit) await page.setViewportSize({ width: 390, height: 844 });
+    const cdp = webkit ? null : await context.newCDPSession(page);
+    try {
+      for (const [route, id] of [['/', 'home-search'], ['/search?q=OneAI', 'search-page-query']]) {
+        await goto(page, route);
+        await page.waitForFunction(() => !document.querySelector('.global-search-toggle')?.disabled);
+        const input = page.locator(`#${id}`);
+        for (const key of ['Enter', 'Escape']) {
+          await input.fill('노');
+          if (cdp) await cdp.send('Input.imeSetComposition', { text: '드', selectionStart: 1, selectionEnd: 1 });
+          else await input.dispatchEvent('compositionstart', { bubbles: true, data: '' });
+          await input.evaluate((element, key) => {
+            delete element.dataset.testComposingKey;
+            element.ownerDocument.addEventListener('keydown', event => {
+              if (event.key === key) element.dataset.testComposingKey = String(event.defaultPrevented);
+            }, { once: true });
+          }, key);
+          await page.keyboard.press(key);
+          assert.equal(await input.getAttribute('data-test-composing-key'), 'true', `${route}: composing ${key} must not activate the search field's native action`);
+          assert.equal(await page.locator('#global-search-dialog').getAttribute('open'), null);
+          assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, route);
+          assert.ok((await input.inputValue()).startsWith('노'));
+          if (cdp) await cdp.send('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 });
+          else await input.dispatchEvent('compositionend', { bubbles: true, data: '드' });
+        }
+        await input.fill('노드');
+        await page.keyboard.press('Enter');
+        if (id === 'home-search') {
+          await dialogReady();
+          assert.equal(await page.locator('#global-search-input').inputValue(), '노드');
+        } else {
+          await page.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '노드');
+        }
+      }
+    } finally {
+      await cdp?.detach();
+      if (webkit) await page.setViewportSize({ width: 1440, height: 1080 });
+    }
+  });
   await check('home node aliases return the same four content groups as header search', async () => {
     await submitHome('node'); await dialogReady();
     for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.locator('.global-search-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);

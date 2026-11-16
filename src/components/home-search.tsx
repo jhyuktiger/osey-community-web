@@ -1,9 +1,12 @@
 'use client';
 
 import { Search, ArrowRight } from 'lucide-react';
+import { useSearchFormComposition } from './use-search-form-composition';
 
 export function HomeSearch() {
-  return <form action="/search" method="get" role="search" className="home-search" onSubmit={event => {
+  const composition = useSearchFormComposition();
+
+  return <form action="/search" method="get" role="search" className="home-search" {...composition} onSubmit={event => {
     const query = new FormData(event.currentTarget).get('q');
     if (typeof query !== 'string') return;
     const request = new CustomEvent('odyssey:open-search', { cancelable: true, detail: { query } });

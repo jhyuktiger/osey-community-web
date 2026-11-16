@@ -109,7 +109,9 @@ export function Header() {
     if (!open) return;
     const menu = document.getElementById('mobile-navigation');
     const toggle = document.getElementById('menu-toggle');
+    const header = menu?.closest('.site-header');
     let frame = 0;
+    let menuHadFocus = false;
     const inDisclosure = (target: EventTarget | null) => target === toggle || (target instanceof Node && menu?.contains(target));
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -125,10 +127,23 @@ export function Header() {
         });
       }
     };
+    const rememberPointerFocus = () => { menuHadFocus = menu?.contains(document.activeElement) ?? false; };
+    const dismissOutside = (event: MouseEvent) => {
+      if (event.detail === 0 || !(event.target instanceof Node) || header?.contains(event.target) || document.querySelector('dialog[open]')) return;
+      // Wait for a click so scrolling and links outside the menu keep their native behavior.
+      if (menuHadFocus && (document.activeElement === document.body || menu?.contains(document.activeElement))) {
+        toggle?.focus({ preventScroll: true });
+      }
+      setOpen(false);
+    };
     window.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', rememberPointerFocus, true);
+    document.addEventListener('click', dismissOutside);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('keydown', close);
+      document.removeEventListener('pointerdown', rememberPointerFocus, true);
+      document.removeEventListener('click', dismissOutside);
     };
   }, [open]);
   function selectTheme(mode: ThemeMode) {

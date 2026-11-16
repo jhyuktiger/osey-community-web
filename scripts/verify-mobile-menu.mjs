@@ -45,6 +45,19 @@ async function closedMenu() {
 try {
   for (const locale of locales) {
     const home = locale === 'ko' ? '/' : `/${locale}`;
+    await check(`${locale}: clicking outside dismisses the mobile menu and keeps page focus`, async () => {
+      await openMenu(home, true);
+      await page.setViewportSize({ width: 390, height: 1000 });
+      await page.locator('#mobile-navigation a').first().focus();
+      const point = await page.locator('.site-header').evaluate(header => ({
+        x: 16, y: Math.ceil(header.getBoundingClientRect().bottom) + 4,
+      }));
+      assert.ok(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('main'), point), 'Click targets the visible page outside the mobile menu');
+      await page.mouse.click(point.x, point.y);
+      await closedMenu();
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'main-content');
+      assert.equal(new URL(page.url()).pathname, home);
+    });
     await check(`${locale}: keyboard exit forward keeps the next main control visible`, async () => {
       await openMenu(home, true);
       const menu = page.locator('#mobile-navigation');
@@ -79,6 +92,31 @@ try {
       assert.equal(await page.locator('.global-search-toggle').evaluate(toggle => toggle === document.activeElement && toggle.matches(':focus-visible')), true);
     });
   }
+  await check('Clicking non-focusable content outside the menu restores focus to the toggle', async () => {
+    await openMenu('/', true);
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await page.locator('#mobile-navigation a').first().focus();
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    const point = { x: 16, y: 985 };
+    assert.ok(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('footer'), point), 'Click targets the visible footer');
+    await page.mouse.click(point.x, point.y);
+    await closedMenu();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'menu-toggle');
+  });
+  await check('Clicking a page jump outside the mobile menu still runs its action and closes the menu', async () => {
+    await openMenu('/nodes');
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await page.locator('#mobile-navigation a').first().focus();
+    const jump = page.locator('.node-comparison-jump');
+    await jump.evaluate(link => {
+      const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+      window.scrollTo({ top: window.scrollY + link.getBoundingClientRect().top - headerBottom - 24, behavior: 'instant' });
+    });
+    await jump.click();
+    await page.waitForFunction(() => document.activeElement?.id === 'node-comparison-title');
+    await closedMenu();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'node-comparison-title');
+  });
   await check('Selecting the current Home page closes the menu and moves keyboard focus to the content', async () => {
     await openMenu();
     await page.locator('#mobile-navigation').getByRole('link', { name: '홈', exact: true }).focus();

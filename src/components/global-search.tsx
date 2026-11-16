@@ -11,6 +11,7 @@ import { bitcoinLessons } from '@/data/bitcoin-academy';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from './search-empty-actions';
 import { SearchRelatedTopics } from './search-related-topics';
+import { isCompositionKey } from './use-search-form-composition';
 import { ResultCount, SearchAllResultsLabel } from '@/i18n/search-count-components';
 import { createSearchIndex, searchContent, relatedSearches, isStandaloneSearchResult, type SearchResult } from '@/lib/global-search';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
@@ -20,11 +21,6 @@ import './global-search.css';
 
 const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides });
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
-
-function isCompositionKey(event: KeyboardEvent) {
-  // Some IME key events report 229 before isComposing becomes true or after it clears.
-  return event.isComposing || event.keyCode === 229;
-}
 
 export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);

@@ -1,4 +1,5 @@
 import guides from '../data/guides.json' with { type: 'json' };
+import { addSearchOrigin, searchOriginTarget } from '../i18n/search-origin.ts';
 
 // Only this added project reading has a return handoff. Existing library,
 // checklist and learning-path returns keep their own narrower contracts.
@@ -9,8 +10,9 @@ type CategoryId = keyof typeof categories;
 export type ProjectGuideOrigin = 'home' | 'about' | 'academy' | 'lesson-08';
 export type ProjectGuideReturn = { href: string; kind: ProjectGuideOrigin };
 const originIds: readonly string[] = ['home', 'about', 'academy', 'lesson-08'];
-const tokenNames = ['reading_origin', 'reading_q', 'reading_category', 'reading_list'] as const;
+const tokenNames = ['reading_origin', 'reading_q', 'reading_category', 'reading_list', 'reading_search'] as const;
 const homePath = '/';
+const searchPath = '/search';
 
 type Literal = { present: boolean; valid: boolean; value: string };
 function parameter(search: string, name: string): Literal {
@@ -48,7 +50,7 @@ function academySearch(query: string, category?: CategoryId) {
   return params.size ? `?${params}` : '';
 }
 
-/** Encode known page kinds and bounded list fields, never an arbitrary return URL. */
+/** Encode known page kinds and bounded query state, never an arbitrary return URL. */
 export function projectGuideEntryHref(guideId: string, current?: string): string {
   if (!guideIds.has(guideId)) return '/guides';
   const destination = `/guides/${guideId}`;
@@ -67,11 +69,17 @@ export function projectGuideEntryHref(guideId: string, current?: string): string
     const from = parameter(url.search, 'from');
     if (!from.valid) return destination;
     if (from.present) {
-      const list = exactURL(from.value);
-      if (!list || list.pathname !== '/academy' || list.hash) return destination;
-      const state = academyState(list.search);
-      if (!state) return destination;
-      params.set('reading_list', '1'); appendListState(params, state);
+      const search = searchOriginTarget(from.value, searchPath);
+      if (search) {
+        // Keep only query state so the return can use the current site language.
+        params.set('reading_search', search.slice(searchPath.length));
+      } else {
+        const list = exactURL(from.value);
+        if (!list || list.pathname !== '/academy' || list.hash) return destination;
+        const state = academyState(list.search);
+        if (!state) return destination;
+        params.set('reading_list', '1'); appendListState(params, state);
+      }
     }
   } else return destination;
   return `${destination}?${params}`;
@@ -90,6 +98,12 @@ export function getProjectGuideReturn(guideId: string | undefined, search: strin
     if (token.present && !search.replace(/^\?/, '').split('&').includes(`${name}=${token.value}`)) return null;
   }
   const query = values.reading_q, category = values.reading_category, list = values.reading_list;
+  if (values.reading_search.present) {
+    if (origin.value !== 'lesson-08' || query.present || category.present || list.present) return null;
+    const search = searchPath + values.reading_search.value;
+    if (searchOriginTarget(search, searchPath) !== search) return null;
+    return { href: addSearchOrigin('/academy/08#stockfi-update', search), kind: 'lesson-08' };
+  }
   if (query.present && (!query.value || query.value.length > 160)) return null;
   if (category.present && !Object.hasOwn(categories, category.value)) return null;
   if (list.present && list.value !== '1') return null;

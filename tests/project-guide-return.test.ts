@@ -7,7 +7,8 @@ import vm from 'node:vm';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { translateData, translateSource } from '../scripts/localize-source.mjs';
-import type { SiteLocale } from '../src/i18n/locales.ts';
+import { languageHref, type SiteLocale } from '../src/i18n/locales.ts';
+import { searchOriginDetail } from '../src/i18n/search-origin.ts';
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '..');
 async function fixture(locale: SiteLocale = 'ko', hydrated = true) {
@@ -58,18 +59,27 @@ test('the real seven-locale compiler keeps reading origins, list query/category 
     const category = locale === 'ko' ? '사업 구상' : app.dictionary['사업 구상'];
     const query = '  스톡파이 &? # 😀  ';
     const list = `${prefix}/academy?${new URLSearchParams({ q: query, category })}`;
+    const search = `${prefix}/search?${new URLSearchParams({ q: query, shown: '48' })}`;
+    const searchReading = `${prefix}/academy/08?${new URLSearchParams({ from: search })}#stockfi-update`;
     for (const [current, expected, label] of [
       [home, `${home}#home-stockfi`, '홈으로 돌아가기'],
       [`${prefix}/about?private=excluded#roadmap`, `${prefix}/about#stockfi-update`, '프로젝트 소개로 돌아가기'],
       [list, `${list}#stockfi-update`, 'Academy로 돌아가기'],
       [`${prefix}/academy/08?${new URLSearchParams({ from: list, private: 'excluded' })}#video-08`, `${prefix}/academy/08?${new URLSearchParams({ from: list })}#stockfi-update`, '읽던 StockFi 안내로 돌아가기'],
       [`${prefix}/academy/08#stockfi-update`, `${prefix}/academy/08#stockfi-update`, '읽던 StockFi 안내로 돌아가기'],
+      [searchReading, searchReading, '읽던 StockFi 안내로 돌아가기'],
     ]) {
       const href = helpers.projectGuideEntryHref(guideId, current);
       const url = new URL(href, 'https://osey.app');
       assert.equal(url.pathname, `${prefix}/guides/stockfi-overview`);
       const returned = helpers.getProjectGuideReturn(guideId, url.search);
       assert.equal(returned?.href, expected, `${locale}: ${current}`);
+      if (current === searchReading) {
+        const detail = new URL(returned!.href, 'https://osey.app');
+        const restore = searchOriginDetail(detail.pathname, detail.search, detail.hash);
+        assert.equal(restore?.target, search);
+        assert.ok(restore?.resultIds.includes('search-page-result-lesson-08-stockfi-update'));
+      }
       assert.ok(!href.includes('private') && !href.includes('excluded'));
       const html = app.render(url.search);
       assert.ok(html.includes(`href="${expected.replaceAll('&', '&amp;')}"`), `${locale}: actual return href`);
@@ -82,12 +92,16 @@ test('a language switch rebuilds the origin with current routes and canonical ca
   const ko = await fixture(), source = ko.load('src/lib/project-guide-return.ts') as ReturnHelpers;
   const list = `/academy?${new URLSearchParams({ q: '미국주식', category: '사업 구상' })}`;
   const href = source.projectGuideEntryHref(guideId, `/academy/08?${new URLSearchParams({ from: list })}#stockfi-update`);
+  const fromSearch = source.projectGuideEntryHref(guideId, '/academy/08?from=%2Fsearch%3Fq%3DStockFi%26shown%3D48#stockfi-update');
   const encoded = new URL(href, 'https://osey.app').search;
   assert.match(encoded, /reading_category=vision/);
   for (const locale of locales.filter(value => value !== 'ko')) {
     const app = await fixture(locale), helpers = app.load('src/lib/project-guide-return.ts') as ReturnHelpers;
     const localizedList = `/${locale}/academy?${new URLSearchParams({ q: '미국주식', category: app.dictionary['사업 구상'] })}`;
     assert.equal(helpers.getProjectGuideReturn(guideId, encoded)?.href, `/${locale}/academy/08?${new URLSearchParams({ from: localizedList })}#stockfi-update`);
+    const translatedGuide = new URL(languageHref(fromSearch, locale), 'https://osey.app');
+    const localizedSearch = `/${locale}/search?q=StockFi&shown=48`;
+    assert.equal(helpers.getProjectGuideReturn(guideId, translatedGuide.search)?.href, `/${locale}/academy/08?${new URLSearchParams({ from: localizedSearch })}#stockfi-update`);
   }
 });
 
@@ -104,6 +118,11 @@ test('unsupported or ambiguous handoffs cannot replace library and other guide r
     'reading_origin=lesson-08&reading_list=%31', 'reading_origin=lesson-08&reading_q=StockFi',
     'reading_origin=about&reading_category=project', 'reading_origin=home&reading_q=StockFi',
     'reading_origin=academy&from=%2Fguides%3Fq%3Dnode',
+    'reading_origin=academy&reading_search=%3Fq%3DStockFi',
+    'reading_origin=lesson-08&reading_list=1&reading_search=%3Fq%3DStockFi',
+    'reading_origin=lesson-08&reading_search=%3Fq%3DStockFi&reading_search=%3Fq%3DStockFi',
+    'reading_origin=lesson-08&reading_search=%3Fq%3DStockFi%26shown%3D25',
+    'reading_origin=lesson-08&reading_search=%2F%2Fevil.test%2Fsearch',
   ]) {
     assert.equal(helpers.getProjectGuideReturn(guideId, query), null, query);
     const html = app.render(query);
@@ -119,7 +138,7 @@ test('only actual supported current pages generate a project origin, and SSR rem
   const app = await fixture(), helpers = app.load('src/lib/project-guide-return.ts') as ReturnHelpers;
   const canonical = '/guides/stockfi-overview';
   assert.equal(helpers.projectGuideEntryHref(guideId), canonical);
-  for (const current of ['https://evil.test', '//evil.test/academy', '/academy/07', '/guides', '/academy/08/../../about', '/academy/%30%38', '/academy?%71=a&q=b', '/academy/08?from=https%3A%2F%2Fevil.test', '/academy/08?from=%2Fguides', '/academy/08?from=%2Facademy&from=%2Facademy']) {
+  for (const current of ['https://evil.test', '//evil.test/academy', '/academy/07', '/guides', '/academy/08/../../about', '/academy/%30%38', '/academy?%71=a&q=b', '/academy/08?from=https%3A%2F%2Fevil.test', '/academy/08?from=%2Fguides', '/academy/08?from=%2Facademy&from=%2Facademy', '/academy/08?from=%2Fen%2Fsearch', '/academy/08?from=%2Fsearch%3Fshown%3D25']) {
     assert.equal(helpers.projectGuideEntryHref(guideId, current), canonical, current);
   }
   assert.equal(helpers.projectGuideEntryHref('unknown', '/academy'), '/guides');

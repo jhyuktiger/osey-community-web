@@ -8,6 +8,7 @@ import { faqs, guides } from '@/data/content';
 import { lessons } from '@/data/academy';
 import { bitcoinLessons } from '@/data/bitcoin-academy';
 import { SearchResultRestore } from '@/components/search-result-restore';
+import { useSearchFormComposition } from '@/components/use-search-form-composition';
 import { getSearchReturnTarget, searchResultHref, rememberSearchPosition } from '@/lib/search-return';
 import { SearchPreview } from '@/components/search-preview';
 import { SearchEmptyActions } from '@/components/search-empty-actions';
@@ -33,6 +34,7 @@ export function SearchPageContent({ query, ready, shown = SEARCH_RESULT_BATCH }:
   const nextResult = useRef<{ query: string; id: string } | null>(null);
   const focusedResult = useRef<HTMLElement | null>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
+  const composition = useSearchFormComposition();
 
   useEffect(() => {
     const pending = nextResult.current;
@@ -81,7 +83,7 @@ export function SearchPageContent({ query, ready, shown = SEARCH_RESULT_BATCH }:
   }, [query, ready]);
 
   return <>
-    <form action="/search" method="get" role="search" aria-label="통합 검색" className={styles.form}>
+    <form action="/search" method="get" role="search" aria-label="통합 검색" className={styles.form} {...composition}>
       <label htmlFor="search-page-query">가이드·학습·질문 통합 검색</label>
       <div className={styles.field}><Search size={20} aria-hidden="true" /><input ref={input} id="search-page-query" name="q" type="search" defaultValue={query} maxLength={160} autoComplete="off" placeholder="노드, 가입, 스테이킹…" /><button type="submit" className="button small">검색</button></div>
     </form>

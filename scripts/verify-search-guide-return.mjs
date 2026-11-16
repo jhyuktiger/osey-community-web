@@ -83,6 +83,25 @@ try {
         await page.waitForURL(base + target);
         await page.waitForFunction(id => document.activeElement?.id === id, id);
       }
+      const stockfiSearch = `${prefix}/search?q=StockFi&shown=48`;
+      const stockfiReading = `${prefix}/academy/08?${new URLSearchParams({ from: stockfiSearch })}#stockfi-update`;
+      const stockfiResultId = 'search-page-result-lesson-08-stockfi-update';
+      await navigateDocument(page, base + stockfiSearch, { waitUntil: 'networkidle' });
+      await page.locator(`#${stockfiResultId}`).click();
+      await page.waitForURL(base + stockfiReading);
+      await page.locator('#stockfi-update [data-project-guide-entry]').click();
+      await page.waitForURL(url => url.pathname === `${prefix}/guides/stockfi-overview`);
+      const stockfiBack = page.locator('.guide-breadcrumb [data-project-guide-return="lesson-08"]');
+      await stockfiBack.waitFor();
+      assert.equal(await stockfiBack.getAttribute('href'), stockfiReading);
+      await waitForDocumentRequests(page);
+      await stockfiBack.click();
+      await page.waitForURL(base + stockfiReading);
+      await page.locator('main [data-search-return]').first().click();
+      await page.waitForURL(base + stockfiSearch);
+      await page.waitForFunction(id => document.activeElement?.id === id, stockfiResultId);
+      assert.equal(await page.locator('#search-page-query').inputValue(), 'StockFi');
+      await navigateDocument(page, base + target, { waitUntil: 'networkidle' });
       // Modified opening leaves the originating history entry intact. Its new
       // tab still offers a safe visible return without any saved coordinates.
       const nativeModifiers = browser.browserType().name() === 'chromium';
