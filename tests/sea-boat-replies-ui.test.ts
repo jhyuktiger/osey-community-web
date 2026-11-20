@@ -71,7 +71,7 @@ test('a reply link opens in an already connected room and can be reopened after 
     window, location, URL, URLSearchParams, queueMicrotask, document: { hidden: false },
     history: { replaceState: (_state: unknown, _title: string, url: URL) => { location.href = url.href; } },
     roomId: ROOM, requestedRoom: null, snapshotEpoch: 1, socketEpoch: 1, connected: true, ready: true,
-    pendingMeet: null, pendingReply: null, pendingSkipping: null, panel: null, selectedId: null,
+    pendingMeet: null, pendingReply: null, pendingSkipping: null, pendingSledChallenge: null, panel: null, selectedId: null,
     stargazing: false, destroyed: false, getBoatReplyToken: ui.getBoatReplyToken,
     worldControlsLocked: () => Boolean(context.panel), dismissFirstStep: () => {},
     closePanel: () => { context.panel = null; context.resumeIncomingExperienceSoon(); },

@@ -300,7 +300,7 @@ export function createSkippingController({request,onEnter=()=>true,onReady=()=>t
 
 /** One owner for pointer/Space hold. Cancellation never aliases a release. */
 export function bindSkippingHold({button,target=window,isEnabled,onStart,onRelease,onCancel}) {
-  let pointer=null,keyboard=false,assistive=false,landscape=target.innerWidth>target.innerHeight;const removers=[];
+  let pointer=null,releasedPointer=null,keyboard=false,assistive=false,landscape=target.innerWidth>target.innerHeight;const removers=[];
   const listen=(surface,type,fn,options)=>{surface.addEventListener(type,fn,options);removers.push(()=>surface.removeEventListener(type,fn,options));};
   const stop=event=>{event.preventDefault();event.stopPropagation();};
   const reservesSpace=event=>{
@@ -308,12 +308,20 @@ export function bindSkippingHold({button,target=window,isEnabled,onStart,onRelea
     if(!path.length)for(let node=event.target;node;node=node.parentElement||node.parentNode)path.push(node);
     return !path.includes(button)&&path.some(node=>node?.isContentEditable||['INPUT','TEXTAREA','SELECT','BUTTON','A','AREA','SUMMARY'].includes(node?.tagName));
   };
-  const cancelAll=()=>{const active=pointer!==null||keyboard||assistive;const id=pointer;pointer=null;keyboard=false;assistive=false;if(id!==null)try{button.releasePointerCapture?.(id);}catch{}if(active)onCancel();};
+  const cancelAll=()=>{const active=pointer!==null||keyboard||assistive;const id=pointer;pointer=null;releasedPointer=null;keyboard=false;assistive=false;if(id!==null)try{button.releasePointerCapture?.(id);}catch{}if(active)onCancel();};
+  // A fresh physical gesture owns its own click, even if the browser omitted
+  // the previous gesture's compatibility click or reuses its pointer ID.
+  listen(target,'pointerdown',()=>{releasedPointer=null;},true);
+  listen(target,'click',event=>{
+    if(releasedPointer===null||!(event.detail>0))return;
+    if(Number.isFinite(event.pointerId)&&event.pointerId!==releasedPointer)return;
+    releasedPointer=null;stop(event);event.stopImmediatePropagation?.();
+  },true);
   listen(button,'pointerdown',event=>{
     if(!isEnabled()||pointer!==null||keyboard||assistive||event.button!==undefined&&event.button!==0)return;
     stop(event);if(onStart()===false)return;pointer=event.pointerId;try{button.setPointerCapture(pointer);}catch{}
   });
-  const up=event=>{if(event.pointerId!==pointer)return;stop(event);const id=pointer;pointer=null;try{button.releasePointerCapture?.(id);}catch{}onRelease();};
+  const up=event=>{if(event.pointerId!==pointer)return;stop(event);const id=pointer;pointer=null;releasedPointer=id;try{button.releasePointerCapture?.(id);}catch{}onRelease();};
   const canceled=event=>{if(event.pointerId===pointer){stop(event);cancelAll();}};
   listen(button,'pointerup',up);listen(target,'pointerup',up);listen(button,'pointercancel',canceled);listen(target,'pointercancel',canceled);listen(button,'lostpointercapture',canceled);
   listen(target,'keydown',event=>{
@@ -331,7 +339,8 @@ export function bindSkippingHold({button,target=window,isEnabled,onStart,onRelea
     if(pointer!==null)cancelAll();
   });
   const doc=button.ownerDocument||target.document;if(doc?.addEventListener)listen(doc,'visibilitychange',()=>{if(doc.hidden)cancelAll();});
-  // Browser-generated click after pointerup must not perform a second throw.
+  // Assistive activation remains a separate two-click hold. The global capture
+  // guard above also catches physical clicks retargeted after this button hides.
   listen(button,'click',event=>{
     stop(event);if(event.detail!==0||!isEnabled()||pointer!==null||keyboard)return;
     if(assistive){assistive=false;onRelease();}

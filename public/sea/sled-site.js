@@ -176,6 +176,13 @@ export function createSledSite(THREE, { scene, mesh, box, cylinder, material, ba
     if(!samples.length&&fadedAt!==null&&elapsed-fadedAt>=.68)fadedAt=null;
   }
   function finishRide(elapsed) { fadedAt=elapsed; }
+  function createGhostSled() {
+    const group=new THREE.Group(),deck=sleds[0].deck.clone(true);
+    const paint=basic(0xa6d3e5,{transparent:true,opacity:.32,depthWrite:false});
+    deck.traverse(node=>{if(node.isMesh)node.material=paint;});
+    group.name='sled-record-ghost-board';group.add(deck);group.visible=false;scene.add(group);
+    return {group,deck};
+  }
 
-  return { render, finishRide, getTargets:()=>[sign,...sleds.map(sled=>sled.group).filter(group=>group.visible&&group.name.startsWith('dune-sled-at-start'))] };
+  return { render, finishRide, createGhostSled, getTargets:()=>[sign,...sleds.map(sled=>sled.group).filter(group=>group.visible&&group.name.startsWith('dune-sled-at-start'))] };
 }

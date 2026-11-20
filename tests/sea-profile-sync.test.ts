@@ -29,6 +29,7 @@ function fixture({ chosen = true, panel = null as string | null } = {}) {
     $: (selector: string) => selector === '#sea-self-name' ? name : count,
     socialVisibility: { present: (player: unknown) => player, isHidden: () => false },
     friendObjective: { reconcile() {} }, refreshFriendObjective() {},
+    pruneWardrobeAppearances:()=>false,
   });
   runInContext(helpers + '\n' + sync, context);
   return { context, saved, name, avatars, profileKey };

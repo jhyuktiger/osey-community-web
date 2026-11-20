@@ -11,8 +11,11 @@ import { MEET_INVITE_TTL_MS,findMeetArrival,isMeetInviteToken } from '../public/
 import { SeaBoatReplies,isBoatReplyAction } from './sea-boat-replies.ts';
 import { SeaEvening } from './sea-evening.ts';
 import { SkippingChallenges } from './sea-skipping-challenge.ts';
+import { SeaWardrobe } from './sea-wardrobe.ts';
 import { SLED_COURSE, isNearSledStart } from '../public/sea/sled-course.js';
 import { SLED_COURSE_REVISION, SLED_RACE, sampleSledRace, type SledDirection, type SledRace } from '../public/sea/sled-race.js';
+import { SledRecords } from './sea-sled-records.ts';
+import { isSledChallengeToken, type SledGhost } from '../public/sea/sled-records.js';
 
 interface SqlStorage { exec<T extends Record<string, unknown> = Record<string, unknown>>(query: string, ...bindings: (string | number)[]): Iterable<T>; }
 interface SeaSocket {
@@ -42,7 +45,8 @@ type PreparedReport={id:string;reporterId:string;targetId:string;targetNickname:
 type BlockRoundRow={roundId:string;endsAt:number;results:string};
 type MeetInviteRow=HarborPoint & {token:string;ownerId:string;createdAt:number;expiresAt:number;arrivals:string};
 type SledLobby={waitingId:string|null;expiresAt:number|null;courseRevision?:typeof SLED_COURSE_REVISION;invitedId?:string;resultAt?:number};
-type SledResult={type:'sled-result';startedAt:number;mode:SledRace['mode'];results:{playerId:string;timeMs:number|null;player:SeaPlayer}[];serverNow:number};
+type RecordedSledRace=SledRace & {ghost?:SledGhost};
+type SledResult={type:'sled-result';startedAt:number;mode:SledRace['mode'];results:{playerId:string;timeMs:number|null;player:SeaPlayer;bestTimeMs?:number;isPersonalBest?:boolean}[];serverNow:number;ghost?:{token:string;timeMs:number;deltaMs:number|null}};
 type SledCheckpoint={race?:SledRace;lobby:SledLobby;result?:SledResult};
 const SLED_WAIT_MS=90_000,SLED_RESULT_MS=15_000,SLED_REMATCH_MS=90_000,SLED_INPUT_STEP_MS=75;
 const emptySledLobby:SledLobby={waitingId:null,expiresAt:null};
@@ -138,13 +142,15 @@ export class SeaRoom {
   private readonly boatReplies: SeaBoatReplies;
   private readonly evening: SeaEvening;
   private readonly skippingChallenges: SkippingChallenges;
+  private readonly wardrobe: SeaWardrobe;
   private lastQuickChatAt = new Map<string,number>();
   private lastBeachActionAt = new Map<string,number>();
   private beachActions = new Map<BeachLifeId,BeachLifeEvent>();
   private seenBeachActions = new Map<string,number>();
   private castleReceipts = new Map<string,number>();
   private creatureMotions:CreatureMotions = {};
-  private sledRace?:SledRace;
+  private readonly sledRecords:SledRecords;
+  private sledRace?:RecordedSledRace;
   private sledLobby:SledLobby=emptySledLobby;
   private sledResult?:SledResult;
   private sledEnd=Infinity;
@@ -168,6 +174,7 @@ export class SeaRoom {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_resting_poses (id TEXT PRIMARY KEY, pose TEXT NOT NULL, updatedAt INTEGER NOT NULL) WITHOUT ROWID');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_block_round (slot INTEGER PRIMARY KEY CHECK (slot = 1), roundId TEXT NOT NULL, endsAt INTEGER NOT NULL, results TEXT NOT NULL) WITHOUT ROWID');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_sled_activity (slot INTEGER PRIMARY KEY CHECK (slot = 1), value TEXT NOT NULL) WITHOUT ROWID');
+    this.sledRecords=new SledRecords(ctx.storage.sql);
     const sledCheckpoint=this.rows<{value:string}>('SELECT value FROM sea_sled_activity WHERE slot = 1')[0];
     if(sledCheckpoint){
       const state=JSON.parse(sledCheckpoint.value) as SledCheckpoint;
@@ -201,6 +208,14 @@ export class SeaRoom {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_moderation_receipts (actionId TEXT PRIMARY KEY, payload TEXT NOT NULL, receipt TEXT NOT NULL) WITHOUT ROWID');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS sea_prepared_reports (id TEXT PRIMARY KEY, payload TEXT NOT NULL, reporterId TEXT NOT NULL, targetId TEXT NOT NULL, targetNickname TEXT NOT NULL, reason TEXT NOT NULL, createdAt INTEGER NOT NULL) WITHOUT ROWID');
     ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS sea_prepared_reports_reporter ON sea_prepared_reports(reporterId,createdAt)');
+    this.wardrobe=new SeaWardrobe(ctx.storage,{
+      evidence:id=>{
+        const sled=this.rows<{timeMs:number}>('SELECT timeMs FROM sea_sled_bests WHERE ownerId = ?',id)[0];
+        const best=this.rows<{best10:number}>('SELECT best10 FROM sea_coin_wallet WHERE id = ?',id)[0];
+        return {boatLaunched:Number.isSafeInteger(this.getProfile(id)?.nextNumber)&&(this.getProfile(id)?.nextNumber??0)>1,skipping20m:Number.isSafeInteger(best?.best10)&&(best?.best10??0)>=200,sledFinished:Number.isFinite(sled?.timeMs)&&(sled?.timeMs??0)>0};
+      },
+      assertWritable:id=>this.assertWritable(id),notify:(id,event)=>this.notifyGuest(id,event),broadcast:event=>this.broadcast(event),
+    });
     this.restoreBeachActions(Date.now()/1000);
   }
   private rows<T extends Record<string, unknown>>(query: string, ...values: (string | number)[]): T[] { return Array.from(this.ctx.storage.sql.exec<T>(query, ...values)); }
@@ -314,8 +329,11 @@ export class SeaRoom {
     const old=this.getProfile(id);
     if(old&&(old.nextNumber!==1||old.nickname!==`여행자${id.slice(0,4)}`||old.gender!=='male'||old.color!=='cream'||seaBadge(undefined,id,old.badge)!==seaBadge(undefined,id)))return false;
     return !this.hasAlias(id)
+      &&!this.isSledRider(id)&&this.sledLobby.waitingId!==id
       &&!this.boatReplies.hasRecipient(id)
       &&!this.evening.hasMemory(id)
+      &&!this.wardrobe.hasRecord(id)
+      &&!this.rows('SELECT ownerId FROM sea_sled_bests WHERE ownerId = ?',id).length
       &&!this.rows('SELECT id FROM sea_identity_aliases WHERE ownerId = ? LIMIT 1',id).length
       &&!this.rows('SELECT id FROM sea_boats WHERE ownerId = ? LIMIT 1',id).length
       &&!this.rows('SELECT id FROM sea_mining_state WHERE id = ?',id).length
@@ -529,6 +547,7 @@ export class SeaRoom {
       return {result,fresh:true};
     });
     if(outcome.fresh&&outcome.result)this.broadcast({type:'skipping-throw',...outcome.result});
+    if(outcome.result)this.wardrobe.refresh(id,{skipping20m:Number.isFinite(outcome.result.distance)&&outcome.result.distance>=20});
     const challenge=outcome.result?.mode==='challenge'?this.skippingChallenges.forAttempt(id,attemptId,now):null;
     this.notifySkipping(id);return seaJson({skipping:this.skippingState(id,now),...(outcome.result?{result:outcome.result}:{}),...(challenge?{challenge}:{})});
   }
@@ -693,7 +712,22 @@ export class SeaRoom {
     this.checkpointSled();this.sendSledLobby(now);
     return this.scheduleRoomAlarm();
   }
-  private startSledRide(socket:SeaSocket,data:SocketAttachment,value:Record<string,unknown>,now:number) {
+  private requestSledChallenge(socket:SeaSocket,data:SocketAttachment,value:Record<string,unknown>,now:number) {
+    if(Object.keys(value).length!==2||!isSledChallengeToken(value.token))return;
+    const reject=(reason:string)=>sendSocketEvent(socket,{type:'sled-blocked',reason});
+    if(data.sledCourseRevision!==SLED_COURSE_REVISION)return reject('update');
+    // A challenge never takes over a pending pair, including the requester's own wait.
+    if(this.sledLobby.waitingId)return reject('busy');
+    if(this.sledRace){
+      if(this.isSledRider(data.player.id)&&this.sledRace.ghost?.token===value.token)sendSocketEvent(socket,{type:'sled-race',race:this.sledRace,serverNow:now});
+      else reject('busy');
+      return;
+    }
+    let challenge;
+    try{challenge=this.sledRecords.open(data.player.id,value.token,now);}catch(error){return reject(error instanceof SeaError&&error.status===404?'missing':'expired');}
+    return this.startSledRide(socket,data,{type:'sled-start'},now,{token:challenge.token,expiresAt:challenge.expiresAt,record:challenge.record});
+  }
+  private startSledRide(socket:SeaSocket,data:SocketAttachment,value:Record<string,unknown>,now:number,ghost?:SledGhost) {
     if(Object.keys(value).some(key=>key!=='type'))return;
     const reject=(reason:string)=>sendSocketEvent(socket,{type:'sled-blocked',reason});
     if(data.sledCourseRevision!==SLED_COURSE_REVISION)return reject('update');
@@ -736,13 +770,17 @@ export class SeaRoom {
     const riders:SledRace['riders']=[];
     for(const [index,item] of participants.entries()){
       const slot=index===0?0:1;
-      const starts=mode==='race'?[SLED_RACE.starts[slot]]:[SLED_COURSE.start,...SLED_RACE.starts];
+      const recordedRider=ghost?.record.race.riders[ghost.record.riderSlot];
+      const recordedStart=recordedRider?.start??(ghost?.record.race.mode==='race'?SLED_RACE.starts[ghost.record.riderSlot]:SLED_COURSE.start);
+      const starts=mode==='race'?[SLED_RACE.starts[slot]]:ghost
+        ? [recordedStart]
+        : [SLED_COURSE.start,...SLED_RACE.starts];
       const start=starts.find(point=>!resolvePlayerPoseCollision(item,{...item,...point},others,item.id).blocked);
       if(!start)return reject('busy');
       const {id,x,z,rotation}=item;
       riders.push({playerId:id,slot,from:{x,z,rotation},inputs:[],...(mode==='solo'&&start!==SLED_COURSE.start?{start}:{})});
     }
-    const race:SledRace={startedAt:now,mode,riders,courseRevision:SLED_COURSE_REVISION};
+    const race:RecordedSledRace={startedAt:now,mode,riders,courseRevision:SLED_COURSE_REVISION,...(ghost?{ghost}:{})};
     this.sledRace=race;this.sledEnd=this.sledFinishDeadline(race);this.sledLobby=emptySledLobby;
     this.checkpointSled();this.sendSledLobby(now);
     this.broadcastSled({type:'sled-race',race,serverNow:now},true);
@@ -789,8 +827,10 @@ export class SeaRoom {
       const player:SeaPlayer={...profile(rider),x:sample.x,z:sample.z,rotation:sample.rotation,moving:false};
       return [{playerId:rider.id,timeMs:sample.finishMs===null?null:Math.round(sample.finishMs-SLED_RACE.goMs),player}];
     }).sort((a,b)=>(a.timeMs??Infinity)-(b.timeMs??Infinity));
-    const result:SledResult={type:'sled-result',startedAt:race.startedAt,mode:race.mode,results,serverNow:now};
+    const result:SledResult={type:'sled-result',startedAt:race.startedAt,mode:race.mode,results,serverNow:now,...(race.ghost?{ghost:{token:race.ghost.token,timeMs:race.ghost.record.timeMs,deltaMs:results[0]?.timeMs==null?null:results[0].timeMs-race.ghost.record.timeMs}}:{})};
     this.ctx.storage.transactionSync(()=>{
+      const records=this.sledRecords.save(race);
+      for(const row of result.results)Object.assign(row,records.get(row.playerId));
       for(const {player} of results)this.saveRestingPose(player,now);
       this.checkpointSled({lobby:this.sledLobby,result});
     });
@@ -800,6 +840,25 @@ export class SeaRoom {
       if(data&&player){try{socket.serializeAttachment({...data,player,lastPoseAt:now,lastSavedAt:now});}catch{}}
     }
     this.broadcast(result);
+    for(const row of result.results){
+      if(row.bestTimeMs!==undefined){
+        this.notifyGuest(row.playerId,{type:'sled-record',best:this.sledRecords.best(row.playerId)});
+        this.wardrobe.refresh(row.playerId);
+      }
+    }
+  }
+  private async sledAction(request:Request,id:string):Promise<Response> {
+    const now=Date.now();this.settleSledActivity(now);
+    if(request.method==='GET')return seaJson({best:this.sledRecords.best(id)});
+    if(request.method!=='POST')throw new SeaError(405,'method_not_allowed');
+    const body=await readSeaJson(request);
+    id=this.canonicalId(id);
+    if(body.action==='create-challenge'&&Object.keys(body).length===1){
+      this.assertWritable(id);
+      return seaJson({challenge:this.ctx.storage.transactionSync(()=>this.sledRecords.create(id,now))});
+    }
+    if(body.action==='open-challenge'&&Object.keys(body).length===2&&isSledChallengeToken(body.token))return seaJson({challenge:this.sledRecords.open(id,body.token,now)});
+    throw new SeaError(400,'invalid_sled_action');
   }
   private createMeetInvite(socket:SeaSocket,player:SeaPlayer,value:Record<string,unknown>,now:number) {
     if(!isRoomId(value.requestId)||Object.keys(value).some(key=>key!=='type'&&key!=='requestId')){
@@ -975,7 +1034,7 @@ export class SeaRoom {
         });
         this.refreshProfile(me);
         const boats = this.boats();
-        return seaJson({ me, boats: boats.map(publicBoat), mine: boats.filter(boat => boat.ownerId === id), mining:this.miningState(this.currentMining(id)),skipping:this.skippingState(id) });
+        return seaJson({ me, boats: boats.map(publicBoat), mine: boats.filter(boat => boat.ownerId === id), mining:this.miningState(this.currentMining(id)),skipping:this.skippingState(id),wardrobeState:this.wardrobe.state(id) });
       }
       // Recovery authenticates the browser credential and its one-use backup;
       // it must not require an extra profile slot in the saved room first.
@@ -988,7 +1047,9 @@ export class SeaRoom {
       }
       if(path==='/reports'&&request.method==='POST')return await this.prepareReport(request,principalId);
       if(path==='/skipping')return await this.skippingAction(request,id);
+      if(path==='/sled')return await this.sledAction(request,id);
       if(path==='/evening')return await this.evening.handle(request,principalId);
+      if(path==='/wardrobe'||path==='/wardrobe/equip')return await this.wardrobe.handle(request,id);
       if(path==='/connection'&&request.method==='GET'){
         const connections=this.ctx.getWebSockets().length;
         return seaJson({available:connections<SEA_LIMITS.connections,connections,limit:SEA_LIMITS.connections});
@@ -1017,9 +1078,14 @@ export class SeaRoom {
         this.checkpointBeachActions(now/1000);
         const sledResult=this.sledResult&&now<this.sledResult.serverNow+SLED_RESULT_MS&&this.sledResult.results.some(result=>result.playerId===id)?this.sledResult:null;
         const legacySledRace=this.sledRace?.courseRevision===SLED_COURSE_REVISION?null:this.sledRace??null;
-        pair[1].send(JSON.stringify({ type: 'snapshot', serverNow:now, sledLobby:emptySledLobby, sledRace:legacySledRace, sledResult, creatures:this.creatureMotions, players: this.players(), boats: this.boats().map(publicBoat), effects:this.recentBeachActions(now/1000), mining,skipping:this.skippingState(id,now),skippingEffects:this.skippingEffects(now) }));
+        // Saved boats keep their owner's chosen pattern even while that guest
+        // is offline. Expose only equipment for already-public owner IDs.
+        const wardrobeOwners=new Set([...this.players().map(player=>player.id),...this.boats().map(boat=>boat.ownerId)]);
+        const wardrobe=Object.fromEntries([...wardrobeOwners].map(ownerId=>[ownerId,this.wardrobe.appearance(ownerId)]));
+        pair[1].send(JSON.stringify({ type: 'snapshot', serverNow:now, sledLobby:emptySledLobby, sledRace:legacySledRace, sledResult, creatures:this.creatureMotions, players: this.players(), boats: this.boats().map(publicBoat), effects:this.recentBeachActions(now/1000), mining,skipping:this.skippingState(id,now),skippingEffects:this.skippingEffects(now),wardrobe }));
         sendSocketEvent(pair[1],this.blockVerification(now));
         this.broadcast({ type: 'players', players: this.players() }, pair[1]);
+        this.broadcast({type:'wardrobe',guestId:id,equipped:this.wardrobe.appearance(id)},pair[1]);
         return new Response(null, { status: 101, webSocket: pair[0], headers: SEA_HEADERS } as ResponseInit);
       }
       if (path === '/mining' && request.method === 'POST') {
@@ -1112,6 +1178,7 @@ export class SeaRoom {
           if(value.effect)this.saveMining({...mining,available:0});
           return { boat: value, created: true };
         });
+        this.wardrobe.refresh(id);
         if (created) this.broadcast({ type: 'boat-upsert', boat: publicBoat(boat), animate: true });
         const mining=this.miningState(this.miningRow(id));
         if(created&&boat.effect)this.notifyMining(id,mining);
@@ -1158,6 +1225,7 @@ export class SeaRoom {
       return;
     }
     if(value.type==='sled-rematch')return this.requestSledRematch(socket,data,value,now);
+    if(value.type==='sled-challenge')return this.requestSledChallenge(socket,data,value,now);
     if(value.type==='sled-start'||value.type==='sled-ready')return this.startSledRide(socket,data,value,now);
     if(value.type==='sled-unready'){
       if(Object.keys(value).length===1&&data.sledCourseRevision===SLED_COURSE_REVISION)return this.withdrawSledReady(data.player.id,now);
@@ -1326,12 +1394,12 @@ export async function handleSeaRequest(request: Request, env: SeaEnv): Promise<R
     const origin = request.headers.get('Origin');
     if (request.headers.get('Sec-Fetch-Site') === 'cross-site' || (origin !== null && origin !== url.origin)) return seaFailure(403, 'origin_rejected');
     const session = url.pathname === '/api/sea/session';
-    const roomMatch = url.pathname.match(/^\/api\/sea\/rooms\/([^/]+)(\/boats(?:\/[^/]+)?|\/socket|\/mining|\/skipping|\/evening|\/recovery|\/connection|\/moderation-state|\/reports)$/);
+    const roomMatch = url.pathname.match(/^\/api\/sea\/rooms\/([^/]+)(\/boats(?:\/[^/]+)?|\/socket|\/mining|\/skipping|\/sled|\/evening|\/wardrobe(?:\/equip)?|\/recovery|\/connection|\/moderation-state|\/reports)$/);
     if (!session && !roomMatch) return seaFailure(404, 'not_found');
     const socket = roomMatch?.[2] === '/socket';
     const reports = roomMatch?.[2] === '/reports';
     if (reports && !env.SEA_OPERATIONS) return seaFailure(503, 'report_unavailable');
-    const allowed = session ? request.method === 'POST' : ['/skipping','/evening'].includes(roomMatch?.[2]||'')?request.method==='GET'||request.method==='POST':socket||roomMatch?.[2]==='/connection'||roomMatch?.[2]==='/moderation-state' ? request.method === 'GET' : roomMatch?.[2] === '/boats'||roomMatch?.[2]==='/mining'||roomMatch?.[2]==='/recovery'||roomMatch?.[2]==='/reports' ? request.method === 'POST' : request.method === 'GET' || request.method === 'DELETE';
+    const allowed = session ? request.method === 'POST' : roomMatch?.[2]==='/wardrobe'?request.method==='GET':roomMatch?.[2]==='/wardrobe/equip'?request.method==='POST':['/skipping','/sled','/evening'].includes(roomMatch?.[2]||'')?request.method==='GET'||request.method==='POST':socket||roomMatch?.[2]==='/connection'||roomMatch?.[2]==='/moderation-state' ? request.method === 'GET' : roomMatch?.[2] === '/boats'||roomMatch?.[2]==='/mining'||roomMatch?.[2]==='/recovery'||roomMatch?.[2]==='/reports' ? request.method === 'POST' : request.method === 'GET' || request.method === 'DELETE';
     if (!allowed) return seaFailure(405, 'method_not_allowed');
     if ((request.method !== 'GET' || socket) && origin !== url.origin) return seaFailure(403, 'origin_rejected');
     let token = guestToken(request);

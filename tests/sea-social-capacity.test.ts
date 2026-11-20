@@ -43,7 +43,7 @@ function fixture() {
 
 function incoming(overrides:Record<string,unknown>={}) {
   const location=new URL('https://osey.app/sea?room='+ROOM+'#reply='+TOKEN),opened:string[]=[],travel:string[]=[];
-  const context=createContext({window:new EventTarget(),location,URL,URLSearchParams,queueMicrotask,document:{hidden:false},history:{replaceState:(_state:unknown,_title:string,url:URL)=>{location.href=url.href;}},roomId:ROOM,snapshotEpoch:-1,socketEpoch:1,connected:false,ready:true,pendingMeet:null,pendingReply:TOKEN,pendingSkipping:null,panel:null,selectedId:null,stargazing:false,destroyed:false,getBoatReplyToken,worldControlsLocked:()=>Boolean(context.panel),dismissFirstStep(){},suppressDockGuidance(){},stopWalking(){},startTravel:(_destination:string,packet:{token:string})=>travel.push(packet.token),openPanel:(panel:string,token:string)=>{context.panel=panel;context.selectedId=token;opened.push(token);},...overrides});
+  const context=createContext({window:new EventTarget(),location,URL,URLSearchParams,queueMicrotask,document:{hidden:false},history:{replaceState:(_state:unknown,_title:string,url:URL)=>{location.href=url.href;}},roomId:ROOM,snapshotEpoch:-1,socketEpoch:1,connected:false,ready:true,pendingMeet:null,pendingReply:TOKEN,pendingSkipping:null,pendingSledChallenge:null,panel:null,selectedId:null,stargazing:false,destroyed:false,getBoatReplyToken,worldControlsLocked:()=>Boolean(context.panel),dismissFirstStep(){},suppressDockGuidance(){},stopWalking(){},startTravel:(_destination:string,packet:{token:string})=>travel.push(packet.token),openPanel:(panel:string,token:string)=>{context.panel=panel;context.selectedId=token;opened.push(token);},...overrides});
   runInContext(dispatcher,context);
   return {context,location,opened,travel};
 }

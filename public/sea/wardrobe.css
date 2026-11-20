@@ -1,0 +1,17 @@
+.sea-wardrobe{display:grid;gap:0;color:var(--sea-ink,#233e4c)}
+.sea-wardrobe-intro{margin:0 0 18px;color:var(--sea-muted,#586e77);font-size:14px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.sea-wardrobe-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:13px;padding:18px 0;border-top:1px solid rgba(81,111,127,.15)}
+.sea-wardrobe-preview{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#f4ead5;color:#806849;box-shadow:inset 0 0 0 1px rgba(128,104,73,.07)}
+.sea-wardrobe-preview svg{width:34px;height:34px}
+.sea-wardrobe-row[data-wardrobe-item="shore-footprints"] .sea-wardrobe-preview{background:#eee7db;color:#8a7964}
+.sea-wardrobe-row[data-wardrobe-item="paper-boat-stars"] .sea-wardrobe-preview{background:#e7eef1;color:#507484}
+.sea-wardrobe-copy{min-width:0}
+.sea-wardrobe-copy strong{display:block;font-size:15px;font-weight:650;line-height:1.45;word-break:keep-all}
+.sea-wardrobe-copy p{margin:5px 0 0;font-size:14px;color:var(--sea-muted,#586e77);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.sea-wardrobe-toggle{min-width:58px;min-height:44px;border:1px solid rgba(81,111,127,.23);border-radius:12px;padding:9px 12px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sea-wardrobe-toggle[aria-pressed="true"]{background:#e7edf1;border-color:#9db3c0;color:#264e66}
+.sea-wardrobe-toggle:focus-visible{outline:3px solid #1755e8;outline-offset:3px}
+.sea-wardrobe-toggle:disabled,.sea-wardrobe-toggle[aria-disabled="true"]{cursor:default;color:#7c8587;background:rgba(114,126,130,.04);border-color:rgba(114,126,130,.12)}
+.sea-wardrobe-status{min-height:23px;margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--sea-muted,#586e77);word-break:keep-all}
+@media (max-width:360px){.sea-wardrobe-row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.sea-wardrobe-preview{width:44px;height:44px;border-radius:13px}.sea-wardrobe-toggle{min-width:52px;padding-inline:9px}}
+@media (prefers-reduced-motion:no-preference){.sea-wardrobe-toggle:not(:disabled){transition:background .16s,border-color .16s}}

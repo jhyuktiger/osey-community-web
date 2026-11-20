@@ -33,6 +33,10 @@ import { bindSledSteering } from './sled-controls.js';
 import { createSledPrediction } from './sled-prediction.js';
 import { formatRecoveryBackup, parseRecoveryBackup, restoreRecoveryBackup } from './recovery-backup.js';
 import { isImeKeyEvent } from './ime-key.js';
+import { createPhotoBooth } from './photo-booth.js';
+import { isSledChallengeToken, readSledRecord, readSledChallenge } from './sled-records.js';
+import { renderSledRecords, formatSledRecordTime } from './sled-records-ui.js';
+import { readWardrobeState, readWardrobeAppearance, renderWardrobe } from './wardrobe.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
@@ -63,7 +67,8 @@ const params = new URLSearchParams(location.search);
 const requestedRoom = params.get('room');
 let pendingReply = requestedRoom ? getBoatReplyToken(location) : null;
 let pendingSkipping = requestedRoom && isSkippingChallengeToken(params.get('skip')) ? params.get('skip') : null;
-const invited = Boolean(requestedRoom && (params.has('hello') || pendingReply || pendingSkipping));
+let pendingSledChallenge = requestedRoom && isSledChallengeToken(params.get('sled')) ? params.get('sled') : null;
+const invited = Boolean(requestedRoom && (params.has('hello') || pendingReply || pendingSkipping || pendingSledChallenge));
 let pendingMeet = requestedRoom && isMeetInviteToken(params.get('meet')) ? params.get('meet') : null;
 let meetInvite = null, meetRequest = null, meetTimer, meetExpiryTimer;
 let meetLinkSelected = false;
@@ -78,8 +83,13 @@ let eveningBusy = false, eveningError = '', eveningView = null, eveningTimer, ev
 const panelScope = createPanelScope();
 let exitGuard = null;
 function exitOpen(){return exitGuard?.isOpen()===true;}
-function worldControlsLocked(){return Boolean(panel)||Boolean(travelRequest)||sledLocked()||skippingOpen()||exitOpen()||!cameraPopover.hidden;}
+function worldControlsLocked(){return Boolean(panel)||Boolean(travelRequest)||sledLocked()||skippingOpen()||photoOpen()||exitOpen()||!cameraPopover.hidden;}
 let travelRequest=null,travelTimer,skippingGame,skippingRefreshTimer;
+let photoBooth;
+let sledBest = null, sledChallenge = null, sledRecordsBusy = false, sledRecordsError = '', sledRecordsRevision = 0;
+let wardrobeState = readWardrobeState(null), wardrobeBusy = false, wardrobeError = '', wardrobeRevision = 0;
+const wardrobeAppearances = new Map();
+function photoOpen(){return photoBooth?.isOpen() === true;}
 let sledRace = null, sledLobby = null, sledRequest = null, sledWatching = false, sledResult = null;
 let sledRequestTimer, sledExpiryTimer, sledClockTimer, sledClockStart, sledLastStartedAt = -Infinity, sledLastResultAt = -Infinity;
 function ownSled() { return sledRace?.riders.some(rider => rider.playerId === me?.id) === true; }
@@ -139,7 +149,7 @@ function changeStargazing(active) {
     resumeIncomingExperienceSoon();
   }
 }
-function toggleStargazing(){if(!ready||panel||exitOpen()||skippingOpen()||sledLocked()||document.hidden||destroyed)return;endEveningView();suppressDockGuidance();mining.cancel();stopWalking();if(!world.setStargazing(!stargazing))tell('착지한 뒤에 별을 볼 수 있어요.');}
+function toggleStargazing(){if(!ready||panel||exitOpen()||skippingOpen()||root.dataset.photo==='true'||sledLocked()||document.hidden||destroyed)return;endEveningView();suppressDockGuidance();mining.cancel();stopWalking();if(!world.setStargazing(!stargazing))tell('착지한 뒤에 별을 볼 수 있어요.');}
 try { const saved = localStorage.getItem(atmosphereKey); if (Object.hasOwn(atmospheres, saved)) atmosphere = saved; } catch {}
 let controls;
 const finePointer = matchMedia('(min-width: 600px) and (hover: hover) and (pointer: fine)');
@@ -230,6 +240,14 @@ const errorCopy = {
   evening_distance: '전망대에서 멈춘 뒤 다시 눌러 주세요.',
   evening_live_required: '해변에 다시 연결한 뒤 함께 기록할 수 있어요.',
   invalid_mining_action: '채굴 바위를 눌러 다시 시작해 주세요.',
+  invalid_sled_action: '썰매 기록 메뉴를 다시 열어 주세요.',
+  sled_record_missing: '완주 기록을 남긴 뒤 도전 링크를 만들 수 있어요.',
+  sled_challenge_missing: '도전 기록을 찾을 수 없어요. 링크를 확인해 주세요.',
+  sled_challenge_expired: '도전 링크가 만료됐어요. 새 링크를 받아 주세요.',
+  sled_challenge_limit: '만든 도전 링크가 많아요. 기존 링크를 공유해 주세요.',
+  invalid_wardrobe_action: '꾸미기 메뉴에서 선물을 다시 골라 주세요.',
+  wardrobe_item_locked: '아직 받지 않은 선물이에요. 표시된 활동을 마쳐 주세요.',
+  wardrobe_rate_limited: '꾸미기를 바꾸는 중이에요. 잠시 뒤 다시 눌러 주세요.',
 };
 class ApiError extends Error {
   constructor(code, status) { super(errorCopy[code] || '처리하지 못했어요. 잠시 후 다시 시도해주세요.'); this.code = code; this.status = status; }
@@ -237,6 +255,159 @@ class ApiError extends Error {
 const api = createSeaApi({ createApiError: (code, status) => new ApiError(code, status) });
 
 function roomPath(suffix = '') { return '/api/sea/rooms/' + encodeURIComponent(roomId) + suffix; }
+let wardrobeUpdates = 0;
+function pruneWardrobeAppearances() {
+  const keep = new Set([me?.id, ...players.keys(), ...[...publicBoats.values()].map(boat => boat.ownerId)]);
+  let changed = false;
+  for (const id of wardrobeAppearances.keys()) if (!keep.has(id)) { wardrobeAppearances.delete(id); changed = true; }
+  return changed;
+}
+function applyWardrobeSnapshot(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  wardrobeUpdates++;
+  wardrobeAppearances.clear();
+  for (const [id, appearance] of Object.entries(value)) wardrobeAppearances.set(id, readWardrobeAppearance(appearance));
+  if (me?.id && Object.hasOwn(value, me.id)) wardrobeState = { ...wardrobeState, equipped: readWardrobeAppearance(value[me.id]) };
+  pruneWardrobeAppearances();
+  world?.setWardrobe?.(Object.fromEntries(wardrobeAppearances));
+  // Public equipment is current immediately; fetch private earned inventory
+  // after reconnecting so missed grants and other-device changes also recover.
+  void loadWardrobe();
+}
+function applyOwnWardrobe(value, { fromSocket = false, notify = true } = {}) {
+  if (fromSocket) wardrobeUpdates++;
+  const previous = wardrobeState.unlocked;
+  wardrobeState = readWardrobeState(value);
+  if (me?.id) wardrobeAppearances.set(me.id, wardrobeState.equipped);
+  world?.setWardrobe?.(Object.fromEntries(wardrobeAppearances));
+  if (panel === 'wardrobe') renderPanel();
+  if (notify && !panel && !photoOpen() && wardrobeState.unlocked.some(id => !previous.includes(id))) tell('새 꾸미기 선물을 받았어요. 메뉴의 내 꾸미기에서 골라 보세요.');
+}
+async function loadWardrobe() {
+  const revision = ++wardrobeRevision, updates = wardrobeUpdates;
+  wardrobeBusy = true; wardrobeError = '';
+  if (panel === 'wardrobe') renderPanel();
+  try {
+    const value = await api(roomPath('/wardrobe'));
+    if (revision === wardrobeRevision && !destroyed && updates === wardrobeUpdates) applyOwnWardrobe(value, { notify: false });
+  } catch (error) {
+    if (revision === wardrobeRevision && updates === wardrobeUpdates) wardrobeError = error.message;
+  } finally {
+    if (revision === wardrobeRevision) { wardrobeBusy = false; if (panel === 'wardrobe') renderPanel(); }
+  }
+}
+async function equipWardrobe(slot, itemId) {
+  if (wardrobeBusy || panel !== 'wardrobe') return;
+  const revision = ++wardrobeRevision, updates = wardrobeUpdates;
+  wardrobeBusy = true; wardrobeError = ''; renderPanel();
+  try {
+    const value = await api(roomPath('/wardrobe/equip'), { method: 'POST', body: { slot, itemId } });
+    if (revision === wardrobeRevision && !destroyed && updates === wardrobeUpdates) applyOwnWardrobe(value, { notify: false });
+  } catch (error) {
+    if (revision === wardrobeRevision && updates === wardrobeUpdates) wardrobeError = error.message;
+  } finally {
+    if (revision === wardrobeRevision) { wardrobeBusy = false; if (panel === 'wardrobe') renderPanel(); }
+  }
+}
+function clearSledChallengeUrl() {
+  pendingSledChallenge = null;
+  const url = new URL(location.href);
+  if (url.searchParams.has('sled')) { url.searchParams.delete('sled'); history.replaceState(history.state, '', url); }
+}
+function applySledBest(value) {
+  const best = readSledRecord(value);
+  // Room bests improve only. A delayed request or another tab's older event
+  // cannot replace the newest validated ride already shown on this page.
+  if (!best || (sledBest && best.timeMs >= sledBest.timeMs)) return;
+  sledBest = best;
+}
+async function openSledRecords(token = null) {
+  if (!ready || photoOpen() || sledLocked() || skippingOpen() || exitOpen()) return;
+  sledChallenge = null; sledRecordsError = ''; sledRecordsBusy = true;
+  const revision = ++sledRecordsRevision;
+  openPanel('sled-records', token);
+  if (panel !== 'sled-records') return;
+  try {
+    const [records, opened] = await Promise.all([
+      api(roomPath('/sled')),
+      token ? api(roomPath('/sled'), { method: 'POST', body: { action: 'open-challenge', token } }) : Promise.resolve(null),
+    ]);
+    if (revision !== sledRecordsRevision || destroyed) return;
+    applySledBest(records.best);
+    sledChallenge = opened ? readSledChallenge(opened.challenge) : null;
+    if (token && !sledChallenge) throw new Error('도전 기록을 확인하지 못했어요. 새 링크를 받아 주세요.');
+  } catch (error) {
+    if (revision === sledRecordsRevision) sledRecordsError = error.message;
+  } finally {
+    if (revision === sledRecordsRevision) { sledRecordsBusy = false; if (panel === 'sled-records') renderPanel(); }
+  }
+}
+async function createSledChallenge() {
+  if (sledRecordsBusy || panel !== 'sled-records') return;
+  const revision = ++sledRecordsRevision;
+  sledRecordsBusy = true; sledRecordsError = ''; renderPanel();
+  try {
+    const value = await api(roomPath('/sled'), { method: 'POST', body: { action: 'create-challenge' } });
+    if (revision !== sledRecordsRevision || destroyed) return;
+    sledChallenge = readSledChallenge(value.challenge);
+    if (!sledChallenge) throw new Error('도전 링크를 만들지 못했어요. 다시 눌러 주세요.');
+  } catch (error) {
+    if (revision === sledRecordsRevision) sledRecordsError = error.message;
+  } finally {
+    if (revision === sledRecordsRevision) { sledRecordsBusy = false; if (panel === 'sled-records') renderPanel(); }
+  }
+}
+function sledChallengeUrl() {
+  if (!sledChallenge || sledChallenge.expiresAt <= Date.now()) return null;
+  const url = new URL('/sea', location.origin);
+  url.searchParams.set('room', roomId); url.searchParams.set('sled', sledChallenge.token);
+  return url.href;
+}
+async function shareSledChallenge(native = false) {
+  const url = sledChallengeUrl();
+  if (!url || panel !== 'sled-records') return;
+  try {
+    if (native && navigator.share) await navigator.share({ title: '달빛별모래 썰매 도전', text: '내 썰매 기록에 도전해 볼래?', url });
+    else { await navigator.clipboard.writeText(url); tell('썰매 도전 링크를 복사했어요.'); }
+  } catch (error) {
+    if (error.name === 'AbortError' || panel !== 'sled-records') return;
+    const input = $('#sea-sled-challenge-link'); input?.focus(); input?.select();
+    showInlineError('링크를 길게 눌러 복사해 주세요.');
+  }
+}
+function startSledChallenge() {
+  if (!sledChallenge || sledRecordsBusy) return;
+  if (sledChallenge.expiresAt <= Date.now()) {
+    sledChallenge = null;
+    sledRecordsError = errorCopy.sled_challenge_expired;
+    renderPanel();
+    return;
+  }
+  if (!connected) { tell('해변에 다시 연결한 뒤 도전해 주세요.'); return; }
+  const token = sledChallenge.token;
+  closePanel(false); clearSledChallengeUrl();
+  go('sled', { sledChallengeToken: token });
+}
+function openPhotoBooth() {
+  if (!ready || !world || !connected || panel || exitOpen() || skippingOpen() || sledLocked() || document.hidden || destroyed) return;
+  dismissFirstStep(); endEveningView(); stopWalking(); closeChatMenu(); closeCameraMenu(); emoteMenu.close();
+  photoBooth ??= createPhotoBooth({
+    mount: root, world,
+    getInviteUrl: () => inviteUrl(liveMeetInvite()),
+    getInviteLabel: () => liveMeetInvite() ? '자리 초대 링크' : '같은 해변 초대 링크',
+    onOpen: () => {
+      root.dataset.photo = 'true'; chrome.inert = true; $('#sea-world').inert = true;
+      world.setControlsLocked(true, { preserveEmote: true });
+      createMeetInvite({ reuse: true, forPhoto: true });
+    },
+    onClose: () => {
+      delete root.dataset.photo;
+      chrome.inert = Boolean(panel) || exitOpen(); $('#sea-world').inert = Boolean(panel) || exitOpen();
+      world?.setControlsLocked(worldControlsLocked()); resumeIncomingExperienceSoon();
+    },
+  });
+  if (!photoBooth.open()) tell('지금 동작을 마친 뒤 사진을 찍을 수 있어요.');
+}
 function visitingAnotherBeach() { return Boolean(homeRoomId && homeRoomId !== roomId); }
 function returnToHomeBeach() {
   if (!visitingAnotherBeach() || saving) return;
@@ -380,7 +551,7 @@ function renderMining(state) {
   if (rewardChanged || statusChanged) refreshSkippingEntry();
 }
 function requestMining() {
-  if (!ready || panel || exitOpen() || skippingOpen() || stargazing || document.hidden || destroyed) return false;
+  if (!ready || panel || exitOpen() || skippingOpen() || root.dataset.photo==='true' || stargazing || document.hidden || destroyed) return false;
   if (!connected) { tell('해변과 다시 연결된 뒤 채굴 바위를 눌러 주세요.'); return false; }
   suppressDockGuidance(); closeChatMenu(); closeCameraMenu(); emoteMenu?.close(); stopWalking(); requestRunning(mobileRunning);
   if (world.requestMining() === false) return false;
@@ -495,17 +666,19 @@ function upsertBoat(boat, animate = false) {
   const existed = publicBoats.has(boat.id);
   const effect = publicBoatEffect(boat);
   publicBoats.set(boat.id, { id: boat.id, ownerId: boat.ownerId, number: boat.number, color: boat.color, createdAt: boat.createdAt, ...(effect ? { effect } : {}) });
-  if (!existed && world) world.addBoat({ id: boat.id, number: boat.number, color: palette[boat.color].hex, mine: isMine(boat), createdAt: boat.createdAt, animate, ...(effect ? { effect } : {}) });
+  if (!existed && world) world.addBoat({ id: boat.id, ownerId: boat.ownerId, number: boat.number, color: palette[boat.color].hex, mine: isMine(boat), createdAt: boat.createdAt, animate, ...(effect ? { effect } : {}) });
   updateCounts();
 }
 function reconcileBoats(boats) {
   const ids = new Set(boats.map(boat => boat.id));
   for (const id of publicBoats.keys()) if (!ids.has(id)) { world?.removeBoat(id); publicBoats.delete(id); ownRecords.delete(id); }
   for (const boat of boats) upsertBoat(boat, false);
+  if (pruneWardrobeAppearances()) world?.setWardrobe?.(Object.fromEntries(wardrobeAppearances));
   updateCounts(); if (panel === 'fleet') renderPanel();
 }
 function removeBoat(id) {
   world?.removeBoat(id); publicBoats.delete(id); const record = ownRecords.get(id); if (record) record.text = ''; ownRecords.delete(id); updateCounts();
+  if (pruneWardrobeAppearances()) world?.setWardrobe?.(Object.fromEntries(wardrobeAppearances));
   boatRepliesUi.refresh(id);
   void refreshReplyNotice();
   if (panel === 'fleet') renderPanel(); else if (panel === 'boat' && selectedId === id) openPanel('fleet');
@@ -524,6 +697,7 @@ function syncPlayers() {
   }
   const others = [...players.values()].filter(player => player.id !== me?.id);
   world?.syncPlayers(others.map(player => { const shown = socialVisibility.present(player); return { ...shown, color: palette[player.color]?.hex || palette.blue.hex, nickname: socialVisibility.isHidden(player.id) ? shown.nickname : shown.nickname + ' · ' + player.id.slice(-4).toUpperCase() }; }));
+  if (pruneWardrobeAppearances()) world?.setWardrobe?.(Object.fromEntries(wardrobeAppearances));
   $('#sea-room-count').textContent = connected ? String(players.size) : '—';
   root.dataset.playerCount = String(connected ? players.size : 0);
   friendObjective.reconcile({ selfId: me?.id, knownPlayerIds: [...players.keys()].filter(id => !socialVisibility.isHidden(id)) });
@@ -570,9 +744,9 @@ function finishTravelRequest() {
   changeInteraction();
   resumeIncomingExperienceSoon();
 }
-function startTravel(destination, packet, { useMiningGlow = false, openSledChoices = false, rematchStartedAt, joinSled = false } = {}) {
+function startTravel(destination, packet, { useMiningGlow = false, openSledChoices = false, rematchStartedAt, joinSled = false, sledChallengeToken, openPhoto = false } = {}) {
   const fadeStart = reducedMotion.matches ? null : performance.now();
-  travelRequest = { zone: destination, epoch: socketEpoch, useMiningGlow, openSledChoices, rematchStartedAt, joinSled, fadeStart };
+  travelRequest = { zone: destination, epoch: socketEpoch, useMiningGlow, openSledChoices, rematchStartedAt, joinSled, sledChallengeToken, openPhoto, fadeStart };
   if (fadeStart !== null) root.dataset.travelling = 'true';
   poseSender.reset();
   world.setControlsLocked(true);
@@ -610,10 +784,12 @@ function arriveAtDestination(value) {
       dockGuidance.arrive(world.getPosition(), { useMiningGlow: requested.useMiningGlow, action: avatarAction, canOpen: connected && !panel && !stargazing && !document.hidden });
     } else if (value.zone === 'bench' && value.benchId) world?.sitOnBench(value.benchId);
     else if (value.zone === 'sled' && requested?.zone === 'sled' && !panel && !document.hidden) {
-      if (Number.isFinite(requested.rematchStartedAt)) requestSled('rematch', requested.rematchStartedAt);
+      if (isSledChallengeToken(requested.sledChallengeToken)) requestSled('challenge', requested.sledChallengeToken);
+      else if (Number.isFinite(requested.rematchStartedAt)) requestSled('rematch', requested.rematchStartedAt);
       else if (requested.joinSled && canJoinSledLobby()) requestSled('ready');
       else if (requested.openSledChoices) openPanel('sled');
     }
+    if (value.zone === 'shore' && requested?.openPhoto && !panel && !document.hidden) openPhotoBooth();
     refreshDockGuidance();
   };
   clearTimeout(travelTimer);
@@ -670,6 +846,7 @@ async function connect() {
       // position that the server might reject as an impossible jump.
       const ownPose = players.get(me.id); if (ownPose) { dockGuidance.restore(ownPose); world?.setPose(ownPose,{preserveSkipping:true}); refreshDockGuidance(); }
       reconcileBoats(value.boats || []); syncPlayers();
+      applyWardrobeSnapshot(value.wardrobe);
       if (value.sledRace) receiveSledRace(value.sledRace, value.serverNow);
       else {
         clearSledExperience();
@@ -706,8 +883,20 @@ async function connect() {
       receiveSledRace(value.race, value.serverNow, value.steerAck);
     } else if (value.type === 'sled-result') {
       finishSledRace(value);
+    } else if (value.type === 'sled-record') {
+      applySledBest(value.best);
+      if (panel === 'sled-records') renderPanel();
+    } else if (value.type === 'wardrobe') {
+      if (typeof value.guestId === 'string') {
+        wardrobeAppearances.set(value.guestId, readWardrobeAppearance(value.equipped));
+        pruneWardrobeAppearances();
+        world?.setWardrobe?.(Object.fromEntries(wardrobeAppearances));
+      }
+    } else if (value.type === 'wardrobe-state') {
+      applyOwnWardrobe(value.wardrobe, { fromSocket: true });
     } else if (value.type === 'sled-blocked') {
       if (sledRequest) {
+        const requestedMode = sledRequest;
         clearSledRequest();
         const messages = {
           busy: '썰매를 타는 중인 여행자가 있어요. 잠시 뒤 다시 눌러 주세요.',
@@ -715,7 +904,8 @@ async function connect() {
           unavailable: '지금 동작을 마친 뒤 썰매를 탈 수 있어요.',
           'waiting-reconnect': '친구가 해변에 다시 연결하면 경주에 참가할 수 있어요.',
           reserved: '두 여행자가 재대결을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.',
-          expired: '재대결 신청 시간이 끝났어요. 출발 지점에서 새 경주를 시작해 주세요.',
+          expired: requestedMode === 'challenge' ? errorCopy.sled_challenge_expired : '재대결 신청 시간이 끝났어요. 출발 지점에서 새 경주를 시작해 주세요.',
+          missing: '도전 기록을 찾을 수 없어요. 새 도전 링크를 받아 주세요.',
           update: SLED_UPDATE_NOTICE,
         };
         tell(messages[value.reason] || '잠시 뒤 다시 눌러 주세요.');
@@ -831,7 +1021,7 @@ function chooseEmote(id) {
   return emoteMenu.select(id);
 }
 function toggleEmoteMenu() {
-  if (!ready || panel || exitOpen() || skippingOpen() || stargazing || document.hidden || destroyed) return false;
+  if (!ready || panel || exitOpen() || skippingOpen() || root.dataset.photo==='true' || stargazing || document.hidden || destroyed) return false;
   if (compactHud.matches) { openPanel('social'); return true; }
   suppressDockGuidance(); closeCameraMenu();
   closeChatMenu();
@@ -898,6 +1088,7 @@ function closePanel(focus = true, playSound = true) {
 }
 function dismissPanel() {
   if (panel === 'boat-reply-invite') clearIncomingReplyHash(selectedId);
+  if (panel === 'sled-records' && selectedId) clearSledChallengeUrl();
   closePanel();
 }
 function dismissBoatDeleteConfirmation() {
@@ -909,7 +1100,7 @@ function dismissBoatDeleteConfirmation() {
 }
 function openPanel(name, id = null, opener = document.activeElement) {
   const waitingInvite = name === 'invite' && waitingForSled() && !ownSled() && !sledRequest;
-  if(exitOpen()||skippingOpen()||(sledLocked()&&!waitingInvite)||stargazing)return;
+  if(exitOpen()||skippingOpen()||root.dataset.photo==='true'||(sledLocked()&&!waitingInvite)||stargazing)return;
   if (saving && panel === 'profile') return;
   if (!ready && name !== 'help') return;
   rememberComposeDraft(); if (panel === 'report' && name !== 'report') { guestReporter?.dispose(); guestReporter = null; reportTarget = null; } if (name !== 'recovery') recoveryBackup = null; suppressDockGuidance(); mining.cancel();
@@ -971,6 +1162,9 @@ function placeChoices(showPlaceNames) {
   sledPlace.dataset.go = 'sled';
   sledPlace.append(el('span', 'sea-place-description', '썰매 출발 지점'));
   places.append(eveningPlace, sledPlace);
+  const photoPlace = button('photo', '해변 사진관', 'sea-menu-item sea-place-choice');
+  photoPlace.append(el('span', 'sea-place-description', '친구와 사진 남기기'));
+  places.append(photoPlace);
   return places;
 }
 function renderPanel() {
@@ -979,10 +1173,28 @@ function renderPanel() {
   const focusKey = { id: active?.id, boat: active?.dataset?.boat, action: active?.dataset?.action };
   rememberComposeDraft(); disposeMuseum(); sheetBody.replaceChildren();
   sheetFooter.replaceChildren(); sheetFooter.hidden = true;
-  if (panel === 'sled') {
+  if (panel === 'wardrobe') {
+    sheetTitle.textContent = '내 꾸미기';
+    renderWardrobe(sheetBody, wardrobeState, { onEquip: equipWardrobe, busy: wardrobeBusy, error: wardrobeError });
+    if (wardrobeError) { sheetFooter.append(button('wardrobe-retry', '선물 다시 확인하기', 'sea-secondary')); sheetFooter.hidden = false; }
+  } else if (panel === 'sled-records') {
+    sheetTitle.textContent = selectedId ? '친구 썰매 기록 도전' : '내 썰매 기록';
+    renderSledRecords({ body: sheetBody, footer: sheetFooter, best: sledBest, challenge: sledChallenge, playerId: me?.id,
+      busy: sledRecordsBusy, error: sledRecordsError, onShare: createSledChallenge, onStart: startSledChallenge, onRetry: () => openSledRecords(selectedId) });
+    const url = sledChallengeUrl();
+    if (url) {
+      const input = el('input', 'sea-readonly-link'); input.id = 'sea-sled-challenge-link'; input.readOnly = true; input.value = url; input.setAttribute('aria-label', '썰매 도전 링크');
+      const actions = el('div', 'sea-menu-grid');
+      actions.append(button('sled-link-copy', '도전 링크 복사', 'sea-secondary'));
+      if (navigator.share) actions.append(button('sled-link-share', '도전장 보내기', 'sea-secondary'));
+      sheetBody.append(input, actions);
+    }
+    sheetFooter.hidden = !sheetFooter.children.length;
+  } else if (panel === 'sled') {
     sheetTitle.textContent = '모래언덕 썰매';
     sheetBody.append(paragraph('친구와 나란히 출발해 결승선까지 달려요. 방향을 조절하면 경로와 기록이 달라져요.'));
     sheetBody.append(button('sled-invite', '출발 지점으로 친구 초대', 'sea-menu-item'));
+    sheetBody.append(button('sled-records', '내 최고 기록·친구 도전', 'sea-menu-item'));
     sheetFooter.append(button('sled-ready', '친구와 경주'), button('sled-solo', '혼자 타기', 'sea-secondary'));
     sheetFooter.hidden = false;
   } else if (panel === 'sled-result') {
@@ -1062,7 +1274,7 @@ function renderPanel() {
     sheetBody.append(el('h3', 'sea-menu-label', '풍경'), scenery);
     const tools = el('div', 'sea-menu-grid');
     tools.append(button('camera-menu', '시점 조절', 'sea-menu-item'), button('mining-overview', '달빛파크 전체 보기', 'sea-menu-item'), button('stargaze', '별 보기', 'sea-menu-item'), button('sound', harborAudio.isEnabled() ? '소리 끄기' : '소리 켜기', 'sea-menu-item'));
-    sheetBody.append(el('h3', 'sea-menu-label', '둘러보기'), tools, button('quality', '화질과 성능', 'sea-menu-help'), button('recovery', '기록 백업·복구', 'sea-menu-help'), button('connection', '연결 상태 확인', 'sea-menu-help'), button('help', '이용 방법 보기', 'sea-menu-help'));
+    sheetBody.append(el('h3', 'sea-menu-label', '둘러보기'), tools, button('wardrobe', '내 꾸미기', 'sea-menu-help'), button('sled-records', '내 썰매 기록·친구 도전', 'sea-menu-help'), button('quality', '화질과 성능', 'sea-menu-help'), button('recovery', '기록 백업·복구', 'sea-menu-help'), button('connection', '연결 상태 확인', 'sea-menu-help'), button('help', '이용 방법 보기', 'sea-menu-help'));
   } else if (panel === 'social') {
     sheetTitle.textContent = '표현과 인사';
     const objective = el('section', 'sea-friend-objective'); objective.setAttribute('aria-label', '친구와 인사 목표'); objective.append(el('h3', '', '서로 인사 주고받기'), paragraph('', 'sea-note')); objective.lastChild.id = 'sea-friend-objective-status'; sheetBody.append(objective); refreshFriendObjective();
@@ -1325,7 +1537,7 @@ function queueReplyFromFragment() {
 window.addEventListener('hashchange', queueReplyFromFragment);
 function resumeIncomingExperienceSoon() {
   // A close handler may open another panel or start travel in the same event.
-  if (pendingMeet || pendingReply || pendingSkipping) queueMicrotask(openIncomingExperience);
+  if (pendingMeet || pendingReply || pendingSkipping || pendingSledChallenge) queueMicrotask(openIncomingExperience);
 }
 function openIncomingExperience() {
   if (!ready || !locationMatchesRoom() ||
@@ -1340,6 +1552,11 @@ function openIncomingExperience() {
     const token = pendingReply;
     pendingReply = null;
     dismissFirstStep(); openPanel('boat-reply-invite', token);
+  } else if (pendingSledChallenge) {
+    if (!connected || snapshotEpoch !== socketEpoch) return;
+    const token = pendingSledChallenge;
+    pendingSledChallenge = null;
+    dismissFirstStep(); void openSledRecords(token);
   } else if (pendingSkipping) {
     if (!connected || snapshotEpoch !== socketEpoch) return;
     const token = pendingSkipping;
@@ -1460,9 +1677,10 @@ function finishMeetRequest(message) {
   clearTimeout(meetTimer);
   meetRequest = null;
   refreshMeetInvite(message);
+  photoBooth?.refreshInvite();
 }
-function createMeetInvite({ reuse = false } = {}) {
-  if (panel !== 'invite' || !connected || socket?.readyState !== WebSocket.OPEN) return;
+function createMeetInvite({ reuse = false, forPhoto = false } = {}) {
+  if ((panel !== 'invite' && !(forPhoto && photoOpen())) || !connected || socket?.readyState !== WebSocket.OPEN) return;
   const alreadySelected = meetLinkSelected;
   meetLinkSelected = true;
   // Reopening the sheet for the same spot can share the existing link without spending another creation slot.
@@ -1489,6 +1707,7 @@ function receiveMeetReply(value) {
         if (meetInvite !== invite) return;
         clearMeetLink();
         refreshMeetInvite(!meetRequest && isCurrentMeetSpot(invite.anchor) ? '자리 링크가 만료됐어요. 새 링크를 만들 수 있어요.' : undefined);
+        photoBooth?.refreshInvite();
       }, Math.max(0, value.expiresAt - Date.now()));
     } else finishMeetRequest('자리 링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');
   } else if (value.type === 'meet-error' && !value.requestId && travelRequest?.zone === 'meet') {
@@ -1556,20 +1775,20 @@ function verifyBlock(nodeId) {
   refreshVerification();
 }
 async function readBoat(id) {
-  if(exitOpen()||skippingOpen()||stargazing)return;
+  if(exitOpen()||skippingOpen()||root.dataset.photo==='true'||stargazing)return;
   const publicBoat = publicBoats.get(id); if (!isMine(publicBoat || {})) { tell('다른 여행자의 배예요. 글을 읽으려면 배 주인이 보낸 답장 링크가 필요해요.'); return; }
   openPanel('boat', id);
   const isCurrent=panelScope.capture();
   try { const result = await api(roomPath('/boats/' + encodeURIComponent(id))); if(!publicBoats.has(id))return;ownRecords.set(id, result.boat); if (isCurrent()) renderPanel(); }
   catch (error) { if (isCurrent()) showInlineError(error.message); }
 }
-function go(destination, { useMiningGlow = false, openSledChoices = false, rematchStartedAt, joinSled = false } = {}) {
+function go(destination, { useMiningGlow = false, openSledChoices = false, rematchStartedAt, joinSled = false, sledChallengeToken, openPhoto = false } = {}) {
   dismissFirstStep();
-  if (!ready || !world || panel || exitOpen() || skippingOpen() || sledLocked() || document.hidden || destroyed || travelRequest) return;
+  if (!ready || !world || panel || exitOpen() || skippingOpen() || root.dataset.photo==='true' || sledLocked() || document.hidden || destroyed || travelRequest) return;
   if(!connected||socket?.readyState!==WebSocket.OPEN){tell('해변과 다시 연결된 뒤 이동해 주세요.');return;}
   suppressDockGuidance(); mining.cancel(); stopWalking(); requestRunning(mobileRunning);
   if (destination === 'dock') dockGuidance.request({ useMiningGlow });
-  startTravel(destination, { type: 'travel', zone: destination }, { useMiningGlow, openSledChoices, rematchStartedAt, joinSled });
+  startTravel(destination, { type: 'travel', zone: destination }, { useMiningGlow, openSledChoices, rematchStartedAt, joinSled, sledChallengeToken, openPhoto });
 }
 function chooseMapDestination(destination) {
   if (panel !== 'map') return;
@@ -1703,7 +1922,10 @@ function requestSled(mode, startedAt) {
   world.setControlsLocked(true);
   sendPose(world.getPose(), true);
   changeInteraction();
-  socket.send(JSON.stringify(mode === 'rematch' ? { type: 'sled-rematch', startedAt } : { type: mode === 'ready' ? 'sled-ready' : 'sled-start' }));
+  const packet = mode === 'challenge' ? { type: 'sled-challenge', token: startedAt }
+    : mode === 'rematch' ? { type: 'sled-rematch', startedAt }
+    : { type: mode === 'ready' ? 'sled-ready' : 'sled-start' };
+  socket.send(JSON.stringify(packet));
   sledRequestTimer = setTimeout(() => {
     if (sledRequest !== 'solo' && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'sled-unready' }));
     clearSledRequest();
@@ -1779,6 +2001,15 @@ function renderSledResult() {
     list.append(row);
   }
   sheetBody.append(list);
+  const own = sledResult.results.find(result => result.playerId === me?.id);
+  if (own?.isPersonalBest) sheetBody.append(paragraph('내 최고 기록을 새로 세웠어요.', 'sea-sled-record-notice'));
+  if (sledResult.ghost && Number.isFinite(sledResult.ghost.deltaMs)) {
+    const delta = sledResult.ghost.deltaMs;
+    sheetBody.append(paragraph('도전 기록 ' + formatSledRecordTime(sledResult.ghost.timeMs), 'sea-note'));
+    sheetBody.append(paragraph(delta === 0 ? '도전한 기록과 같은 기록이에요.'
+      : '도전한 기록보다 ' + formatSledRecordTime(Math.abs(delta)) + (delta < 0 ? ' 빨랐어요.' : ' 늦었어요.'), 'sea-sled-record-comparison'));
+  }
+  sheetBody.append(button('sled-records', '내 최고 기록·도전 링크', 'sea-menu-help'));
   const opponent = sledResult.results.find(result => result.playerId !== me?.id);
   if (opponent && !socialVisibility.isHidden(opponent.playerId)) {
     const rematch = button('sled-rematch', '같은 친구와 재대결');
@@ -1802,10 +2033,10 @@ function finishSledRace(value) {
   syncPlayers();
   for (const result of results) if (result !== ownResult) world?.snapPlayer?.(result.player);
   if (restoreFocus || ownResult) $('#sea-world').focus({ preventScroll: true });
-  if (ownResult && value.mode === 'race') {
-    sledResult = { results, startedAt: value.startedAt };
+  if (ownResult) {
+    sledResult = { results, startedAt: value.startedAt, ghost: value.ghost };
     openPanel('sled-result');
-  } else if (ownResult) tell('언덕 아래에 도착했어요. ' + formatSledTime(ownResult.timeMs));
+  }
 }
 function interact(preferredBeachId) {
   if (!ready || panel || exitOpen() || sledLocked() || document.hidden || destroyed || travelRequest) return;
@@ -1926,6 +2157,16 @@ root.addEventListener('click', async event => {
   const trigger = event.target.closest('[data-action]'); if (!trigger) return;
   const action = trigger.dataset.action;
   if (action === 'map') { openPanel('map'); return; }
+  if (action === 'photo') {
+    if (panel) closePanel(false);
+    closeCameraMenu();
+    go('shore', { openPhoto: true });
+    return;
+  }
+  if (action === 'wardrobe') { openPanel('wardrobe'); if (panel === 'wardrobe') void loadWardrobe(); return; }
+  if (action === 'wardrobe-retry') { void loadWardrobe(); return; }
+  if (action === 'sled-records') { void openSledRecords(); return; }
+  if (action === 'sled-link-copy' || action === 'sled-link-share') { await shareSledChallenge(action === 'sled-link-share'); return; }
   if (action === 'sled-find') { go('sled', { joinSled: true }); return; }
   if (action === 'sled-cancel') { cancelSledWaiting(); return; }
   if (action === 'sled-invite') { openPanel('invite', 'meet'); createMeetInvite({ reuse: true }); return; }
@@ -2088,7 +2329,7 @@ $('#sea-chat-options').append(...QUICK_PHRASES.map(phrase => {
   option.type = 'button'; option.dataset.quickPhrase = phrase.id; option.disabled = true; return option;
 }));
 emoteMenu = bindSeaEmotePopover({ trigger: emoteButton, popover: emotePopover, options: emoteOptions, target: document,
-  isEnabled: () => ready && !panel && !exitOpen() && !skippingOpen() && !sledLocked() && !document.hidden && !destroyed,
+  isEnabled: () => ready && !panel && !exitOpen() && !skippingOpen() && root.dataset.photo!=='true' && !sledLocked() && !document.hidden && !destroyed,
   isAvailable: () => avatarAction === 'idle' || avatarAction === 'emote',
   onSelect: id => { suppressDockGuidance(); stopWalking(); return world.emote(id) || activeEmote?.id === id; },
   focusWorld: () => $('#sea-world').focus({ preventScroll: true }),
@@ -2096,13 +2337,13 @@ emoteMenu = bindSeaEmotePopover({ trigger: emoteButton, popover: emotePopover, o
 refreshEmoteState();
 refreshQuickChatState();
 controls = bindSeaControls({ target: window, joystick: $('#sea-joystick'), buttons: [...root.querySelectorAll('[data-dir]')],
-  isEnabled: () => ready && !panel && !exitOpen() && !skippingOpen() && !sledLocked() && !mobileOverlayOpen() && !document.hidden && !destroyed,
+  isEnabled: () => ready && !panel && !exitOpen() && !skippingOpen() && root.dataset.photo!=='true' && !sledLocked() && !mobileOverlayOpen() && !document.hidden && !destroyed,
   onMove: (x, z) => { moveHeld = Boolean(x || z); if (moveHeld) { if (dockGuidance.isWalkingToDock()) suppressDockGuidance(); mining.cancel(); } requestRunning(keyboardRunning || (mobileRunning && moveHeld)); world?.setInput(x, z); },
   onRunChange: value => { keyboardRunning = value; requestRunning(value || (mobileRunning && moveHeld)); },
   onInteract: interact, onJump: jump, onEmote: chooseEmote, onEmoteMenu: toggleEmoteMenu, onCancelEmote: cancelEmote, onActivity: refreshControlHint,
 });
 const unbindJumpButton=bindSeaJumpButton({button:jumpButton,target:window,
-  isEnabled:()=>ready&&!panel&&!exitOpen()&&!skippingOpen()&&!mobileOverlayOpen()&&!stargazing&&!document.hidden&&!destroyed,
+  isEnabled:()=>ready&&!panel&&!exitOpen()&&!skippingOpen()&&root.dataset.photo!=='true'&&!mobileOverlayOpen()&&!stargazing&&!document.hidden&&!destroyed,
   onJump:jump,onActivity:refreshControlHint,
 });
 $('#sea-world').addEventListener('pointerdown', () => requestRunning(keyboardRunning || mobileRunning));
@@ -2157,11 +2398,11 @@ cover.addEventListener('keydown', event => {
 reducedMotion.addEventListener('change', event => { world?.setReduced(event.matches); museumView?.setReducedMotion(event.matches || document.hidden); });
 document.addEventListener('visibilitychange', () => {
   museumView?.setReducedMotion(document.hidden || reducedMotion.matches);
-  if (document.hidden) { finishTravelRequest(); mining.cancel(); emoteMenu.close(); closeChatMenu(); closeCameraMenu(); poseSender.reset(); stopWalking(); world?.setPaused(true); clearTimeout(reconnectTimer); clearInterval(heartbeat); ++socketEpoch; socket?.close(1000, 'background'); connectionState('disconnected'); }
+  if (document.hidden) { photoBooth?.close({restoreFocus:false}); finishTravelRequest(); mining.cancel(); emoteMenu.close(); closeChatMenu(); closeCameraMenu(); poseSender.reset(); stopWalking(); world?.setPaused(true); clearTimeout(reconnectTimer); clearInterval(heartbeat); ++socketEpoch; socket?.close(1000, 'background'); connectionState('disconnected'); }
   else { world?.setPaused(panel === 'mining-info'||exitOpen()); world?.setControlsLocked(worldControlsLocked()); if (ready) connect(); resumeIncomingExperienceSoon(); }
 });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-window.addEventListener('pagehide', () => { exitGuard?.destroy();overlayViewport.destroy();disposeMuseum(); guestReporter?.dispose(); recoveryBackup=null; mining.cancel(); destroyed = true; ++socketEpoch; clearTimeout(travelTimer); clearTimeout(sledRequestTimer); clearTimeout(sledExpiryTimer); clearInterval(sledClockTimer); sledRace=null; sledSteering.destroy(); resetMeetInvite(); stopVerifyingBlock(); clearTimeout(verificationExpiry); clearTimeout(eveningTimer); poseSender.reset(); clearTimeout(reconnectTimer); clearInterval(heartbeat); clearTimeout(quickChatTimer); closeChatMenu(); socket?.close(1000, 'leaving'); controls?.destroy(); unbindJumpButton(); emoteMenu.destroy(); document.removeEventListener('pointerdown', closeOutsideMenus); document.removeEventListener('focusin', closeOutsideMenus); harborAudio.dispose(); for (const boat of ownRecords.values()) boat.text = ''; ownRecords.clear(); sheetBody.replaceChildren(); clearTimeout(skippingRefreshTimer);skippingGame?.destroy();world?.destroy(); avatarLibrary?.dispose(); });
+window.addEventListener('pagehide', () => { exitGuard?.destroy();overlayViewport.destroy();disposeMuseum(); guestReporter?.dispose(); recoveryBackup=null; mining.cancel(); destroyed = true; photoBooth?.destroy(); ++socketEpoch; clearTimeout(travelTimer); clearTimeout(sledRequestTimer); clearTimeout(sledExpiryTimer); clearInterval(sledClockTimer); sledRace=null; sledSteering.destroy(); resetMeetInvite(); stopVerifyingBlock(); clearTimeout(verificationExpiry); clearTimeout(eveningTimer); poseSender.reset(); clearTimeout(reconnectTimer); clearInterval(heartbeat); clearTimeout(quickChatTimer); closeChatMenu(); socket?.close(1000, 'leaving'); controls?.destroy(); unbindJumpButton(); emoteMenu.destroy(); document.removeEventListener('pointerdown', closeOutsideMenus); document.removeEventListener('focusin', closeOutsideMenus); harborAudio.dispose(); for (const boat of ownRecords.values()) boat.text = ''; ownRecords.clear(); sheetBody.replaceChildren(); clearTimeout(skippingRefreshTimer);skippingGame?.destroy();world?.destroy(); avatarLibrary?.dispose(); });
 
 try {
   let session;
@@ -2177,6 +2418,7 @@ try {
   current.searchParams.set('room', roomId); current.searchParams.delete('hello');
   if (requestedRoom !== roomId || !pendingMeet) { pendingMeet = null; current.searchParams.delete('meet'); }
   if (requestedRoom !== roomId || !pendingSkipping) { pendingSkipping = null; current.searchParams.delete('skip'); }
+  if (requestedRoom !== roomId || !pendingSledChallenge) { pendingSledChallenge = null; current.searchParams.delete('sled'); }
   if (requestedRoom !== roomId) { pendingReply = null; if(current.hash.startsWith('#reply='))current.hash=''; }
   history.replaceState(null, '', current);
   $('#sea-self-name').textContent = me.nickname;
@@ -2221,7 +2463,7 @@ try {
     onBoatSelect: id => { readBoat(id); }, onPose: pose => sendPose(pose),
   });
   world.setQuality(qualityMode);
-  world.setLocalAvatar({ ...me, color: palette[me.color].hex }); world.setReduced(reducedMotion.matches); world.setAtmosphere(preferredAtmosphere,true); changeAtmosphere(preferredAtmosphere);
+  world.setLocalAvatar({ ...me, color: palette[me.color].hex }); applyOwnWardrobe(session.wardrobeState, {notify:false}); world.setReduced(reducedMotion.matches); world.setAtmosphere(preferredAtmosphere,true); changeAtmosphere(preferredAtmosphere);
   for (const boat of session.mine || []) ownRecords.set(boat.id, boat);
   for (const boat of session.boats || []) upsertBoat(boat, false);
   initializeSkippingGame();skippingGame.sync(session.skipping);

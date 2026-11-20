@@ -1,0 +1,10 @@
+.sea-sled-records{margin-top:16px;padding-top:16px;border-top:1px solid var(--sea-line,#d9e7ec);min-width:0}
+.sea-sled-record-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sea-sled-record-heading .sea-menu-label,.sea-sled-record-challenge .sea-menu-label{margin:0}
+.sea-sled-record-time{font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--sea-ink,#17394b);white-space:nowrap}
+.sea-sled-records .sea-note{margin:8px 0;line-height:1.65;overflow-wrap:anywhere}
+.sea-sled-records button{min-height:44px;max-width:100%;white-space:normal}
+.sea-sled-record-challenge{margin-top:16px;padding:14px;border-radius:14px;background:var(--sea-soft,#eef6f7);border:1px solid var(--sea-line,#d9e7ec)}
+.sea-sled-record-challenge>.sea-sled-record-time{display:block;margin-top:6px}
+.sea-sled-record-notice,.sea-sled-record-comparison{margin:10px 0;line-height:1.65;font-weight:600;color:var(--sea-ink,#17394b)}
+@media(max-width:480px){.sea-sled-records button{width:100%}.sea-sled-record-challenge{padding:12px}}

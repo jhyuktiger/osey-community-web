@@ -17,7 +17,7 @@ function fixture() {
   const context = createContext({
     URL, Date: { now: () => now }, location: new URL('https://osey.example/sea'), greeting: 'rest', roomId: 'beach-one', me: { id: 'guest-one' },
     panel: 'invite', ready: true, connected: true, destroyed: false, saving: false,
-    meetLinkSelected: false, meetInvite: null, meetRequest: null, meetTimer: null, meetExpiryTimer: null,
+    meetLinkSelected: false, meetInvite: null, meetRequest: null, meetTimer: null, meetExpiryTimer: null, photoBooth: null,
     crypto: { randomUUID: () => `request-${sent.length + 1}` },
     WebSocket: { OPEN: 1 }, socket: { readyState: 1, send: (value: string) => sent.push(JSON.parse(value)) },
     isMeetInviteToken, setTimeout() {}, clearTimeout() {}, sendPose() {},

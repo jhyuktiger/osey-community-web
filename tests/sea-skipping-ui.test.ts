@@ -146,6 +146,46 @@ function viewFixture(mode='practice', request?: (body?:any)=>Promise<any>, getCh
  return{game,mount,calls,shown,replays,outside,pointer,target,setTime:(ms:number)=>clock=ms,finish(){for(const fn of [...timers.values()])fn();timers.clear();}};
 }
 
+test('a charge-release compatibility click cannot activate the newly visible spin button',async()=>{
+ const f=viewFixture();
+ try {
+  await f.game.enter();const charge=f.mount.find('skipping-charge')!,spin=f.mount.find('skipping-spin')!;
+  charge.emit('pointerdown',{pointerType:'touch'});f.setTime(1100);f.pointer('pointerup',charge,{pointerType:'touch'});
+  assert.equal(f.game.getState().status,'spin');
+  // Browsers retarget this same gesture's click after charge becomes hidden.
+  const compatibility=f.pointer('click',spin,{pointerType:'touch'});
+  if(!compatibility.prevented)spin.emit('click',{detail:1,pointerType:'touch'});
+  await flush();
+  assert.equal(f.game.getState().status,'spin');assert.equal(f.calls.some(call=>call?.action==='commit'),false);
+  assert.equal(compatibility.prevented,true);assert.equal(compatibility.stopped,true);
+  f.setTime(1700);f.pointer('pointerdown',spin,{pointerId:2,pointerType:'touch'});f.pointer('pointerup',spin,{pointerId:2,pointerType:'touch'});
+  const intentional=f.pointer('click',spin,{pointerId:2,pointerType:'touch'});
+  if(!intentional.prevented)spin.emit('click',{detail:1,pointerId:2,pointerType:'touch'});
+  await flush();assert.equal(intentional.prevented,false);assert.equal(f.calls.filter(call=>call?.action==='commit').length,1);
+  assert.equal(f.calls.find(call=>call?.action==='commit').spin,1);
+ } finally {f.game.destroy();}
+});
+test('the next intentional touch works when the hold browser emitted no compatibility click',async()=>{
+ const f=viewFixture();
+ try {
+  await f.game.enter();const charge=f.mount.find('skipping-charge')!,spin=f.mount.find('skipping-spin')!;
+  charge.emit('pointerdown',{pointerType:'touch'});f.setTime(1100);f.pointer('pointerup',charge,{pointerType:'touch'});
+  // Touch pointer IDs may be reused, so a fresh down owns a fresh activation.
+  f.pointer('pointerdown',spin,{pointerType:'touch'});f.pointer('pointerup',spin,{pointerType:'touch'});
+  const click=f.pointer('click',spin,{pointerType:'touch'});if(!click.prevented)spin.emit('click',{detail:1,pointerType:'touch'});
+  await flush();assert.equal(click.prevented,false);assert.equal(f.calls.filter(call=>call?.action==='commit').length,1);
+ } finally {f.game.destroy();}
+});
+test('keyboard and assistive spin activation stay native after a physical charge release',async()=>{
+ const f=viewFixture();
+ try {
+  await f.game.enter();const charge=f.mount.find('skipping-charge')!,spin=f.mount.find('skipping-spin')!;
+  charge.emit('pointerdown',{pointerType:'touch'});f.setTime(1100);f.pointer('pointerup',charge,{pointerType:'touch'});
+  const click=f.pointer('click',spin,{detail:0,pointerId:-1,pointerType:''});if(!click.prevented)spin.emit('click',{detail:0});
+  await flush();assert.equal(click.prevented,false);assert.equal(f.calls.filter(call=>call?.action==='commit').length,1);
+ } finally {f.game.destroy();}
+});
+
 test('opening keeps Space on the focused beach button available for its native activation',async()=>{
  const f=viewFixture();
  try {

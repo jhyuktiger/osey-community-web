@@ -21,6 +21,10 @@ import { MINING_SITE,MINING_INSTALLATION,MINING_DURATION_MS,MINING_STRIKES,MININ
 import { SLED_COURSE, SLED_DECK_BACK_Z, isNearSledStart } from './sled-course.js';
 import { SLED_RACE, sampleSledRace } from './sled-race.js';
 import { createSledSite } from './sled-site.js';
+import { createWardrobeVisuals } from './wardrobe-visuals.js';
+import { readWardrobeAppearance } from './wardrobe.js';
+import { sampleSledGhost } from './sled-records.js';
+import { PHOTO_SPOT, PHOTO_POSES } from './photo-booth.js';
 export const SEA_WALK_SPEED = 1.00;
 export const SEA_RUN_SPEED = 1.98;
 const SLED_CORRECTION_MS = 180;
@@ -54,6 +58,8 @@ export function createOseyWorld(THREE, mount, callbacks) {
   canvas.setAttribute('aria-label', '달빛별모래. 바닥을 누르면 걸어가고, 화면을 끌면 시점이 돌아갑니다.');
   mount.appendChild(canvas);
   var scene = new THREE.Scene();
+  var wardrobeVisuals = createWardrobeVisuals(THREE, { scene, groundHeightAt: groundHeight });
+  var wardrobeAppearances = new Map();
   scene.background = new THREE.Color(0x0b1b32);
   scene.fog = new THREE.FogExp2(0x0b1b32, 0.020);
   var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 130);
@@ -72,8 +78,10 @@ export function createOseyWorld(THREE, mount, callbacks) {
   var pendingBeach=null,lastBeachAction=-Infinity;
   var petActions=new Map(),skippingActions=new Map(),skippingMode=false,skippingSpot=null,savedSkippingView=null;
   var sledRace=null, sledWatch=null, sledView=null, sledFraming=0, sledViewport=null;
+  var sledGhost=null, ghostBoard=null, ghostMaterials=new WeakSet();
   var miningActive=null,pendingMining=false,miningRequestId=null,miningFinishNotified=false,lastMiningProgress=-1;
   var activeEmote = null;
+  var photoState = null;
   var activeActionId = null,localActionStartedAt=0;
   var seatLeaving=false,seatTurnTime=0,seatExitDelay=0,runRequested=false,runBlend=0,routeGoal=null,blockedFor=0;
   var lastInteractionKey = '', lastActionKey = '';
@@ -258,6 +266,16 @@ export function createOseyWorld(THREE, mount, callbacks) {
   lamp(-3.0, 3.0, 2.5, true);
   lamp(6.7, 5.6, 2.8, false);
   // End-of-pier brass detail and a calm launch circle.
+  // A quiet shared photo mark on existing walkable sand, never a collision obstacle.
+  var photoMark = new THREE.Group(); photoMark.name='beach-photo-spot'; scene.add(photoMark);
+  var photoRing=mesh(new THREE.RingGeometry(.80,.835,48),basic(0xf2d7a1,{transparent:true,opacity:.47,depthWrite:false,side:THREE.DoubleSide}),photoMark,PHOTO_SPOT.x,groundHeightAt(PHOTO_SPOT.x,PHOTO_SPOT.z)+.018,PHOTO_SPOT.z);
+  photoRing.rotation.x=-Math.PI/2;
+  var photoSignX=PHOTO_SPOT.x+1.45,photoSignZ=PHOTO_SPOT.z-.25,photoSignY=groundHeightAt(photoSignX,photoSignZ);
+  cylinder(.035,.045,.64,6,woodLight,photoMark,photoSignX,photoSignY+.32,photoSignZ);
+  var photoSign=box(.58,.36,.075,woodLight,photoMark,photoSignX,photoSignY+.72,photoSignZ);
+  box(.32,.19,.02,basic(0x315a83),photoSign,0,0,.049);
+  var photoLens=cylinder(.064,.064,.034,16,basic(0xdbe8f2),photoSign,0,0,.07);photoLens.rotation.x=Math.PI/2;
+  box(.10,.045,.02,ivory,photoSign,.17,.07,.07);
   var launchRing = mesh(new THREE.RingGeometry(0.43, 0.46, 40), basic(0xf6d69a, { transparent: true, opacity: 0.42, depthWrite: false }), scene, 0, 0.17, -5.93);
   launchRing.rotation.x = -Math.PI / 2;
   box(0.62, 0.035, 0.12, metal, scene, 0, 0.185, -7.02);
@@ -449,7 +467,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     }, 512, 92);
     if (!texture) return new THREE.Group();
     var tag = new THREE.Sprite(rememberMaterial(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false })));
-    tag.name='name-tag';tag.position.set(0, 2.02, 0); tag.scale.set(1.60, 0.29, 1); tag.renderOrder = mine ? 20 : 15; return tag;
+    tag.name='name-tag';tag.position.set(0, nameTagHeight(identity.id), 0); tag.scale.set(1.60, 0.29, 1); tag.renderOrder = mine ? 20 : 15; return tag;
   }
   function showQuickChat(event){
     if(disposed||!event||!Number.isFinite(event.at))return false;
@@ -469,7 +487,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   function updateIdentityLabels(dt){
     camera.updateMatrixWorld(true);
-    var list=[localAvatar,...[...remotePlayers.values()].sort(function(a,b){return String(a.identity.id).localeCompare(String(b.identity.id));})],rectangles=[];
+    var list=[localAvatar,...[...remotePlayers.values()].sort(function(a,b){return String(a.identity.id).localeCompare(String(b.identity.id));}),...(sledGhost?[sledGhost]:[])],rectangles=[];
     var height=Math.max(1,mount.clientHeight||650),width=Math.max(1,mount.clientWidth||410),pixelScale=height/(2*Math.tan(camera.fov*Math.PI/360));
     var cameraUp=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),cameraRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
     list.forEach(function(person){
@@ -524,12 +542,31 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   // Models are supplied by the asset library; the world owns placement and identity.
   var avatarControllers = new Set();
-  function buildAvatar(identity, mine) {
+  function nameTagHeight(id) { return wardrobeAppearances.get(id)?.hat === 'beach-bucket-hat' ? 2.36 : 2.02; }
+  function wardrobeOwnerInUse(id) {
+    return id === localIdentity.id || remotePlayers.has(id) || [...boatMap.values()].some(boat => boat.ownerId === id);
+  }
+  function forgetUnusedWardrobe(id) {
+    if (id == null || wardrobeOwnerInUse(id)) return false;
+    wardrobeAppearances.delete(id); wardrobeVisuals.forgetAppearance(id); return true;
+  }
+  function setWardrobe(value) {
+    if (disposed || !value || typeof value !== 'object' || Array.isArray(value)) return;
+    const incoming = new Map(Object.entries(value).map(([id, appearance]) => [id, readWardrobeAppearance(appearance)]));
+    for (const id of wardrobeAppearances.keys()) if (!incoming.has(id)) {
+      if (!forgetUnusedWardrobe(id)) wardrobeVisuals.setAppearance(id, null);
+    }
+    wardrobeAppearances = incoming;
+    for (const [id, appearance] of incoming) wardrobeVisuals.setAppearance(id, appearance);
+    wake();
+  }
+  function buildAvatar(identity, mine, virtual = false) {
     if (typeof callbacks.createAvatar !== 'function') throw new Error('The OSEY avatar library is required.');
     var group = new THREE.Group(), rig = new THREE.Group(); group.add(rig); scene.add(group);
     group.userData.oseyPlayerId = identity.id; group.userData.oseyLocal = mine;
     var model = callbacks.createAvatar(identity);
     rig.add(model.root); avatarControllers.add(model); group.userData.oseyAvatarController = model;
+    if (!virtual && identity.id !== null) wardrobeVisuals.attachAvatar(identity.id, model.root);
     var shadow = mesh(new THREE.CircleGeometry(0.35, 28), basic(0x102f43, {transparent:true, opacity:0.23, depthWrite:false}), group, 0, 0.007, 0); shadow.rotation.x = -Math.PI/2;
     // A chosen marker color distinguishes people without tinting their skin or clothes.
     var marker = mesh(new THREE.RingGeometry(0.33, 0.36, 40), basic(safeColor(identity.color), {transparent:true, opacity:0.68, depthWrite:false, side:THREE.DoubleSide}), group, 0, 0.010, 0); marker.rotation.x = -Math.PI/2;
@@ -559,14 +596,18 @@ export function createOseyWorld(THREE, mount, callbacks) {
   function setLocalAvatar(data) {
     if (disposed) return; data=data||{};
     var identity={id:data.id===undefined?localIdentity.id:data.id===null?null:String(data.id),nickname:data.nickname===undefined?localIdentity.nickname:safeNickname(data.nickname),gender:data.gender==='female'?'female':data.gender==='male'?'male':localIdentity.gender,color:safeColor(data.color,localIdentity.color),badge:(badgeById(data.badge)||badgeById(localIdentity.badge)||badgeForGuest(data.id)).id};
-    if (identity.id!==null&&remotePlayers.has(identity.id)) removePlayer(identity.id);
+    var previousId=localIdentity.id;
     var changed=identity.nickname!==localIdentity.nickname||identity.gender!==localIdentity.gender||identity.color!==localIdentity.color||identity.badge!==localIdentity.badge;
+    if(previousId!==identity.id)wardrobeVisuals.removeAvatar(previousId);
     localIdentity=identity;
-    if(changed) { var rotation=avatar.rotation.y; disposeBranch(avatar); localAvatar=buildAvatar(localIdentity,true); avatar=localAvatar.group; avatar.position.set(position.x,groundHeight(position.x,position.z),position.z); avatar.rotation.y=rotation; }
+    if (identity.id!==null&&remotePlayers.has(identity.id)) removePlayer(identity.id);
+    if(changed) { var rotation=avatar.rotation.y; wardrobeVisuals.removeAvatar(previousId); disposeBranch(avatar); localAvatar=buildAvatar(localIdentity,true); avatar=localAvatar.group; avatar.position.set(position.x,groundHeight(position.x,position.z),position.z); avatar.rotation.y=rotation; }
+    else if(identity.id !== null && previousId!==identity.id) wardrobeVisuals.attachAvatar(identity.id, localAvatar.model.root);
+    if(previousId!==identity.id)forgetUnusedWardrobe(previousId);
     avatar.userData.oseyPlayerId = identity.id;
     wake(); return Object.assign({},localIdentity);
   }
-  function removePlayer(id) { id=String(id);petActions.delete(id);skippingActions.delete(id); var person=remotePlayers.get(id); if(!person)return false; if(sledWatch?.playerId===id)stopWatchingSledRide(); disposeBranch(person.group); remotePlayers.delete(id); return true; }
+  function removePlayer(id) { id=String(id);petActions.delete(id);skippingActions.delete(id); var person=remotePlayers.get(id); if(!person)return false; if(sledWatch?.playerId===id)stopWatchingSledRide(); wardrobeVisuals.removeAvatar(id); disposeBranch(person.group); remotePlayers.delete(id); forgetUnusedWardrobe(id); return true; }
   function snapPlayer(data) {
     var person=remotePlayers.get(data?.id);
     if(!person||!Number.isFinite(data.x)||!Number.isFinite(data.z)||!isOnHarborSurface(data.x,data.z))return false;
@@ -585,7 +626,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
       var person=remotePlayers.get(id);
       if(person&&(person.identity.nickname!==identity.nickname||person.identity.gender!==identity.gender||person.identity.color!==identity.color||person.identity.badge!==identity.badge)) {
         var previous=person.group.position.clone(),rotation=person.group.rotation.y;
-        disposeBranch(person.group); Object.assign(person,buildAvatar(identity,false)); person.group.position.copy(previous); person.group.rotation.y=rotation;
+        wardrobeVisuals.removeAvatar(id); disposeBranch(person.group); Object.assign(person,buildAvatar(identity,false)); person.group.position.copy(previous); person.group.rotation.y=rotation;
       }
       if(!person) { person=buildAvatar(identity,false); person.group.position.set(data.x,groundHeight(data.x,data.z),data.z); person.group.rotation.y=Number.isFinite(data.rotation)?data.rotation:0; person.phase=(hashId(id)%1000)/100; remotePlayers.set(id,person); }
       person.identity=identity; person.targetX=data.x; person.targetZ=data.z; person.targetRotation=Number.isFinite(data.rotation)?data.rotation:person.group.rotation.y; person.moving=!!data.moving;
@@ -818,8 +859,9 @@ export function createOseyWorld(THREE, mount, callbacks) {
       ico(.075,1,basic(0xffdb96),glow,0,.76,0);
     }
     var side=seed%2?-1:1,explicit=Number.isFinite(data.x)&&Number.isFinite(data.z);
-    var boat={id:id,group:group,mine:mine,phase:(seed%10000)/1000,age:data.animate===true?0:3.2,animate:data.animate===true,explicitPosition:explicit,createdAt:data.createdAt==null?null:data.createdAt,start:new THREE.Vector3(side*1.62,-0.02,-6.55),target:new THREE.Vector3(explicit?data.x:0,-0.04,explicit?data.z:0),yaw:side*-0.26+(seed%20)*0.06};
+    var boat={id:id,ownerId:data.ownerId,group:group,mine:mine,phase:(seed%10000)/1000,age:data.animate===true?0:3.2,animate:data.animate===true,explicitPosition:explicit,createdAt:data.createdAt==null?null:data.createdAt,start:new THREE.Vector3(side*1.62,-0.02,-6.55),target:new THREE.Vector3(explicit?data.x:0,-0.04,explicit?data.z:0),yaw:side*-0.26+(seed%20)*0.06};
     scene.add(group);boatMap.set(id,boat);allocateBoatPositions();if(!boat.animate)boat.start.copy(boat.target);
+    wardrobeVisuals.attachBoat(id, group, data.ownerId);
     group.position.copy(boat.start);group.rotation.y=boat.yaw;wake();return data.id;
   }
 
@@ -846,6 +888,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   function removeBoat(id) {
     id = String(id); var boat = boatMap.get(id); if (!boat) return false;
+    wardrobeVisuals.removeBoat(id);
     scene.remove(boat.group);
     boat.group.traverse(function(obj) {
       if (obj.name === 'paper-boat-body') return;
@@ -857,7 +900,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (body && --body.users === 0) {
       body.geometry.dispose(); geometries.delete(body.geometry); boatBodies.delete(bodyKey);
     }
-    boatMap.delete(id); allocateBoatPositions();
+    boatMap.delete(id); forgetUnusedWardrobe(boat.ownerId); allocateBoatPositions();
     if (focusedBoat === id) clearFocus();
     wake(); return true;
   }
@@ -897,7 +940,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     notifyAction();publishPose(true);wake();return true;
   }
   function setInput(x, z) {
-    if (controlsLocked || isSledRider(localIdentity.id) || cameraRig.getState().stargazing) return;
+    if (photoState || controlsLocked || isSledRider(localIdentity.id) || cameraRig.getState().stargazing) return;
     x = Number.isFinite(x) ? x : 0; z = Number.isFinite(z) ? z : 0;
     var length = Math.hypot(x, z), divisor = Math.max(1, length);
     // A look finger already resting on the scene must not become a walking
@@ -1084,7 +1127,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   function isSledRider(id) { return Boolean(sledRace?.race.riders.some(rider=>rider.playerId===id)); }
   function frameSledCamera() {
-    const pair=sledRace?.race.mode==='race';
+    const pair=sledRace?.race.mode==='race'||Boolean(sledRace?.race.ghost);
     sledViewport=null;
     cameraRig.frame({yaw:pair ? .32 : .66,elevation:pair ? .43 : .38,distance:pair ? 9.3 : 8.4}); publishView();
   }
@@ -1133,6 +1176,13 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (sledRace) clearSledRace();
     const age = Number.isFinite(elapsedMs) ? Math.max(0,elapsedMs) : 0;
     sledRace={race,localStart:performance.now()-age,reportedFinish:false,provisional,corrections:new Map()};
+    if(sampleSledGhost(race.ghost,age)){
+      sledGhost=buildAvatar({id:'sled-record-ghost',nickname:'도전 기록',gender:localIdentity.gender,color:'#a6d3e5'},false,true);
+      sledGhost.identity={id:'sled-record-ghost'};
+      sledGhost.group.name='sled-record-ghost';
+      ghostBoard ??= sledSite.createGhostSled();
+      updateSledGhost(age,0);
+    }
     for(const rider of race.riders){petActions.delete(rider.playerId);skippingActions.delete(rider.playerId);}
     if (isSledRider(localIdentity.id)) {
       clearFocus(); if(cameraRig.getState().stargazing)setStargazing(false);
@@ -1147,6 +1197,8 @@ export function createOseyWorld(THREE, mount, callbacks) {
   function clearSledRace(startedAt) {
     if (!sledRace || (Number.isFinite(startedAt)&&sledRace.race.startedAt!==startedAt)) return false;
     const {riders}=sledRace.race;
+    if(sledGhost){wardrobeVisuals.removeAvatar('sled-record-ghost');disposeBranch(sledGhost.group);sledGhost=null;ghostMaterials=new WeakSet();}
+    if(ghostBoard)ghostBoard.group.visible=false;
     sledRace=null; sledFraming=0; sledViewport=null; sledSite.finishRide(elapsed);
     for(const {playerId} of riders){
       const person=playerId===localIdentity.id?localAvatar:remotePlayers.get(playerId);
@@ -1176,9 +1228,33 @@ export function createOseyWorld(THREE, mount, callbacks) {
     person.group.rotation.y=sample.rotation;
     person.rig.rotation.set(sample.pitch*sample.seat,0,sample.lean*sample.seat*.37);
     person.rig.position.y=0;
-    person.tag.position.set(0,2.02-.20*sample.seat,0);
+    person.tag.position.set(0,nameTagHeight(person.identity?.id ?? localIdentity.id)-.20*sample.seat,0);
     const walking=sample.phase==='board'&&sample.seat<.001&&sample.velocity>.03&&distance<.5;
     animateAvatar(person,walking,elapsed,walking?distance:0,dt,walking?{careful:true,speed:sample.velocity}:{sled:sample});
+  }
+  function updateSledGhost(age, dt) {
+    if(!sledGhost)return;
+    const sample=sampleSledGhost(sledRace?.race.ghost,age);
+    if(!sample)return;
+    showSledAvatar(sledGhost,sample,dt);
+    const liveId=sledRace.race.riders[0]?.playerId;
+    const live=liveId===localIdentity.id?localAvatar:remotePlayers.get(liveId);
+    const separation=live?Math.hypot(sample.x-live.group.position.x,sample.z-live.group.position.z):Infinity;
+    const visibility=THREE.MathUtils.smoothstep(separation,.32,1.1);
+    sledGhost.model.root.traverse(function(node){
+      for(const material of Array.isArray(node.material)?node.material:node.material?[node.material]:[]){
+        if(!ghostMaterials.has(material)){
+          ghostMaterials.add(material);material.transparent=true;material.depthWrite=false;
+          material.color?.lerp(new THREE.Color(0xb8d9e8),.35);material.needsUpdate=true;
+        }
+        material.opacity=.36*visibility;
+      }
+    });
+    ghostBoard.deck.traverse(function(node){if(node.isMesh)node.material.opacity=.32*visibility;});
+    ghostBoard.group.visible=visibility>0;
+    ghostBoard.group.position.set(sample.boardX,groundHeight(sample.boardX,sample.boardZ),sample.boardZ);
+    ghostBoard.group.rotation.y=sample.phase==='board'?Math.PI:sample.rotation;
+    ghostBoard.deck.rotation.x=sample.pitch;ghostBoard.deck.rotation.z=sample.lean*.37;
   }
   function getInteraction() {
     if(isSledRider(localIdentity.id))return {type:'sled-ride'};
@@ -1330,7 +1406,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     const rider = localSled ? localAvatar : sledWatch ? remotePlayers.get(sledWatch.playerId) : null;
     if(rider){
       const point=rider.group.position;
-      const pair=sledRace?.race.mode==='race';
+      const pair=sledRace?.race.mode==='race'||Boolean(sledGhost);
       const portrait=Number(camera.aspect<.8);
       const landscape=Number(camera.aspect>1&&mount.clientWidth<=(coarsePointer?.matches ? 1100 : 950)&&mount.clientHeight<=500);
       if(!sledViewport||immediate||reduced)sledViewport={portrait,landscape};
@@ -1346,7 +1422,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
       distance = orbitDistance + .65*sledViewport.portrait - 1.15*shortView;
       viewFov = 58 + 6*sledViewport.portrait - 7*shortView;
       const partner=sledRace?.race.riders.find(entry=>entry.playerId!==(localSled ? localIdentity.id : sledWatch.playerId));
-      const partnerAvatar=partner?.playerId===localIdentity.id ? localAvatar : remotePlayers.get(partner?.playerId);
+      const partnerAvatar=(partner?.playerId===localIdentity.id ? localAvatar : remotePlayers.get(partner?.playerId))||(localSled?sledGhost:null);
       let framing=0;
       if(partnerAvatar){
         const other=partnerAvatar.group.position;
@@ -1366,6 +1442,26 @@ export function createOseyWorld(THREE, mount, callbacks) {
       }
       sledFraming=THREE.MathUtils.lerp(sledFraming,framing,immediate ? 1 : 1-Math.exp(-dt*4));
       distance+=sledFraming;
+    }
+    if(photoState){
+      orbitYaw=.06;orbitElevation=.20;viewFov=58;
+      desiredTarget.set(position.x+(camera.aspect>1.6?1.1:0),groundHeight(position.x,position.z)+1.05,position.z+.65);
+      distance=camera.aspect<.8?9.4:8.6;
+      // Short portrait phones reserve the lower tray; lift the real subjects
+      // into the remaining view instead of letting the controls cover their feet.
+      if(camera.aspect<.8)desiredTarget.y-=Math.max(0,Math.min(1.8,(780-(mount.clientHeight||780))*.008));
+      // Fit actual nearby friends without staging, cloning or moving them.
+      var photoPoints=[avatar.position];
+      remotePlayers.forEach(function(person){if(person.group.position.distanceToSquared(avatar.position)<25)photoPoints.push(person.group.position);});
+      var photoDog=beachLife.getPosition('dog');
+      if(photoDog&&Math.hypot(photoDog.x-position.x,photoDog.z-position.z)<5)photoPoints.push(photoDog);
+      var halfAngle=Math.tan(viewFov*Math.PI/360),usableWidth=halfAngle*camera.aspect*.74;
+      photoPoints.forEach(function(point){
+        var dx=point.x-desiredTarget.x,dz=point.z-desiredTarget.z;
+        var lateral=Math.abs(dx*Math.cos(orbitYaw)-dz*Math.sin(orbitYaw));
+        var toward=dx*Math.sin(orbitYaw)+dz*Math.cos(orbitYaw);
+        distance=Math.min(15,Math.max(distance,toward+(lateral+1.05)/Math.max(.1,usableWidth)));
+      });
     }
     var smooth = immediate ? 1 : 1 - Math.exp(-dt * (rider ? 5.8 : 7.5));
     cameraTarget.lerp(desiredTarget, smooth);
@@ -1464,7 +1560,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
       for(var strike of MINING_STRIKES)if(previousProgress<strike&&actionProgress>=strike&&!reduced)notify('onActionSound',{type:'mine'});
       if(actionProgress-lastMiningProgress>.012||actionProgress>=1&&lastMiningProgress<1){lastMiningProgress=actionProgress;notify('onMiningProgress',{progress:actionProgress,phase:miningPhase(actionProgress)});}
       if(actionProgress>=1&&!miningFinishNotified){miningFinishNotified=true;publishPose(true);notify('onMiningReadyToFinish',{actionId:activeActionId});}
-    } else if (action === 'emote') {
+    } else if (action === 'emote' && !photoState) {
       actionProgress = Math.min(1,actionProgress+actionDt/emoteById(activeEmote).duration);
       if (actionProgress >= 1) cancelEmote();
     } else if (action === 'jump') {
@@ -1530,7 +1626,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     var skeletalAction = localSeatMotion ? localSeatMotion.posing ? 'sit' : 'idle' : action;
     var skeletalProgress = localSeatMotion ? localSeatMotion.poseProgress : actionProgress;
     var lift = action === 'jump' ? jumpHeight(actionProgress) : 0;
-    localAvatar.rig.position.y = lift; localAvatar.tag.position.set(0,2.02 + lift - (localSeatMotion ? .18 * skeletalProgress : 0),0);
+    localAvatar.rig.position.y = lift; localAvatar.tag.position.set(0,nameTagHeight(localIdentity.id) + lift - (localSeatMotion ? .18 * skeletalProgress : 0),0);
     localAvatar.tag.scale.x=action==='sit'?1.15:1.48;
     animateAvatar(localAvatar, moving || seatWalking, elapsed, moving || seatWalking ? travelled : 0, dt, {action:skeletalAction,actionProgress:skeletalProgress,pickupProgress:miningSite.pickupProgress(elapsed),petProgress:petProgressFor(localIdentity.id,position,action,moving||seatWalking),skippingProgress:skippingProgressFor(localIdentity.id,action,moving||seatWalking),...(activeEmote?{emote:activeEmote}:{}),backward:Boolean(localSeatMotion?.backward),careful:Boolean(localSeatMotion)||hadSeatAction,seatHeight:activeSeat?activeSeat.height-groundHeight(position.x,position.z):BENCH_GEOMETRY.seatSurface+.03,turn:(avatar.rotation.y-oldYaw)/dt,running:runRequested&&moving&&wadingDepthAt(position.x,position.z)<.25,speed:moving || seatWalking ? travelled/dt : 0});
     }
@@ -1562,7 +1658,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
       var remoteAction=remoteDuration&&remoteProgress>=1&&person.action!=='mine'?'idle':person.action;
       var remoteLift=remoteAction==='jump'?jumpHeight(remoteProgress):0;
       var remoteSeatMotion = remoteAction === 'sit' ? seatMotion(remoteProgress,person.seatLeaving) : null;
-      person.rig.position.y=remoteLift; person.tag.position.set(0,2.02 + remoteLift - (remoteSeatMotion ? .18 * remoteSeatMotion.poseProgress : 0),0);
+      person.rig.position.y=remoteLift; person.tag.position.set(0,nameTagHeight(person.identity.id) + remoteLift - (remoteSeatMotion ? .18 * remoteSeatMotion.poseProgress : 0),0);
       person.tag.scale.x=remoteAction==='sit'?1.15:1.48;
       var remoteSeat=seatById(person.seatId);
       if(remoteSeat&&remoteSeatMotion){
@@ -1577,6 +1673,13 @@ export function createOseyWorld(THREE, mount, callbacks) {
       animateAvatar(person,remoteSeatWalking || (remoteMoving&&remoteAction!=='sit'&&remoteAction!=='emote'&&remoteAction!=='mine'),elapsed+person.phase,remoteAction==='emote'||remoteAction==='mine'?0:remoteSkeletalDistance,dt,{action:remoteSkeletalAction,actionProgress:remoteSeatMotion?remoteSeatMotion.poseProgress:remoteProgress,petProgress:petProgressFor(person.identity.id,person.group.position,remoteAction,remoteMoving),skippingProgress:skippingProgressFor(person.identity.id,remoteAction,remoteMoving),...(remoteAction==='emote'?{emote:person.emote}:{}),backward:Boolean(remoteSeatMotion?.backward),careful:Boolean(remoteSeatMotion),seatHeight:remoteSeat?remoteSeat.height-groundHeight(person.group.position.x,person.group.position.z):BENCH_GEOMETRY.seatSurface+.03,turn:turn/dt,running:person.running&&remoteMoving,speed:remoteSeatWalking?remoteSkeletalDistance/dt:remoteMoving?Math.min(observed/dt,gaitSpeed):0});
     });
     sledSite.render(sledSamples,sledRace?.race.mode,elapsed,reduced);
+    if(sledRace)updateSledGhost(frameWorkStarted-sledRace.localStart,dt);
+    const wardrobePlayers = [{id:localIdentity.id,x:position.x,z:position.z,rotation:avatar.rotation.y,moving:wasMoving,grounded:action==='idle'&&!localSledSample,surface:soundSurface()}];
+    remotePlayers.forEach(function(person) {
+      const point=person.group.position;
+      wardrobePlayers.push({id:person.identity.id,x:point.x,z:point.z,rotation:person.group.rotation.y,moving:person.moving,grounded:person.action==='idle'&&!isSledRider(person.identity.id),surface:wadingDepthAt(point.x,point.z)>.04?'water':Math.abs(point.x)<1.42&&point.z<1.97?'wood':'sand'});
+    });
+    wardrobeVisuals.update(elapsed,{paused,reduced,players:wardrobePlayers});
     publishPose(false);
     publishZone();
     publishInteraction();
@@ -1622,7 +1725,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   function qualityActive() { quality.setActive(!disposed && !paused && !document.hidden && mount.isConnected); }
   function wake() { qualityActive(); if (!disposed && !paused && !document.hidden && mount.isConnected && !raf && !inFrame) { lastTime = 0; raf = requestAnimationFrame(frame); } }
-  function visibilityChange() { qualityActive(); if (document.hidden) { interruptMining();if (raf) cancelAnimationFrame(raf); raf = 0; lastTime = 0; } else wake(); }
+  function visibilityChange() { qualityActive(); if (document.hidden) { endPhoto();interruptMining();if (raf) cancelAnimationFrame(raf); raf = 0; lastTime = 0; } else wake(); }
   document.addEventListener('visibilitychange', visibilityChange);
   var resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(function() { resize(); }) : null;
   if (resizeObserver) resizeObserver.observe(mount);
@@ -1641,7 +1744,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     controlsLocked = !!value;
     if (controlsLocked) {
       miningSite.cancelPickup();
-      interruptMining();if(!preserveEmote)cancelEmote();
+      interruptMining();if(!preserveEmote&&!photoState)cancelEmote();
       setRunning(false);runBlend=0;routeGoal=null;
       var moving = wasMoving;
       input.x = 0; input.z = 0; waypoints = []; pendingBench = null;pendingBeach=null; wasMoving = false;
@@ -1651,7 +1754,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     }
     wake();
   }
-  function setPaused(value) { if(value)petActions.delete(localIdentity.id); paused = !!value; qualityActive(); input.x = 0; input.z = 0; if (paused) {miningSite.cancelPickup();interruptMining();cancelEmote();setRunning(false);runBlend=0;wasMoving=false;publishPose(true);if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;}else wake();}
+  function setPaused(value) { if(value)endPhoto();if(value)petActions.delete(localIdentity.id); paused = !!value; qualityActive(); input.x = 0; input.z = 0; if (paused) {miningSite.cancelPickup();interruptMining();cancelEmote();setRunning(false);runBlend=0;wasMoving=false;publishPose(true);if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;}else wake();}
   function setReduced(value) { reduced = !!value; wake(); }
   function setQuality(mode) {
     if (disposed) return false;
@@ -1661,6 +1764,58 @@ export function createOseyWorld(THREE, mount, callbacks) {
     wake(); return true;
   }
   function getQualityReport() { return quality.getReport(); }
+  /** Reversible scene photography; the host owns the surrounding app input lock. */
+  function beginPhoto(options={}) {
+    if(disposed||paused||photoState||action==='mine'||action==='jump'||action==='sit'||isSledRider(localIdentity.id)||sledWatch||skippingMode)return false;
+    var chosen=PHOTO_POSES.find(function(pose){return pose.id===options.pose;})||PHOTO_POSES[0];
+    var saved={pose:getPose(),view:cameraRig.getState(),boat:focusedBoat,mine:focusedMine,mode:getAtmosphere()};
+    if(saved.view.stargazing)setStargazing(false);
+    setPose({x:position.x,z:position.z,rotation:.06,moving:false});
+    photoState=saved;
+    cameraRig.frame({yaw:.06,elevation:.20,distance:9.4});
+    setPhotoPose(chosen.id);
+    updateCamera(.016,true);renderer.render(scene,camera);wake();
+    return true;
+  }
+  function setPhotoPose(id) {
+    if(!photoState||!PHOTO_POSES.some(function(pose){return pose.id===id;}))return false;
+    action='emote';activeEmote=id;activeActionId=THREE.MathUtils.generateUUID().toLowerCase();actionProgress=.42;localActionStartedAt=performance.now()/1000;
+    input.x=0;input.z=0;waypoints=[];wasMoving=false;
+    avatar.rotation.y=.06;
+    animateAvatar(localAvatar,false,elapsed,0,.016,{action:'emote',emote:id,actionProgress:.42,running:false,speed:0});
+    notifyAction();publishPose(true);wake();return true;
+  }
+  function isPhotoActive(){return Boolean(photoState);}
+  function endPhoto() {
+    if(!photoState)return false;
+    var saved=photoState;photoState=null;
+    if(!disposed){
+      setPose({...saved.pose,x:position.x,z:position.z});
+      focusedBoat=saved.boat!==null&&boatMap.has(saved.boat)?saved.boat:null;focusedMine=saved.mine;
+      cameraRig.frame(saved.view);
+      if(saved.view.stargazing)setStargazing(true);
+      updateCamera(.016,true);renderer.render(scene,camera);publishView();wake();
+    }
+    notify('onPhotoEnd');return true;
+  }
+  function capturePhoto() {
+    if(disposed||!photoState||document.hidden)return Promise.reject(new Error('Photo mode is not active.'));
+    return new Promise(function(resolve,reject){
+      var hidden=[];
+      [localAvatar,...remotePlayers.values()].forEach(function(person){
+        [person.tag,person.speech].forEach(function(item){if(item){hidden.push([item,item.visible]);item.visible=false;}});
+      });
+      try {
+        updateCamera(.016,true);
+        // Do not enable preserveDrawingBuffer: toBlob snapshots synchronously
+        // in the same task as this explicit render, before the buffer is cleared.
+        renderer.render(scene,camera);
+        canvas.toBlob(function(blob){if(blob)resolve(blob);else reject(new Error('Photo capture failed.'));},'image/png');
+      } catch(error){reject(error);}
+      finally {hidden.forEach(function(entry){entry[0].visible=entry[1];});}
+    });
+  }
+
   /** Metadata only: the host supplies identity and transport outside this engine. */
   function getPose() {
     var pose = { x: position.x, z: position.z, rotation: avatar.rotation.y, moving: wasMoving };
@@ -1674,6 +1829,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   /** Ordinary snapshots clear old input/routes; live collision corrections may retain the current trip. */
   function setPose(pose, options = {}) {
     if (disposed || !pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z) || !Number.isFinite(pose.rotation) || !isOnHarborSurface(pose.x,pose.z)) return false;
+    var heldPhoto=photoState?{emote:activeEmote,actionId:activeActionId}:null;
     // A collision correction retains an explicit trip, including what should
     // happen on arrival. Capture it before canceling transient mining work.
     petActions.delete(localIdentity.id);
@@ -1702,6 +1858,8 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if(heldInput&&waypoints.length){destinationRing.visible=true;}
     avatar.position.set(position.x, groundHeight(position.x, position.z), position.z);
     avatar.rotation.y = sameSkippingPose&&skippingActions.has(localIdentity.id)?avatar.rotation.y:pose.rotation;
+    // Accept the server position while retaining the photo-only gesture.
+    if(heldPhoto){action='emote';activeEmote=heldPhoto.emote;activeActionId=heldPhoto.actionId;actionProgress=.42;activeSeat=null;avatar.rotation.y=.06;}
     localAvatar.rig.position.y=action==='jump'?jumpHeight(actionProgress):0;
     animateAvatar(localAvatar,false,elapsed,0,.016,{action:restoredSeatMotion?restoredSeatMotion.posing?'sit':'idle':action,actionProgress:restoredSeatMotion?restoredSeatMotion.poseProgress:actionProgress,...(activeEmote?{emote:activeEmote}:{}),careful:Boolean(restoredSeatMotion),seatHeight:activeSeat?activeSeat.height-groundHeight(position.x,position.z):BENCH_GEOMETRY.seatSurface+.03,running:false,speed:0});
     publishZone(); notifyAction(); publishInteraction(); publishPose(true); updateCamera(0.016, !options.preserveInput&&!cameraRig.getState().stargazing);
@@ -1731,13 +1889,14 @@ export function createOseyWorld(THREE, mount, callbacks) {
     return played;
   }
   function destroy() {
-    if (disposed) return; disposed = true;
+    if (disposed) return; endPhoto();disposed = true;
     qualityActive();
     if (raf) cancelAnimationFrame(raf);
     document.removeEventListener('visibilitychange', visibilityChange);
     canvas.removeEventListener('pointerdown', pointerDown); canvas.removeEventListener('pointermove', pointerMove); canvas.removeEventListener('pointerup', pointerUp); canvas.removeEventListener('pointercancel', pointerCancel); canvas.removeEventListener('lostpointercapture', pointerCaptureLost); canvas.removeEventListener('wheel', wheel);
     canvas.removeEventListener('contextmenu',contextMenu);pointerCancel();
     if (resizeObserver) resizeObserver.disconnect(); if (connectionObserver) connectionObserver.disconnect();
+    wardrobeVisuals.dispose();
     avatarControllers.forEach(function(controller) { controller.dispose(); }); avatarControllers.clear();
     atmosphere.dispose();marineLife.dispose();eveningScene.dispose();wadingRipples.dispose();beachLife.dispose();miningSite.dispose();skippingSite.dispose();petActions.clear();skippingActions.clear();
     geometries.forEach(function(geometry) { geometry.dispose(); }); materials.forEach(function(mat) { mat.dispose(); }); textures.forEach(function(texture) { texture.dispose(); });
@@ -1746,5 +1905,5 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
   }
   resize(); updateCamera(0.016, true); renderer.render(scene, camera); publishZone(); publishPose(true); wake(); notify('onQualityReport', quality.getReport());
-  return {applySledRace,clearSledRace,watchSledRide,stopWatchingSledRide,routeToEveningLookout:routeToEveningLookout,focusEveningLookout:focusEveningLookout,setEveningDisplay:setEveningDisplay,routeToBlockNode:routeToBlockNode,setBlockVerification:setBlockVerification,setSkippingMode:setSkippingMode,setSkippingAim:setSkippingAim,applySkippingThrow:applySkippingThrow,celebrateMiningReward:celebrateMiningReward,focusMining:focusMining,readMiningInfo:readMiningInfo,requestMining:requestMining,beginMining:beginMining,cancelMining:cancelMining,interactBeachLife:interactBeachLife,applyBeachAction:applyBeachAction,applyCreatureMotion:applyCreatureMotion,showQuickChat:showQuickChat,clearQuickChat:clearQuickChat,setQuality:setQuality,getQualityReport:getQualityReport,setStargazing:setStargazing,adjustCamera:adjustCamera,getCameraState:cameraRig.getState, emote:emote,cancelEmote:cancelEmote,setRunning:setRunning,setAtmosphere:setAtmosphere, getAtmosphere:getAtmosphere, jump:jump, sitOnBench:sitOnBench, standUp:standUp, getInteraction:getInteraction, setLocalAvatar: setLocalAvatar, syncPlayers: syncPlayers, snapPlayer:snapPlayer, removePlayer: removePlayer, getPose: getPose, setPose: setPose, setInput: setInput, goToZone: goToZone, getPosition: getPosition, addBoat: addBoat, focusBoat: focusBoat, removeBoat: removeBoat, setPaused: setPaused, setControlsLocked: setControlsLocked, setReduced: setReduced, resetView: resetView, resize: resize, destroy: destroy };
+  return {setWardrobe,beginPhoto,setPhotoPose,isPhotoActive,endPhoto,capturePhoto,applySledRace,clearSledRace,watchSledRide,stopWatchingSledRide,routeToEveningLookout:routeToEveningLookout,focusEveningLookout:focusEveningLookout,setEveningDisplay:setEveningDisplay,routeToBlockNode:routeToBlockNode,setBlockVerification:setBlockVerification,setSkippingMode:setSkippingMode,setSkippingAim:setSkippingAim,applySkippingThrow:applySkippingThrow,celebrateMiningReward:celebrateMiningReward,focusMining:focusMining,readMiningInfo:readMiningInfo,requestMining:requestMining,beginMining:beginMining,cancelMining:cancelMining,interactBeachLife:interactBeachLife,applyBeachAction:applyBeachAction,applyCreatureMotion:applyCreatureMotion,showQuickChat:showQuickChat,clearQuickChat:clearQuickChat,setQuality:setQuality,getQualityReport:getQualityReport,setStargazing:setStargazing,adjustCamera:adjustCamera,getCameraState:cameraRig.getState, emote:emote,cancelEmote:cancelEmote,setRunning:setRunning,setAtmosphere:setAtmosphere, getAtmosphere:getAtmosphere, jump:jump, sitOnBench:sitOnBench, standUp:standUp, getInteraction:getInteraction, setLocalAvatar: setLocalAvatar, syncPlayers: syncPlayers, snapPlayer:snapPlayer, removePlayer: removePlayer, getPose: getPose, setPose: setPose, setInput: setInput, goToZone: goToZone, getPosition: getPosition, addBoat: addBoat, focusBoat: focusBoat, removeBoat: removeBoat, setPaused: setPaused, setControlsLocked: setControlsLocked, setReduced: setReduced, resetView: resetView, resize: resize, destroy: destroy };
 }

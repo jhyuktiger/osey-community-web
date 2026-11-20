@@ -1,0 +1,11 @@
+export type WardrobeSlot='hat'|'trail'|'boat';
+export type WardrobeItemId='beach-bucket-hat'|'shore-footprints'|'paper-boat-stars';
+export type WardrobeAppearance={hat:WardrobeItemId|null;trail:WardrobeItemId|null;boat:WardrobeItemId|null};
+export type WardrobeState={unlocked:WardrobeItemId[];equipped:WardrobeAppearance};
+export const WARDROBE_ITEMS:readonly {id:WardrobeItemId;slot:WardrobeSlot;name:string;condition:string;detail:string;icon:string}[];
+export const WARDROBE_SLOTS:readonly WardrobeSlot[];
+export function wardrobeItem(id:unknown):(typeof WARDROBE_ITEMS)[number]|undefined;
+export function emptyWardrobeAppearance():WardrobeAppearance;
+export function readWardrobeAppearance(value:unknown):WardrobeAppearance;
+export function readWardrobeState(value:unknown):WardrobeState;
+export function renderWardrobe(container:HTMLElement,value:unknown,options?:{onEquip?:(slot:WardrobeSlot,itemId:WardrobeItemId|null)=>void;busy?:boolean;error?:string}):HTMLElement;
