@@ -13,8 +13,8 @@ const copy = {
   vi: { updates: 'Nội dung mới', recent: 'Video xem gần đây', resume: 'Đọc tiếp', next: 'Bài đọc tiếp theo', complete: 'Đã đọc xong', nextStep: 'Bước tiếp theo', topics: { overview: 'Bắt đầu từ cơ bản', nodes: 'Nút', ods: 'ODS', staking: 'Staking', rewards: 'Phần thưởng', oneai: 'OneAI' } },
 } satisfies Record<SiteLocale, { updates: string; recent: string; resume: string; next: string; complete: string; nextStep: string; topics: Record<'overview' | 'nodes' | 'ods' | 'staking' | 'rewards' | 'oneai', string> }>;
 
-export function HomeContentPanel({ locale, reading, recentVideo, latestVideo, stockFi }: {
-  locale: SiteLocale; reading: ReactNode; recentVideo: ReactNode; latestVideo: ReactNode; stockFi: ReactNode;
+export function HomeContentPanel({ locale, reading, recentVideo, latestVideo, stockFi, summit }: {
+  locale: SiteLocale; reading: ReactNode; recentVideo: ReactNode; latestVideo: ReactNode; stockFi: ReactNode; summit?: ReactNode;
 }) {
   return <div className={styles.panel} data-home-content-panel>
     <div className={styles.continuation} data-home-continuation>
@@ -23,7 +23,7 @@ export function HomeContentPanel({ locale, reading, recentVideo, latestVideo, st
     </div>
     <div className={styles.updates} data-home-updates>
       <p className={styles.caption}>{copy[locale].updates}</p>
-      <div className={styles.updateRows}><div>{latestVideo}</div><div>{stockFi}</div></div>
+      <div className={styles.updateRows}><div>{latestVideo}</div><div>{stockFi}</div>{summit && <div>{summit}</div>}</div>
     </div>
   </div>;
 }

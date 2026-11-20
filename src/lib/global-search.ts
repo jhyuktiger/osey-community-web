@@ -13,6 +13,7 @@ import { withStockfiGuideAliases } from '../data/stockfi.ts';
 import { readingUpdateSearchText } from './academy-search.ts';
 import { isOseyGameHref, oseyGameLocale, oseyGameSearchEntry } from '../i18n/osey-game.ts';
 import { moonlightHref, moonlightPageId, moonlightSearchEntry } from '../i18n/moonlight-search.ts';
+import { dubaiSummitSearchContent } from '../i18n/dubai-summit.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
 export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; bitcoinReadingOrder?: number; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
@@ -86,9 +87,12 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
 
 export function createSearchIndex(content: { guides: Guide[]; lessons: Lesson[]; faqs: Faq[]; bitcoinLessons?: readonly BitcoinLesson[]; bitcoinResources?: readonly BitcoinResource[]; bitcoinStudyGuides?: readonly BitcoinStudyGuide[] }): SearchResult[] {
   const published = new Set(getPublishedLessons(content.lessons));
+  const summit = dubaiSummitSearchContent(oseyGameLocale('/search'));
   const bitcoinResourceById = new Map((content.bitcoinResources || []).map(resource => [resource.id, resource]));
   return [
-    ...pages.map(page => page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
+    ...pages.map(page => page.id === 'page-about'
+      ? { ...page, text: [page.text, summit.text].join(' '), sources: [...(page.sources || []), ...summit.sources] }
+      : page.id === 'page-nodes' ? { ...page, text: [page.text, glossary.dao.definition, glossary.rights.definition].join(' '), sources: [glossary.dao.definition, glossary.rights.definition] } : page),
     ...content.guides.map(guide => {
       const sections = guide.searchScope === 'summary' ? [] : guide.sections;
       return { id: `guide-${guide.id}`, kind: '가이드' as const, title: guide.title, description: guide.desc, href: `/guides/${guide.id}`, text: withLegacySearchKeywords(withStockfiGuideAliases([guide.title, ...(guide.aliases || []), guide.desc, guide.lead, ...guide.tags, searchableSections(sections)].join(' '), guide.id), `guide-${guide.id}`), sources: [guide.lead, ...sections.flatMap(sectionSources)] };

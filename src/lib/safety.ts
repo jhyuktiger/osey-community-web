@@ -1,4 +1,8 @@
+import { dubaiSummitSourceUrls } from '../i18n/dubai-summit.ts';
+
 const resourceHosts = new Set(['www.botchain.ai', 'botchain.ai', 'dev-docs.botchain.ai', 'apps.apple.com', 'carypact.notion.site', 't.me', 'www.odyssey.site', 'www.youtube.com']);
+// Only the five exact event links supplied by the user; no broader Notion access.
+const dubaiSummitResourceUrls = new Set(Object.values(dubaiSummitSourceUrls));
 // Reviewed public issuer material. Keep transactional DApp
 // fragments, referral parameters and other articles outside this exact list.
 const stockfiResourceUrls = new Set([
@@ -55,6 +59,7 @@ export function safeExternalUrl(raw: string): string | null {
     const url = new URL(raw);
     if (stockfiResourceUrls.has(raw)) return raw;
     if (bitcoinResourceUrls.has(raw)) return raw;
+    if (dubaiSummitResourceUrls.has(raw)) return raw;
     if (url.protocol !== 'https:' || url.username || url.password || url.port || !resourceHosts.has(url.hostname) || url.search) return null;
     // Public read-only pages only. No invitation parameters or service transactions.
     if (url.hostname === 't.me' && url.pathname !== '/s/CaryPactGlobal') return null;

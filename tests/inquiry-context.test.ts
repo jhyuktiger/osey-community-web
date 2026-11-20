@@ -180,6 +180,7 @@ test('the real locale compiler resolves translated context and prefixes only tru
       await fs.mkdir(path.join(root, 'lib'));
       await fs.mkdir(path.join(root, 'i18n'));
       await fs.copyFile('src/i18n/learning-path-context.ts', path.join(root, 'i18n', 'learning-path-context.ts'));
+      await fs.copyFile('src/i18n/dubai-summit.ts', path.join(root, 'i18n', 'dubai-summit.ts'));
       await fs.writeFile(path.join(root, 'data', 'guides.json'), JSON.stringify(translateData(guides, locale, dictionary)));
       await fs.writeFile(path.join(root, 'data', 'faqs.json'), JSON.stringify(translateData(faqs, locale, dictionary)));
       const headquarters = JSON.parse(await fs.readFile('src/data/headquarters-faqs.json', 'utf8'));
