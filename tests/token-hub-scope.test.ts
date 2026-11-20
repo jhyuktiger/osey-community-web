@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import vm from 'node:vm';
-import { createElement, type ComponentType } from 'react';
+import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import rawGuides from '../src/data/guides.json' with { type: 'json' };
 import type { Guide } from '../src/data/content.ts';
@@ -28,6 +28,8 @@ async function aboutTokenRow() {
     if (id.endsWith('.css')) return {};
     if (id === '@/lib/indexing-policy') return { indexingMetadata: () => ({}) };
     if (id === '@/data/stockfi') return { stockfiReadingUpdate };
+    // The structural wrapper contains the product rows under test.
+    if (id === '@/components/content-disclosure') return { ContentDisclosure: ({ children }: { children: ReactNode }) => createElement('div', null, children) };
     if (id.startsWith('@/components/')) return new Proxy({}, { get: () => () => null });
     return require(id);
   } });

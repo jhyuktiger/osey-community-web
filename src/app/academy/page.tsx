@@ -1,4 +1,5 @@
 import { ProjectReadingUpdate } from '@/components/project-reading-update';
+import { ContentDisclosure } from '@/components/content-disclosure';
 import { stockfiReadingUpdate } from '@/data/stockfi';
 import { LatestAcademyVideoLink } from '@/components/latest-academy-video-link';
 import { AcademyBrowse } from '@/i18n/academy-browse';
@@ -36,9 +37,11 @@ export default function Academy() {
       <div className="academy-brand-visual"><OseyPortraitImage sizes="(max-width: 760px) 100vw, 510px" /></div>
     </section>
     <SiteHelpVideo kind="academy-learning" locale="ko" />
-    <ProjectReadingUpdate update={stockfiReadingUpdate} />
+    <ProjectReadingUpdate update={stockfiReadingUpdate} compact />
     <AcademyLibrary />
-    <PublishedVideoList id="academy-published-videos" className={styles.publishedVideos} showLatest channelUrl={participation.youtubeChannelUrl} />
+    <ContentDisclosure title="공개 영상" headingId="academy-published-videos-title" count={getPublishedVideos(lessons).length} className={styles.publishedVideos}>
+      <PublishedVideoList id="academy-published-videos" showHeading={false} showLatest channelUrl={participation.youtubeChannelUrl} />
+    </ContentDisclosure>
     <OseyGameEntry locale="ko" />
     <section className="academy-channel section">
       <div>

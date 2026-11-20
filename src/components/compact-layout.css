@@ -1,0 +1,9 @@
+/* Shorten page chrome while retaining reading type, source content and touch targets. */
+.page-intro { padding-block: 40px 28px; margin-bottom: 28px; }
+.section { margin-top: 56px; }
+.site-footer { padding-top: 32px; }
+@media (max-width: 760px) {
+  .page-intro { padding-block: 28px 24px; margin-bottom: 24px; }
+  .section { margin-top: 40px; }
+  .section-heading { margin-bottom: 20px; }
+}

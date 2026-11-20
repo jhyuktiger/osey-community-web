@@ -7,16 +7,16 @@ import { AcademyLessonLink } from './academy-lesson-link';
 import { ExternalResource } from './ui';
 import styles from './published-video-list.module.css';
 
-export function PublishedVideoList({ id, className = '', showLatest = false, channelUrl }: { id: string; className?: string; showLatest?: boolean; channelUrl?: string }) {
+export function PublishedVideoList({ id, className = '', showLatest = false, channelUrl, showHeading = true }: { id: string; className?: string; showLatest?: boolean; channelUrl?: string; showHeading?: boolean }) {
   const published = getPublishedVideos(lessons);
   if (!published.length) return null;
   const latestKey = showLatest ? published.at(-1)?.key : undefined;
 
   return <section className={`${styles.section} ${className}`} aria-labelledby={`${id}-title`} data-published-videos>
-    <div className={styles.headingRow}>
-      <h2 id={`${id}-title`} tabIndex={-1} className={styles.heading}>공개 영상</h2>
+    {(showHeading || channelUrl) && <div className={styles.headingRow}>
+      {showHeading && <h2 id={`${id}-title`} tabIndex={-1} className={styles.heading}>공개 영상</h2>}
       {channelUrl && <span data-published-channel><ExternalResource href={channelUrl} className={styles.channelLink}>OSEY YouTube</ExternalResource></span>}
-    </div>
+    </div>}
     <ul className={styles.list}>
       {published.map(video => <li key={video.key} data-video-key={video.key} data-video-episode={video.episodeLabel.includes('-') ? video.episodeLabel : video.videoEpisode} data-video-guide-id={video.lessonId}>
         <AcademyLessonLink prefetchPolicy="intent" id={video.lessonId} videoKey={video.key} className={styles.link}>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { GameReturnBridge } from '@/components/game-return-bridge';
+import { DisclosureFragmentReveal } from '@/components/disclosure-fragment-reveal';
 import { Footer } from '@/components/footer';
 import { UsageTracker } from '@/i18n/usage-tracker';
 import { Ga4Tracker } from '@/i18n/ga4-tracker';
@@ -10,6 +11,7 @@ import { brandShareImage, sharedOpenGraph } from '@/lib/site-metadata';
 import { languagePreferenceBootstrap } from '@/i18n/language-preference';
 import { themePreferenceBootstrap } from '@/lib/theme-preference';
 import './globals.css';
+import '@/components/compact-layout.css';
 import '@/components/mobile-readability.css';
 import '@/components/content-typography.css';
 import '@/i18n/locale-typography.css';
@@ -35,5 +37,5 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: ga4PrivacyBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: languagePreferenceBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: themePreferenceBootstrap() }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /><GameReturnBridge /><PresenceTracker /><UsageTracker /><Ga4Tracker /></body></html>;
+  return <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: ga4PrivacyBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: languagePreferenceBootstrap() }} /><script dangerouslySetInnerHTML={{ __html: themePreferenceBootstrap() }} /></head><body><a className="skip-link" href="#main-content">본문으로 바로가기</a><Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /><DisclosureFragmentReveal /><GameReturnBridge /><PresenceTracker /><UsageTracker /><Ga4Tracker /></body></html>;
 }

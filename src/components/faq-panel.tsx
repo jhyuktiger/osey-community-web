@@ -189,14 +189,14 @@ export function FaqPanel() {
           <span className={styles.summary}>
             <small>{faq.group}{faq.status === 'planned' && <span className={styles.status}>계획·예정</span>}{faq.status === 'check' && <span className={styles.status}>기준 확인 필요</span>}</small>
             <span className={styles.title}>{faq.q}</span>
-            <span className={styles.answer}>{faq.a}</span>
-            {nodePolicy && <FaqPolicyLine locale="ko" className={styles.caution} />}
-            {faq.caution && <span className={styles.caution}>{faq.caution}</span>}
-            <span className={styles.more}>설명·근거 보기</span>
+            {!isOpen && query.trim() && matchesQuery(faq.a, query) && <span className={styles.answer}>{faq.a}</span>}
           </span>
           <ChevronDown size={19} aria-hidden="true" data-disclosure-chevron />
         </summary>
         <div className={`faq-answer ${styles.detail}`} data-disclosure-body>
+          <p className={styles.answer}>{faq.a}</p>
+          {nodePolicy && <FaqPolicyLine locale="ko" className={styles.caution} />}
+          {faq.caution && <p className={styles.caution}>{faq.caution}</p>}
           {faq.detail && faq.detail.split(/\n\s*\n/u).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           {faq.id === 'qa-node-benefit-start' && <BotComputingScheduleNotice locale="ko" id="faq-bot-computing-schedule" compact showPreview={false} />}
           {!!faq.sources.length && <div className={styles.sources}>

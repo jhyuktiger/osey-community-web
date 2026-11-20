@@ -12,6 +12,7 @@ import { BitcoinReadingEntry } from '@/components/bitcoin-reading-entry';
 import { SearchReturnLink } from '@/components/search-return-link';
 import { ExternalResource } from '@/components/ui';
 import { MediaLanguageLabel } from '@/i18n/media-language';
+import { ContentDisclosure } from '@/components/content-disclosure';
 import { bitcoinCourseTitle, bitcoinLessons, bitcoinResources } from '@/data/bitcoin-academy';
 import { bitcoinLessonConnections } from '@/data/bitcoin-lesson-connections';
 import { bitcoinStudyGuides } from '@/data/bitcoin-study';
@@ -64,7 +65,7 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
           {related.map(guide => <BitcoinTopicLink key={guide.id} locale="ko" lessonSlug={lesson.slug} topicSlug={guide.slug}>{guide.title}</BitcoinTopicLink>)}
         </section>
       </article>
-      <aside className={styles.sources} aria-labelledby="bitcoin-sources-title"><h2 id="bitcoin-sources-title">확인할 자료</h2>
+      <aside className={styles.sources} aria-labelledby="bitcoin-sources-title"><ContentDisclosure title="확인할 자료" headingId="bitcoin-sources-title" count={sources.length}>
         <p className={styles.sourceNote}>외부 자료는 새 탭에서 열립니다.</p>
         {sources.map(resource => <div key={resource.id} className={styles.source}>
           <ExternalResource href={resource.url}>{resource.title}</ExternalResource>
@@ -72,7 +73,7 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
           <p>{resource.publisher}<br />{resource.originalLanguage ? <MediaLanguageLabel locale="ko" sourceLanguage={resource.originalLanguage} className={styles.sourceLanguage} /> : <span>원문 언어 확인 중</span>}<br /><span>자료 확인일</span> <time dateTime={resource.checkedAt}>{resource.checkedAt}</time></p>
         </div>)}
         <Link href="/academy/bitcoin/resources" className="text-link">더 알아볼 자료<ArrowRight size={17} aria-hidden="true" /></Link>
-      </aside>
+      </ContentDisclosure></aside>
     </div>
   </div>;
 }

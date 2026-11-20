@@ -18,7 +18,13 @@
 .update > p { max-width: 70ch; }
 .update a { min-height: 44px; }
 .update:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
+.compact { margin-block: 20px; padding-block: 16px; }
+.compact .meta { margin-bottom: 6px; }
+.compact h2 { margin-bottom: 6px; font-size: 20px; }
+.compact > :global(details) { margin-block: 0; border: 0; }
+.compact > :global(details) > summary { padding-block: 4px; font-size: 14px; }
 
 @media (max-width: 760px) {
   .update { margin-block: 28px; padding-block: 24px; scroll-margin-top: 110px; }
+  .compact { margin-block: 18px; padding-block: 14px; }
 }

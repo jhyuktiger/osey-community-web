@@ -1,0 +1,15 @@
+.disclosure { min-width: 0; margin-block: 20px; border-block: 1px solid var(--line); scroll-margin-top: 120px; }
+.summary { display: flex; align-items: center; gap: 14px; min-height: 56px; padding-block: 13px; color: var(--ink); line-height: 1.6; list-style: none; cursor: pointer; }
+.summary::-webkit-details-marker { display: none; }
+.summary::marker { content: ''; }
+.summary .title, .summary h2, .summary h3 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.summary .count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.summary > svg { flex-shrink: 0; margin-left: auto; color: var(--blue); transition: transform 180ms var(--ease); }
+.disclosure[open] > .summary > svg { transform: rotate(180deg); }
+.summary:hover { color: var(--blue); }
+.summary:focus-visible, .disclosure:focus-visible, .summary h2:focus-visible, .summary h3:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.body { min-width: 0; padding-block: 8px 18px; }
+.body > :first-child { margin-top: 0; }
+.body > :last-child { margin-bottom: 0; }
+@media (max-width: 760px) { .disclosure { margin-block: 16px; scroll-margin-top: 100px; } }
+@media (prefers-reduced-motion: reduce) { .summary > svg { transition: none; } }

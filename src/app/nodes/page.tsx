@@ -4,6 +4,7 @@ import { NodesPanel } from '@/components/nodes-panel';
 import { SiteHelpVideo } from '@/components/site-help-video';
 import { NodePolicyNotice } from '@/components/node-policy-notice';
 import { BotComputingScheduleNotice } from '@/components/bot-computing-schedule-notice';
+import { ContentDisclosure } from '@/components/content-disclosure';
 import { TermHelp } from '@/components/term-help';
 import { PageIntro, SourceNote, GuideLink, ButtonLink } from '@/components/ui';
 import '@/components/participation.css';
@@ -45,13 +46,15 @@ export default function NodesPage() {
     </section>
 
     <section className="section participation-preparation" aria-labelledby="node-preparation-title">
-      <div className="participation-section-head"><div><p className="eyebrow">이용 전 확인</p><h2 id="node-preparation-title">기초 안내·조건·공식 주소를 차례로 확인하세요</h2></div></div>
+      <ContentDisclosure title="기초 안내·조건·공식 주소를 차례로 확인하세요" headingId="node-preparation-title">
+      <p className="eyebrow">이용 전 확인</p>
       <ol className="participation-step-list">
         <li><span>01</span><div><h3>기초 안내 읽기</h3><p>노드와 보상 구조를 먼저 이해하고, 학습 자료에서 궁금한 항목을 찾아보세요.</p><ButtonLink href="/academy" secondary>OSEY와 학습하기</ButtonLink></div></li>
         <li><span>02</span><div><h3>구독과 혜택 조건 확인</h3><p>V5는 OneAI Plus 자격 동시 유지를 설명합니다. 포함 구독의 등급·시작일·만료 후 조건을 함께 확인하세요.</p><GuideLink id="oneai-overview" /></div></li>
         <li><span>03</span><div><h3>공식 서비스와 운영 안내 대조</h3><p>실제 결제 자산, 네트워크, 구매 반영 절차와 문의 창구를 최신 안내에서 확인하세요.</p><GuideLink id="node-purchase" /></div></li>
       </ol>
       <SourceNote pages="21·39">구독 유지 조건과 의무 교육 여부는 최신 운영 안내에서 확인하세요.</SourceNote>
+      </ContentDisclosure>
     </section>
 
     <section className="section participation-next" aria-labelledby="node-next-title">
