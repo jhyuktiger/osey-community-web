@@ -570,9 +570,9 @@ function finishTravelRequest() {
   changeInteraction();
   resumeIncomingExperienceSoon();
 }
-function startTravel(destination, packet, { useMiningGlow = false, openSledChoices = false } = {}) {
+function startTravel(destination, packet, { useMiningGlow = false, openSledChoices = false, rematchStartedAt, joinSled = false } = {}) {
   const fadeStart = reducedMotion.matches ? null : performance.now();
-  travelRequest = { zone: destination, epoch: socketEpoch, useMiningGlow, openSledChoices, fadeStart };
+  travelRequest = { zone: destination, epoch: socketEpoch, useMiningGlow, openSledChoices, rematchStartedAt, joinSled, fadeStart };
   if (fadeStart !== null) root.dataset.travelling = 'true';
   poseSender.reset();
   world.setControlsLocked(true);
@@ -609,7 +609,11 @@ function arriveAtDestination(value) {
     if (value.zone === 'dock' && requested?.zone === 'dock') {
       dockGuidance.arrive(world.getPosition(), { useMiningGlow: requested.useMiningGlow, action: avatarAction, canOpen: connected && !panel && !stargazing && !document.hidden });
     } else if (value.zone === 'bench' && value.benchId) world?.sitOnBench(value.benchId);
-    else if (value.zone === 'sled' && requested?.zone === 'sled' && requested.openSledChoices && !panel && !document.hidden) openPanel('sled');
+    else if (value.zone === 'sled' && requested?.zone === 'sled' && !panel && !document.hidden) {
+      if (Number.isFinite(requested.rematchStartedAt)) requestSled('rematch', requested.rematchStartedAt);
+      else if (requested.joinSled && canJoinSledLobby()) requestSled('ready');
+      else if (requested.openSledChoices) openPanel('sled');
+    }
     refreshDockGuidance();
   };
   clearTimeout(travelTimer);
@@ -710,6 +714,8 @@ async function connect() {
           approach: '출발 표지 가까이에서 멈춘 뒤 다시 눌러 주세요.',
           unavailable: '지금 동작을 마친 뒤 썰매를 탈 수 있어요.',
           'waiting-reconnect': '친구가 해변에 다시 연결하면 경주에 참가할 수 있어요.',
+          reserved: '두 여행자가 재대결을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.',
+          expired: '재대결 신청 시간이 끝났어요. 출발 지점에서 새 경주를 시작해 주세요.',
           update: SLED_UPDATE_NOTICE,
         };
         tell(messages[value.reason] || '잠시 뒤 다시 눌러 주세요.');
@@ -1322,9 +1328,10 @@ function resumeIncomingExperienceSoon() {
   if (pendingMeet || pendingReply || pendingSkipping) queueMicrotask(openIncomingExperience);
 }
 function openIncomingExperience() {
-  if (!ready || !connected || snapshotEpoch !== socketEpoch || !locationMatchesRoom() ||
+  if (!ready || !locationMatchesRoom() ||
       worldControlsLocked() || stargazing || document.hidden || destroyed) return;
   if (pendingMeet) {
+    if (!connected || snapshotEpoch !== socketEpoch) return;
     dismissFirstStep();
     suppressDockGuidance();
     stopWalking();
@@ -1334,6 +1341,7 @@ function openIncomingExperience() {
     pendingReply = null;
     dismissFirstStep(); openPanel('boat-reply-invite', token);
   } else if (pendingSkipping) {
+    if (!connected || snapshotEpoch !== socketEpoch) return;
     const token = pendingSkipping;
     pendingSkipping = null;
     const url = new URL(location.href); url.searchParams.delete('skip'); history.replaceState(history.state, '', url);
@@ -1555,13 +1563,13 @@ async function readBoat(id) {
   try { const result = await api(roomPath('/boats/' + encodeURIComponent(id))); if(!publicBoats.has(id))return;ownRecords.set(id, result.boat); if (isCurrent()) renderPanel(); }
   catch (error) { if (isCurrent()) showInlineError(error.message); }
 }
-function go(destination, { useMiningGlow = false, openSledChoices = false } = {}) {
+function go(destination, { useMiningGlow = false, openSledChoices = false, rematchStartedAt, joinSled = false } = {}) {
   dismissFirstStep();
   if (!ready || !world || panel || exitOpen() || skippingOpen() || sledLocked() || document.hidden || destroyed || travelRequest) return;
   if(!connected||socket?.readyState!==WebSocket.OPEN){tell('해변과 다시 연결된 뒤 이동해 주세요.');return;}
   suppressDockGuidance(); mining.cancel(); stopWalking(); requestRunning(mobileRunning);
   if (destination === 'dock') dockGuidance.request({ useMiningGlow });
-  startTravel(destination, { type: 'travel', zone: destination }, { useMiningGlow, openSledChoices });
+  startTravel(destination, { type: 'travel', zone: destination }, { useMiningGlow, openSledChoices, rematchStartedAt, joinSled });
 }
 function chooseMapDestination(destination) {
   if (panel !== 'map') return;
@@ -1609,7 +1617,7 @@ function sledWatchTarget() {
   return sledRace?.riders.find(rider => rider.playerId !== me?.id && !socialVisibility.isHidden(rider.playerId));
 }
 function canJoinSledLobby() {
-  return Boolean(sledLobby?.waitingId && !waitingForSled() && !socialVisibility.isHidden(sledLobby.waitingId));
+  return Boolean(sledLobby?.waitingId && !waitingForSled() && (!sledLobby.invitedId || sledLobby.invitedId === me?.id) && !socialVisibility.isHidden(sledLobby.waitingId));
 }
 function updateSledHud() {
   const riding = ownSled(), waiting = waitingForSled();
@@ -1621,6 +1629,10 @@ function updateSledHud() {
   sledWatchButton.hidden = !watchable;
   sledJoinButton.hidden = !joinable;
   sledWatchButton.textContent = sledWatching ? '내 시점으로' : '썰매 보기';
+  const rematch = Boolean(sledLobby?.invitedId);
+  sledJoinButton.textContent = rematch ? '재대결 참가' : '썰매 경주에 합류';
+  sledWaiting.querySelector('.sea-sled-waiting-text').textContent = rematch ? '이전 상대가 재대결에 참가하면 출발해요.' : '친구가 참가하면 함께 출발해요.';
+  sledWaiting.querySelector('[data-action="sled-invite"]').hidden = rematch;
   sledClock.hidden = !riding;
   root.toggleAttribute('data-sled-riding', riding);
   root.toggleAttribute('data-sled-waiting', waiting);
@@ -1666,7 +1678,7 @@ function receiveSledLobby(value, serverNow) {
   }
   applySledUi(wasLocked);
   if (sledLobby) {
-    if (!wasWaiting && waitingForSled()) sledWaiting.querySelector('button').focus({ preventScroll: true });
+    if (!wasWaiting && waitingForSled()) sledWaiting.querySelector('button:not([hidden])').focus({ preventScroll: true });
     const lobby = sledLobby;
     sledExpiryTimer = setTimeout(() => {
       if (sledLobby !== lobby) return;
@@ -1681,7 +1693,7 @@ function openSledEntry() {
   if (canJoinSledLobby()) requestSled('ready');
   else openPanel('sled');
 }
-function requestSled(mode) {
+function requestSled(mode, startedAt) {
   if (!ready || worldControlsLocked() || stargazing || document.hidden || destroyed) return;
   if (!connected || socket?.readyState !== WebSocket.OPEN) { tell('해변과 다시 연결된 뒤 썰매를 탈 수 있어요.'); return; }
   if (sledRace) { tell('썰매를 타는 중인 여행자가 있어요. 잠시 뒤 다시 눌러 주세요.'); return; }
@@ -1691,9 +1703,9 @@ function requestSled(mode) {
   world.setControlsLocked(true);
   sendPose(world.getPose(), true);
   changeInteraction();
-  socket.send(JSON.stringify({ type: mode === 'ready' ? 'sled-ready' : 'sled-start' }));
+  socket.send(JSON.stringify(mode === 'rematch' ? { type: 'sled-rematch', startedAt } : { type: mode === 'ready' ? 'sled-ready' : 'sled-start' }));
   sledRequestTimer = setTimeout(() => {
-    if (sledRequest === 'ready' && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'sled-unready' }));
+    if (sledRequest !== 'solo' && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'sled-unready' }));
     clearSledRequest();
     tell('썰매를 준비하지 못했어요. 다시 눌러 주세요.');
   }, 3500);
@@ -1767,6 +1779,12 @@ function renderSledResult() {
     list.append(row);
   }
   sheetBody.append(list);
+  const opponent = sledResult.results.find(result => result.playerId !== me?.id);
+  if (opponent && !socialVisibility.isHidden(opponent.playerId)) {
+    const rematch = button('sled-rematch', '같은 친구와 재대결');
+    rematch.disabled = !connected;
+    sheetFooter.append(rematch);
+  }
   sheetFooter.append(button('sled-again', '출발 지점으로'), button('close', '해변 계속 걷기', 'sea-secondary'));
   sheetFooter.hidden = false;
 }
@@ -1785,7 +1803,7 @@ function finishSledRace(value) {
   for (const result of results) if (result !== ownResult) world?.snapPlayer?.(result.player);
   if (restoreFocus || ownResult) $('#sea-world').focus({ preventScroll: true });
   if (ownResult && value.mode === 'race') {
-    sledResult = { results };
+    sledResult = { results, startedAt: value.startedAt };
     openPanel('sled-result');
   } else if (ownResult) tell('언덕 아래에 도착했어요. ' + formatSledTime(ownResult.timeMs));
 }
@@ -1908,7 +1926,7 @@ root.addEventListener('click', async event => {
   const trigger = event.target.closest('[data-action]'); if (!trigger) return;
   const action = trigger.dataset.action;
   if (action === 'map') { openPanel('map'); return; }
-  if (action === 'sled-find') { go('sled'); return; }
+  if (action === 'sled-find') { go('sled', { joinSled: true }); return; }
   if (action === 'sled-cancel') { cancelSledWaiting(); return; }
   if (action === 'sled-invite') { openPanel('invite', 'meet'); createMeetInvite({ reuse: true }); return; }
   if (action === 'sled-ready' || action === 'sled-solo') {
@@ -1917,6 +1935,13 @@ root.addEventListener('click', async event => {
     return;
   }
   if (action === 'sled-again') { closePanel(false); go('sled', { openSledChoices: true }); return; }
+  if (action === 'sled-rematch') {
+    if (!sledResult) return;
+    const startedAt = sledResult.startedAt;
+    closePanel(false);
+    go('sled', { rematchStartedAt: startedAt });
+    return;
+  }
   if (action === 'sled-watch') {
     const target = sledWatchTarget();
     if (!target || sledLocked()) return;
@@ -2133,7 +2158,7 @@ reducedMotion.addEventListener('change', event => { world?.setReduced(event.matc
 document.addEventListener('visibilitychange', () => {
   museumView?.setReducedMotion(document.hidden || reducedMotion.matches);
   if (document.hidden) { finishTravelRequest(); mining.cancel(); emoteMenu.close(); closeChatMenu(); closeCameraMenu(); poseSender.reset(); stopWalking(); world?.setPaused(true); clearTimeout(reconnectTimer); clearInterval(heartbeat); ++socketEpoch; socket?.close(1000, 'background'); connectionState('disconnected'); }
-  else { world?.setPaused(panel === 'mining-info'||exitOpen()); world?.setControlsLocked(worldControlsLocked()); if (ready) connect(); }
+  else { world?.setPaused(panel === 'mining-info'||exitOpen()); world?.setControlsLocked(worldControlsLocked()); if (ready) connect(); resumeIncomingExperienceSoon(); }
 });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 window.addEventListener('pagehide', () => { exitGuard?.destroy();overlayViewport.destroy();disposeMuseum(); guestReporter?.dispose(); recoveryBackup=null; mining.cancel(); destroyed = true; ++socketEpoch; clearTimeout(travelTimer); clearTimeout(sledRequestTimer); clearTimeout(sledExpiryTimer); clearInterval(sledClockTimer); sledRace=null; sledSteering.destroy(); resetMeetInvite(); stopVerifyingBlock(); clearTimeout(verificationExpiry); clearTimeout(eveningTimer); poseSender.reset(); clearTimeout(reconnectTimer); clearInterval(heartbeat); clearTimeout(quickChatTimer); closeChatMenu(); socket?.close(1000, 'leaving'); controls?.destroy(); unbindJumpButton(); emoteMenu.destroy(); document.removeEventListener('pointerdown', closeOutsideMenus); document.removeEventListener('focusin', closeOutsideMenus); harborAudio.dispose(); for (const boat of ownRecords.values()) boat.text = ''; ownRecords.clear(); sheetBody.replaceChildren(); clearTimeout(skippingRefreshTimer);skippingGame?.destroy();world?.destroy(); avatarLibrary?.dispose(); });
@@ -2207,6 +2232,7 @@ try {
   ready = true; root.dataset.ready = 'true'; contextButton.disabled = false;$('#sea-star-button').disabled=false; changeAction({ action: world.getPose()?.action || 'idle' }); chrome.inert = false; $('#sea-world').inert = false; $('#sea-loading').hidden = true;
   connect();
   if (!hasChosenProfile()) openPanel('profile'); else if(justRecovered)tell('이 해변의 캐릭터와 종이배 기록을 가져왔어요.');else showArrivalGuidance();
+  resumeIncomingExperienceSoon();
 } catch (error) {
   setSeaLoading(root,'error');
   root.dataset.ready = 'error'; $('#sea-load-text').textContent = '해변을 열지 못했어요.'; $('#sea-load-detail').textContent = error.message;

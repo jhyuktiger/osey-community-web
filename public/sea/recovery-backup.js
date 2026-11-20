@@ -19,9 +19,8 @@ export function parseRecoveryBackup(value, currentRoomId) {
 }
 
 export async function restoreRecoveryBackup({ request, backup }) {
-  // Bootstrap an empty profile in the saved room without sending this device's
-  // optional local appearance preferences over its existing server profile.
-  await request('/api/sea/session', { method: 'POST', body: { roomId: backup.roomId } });
+  // The authenticated device can redeem directly without allocating a new
+  // profile in the saved room or changing an existing profile's appearance.
   await request('/api/sea/rooms/' + backup.roomId + '/recovery', {
     method: 'POST', body: { action: 'redeem', code: backup.code },
   });

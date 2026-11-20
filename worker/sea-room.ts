@@ -41,10 +41,10 @@ type ModerationReceipt={actionId:string;kind:'restrict'|'release'|'lock'|'unlock
 type PreparedReport={id:string;reporterId:string;targetId:string;targetNickname:string;reason:string;createdAt:number};
 type BlockRoundRow={roundId:string;endsAt:number;results:string};
 type MeetInviteRow=HarborPoint & {token:string;ownerId:string;createdAt:number;expiresAt:number;arrivals:string};
-type SledLobby={waitingId:string|null;expiresAt:number|null;courseRevision?:typeof SLED_COURSE_REVISION};
+type SledLobby={waitingId:string|null;expiresAt:number|null;courseRevision?:typeof SLED_COURSE_REVISION;invitedId?:string;resultAt?:number};
 type SledResult={type:'sled-result';startedAt:number;mode:SledRace['mode'];results:{playerId:string;timeMs:number|null;player:SeaPlayer}[];serverNow:number};
 type SledCheckpoint={race?:SledRace;lobby:SledLobby;result?:SledResult};
-const SLED_WAIT_MS=90_000,SLED_RESULT_MS=15_000,SLED_INPUT_STEP_MS=75;
+const SLED_WAIT_MS=90_000,SLED_RESULT_MS=15_000,SLED_REMATCH_MS=90_000,SLED_INPUT_STEP_MS=75;
 const emptySledLobby:SledLobby={waitingId:null,expiresAt:null};
 const sledLandingMinX=SLED_RACE.minX-.78,sledLandingMaxX=SLED_RACE.maxX+.78;
 const sledLandingPoints=Array.from({length:Math.ceil((sledLandingMaxX-sledLandingMinX)/.85)+1},(_,index)=>Math.min(sledLandingMaxX,sledLandingMinX+.85*index))
@@ -309,8 +309,10 @@ export class SeaRoom {
     for(const socket of this.ctx.getWebSockets())if(attachment(socket)?.player.id===id)sendSocketEvent(socket,event);
   }
   private emptyRecoveryTarget(id:string):boolean {
+    // A device may not have visited this room yet. An absent profile is empty,
+    // but any existing identity links or private records still forbid merging.
     const old=this.getProfile(id);
-    if(!old||old.nextNumber!==1||old.nickname!==`여행자${id.slice(0,4)}`||old.gender!=='male'||old.color!=='cream'||seaBadge(undefined,id,old.badge)!==seaBadge(undefined,id))return false;
+    if(old&&(old.nextNumber!==1||old.nickname!==`여행자${id.slice(0,4)}`||old.gender!=='male'||old.color!=='cream'||seaBadge(undefined,id,old.badge)!==seaBadge(undefined,id)))return false;
     return !this.hasAlias(id)
       &&!this.boatReplies.hasRecipient(id)
       &&!this.evening.hasMemory(id)
@@ -324,6 +326,9 @@ export class SeaRoom {
   private recoveryBudget(budgets:{id:string;limit:number;windowMs:number}[]):Response|undefined {
     const now=Date.now();
     const retry=this.ctx.storage.transactionSync(()=>{
+      // Profile-free attempts can use new browser principals. Retain their
+      // counters only for the enforced redemption window, including on denial.
+      this.ctx.storage.sql.exec("DELETE FROM sea_recovery_limits WHERE id LIKE 'redeem:%' AND windowAt <= ?",now-SEA_RECOVERY_LIMITS.redeemWindowMs);
       const states=budgets.map(budget=>{
         const saved=this.rows<{windowAt:number;attempts:number}>('SELECT windowAt,attempts FROM sea_recovery_limits WHERE id = ?',budget.id)[0];
         const state=saved&&now>=saved.windowAt&&now-saved.windowAt<budget.windowMs?saved:{windowAt:now,attempts:0};
@@ -341,8 +346,8 @@ export class SeaRoom {
     const body=await readSeaJson(request);
     if((body.action!=='create'&&body.action!=='redeem')||Object.keys(body).some(key=>key!=='action'&&(body.action!=='redeem'||key!=='code')))throw new SeaError(400,'invalid_recovery_action');
     const id=this.canonicalId(principalId);
-    if(!this.getProfile(id))throw new SeaError(401,'session_required');
     if(body.action==='create'){
+      if(!this.getProfile(id))throw new SeaError(401,'session_required');
       const limited=this.recoveryBudget([{id:`create:${id}`,limit:SEA_RECOVERY_LIMITS.creates,windowMs:SEA_RECOVERY_LIMITS.createWindowMs}]);
       if(limited)return limited;
       const code=`osey-${newGuestToken()}`,codeHash=await recoveryCodeHash(code),expiresAt=Date.now()+SEA_RECOVERY_LIMITS.ttlMs;
@@ -606,7 +611,7 @@ export class SeaRoom {
   }
   private scheduleRoomAlarm() {
     const blockEnd=this.rows<{endsAt:number}>('SELECT endsAt FROM sea_block_round WHERE slot = 1')[0]?.endsAt??Infinity;
-    const next=Math.min(blockEnd,this.sledEnd,this.sledLobby.expiresAt??Infinity,this.sledResult?this.sledResult.serverNow+SLED_RESULT_MS:Infinity);
+    const next=Math.min(blockEnd,this.sledEnd,this.sledLobby.expiresAt??Infinity,this.sledResult?this.sledResult.serverNow+SLED_REMATCH_MS:Infinity);
     if(Number.isFinite(next))return this.ctx.storage.setAlarm?.(next);
   }
   alarm() {
@@ -662,6 +667,32 @@ export class SeaRoom {
     if(!isNearSledStart(player)||!isStandable(player.x,player.z))return 'approach';
     if(player.moving||player.action||this.activeMining(this.miningRow(player.id))||this.rows("SELECT id FROM sea_skipping_attempts WHERE ownerId = ? AND status='ready' AND expiresAt > ?",player.id,now).length)return 'unavailable';
   }
+  private requestSledRematch(socket:SeaSocket,data:SocketAttachment,value:Record<string,unknown>,now:number) {
+    if(Object.keys(value).length!==2||!Number.isFinite(value.startedAt))return;
+    const reject=(reason:string)=>sendSocketEvent(socket,{type:'sled-blocked',reason});
+    if(data.sledCourseRevision!==SLED_COURSE_REVISION)return reject('update');
+    const result=this.sledResult,id=data.player.id;
+    if(this.sledRace)return reject('busy');
+    if(this.sledLobby.resultAt===value.startedAt){
+      if(this.sledLobby.invitedId===id){
+        return this.startSledRide(socket,data,{type:'sled-ready'},now);
+      }
+      if(this.sledLobby.waitingId===id){
+        sendSocketEvent(socket,{type:'sled-lobby',...this.sledLobby,serverNow:now});return;
+      }
+    }
+    if(!result||result.mode!=='race'||result.startedAt!==value.startedAt||result.results.length!==2||
+      !result.results.some(row=>row.playerId===id))return reject('expired');
+    if(this.sledLobby.waitingId)return reject('busy');
+    const player=this.players().find(row=>row.id===id)??data.player;
+    const ineligible=this.sledEligibility(player,now);
+    if(ineligible)return reject(ineligible);
+    const opponent=result.results.find(row=>row.playerId!==id)!.playerId;
+    if(!this.getProfile(opponent)||this.hasAlias(opponent)||this.policyUntil(opponent,now))return reject('expired');
+    this.sledLobby={waitingId:id,invitedId:opponent,resultAt:result.startedAt,expiresAt:now+SLED_WAIT_MS,courseRevision:SLED_COURSE_REVISION};
+    this.checkpointSled();this.sendSledLobby(now);
+    return this.scheduleRoomAlarm();
+  }
   private startSledRide(socket:SeaSocket,data:SocketAttachment,value:Record<string,unknown>,now:number) {
     if(Object.keys(value).some(key=>key!=='type'))return;
     const reject=(reason:string)=>sendSocketEvent(socket,{type:'sled-blocked',reason});
@@ -673,6 +704,7 @@ export class SeaRoom {
       return;
     }
     const mode=value.type==='sled-ready'?'race':'solo';
+    if(this.sledLobby.invitedId&&guest.id!==this.sledLobby.waitingId&&guest.id!==this.sledLobby.invitedId)return reject('reserved');
     const players=this.players(),player=players.find(item=>item.id===guest.id)??guest;
     const ineligible=this.sledEligibility(player,now);
     if(ineligible)return reject(ineligible);
@@ -748,7 +780,7 @@ export class SeaRoom {
     if(this.sledLobby.expiresAt!==null&&now>=this.sledLobby.expiresAt){
       this.sledLobby=emptySledLobby;checkpointChanged=true;this.sendSledLobby(now);
     }
-    if(this.sledResult&&now>=this.sledResult.serverNow+SLED_RESULT_MS){this.sledResult=undefined;checkpointChanged=true;}
+    if(this.sledResult&&now>=this.sledResult.serverNow+SLED_REMATCH_MS){this.sledResult=undefined;checkpointChanged=true;}
     const race=this.sledRace;
     if(!race||now<this.sledEnd){if(checkpointChanged)this.checkpointSled();return;}
     const results=sampleSledRace(race,this.sledEnd-race.startedAt).flatMap(sample=>{
@@ -945,6 +977,9 @@ export class SeaRoom {
         const boats = this.boats();
         return seaJson({ me, boats: boats.map(publicBoat), mine: boats.filter(boat => boat.ownerId === id), mining:this.miningState(this.currentMining(id)),skipping:this.skippingState(id) });
       }
+      // Recovery authenticates the browser credential and its one-use backup;
+      // it must not require an extra profile slot in the saved room first.
+      if(path==='/recovery'&&request.method==='POST')return await this.recover(request,principalId);
       const me = this.getProfile(id);
       if (!me) return seaFailure(401, 'session_required');
       if(path==='/moderation-state'&&request.method==='GET'){
@@ -952,7 +987,6 @@ export class SeaRoom {
         return seaJson({canJoin:!restrictedUntil&&!lockedUntil,restrictedUntil,lockedUntil});
       }
       if(path==='/reports'&&request.method==='POST')return await this.prepareReport(request,principalId);
-      if(path==='/recovery'&&request.method==='POST')return await this.recover(request,principalId);
       if(path==='/skipping')return await this.skippingAction(request,id);
       if(path==='/evening')return await this.evening.handle(request,principalId);
       if(path==='/connection'&&request.method==='GET'){
@@ -981,7 +1015,7 @@ export class SeaRoom {
         this.ctx.acceptWebSocket(pair[1]);
         pair[1].serializeAttachment({ player: { ...profile(me), ...pose }, lastPoseAt: now, windowAt: now, messages: 0,...(Number.isFinite(lastTravelAt)?{lastTravelAt}:{}), effects:this.recentBeachActions(now/1000),castleReceipts:[...this.castleReceipts].map(([id,at])=>({id,at})) } satisfies SocketAttachment);
         this.checkpointBeachActions(now/1000);
-        const sledResult=this.sledResult?.results.some(result=>result.playerId===id)?this.sledResult:null;
+        const sledResult=this.sledResult&&now<this.sledResult.serverNow+SLED_RESULT_MS&&this.sledResult.results.some(result=>result.playerId===id)?this.sledResult:null;
         const legacySledRace=this.sledRace?.courseRevision===SLED_COURSE_REVISION?null:this.sledRace??null;
         pair[1].send(JSON.stringify({ type: 'snapshot', serverNow:now, sledLobby:emptySledLobby, sledRace:legacySledRace, sledResult, creatures:this.creatureMotions, players: this.players(), boats: this.boats().map(publicBoat), effects:this.recentBeachActions(now/1000), mining,skipping:this.skippingState(id,now),skippingEffects:this.skippingEffects(now) }));
         sendSocketEvent(pair[1],this.blockVerification(now));
@@ -1123,6 +1157,7 @@ export class SeaRoom {
       if(this.sledRace?.courseRevision===SLED_COURSE_REVISION)sendSocketEvent(socket,{type:'sled-race',race:this.sledRace,serverNow:now});
       return;
     }
+    if(value.type==='sled-rematch')return this.requestSledRematch(socket,data,value,now);
     if(value.type==='sled-start'||value.type==='sled-ready')return this.startSledRide(socket,data,value,now);
     if(value.type==='sled-unready'){
       if(Object.keys(value).length===1&&data.sledCourseRevision===SLED_COURSE_REVISION)return this.withdrawSledReady(data.player.id,now);

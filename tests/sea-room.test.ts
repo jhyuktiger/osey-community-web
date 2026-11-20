@@ -1771,3 +1771,57 @@ test('castle counts three accepted hits, ignores duplicates, and survives sleep 
   now+=46000;f.reload();await connect();assert.equal(JSON.parse(boundary.accepted.at(-1)!.messages[0]).effects.some((x:any)=>x.id==='sandcastle'),false);
  }finally{Date.now=originalNow;boundary.restore();f.close();}
 });
+
+
+test('a rematch reserves the previous opponent and resumes after the result sheet window', async () => {
+  const f = fixture(), boundary = socketBoundary(), originalNow = Date.now;
+  try {
+    let now = 10000;
+    Date.now = () => now;
+    const guest = async () => (await (await f.call('/session', 'POST', { roomId: ROOM })).json()).me;
+    const alice = await guest(), bob = await guest(), carol = await guest();
+    const entry = f.rooms.get(ROOM)!;
+    const connect = async (id: string) => {
+      await entry.room.fetch(new Request('https://sea.internal/socket', { headers: { 'x-sea-guest-id': id, Upgrade: 'websocket' } }));
+      return boundary.accepted.at(-1)!;
+    };
+    const actor = await connect(alice.id), peer = await connect(bob.id), other = await connect(carol.id);
+    const send = (socket: typeof actor, type: string, payload = {}) => entry.room.webSocketMessage(socket, JSON.stringify({ type, ...payload }));
+    const latest = (socket: typeof actor, type: string) => socket.messages.map(message => JSON.parse(message)).filter(event => event.type === type).at(-1);
+    for (const socket of [actor, peer, other]) send(socket, 'sled-course', { revision: 2 });
+    for (const socket of [actor, peer]) send(socket, 'travel', { zone: 'sled' });
+    send(actor, 'sled-ready'); send(peer, 'sled-ready');
+    const first = latest(peer, 'sled-race').race.startedAt;
+    now += 15000;
+    await entry.room.alarm();
+    assert.equal(latest(actor, 'sled-result').startedAt, first);
+    now += 16000;
+    send(actor, 'travel', { zone: 'sled' });
+    send(actor, 'sled-rematch', { startedAt: first });
+    assert.equal(latest(peer, 'sled-lobby').invitedId, bob.id);
+    assert.equal(latest(peer, 'sled-lobby').waitingId, alice.id);
+    const deadline = latest(peer, 'sled-lobby').expiresAt;
+    send(actor, 'sled-rematch', { startedAt: first });
+    assert.equal(latest(peer, 'sled-lobby').expiresAt, deadline, 'duplicate clicks do not extend the reservation');
+    send(other, 'travel', { zone: 'sled' });
+    send(other, 'sled-ready');
+    assert.equal(latest(other, 'sled-blocked').reason, 'reserved');
+    send(other, 'sled-rematch', { startedAt: first });
+    assert.equal(latest(other, 'sled-blocked').reason, 'expired');
+    f.reload();
+    now += 75000;
+    send(peer, 'travel', { zone: 'sled' });
+    send(peer, 'sled-rematch', { startedAt: first });
+    const rematch = latest(peer, 'sled-race');
+    assert.ok(rematch.race.startedAt > first);
+    assert.deepEqual(new Set(rematch.race.riders.map((rider: { playerId: string }) => rider.playerId)), new Set([alice.id, bob.id]));
+    assert.deepEqual(latest(actor, 'sled-race'), rematch);
+    now += 15000;
+    await entry.room.alarm();
+    const second = latest(actor, 'sled-result').startedAt;
+    now += 91000;
+    send(actor, 'travel', { zone: 'sled' });
+    send(actor, 'sled-rematch', { startedAt: second });
+    assert.equal(latest(actor, 'sled-blocked').reason, 'expired');
+  } finally { Date.now = originalNow; boundary.restore(); f.close(); }
+});

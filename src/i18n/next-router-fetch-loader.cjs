@@ -3,7 +3,8 @@ const path = require('node:path');
 
 // Build-only, colocated with the shared lifecycle so every generated locale
 // delegates to the same transport. Never write to node_modules at build time.
-const reviewedVersion = '16.4.3';
+// 16.4.5 preserves the reviewed fetch entries and their prefetch callers byte-for-byte.
+const reviewedVersion = '16.4.5';
 const commonJS = '378770d930578c5103083c029f8e388c4315ec67666d5843b2ddfc8af9469061';
 const esm = 'c654815886065d532207f212ad58a2198fa2c58cef9ca13d7a6bc66fa4c5abdb';
 

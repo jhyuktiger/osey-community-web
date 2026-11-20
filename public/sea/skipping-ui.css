@@ -110,7 +110,7 @@
 .sea-skipping:is([data-status="committing"], [data-status="replaying"]) .skipping-status { padding: 0; background: transparent; text-align: center; font-size: 13px; }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 950px),
-       (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) and (pointer: coarse) {
+       (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .sea-skipping {
     --skipping-top-inset: max(10px, env(safe-area-inset-top));
     --skipping-right-inset: max(10px, env(safe-area-inset-right));

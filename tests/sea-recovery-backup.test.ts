@@ -18,7 +18,7 @@ test('a private backup carries its original beach and accepts legacy codes in th
   assert.equal(parseRecoveryBackup(CODE, 'not-a-room'), null);
 });
 
-test('restoring a backup first opens a clean session in the saved beach without submitting local profile preferences', async () => {
+test('restoring a backup redeems directly in the saved beach without allocating or editing a profile', async () => {
   const requests: {path:string;options:any}[] = [];
   const restored = await restoreRecoveryBackup({
     backup: { roomId: ROOM, code: CODE },
@@ -26,14 +26,13 @@ test('restoring a backup first opens a clean session in the saved beach without 
   });
   assert.equal(restored, ROOM);
   assert.deepEqual(requests, [
-    { path:'/api/sea/session', options:{method:'POST', body:{roomId:ROOM}} },
     { path:'/api/sea/rooms/' + ROOM + '/recovery', options:{method:'POST', body:{action:'redeem', code:CODE}} },
   ]);
   assert.equal(requests.some(({path}) => path.includes(CODE)), false);
 });
 
-test('an unsuccessful room session never consumes a one-use recovery code', async () => {
+test('a failed recovery request surfaces its error without falling back to ordinary room admission', async () => {
   const paths:string[] = [];
   await assert.rejects(restoreRecoveryBackup({backup:{roomId:ROOM,code:CODE}, request:async(path:string) => { paths.push(path); throw Error('room unavailable'); }}), /room unavailable/);
-  assert.deepEqual(paths, ['/api/sea/session']);
+  assert.deepEqual(paths, ['/api/sea/rooms/' + ROOM + '/recovery']);
 });

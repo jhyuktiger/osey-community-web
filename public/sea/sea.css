@@ -543,8 +543,7 @@ input.sea-readonly-link { font-size: 16px; }
 .sea-menu-reward { width: 100%; margin-top: 12px; border-color: #b7843c55; background: #d7b57618; color: #79501c; }
 .sea-menu-help { width: 100%; margin-top: 16px; background: transparent; }
 
-@media (max-width: 599px), (max-width: 900px) and (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape),
-       (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+@media (max-width: 599px), (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
   :root { --sea-header-height: 56px; }
   .sea-mobile-only { display: inline-flex; }
   .sea-header { min-height: calc(56px + env(safe-area-inset-top)); gap: 6px; padding: calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left)); }
@@ -622,7 +621,7 @@ input.sea-readonly-link { font-size: 16px; }
   #sea-app[data-stargazing="true"] :is(.sea-header,.sea-scene-top,.sea-walk-wrap,.sea-context-wrap) { display: none; }
 }
 @media (max-width: 950px) and (max-height: 500px) and (orientation: landscape),
-       (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+       (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
   #sea-app {
     --sea-hud-left: max(12px, env(safe-area-inset-left));
     --sea-hud-right: max(12px, env(safe-area-inset-right));
@@ -687,8 +686,7 @@ input.sea-readonly-link { font-size: 16px; }
 .sea-exit-confirm { background: var(--sea-glass-inner); color: var(--sea-ink); }
 .sea-exit-actions button:focus-visible { outline: 3px solid var(--sea-blue); outline-offset: 3px; }
 #sea-app[data-exit-open="true"] #sea-notice { visibility: hidden; }
-@media (max-width: 599px), (max-width: 900px) and (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape),
-       (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+@media (max-width: 599px), (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
   .sea-sheet { max-height: min(86dvh, calc(var(--sea-overlay-height, 100dvh) - 12px)); }
   .sea-sheet-feedback { margin-inline: 18px; }
 }

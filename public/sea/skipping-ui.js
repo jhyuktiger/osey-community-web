@@ -1,5 +1,6 @@
 import { isSkippingChallengeToken, readChallengeThrow, readSkippingChallenge } from './skipping-challenge.js';
 import { createSkippingChallengeReplay } from './skipping-challenge-replay.js';
+import { resolveSkippingThrow } from './skipping-rules.js';
 
 const MODES = Object.freeze({ practice:'연습', daily:'오늘의 도전', coin:'코인 던지기' });
 const CHARGE_MS = 1100 / .76;
@@ -302,7 +303,11 @@ export function bindSkippingHold({button,target=window,isEnabled,onStart,onRelea
   let pointer=null,keyboard=false,assistive=false,landscape=target.innerWidth>target.innerHeight;const removers=[];
   const listen=(surface,type,fn,options)=>{surface.addEventListener(type,fn,options);removers.push(()=>surface.removeEventListener(type,fn,options));};
   const stop=event=>{event.preventDefault();event.stopPropagation();};
-  const editable=target=>!!target&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
+  const reservesSpace=event=>{
+    const path=event.composedPath?.()||[];
+    if(!path.length)for(let node=event.target;node;node=node.parentElement||node.parentNode)path.push(node);
+    return !path.includes(button)&&path.some(node=>node?.isContentEditable||['INPUT','TEXTAREA','SELECT','BUTTON','A','AREA','SUMMARY'].includes(node?.tagName));
+  };
   const cancelAll=()=>{const active=pointer!==null||keyboard||assistive;const id=pointer;pointer=null;keyboard=false;assistive=false;if(id!==null)try{button.releasePointerCapture?.(id);}catch{}if(active)onCancel();};
   listen(button,'pointerdown',event=>{
     if(!isEnabled()||pointer!==null||keyboard||assistive||event.button!==undefined&&event.button!==0)return;
@@ -313,7 +318,7 @@ export function bindSkippingHold({button,target=window,isEnabled,onStart,onRelea
   listen(button,'pointerup',up);listen(target,'pointerup',up);listen(button,'pointercancel',canceled);listen(target,'pointercancel',canceled);listen(button,'lostpointercapture',canceled);
   listen(target,'keydown',event=>{
     if(event.code!=='Space'&&event.key!==' ')return;
-    if(!isEnabled()||editable(event.target))return;
+    if(!isEnabled()||event.isComposing||event.keyCode===229||reservesSpace(event))return;
     stop(event);if(event.repeat||keyboard||assistive||pointer!==null)return;
     if(onStart()!==false)keyboard=true;
   },true);
@@ -337,6 +342,20 @@ export function bindSkippingHold({button,target=window,isEnabled,onStart,onRelea
 
 function make(doc,tag,className,text){const node=doc.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
 function modeDescription(mode){return mode==='coin'?'체험 코인 1개로 빛나는 물결을 만들어요.':mode==='daily'?'하루 3회, 이번 주 순위에 도전해요.':'코인을 쓰지 않고 마음껏 연습해요.';}
+function nextThrowTip(result) {
+  const modern=result?.version===2,input=modern?result:{aim:result?.aim,power:result?.power};
+  const current=resolveSkippingThrow(input,result?.seed);
+  if(!current)return '';
+  const candidates=[{input:{...input,power:.76},tip:input.power<.76?'다음에는 조금 더 길게 눌러 노란 구간에서 놓아 보세요.':'다음에는 조금 더 일찍 놓아 노란 구간을 맞춰 보세요.'}];
+  if(modern)candidates.push(
+    {input:{...input,angle:.5},tip:input.angle<.5?'다음에는 던질 각도를 중간으로 조금 높여 보세요.':'다음에는 던질 각도를 중간으로 조금 낮춰 보세요.'},
+    {input:{...input,spin:1},tip:'다음에는 회전 막대가 노란 구간 가운데에 올 때 눌러 보세요.'},
+  );
+  let largestGain=0,tip=modern?'지금의 힘과 각도, 회전 타이밍을 기억해 두세요.':'지금의 힘 조절을 기억해 두세요.';
+  // Use the shared scoring rules to find the most useful single adjustment.
+  for(const candidate of candidates){const gain=resolveSkippingThrow(candidate.input,result.seed).distance-current.distance;if(gain>largestGain){largestGain=gain;tip=candidate.tip;}}
+  return tip;
+}
 
 /** A compact canvas-side panel; the host keeps its own normal HUD/input suspended. */
 export function createSkippingGame(options) {
@@ -357,7 +376,7 @@ export function createSkippingGame(options) {
   const hint=make(doc,'p','skipping-hint','꾹 눌렀다가 노란 구간에서 놓아 보세요.');
   const status=make(doc,'p','skipping-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const charge=make(doc,'button','skipping-charge','꾹 누르고 놓기');charge.type='button';charge.setAttribute('aria-label','꾹 눌렀다 놓아 던질 힘 정하기');charge.setAttribute('aria-description','Space 키를 눌렀다 놓아 힘을 정하세요. 보조 기술에서는 한 번 눌러 시작하고 다시 누르면 힘이 정해져요. 다음으로 회전 버튼을 눌러 던지세요.');
-  const resultCard=make(doc,'div','skipping-result'),resultKicker=make(doc,'p','skipping-result-kicker'),distance=make(doc,'p','skipping-distance'),resultDetails=make(doc,'p','skipping-result-details');resultCard.append(resultKicker,distance,resultDetails);
+  const resultCard=make(doc,'div','skipping-result'),resultKicker=make(doc,'p','skipping-result-kicker'),distance=make(doc,'p','skipping-distance'),resultDetails=make(doc,'p','skipping-result-details'),resultTip=make(doc,'p','skipping-result-details skipping-tip');resultCard.append(resultKicker,distance,resultDetails,resultTip);
   const actions=make(doc,'div','skipping-result-actions'),again=make(doc,'button','skipping-again','한 번 더'),invite=make(doc,'button','skipping-invite','친구 초대');again.type=invite.type='button';actions.append(again,invite);
   const shareButton=make(doc,'button','skipping-invite skipping-challenge-create','친구 도전 카드 만들기');
   const shareTools=make(doc,'div','skipping-share-tools'),shareLink=make(doc,'input','skipping-share-link'),shareCopy=make(doc,'button','skipping-invite skipping-share-copy','링크 복사'),shareNative=make(doc,'button','skipping-invite','공유하기');
@@ -416,6 +435,8 @@ export function createSkippingGame(options) {
     const message=value.error||(value.status==='loading'?(isChallenge?'도전 카드를 불러오고 있어요.':'내 코인과 기록을 불러오고 있어요.'):value.status==='preparing'?'바다에 던질 자리를 준비하고 있어요.':value.status==='committing'?'던지기 결과를 확인하고 있어요.':value.status==='replaying'?'코인이 물 위를 튕기고 있어요.':'');
     if(message!==lastAnnounced){status.textContent=message;lastAnnounced=message;}status.hidden=!message;
     resultCard.hidden=!resultVisible||isChallenge;actions.hidden=value.status!=='result'||isChallenge;again.disabled=!value.connected;retry.hidden=value.status!=='error';retry.disabled=!value.connected;retry.textContent=value.retryCommit?'결과 다시 확인':isChallenge&&!value.challenge?'카드 다시 불러오기':'다시 준비하기';
+    resultTip.textContent=resultVisible?nextThrowTip(value.result):'';resultTip.hidden=!resultTip.textContent;
+    const tipCard=isChallenge?challengeCard:resultCard;if(resultTip.parentNode!==tipCard)tipCard.append(resultTip);
     throwControls.hidden=[gauge,hint,status,charge,spinButton,retry].every(control=>control.hidden);
     shareButton.hidden=!resultVisible||isChallenge||!getChallengeUrl||Boolean(value.sharedChallenge);
     shareButton.disabled=!value.connected||value.sharePending;

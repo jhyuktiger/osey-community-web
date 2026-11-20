@@ -122,6 +122,102 @@ test('auto requires sustained pressure, resets stale estimates and uses a longer
   assert.equal(quality.getReport().pixelRatio, 1.6, 'the recovery transition has fresh warmup and hysteresis');
 });
 
+test('continuous expensive frames above 120ms still measure and reduce automatic quality', () => {
+  for (const [interval, work] of [[125, 120], [150, 145]]) {
+    const quality = makeQuality({devicePixelRatio: 3});
+    const timer = clock(quality);
+    timer.frames(160, interval, work);
+    const report = quality.getReport();
+    assert.equal(report.pixelRatio, 1, `${interval}ms rendering reaches the lower buffer size`);
+    assert.equal(report.status, 'measuring');
+    assert.ok(Math.abs((report.fps ?? 0) - 1000 / interval) < .01);
+    assert.ok(report.sampleDurationMs >= 1000);
+    assert.equal(report.cadenceLimited, false);
+  }
+});
+
+test('a long interval is explained by preceding render work, while an idle gap still rewarms', () => {
+  const quality = makeQuality({devicePixelRatio: 3});
+  const timer = clock(quality);
+  quality.setMode('clear');
+  for (let frame = 0; frame < 100; frame++) {
+    timer.frames(1, 17, 145);
+    timer.frames(1, 150, 1);
+  }
+  assert.equal(quality.getReport().status, 'measuring', 'cheap current work cannot hide the preceding expensive frame');
+  assert.ok((quality.getReport().fps ?? 0) > 11 && (quality.getReport().fps ?? 0) < 13);
+  timer.at(timer.time + 5000, 145);
+  assert.equal(quality.getReport().fps, null, 'expensive current work does not explain a preceding suspension');
+  assert.equal(quality.getReport().status, 'warming');
+  timer.frames(2, 150, 1);
+  assert.equal(quality.getReport().fps, null, 'an isolated unexplained long scheduling gap remains excluded');
+  assert.equal(quality.getReport().pixelRatio, 1.6);
+});
+
+test('consistent long low-work frames are measured and a no-benefit probe restores clarity', () => {
+  for (const interval of [125, 150]) {
+    const ratios: number[] = [];
+    const quality = makeQuality({devicePixelRatio: 3, onReport: report => {
+      if (ratios.at(-1) !== report.pixelRatio) ratios.push(report.pixelRatio);
+    }});
+    const timer = clock(quality);
+    timer.frames(160, interval, 1);
+    assert.deepEqual(ratios, [1.6, 1.25, 1.6], `${interval}ms fixed cadence gets one reversible probe`);
+    assert.equal(quality.getReport().status, 'measuring');
+    assert.ok(Math.abs((quality.getReport().fps ?? 0) - 1000 / interval) < .01);
+    assert.equal(quality.getReport().cadenceLimited, true);
+  }
+});
+
+test('a long low-work frame probe keeps the smaller buffer when real cadence improves', () => {
+  const quality = makeQuality({devicePixelRatio: 3});
+  const timer = clock(quality);
+  timer.frames(40, 150, 1);
+  assert.equal(quality.getPixelRatio(), 1.25, 'sustained visible GPU-wait-like frames get a bounded probe');
+  timer.frames(240, 1000 / 60, 1);
+  assert.equal(quality.getPixelRatio(), 1.25, 'improved cadence retains the probed resolution');
+  assert.ok((quality.getReport().fps ?? 0) > 55);
+});
+
+for (const work of [8, 10]) {
+  test(`uncertain long cadence uses a reversible probe with ${work}ms work`, () => {
+    const ratios: number[] = [];
+    const quality = makeQuality({devicePixelRatio: 3, onReport: report => {
+      if (ratios.at(-1) !== report.pixelRatio) ratios.push(report.pixelRatio);
+    }});
+    const timer = clock(quality);
+    timer.frames(160, 150, work);
+    assert.deepEqual(ratios, [1.6, 1.25, 1.6], `${work}ms work cannot identify the cause of the long cadence`);
+    assert.equal(quality.getReport().pixelRatio, 1.6);
+    assert.equal(quality.getReport().cadenceLimited, true);
+    assert.ok(Math.abs((quality.getReport().fps ?? 0) - 1000 / 150) < .01);
+  });
+}
+
+test('isolated, irregular and inactive long gaps cannot establish a visible cadence', () => {
+  const quality = makeQuality({devicePixelRatio: 3});
+  const timer = clock(quality);
+  for (let repeat = 0; repeat < 8; repeat++) {
+    timer.frames(150);
+    timer.at(timer.time + 150, 1);
+    assert.equal(quality.getReport().fps, null, 'separated long gaps do not accumulate evidence');
+  }
+  for (let repeat = 0; repeat < 20; repeat++) {
+    for (const interval of [150, 300, 130, 450]) timer.frames(1, interval, 1);
+  }
+  assert.equal(quality.getReport().fps, null, 'irregular interruptions are not a sustained render cadence');
+  assert.equal(quality.getPixelRatio(), 1.6);
+  quality.setActive(false);
+  timer.frames(160, 150, 1);
+  assert.equal(quality.getReport().status, 'paused');
+  assert.equal(quality.getReport().sampleCount, 0);
+  quality.setActive(true);
+  timer.frames(3, 150, 1);
+  assert.equal(quality.getReport().status, 'warming', 'resume starts fresh evidence and warmup');
+  assert.equal(quality.getReport().fps, null);
+  assert.equal(quality.getPixelRatio(), 1.6);
+});
+
 test('alternating healthy and pressured windows do not accumulate a delayed downgrade', async () => {
   const quality = await makeQuality({devicePixelRatio: 3});
   const timer = clock(quality);

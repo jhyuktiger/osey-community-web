@@ -13,7 +13,8 @@ export function createRenderQuality(options = {}) {
   }
   const windowDurations = new Float64Array(4), windowCounts = new Uint32Array(4);
   let mode = 'auto', active = true, level = 0, pixelRatio = ceiling;
-  let previous = null, warmUntil = 0, status = 'warming';
+  let previous = null, previousWorkMs = 0, warmUntil = 0, status = 'warming';
+  let longGapInterval = null, longGapCount = 0;
   let duration = 0, count = 0, cadenceCount = 0, slowWindows = 0, fastWindows = 0;
   let ringIndex = 0, ringSize = 0, sampledDuration = 0, sampledCount = 0;
   let fps = null, cadenceLimited = false, lastRatioChange = -Infinity;
@@ -25,8 +26,10 @@ export function createRenderQuality(options = {}) {
   function publish() {
     if (typeof options.onReport === 'function') options.onReport(getReport());
   }
-  function reset(timestamp = null) {
+  function reset(timestamp = null, workMs = 0) {
     previous = timestamp;
+    previousWorkMs = workMs;
+    longGapInterval = null; longGapCount = 0;
     warmUntil = timestamp === null ? 0 : timestamp + 1000;
     duration = 0; count = 0; cadenceCount = 0;
     slowWindows = 0; fastWindows = 0;
@@ -55,19 +58,35 @@ export function createRenderQuality(options = {}) {
   }
   function recordFrame(timestamp, workMs) {
     if (!active || !Number.isFinite(timestamp) || timestamp < 0 || !Number.isFinite(workMs) || workMs < 0) return false;
-    if (previous === null) { previous = timestamp; warmUntil = timestamp + 1000; return false; }
+    if (previous === null) { previous = timestamp; previousWorkMs = workMs; warmUntil = timestamp + 1000; return false; }
     const interval = timestamp - previous, intervalStarted = previous;
     if (interval === 0) return false;
-    // A suspended/throttled tab is not evidence that a smaller render buffer
-    // would help. Re-warm instead of counting the long scheduling interruption.
-    if (interval < 0 || interval > 120) { reset(timestamp); publish(); return false; }
+    // The interval between rAF starts includes the preceding frame's work.
+    // Re-warm for an unexplained scheduling interruption, while retaining
+    // continuous expensive rendering as evidence for a smaller render buffer.
+    if (interval < 0) { reset(timestamp, workMs); publish(); return false; }
+    let uncertainCadence = false;
+    if (interval > 120 && interval - previousWorkMs > 120) {
+      // GPU waiting can also leave little synchronous work. Three similar
+      // visible intervals establish a cadence, not its cause; use the existing
+      // reversible probe below. Isolated, irregular and one-second gaps re-warm.
+      const similar = longGapInterval !== null && Math.abs(interval - longGapInterval) <= longGapInterval * .2;
+      const nextCount = interval < 1000 ? similar ? Math.min(3, longGapCount + 1) : 1 : 0;
+      if (nextCount < 3) {
+        reset(timestamp, workMs);
+        longGapInterval = nextCount ? interval : null; longGapCount = nextCount;
+        publish(); return false;
+      }
+      longGapInterval = interval; longGapCount = nextCount; uncertainCadence = true;
+    } else { longGapInterval = null; longGapCount = 0; }
     previous = timestamp;
+    previousWorkMs = workMs;
     if (intervalStarted < warmUntil) return false;
     duration += interval; count++;
     // Low-work, near-exact multiples of 60 Hz can be browser cadence limits.
     // This conservative heuristic does not claim to identify their real cause.
     const multiple = Math.round(interval / (1000 / 60));
-    if (multiple >= 2 && Math.abs(interval - multiple * (1000 / 60)) < 2 && workMs < Math.min(8, interval * .2)) cadenceCount++;
+    if (uncertainCadence || multiple >= 2 && Math.abs(interval - multiple * (1000 / 60)) < 2 && workMs < Math.min(8, interval * .2)) cadenceCount++;
     if (duration < 1000) return false;
 
     const windowFps = count * 1000 / duration;
@@ -108,7 +127,7 @@ export function createRenderQuality(options = {}) {
       }
       if (nextLevel !== level) {
         level = nextLevel; pixelRatio = levels[level]; lastRatioChange = timestamp;
-        reset(timestamp); publish(); return true;
+        reset(timestamp, workMs); publish(); return true;
       }
     } else { slowWindows = 0; fastWindows = 0; }
     publish();

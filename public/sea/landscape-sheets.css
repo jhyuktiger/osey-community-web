@@ -1,6 +1,6 @@
 /* Keep the close button and footer visible while long invite details scroll. */
 @media (orientation: portrait) and (max-width: 599px),
-       (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
+       (orientation: portrait) and (pointer: coarse) {
   #sea-app:is([data-panel="invite"], [data-panel="sled-result"]) {
     --sea-sheet-left: max(18px, env(safe-area-inset-left));
     --sea-sheet-right: max(18px, env(safe-area-inset-right));
@@ -27,7 +27,7 @@
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 950px),
-       (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) and (pointer: coarse) {
+       (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   /* These panels already have their own short-screen layout. */
   #sea-app[data-panel]:not([data-panel="map"], [data-panel="sled"], [data-panel="sled-result"]) #sea-sheet-cover,
   #sea-app .sea-exit-cover {

@@ -175,7 +175,7 @@
   #sea-app[data-panel="map"] .sea-sheet { max-height: calc(var(--sea-overlay-height, 100dvh) - 12px); }
   .sea-map-chart { max-width: min(100%, max(260px, calc(var(--sea-overlay-height, 100dvh) - 300px))); margin-inline: auto; }
 }
-@media (max-width: 599px), (max-width: 900px) and (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 599px), (pointer: coarse), (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
   #sea-zone { min-width: 0; }
   #sea-map-button {
     padding-inline: 9px;

@@ -124,7 +124,7 @@
   .museum-stage-detail { padding: 15px; }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 950px),
-       (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) and (pointer: coarse) {
+       (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #sea-app[data-panel="mining-info"] .sea-sheet { width: min(100%, 760px); }
   .museum-tabs { gap: 3px; padding: 3px; }
   .museum-tab { padding-block: 6px; }

@@ -73,6 +73,32 @@ test('Space is captured only in an enabled game outside editable fields and blur
  press();enabled=true;press({target:{tagName:'TEXTAREA',isContentEditable:false}});assert.equal(start,0);assert.equal(prevented,0);
  press();press({repeat:true});assert.equal(start,1);assert.equal(prevented,2);target.emit('blur');target.emit('keyup',{key:' ',code:'Space'});assert.equal(canceled,1);assert.equal(release,0);dispose();
 });
+test('Space keeps other controls native, including their descendants and shadow event paths',()=>{
+ const button=new Surface(),target=new Surface();let starts=0,releases=0,prevented=0;
+ const dispose=bindSkippingHold({button,target,isEnabled:()=>true,onStart:()=>{starts++;return true;},onRelease:()=>releases++,onCancel:()=>{}});
+ const press=(node:any,extra={})=>target.emit('keydown',{key:' ',code:'Space',target:node,preventDefault(){prevented++;},...extra});
+ try {
+  for(const tagName of ['BUTTON','A','SUMMARY','INPUT','TEXTAREA','SELECT']){
+   const control={tagName},child={tagName:'SPAN',parentNode:control};
+   press(control);press(child);
+  }
+  press({tagName:'SPAN',parentNode:{isContentEditable:true}});
+  press({tagName:'CUSTOM-CONTROL'},{composedPath:()=>[{tagName:'SPAN'},{tagName:'BUTTON'},target]});
+  assert.equal(starts,0);assert.equal(prevented,0);
+  press({tagName:'SPAN',parentNode:button});
+  assert.equal(starts,1);assert.equal(prevented,1);
+  target.emit('keyup',{key:' ',code:'Space',target:{tagName:'BUTTON'}});
+  assert.equal(releases,1);
+ } finally {dispose();}
+});
+test('Space during IME composition does not start or consume a hold',()=>{
+ const button=new Surface(),target=new Surface();let starts=0,prevented=0;
+ const dispose=bindSkippingHold({button,target,isEnabled:()=>true,onStart:()=>{starts++;return true;},onRelease:()=>{},onCancel:()=>{}});
+ try {
+  for(const extra of [{isComposing:true},{keyCode:229}])target.emit('keydown',{key:' ',code:'Space',preventDefault(){prevented++;},...extra});
+  assert.equal(starts,0);assert.equal(prevented,0);
+ } finally {dispose();}
+});
 
 test('an empty coin wallet or exhausted daily quota shows a recoverable choice instead of staying in loading',async()=>{
  for(const mode of ['coin','daily'] as const) {
@@ -119,6 +145,59 @@ function viewFixture(mode='practice', request?: (body?:any)=>Promise<any>, getCh
  };
  return{game,mount,calls,shown,replays,outside,pointer,target,setTime:(ms:number)=>clock=ms,finish(){for(const fn of [...timers.values()])fn();timers.clear();}};
 }
+
+test('opening keeps Space on the focused beach button available for its native activation',async()=>{
+ const f=viewFixture();
+ try {
+  await f.game.enter();await flush();
+  const close=f.mount.find('skipping-close')!;let prevented=false;
+  assert.equal(close.ownerDocument.activeElement,close);
+  f.target.emit('keydown',{key:' ',code:'Space',target:close,preventDefault(){prevented=true;}});
+  assert.equal(prevented,false);assert.equal(f.game.getState().status,'ready');
+  close.emit('click',{detail:0});assert.equal(f.game.isOpen(),false);
+ } finally {f.game.destroy();}
+});
+
+for(const [label,input,topic] of [
+ ['low power',{version:2,power:.15,angle:.4,spin:.8},'더 길게'],
+ ['excess power',{version:2,power:1,angle:.5,spin:1},'더 일찍'],
+ ['low angle',{version:2,power:.76,angle:.05,spin:1},'높여'],
+ ['high angle',{version:2,power:.76,angle:.95,spin:1},'낮춰'],
+ ['spin with a greater score cost than angle',{version:2,power:.76,angle:.1,spin:.3},'회전 막대'],
+ ['ideal current controls',{version:2,power:.76,angle:.5,spin:1},'기억'],
+ ['legacy power',{version:1,power:.3},'더 길게'],
+ ['ideal legacy power',{version:1,power:.76},'기억'],
+] as const)test(`the result gives one actionable tip for ${label}`,async()=>{
+ const saved={...result,...input};
+ const f=viewFixture('practice',async body=>!body?{skipping}:body.action==='prepare'?{skipping,attempt}:{skipping,result:saved});
+ try {
+  await f.game.enter();assert.equal(f.mount.find('skipping-tip')?.hidden,true);
+  f.game.beginHold();f.setTime(1100);await f.game.releaseHold();await f.game.tapSpin();
+  assert.equal(f.mount.find('skipping-tip')?.hidden,true);
+  f.finish();
+  const tip=f.mount.find('skipping-tip')!;
+  assert.equal(tip.hidden,false);assert.ok(tip.textContent.includes(topic),tip.textContent);
+  assert.equal(tip.textContent.split(/[.!?]/).filter(Boolean).length,1);
+  if(input.version===1)assert.doesNotMatch(tip.textContent,/각도|회전/);
+  assert.equal(f.mount.find('skipping-distance')!.textContent,'42.6m');
+  f.mount.find('skipping-again')!.emit('click');await flush();assert.equal(tip.hidden,true);
+ } finally {f.game.destroy();}
+});
+
+test('a legacy challenge result places its power tip beside the saved comparison',async()=>{
+ const token='0123456789abcdef0123456789abcdef';
+ const original={version:1,spot:{id:'skip-0',x:12,z:2.4,rotation:Math.PI},aim:0,power:.76,seed:42,distance:68.5,bounces:7,duration:4.8,quality:'perfect'};
+ const response={...original,power:.3,distance:20,bounces:4,quality:'good'};
+ const challenge={token,expiresAt:200000,original,response:null,isOwner:false,canAttempt:true};
+ const f=viewFixture('challenge',async body=>body.action==='challenge-read'?{challenge}:body.action==='prepare'?{skipping,attempt:{...attempt,mode:'challenge',spot:original.spot}}:{skipping,result:{...result,...response,mode:'challenge'},challenge:{...challenge,response,canAttempt:false}});
+ try {
+  await f.game.enter({challengeToken:token});await f.game.prepare('challenge');
+  f.game.beginHold();f.setTime(500);await f.game.releaseHold();f.finish();
+  const card=f.mount.find('skipping-challenge-card')!,tip=f.mount.find('skipping-tip')!;
+  assert.equal(card.hidden,false);assert.equal(tip.hidden,false);assert.equal(tip.parentNode,card);
+  assert.match(tip.textContent,/더 길게/);assert.doesNotMatch(tip.textContent,/각도|회전/);
+ } finally {f.game.destroy();}
+});
 
 for(const socketFirst of [true,false])test(`the own result signals once when visible with ${socketFirst?'socket':'HTTP'} confirmation first`,async()=>{
  const pending=deferred(),f=viewFixture('practice',async body=>!body?{skipping}:body.action==='prepare'?{skipping,attempt}:pending.promise);

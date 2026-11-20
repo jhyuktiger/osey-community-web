@@ -167,7 +167,7 @@ test('wrong, expired, replayed and other-room codes have the same generic failur
     f.advance(30*24*60*60*1000);f.reload();
     const expired=await f.recovery(target.cookie,{action:'redeem',code:created.code});assert.equal(expired.status,400);assert.deepEqual(await expired.json(),{error:'recovery_invalid'});
     const fresh=await f.create(owner.cookie);assert.equal((await f.recovery(target.cookie,{action:'redeem',code:fresh.code})).status,200);
-    const again=await f.recovery(outside.cookie,{action:'redeem',code:fresh.code},ROOM);assert.equal(again.status,401,'a cookie needs a session in the requested room');
+    const again=await f.recovery(outside.cookie,{action:'redeem',code:fresh.code},ROOM);assert.equal(again.status,400,'a consumed code cannot admit a device with no profile in the saved room');
     const replayTarget=await f.session();const replay=await f.recovery(replayTarget.cookie,{action:'redeem',code:fresh.code});assert.deepEqual(await replay.json(),{error:'recovery_invalid'});
   }finally{f.close();}
 });
