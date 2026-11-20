@@ -42,3 +42,11 @@ MCP proofreading and Claude Code review remain disabled. Three pre-existing unre
 - Fixed WebKit history regression: capture-phase popstate marking runs before router effect cleanup, so opening a folded target does not overwrite native reading offsets. Same-page and cross-page Back preserve the extra300px in all4WebKit cases.
 - Remaining inherited limitation: baseline03c77ac already returns some Chrome hash-history entries to their heading, losing an extra300px within the section. The new browser test reports these4cases as KNOWN_BASELINE rather than claiming exact-position restoration. Search return and saved learning/game data are separately verified.
 - Local evidence: `/private/tmp/osey-scroll-release-chrome/report.json` and `/private/tmp/osey-scroll-release-webkit/report.json`; integrated build/test/type/content logs use `/private/tmp/osey-scroll-integrated-*`.
+
+## Public release verification
+
+Application revision `0ceeeab0de9f06a77d8e552e23e06f97da672814` deployed successfully through Cloudflare Workers Builds. Passive public checks preserve DNT/GPC, block API/media/external requests and leave user records untouched.
+
+Public combined coverage is47PASS+4KNOWN_BASELINE on Chromium and51PASS on WebKit, with no runtime errors. Initial full-run evidence is retained: one Chrome hydration-ready timeout and three WebKit programmatic-scroll precondition failures. Affected cases were rerun using real pointer/wheel input and a15s public initialization allowance; strict300px movement and history-offset assertions remain. Combined evidence references each original report and focused rerun at `/private/tmp/osey-scroll-live-coverage-union.json`; it is not a fabricated clean full rerun.
+
+Independent rapid-traversal probe: a mobile WebKit Back immediately after a same-page fragment jump can return300px toward the heading, with no new helper focus/scroll invocation. Once destination rendering settles, all4independent actual-input history checks preserve position. Normal tested flows pass; exact restoration during rapid native Back is not guaranteed. No speculative product patch was added.

@@ -64,7 +64,7 @@ async function fixture(width, theme = 'light', javaScriptEnabled = true, seedRec
 }
 async function go(page, route, locale = 'ko', javaScriptEnabled = true) {
   await assertDocumentResponse(await navigateDocument(page, base + localized(locale, route), { waitUntil: 'domcontentloaded' }), route);
-  if (javaScriptEnabled) await page.locator('.global-search-toggle:not(:disabled)').waitFor();
+  if (javaScriptEnabled) await page.locator('.global-search-toggle:not(:disabled)').waitFor({ timeout: base === 'https://osey.app' ? 15000 : 7000 });
   await page.evaluate(() => document.fonts.ready);
 }
 async function storage(page) {
@@ -192,7 +192,16 @@ try {
         await go(page, '/about#' + targetId);
         await visibleFocus(page, targetId);
         const top = await page.evaluate(() => scrollY);
-        await page.evaluate(() => scrollTo({ top: scrollY + 300, behavior: 'instant' }));
+        if (width < 700) {
+          // Playwright cannot wheel a mobile WebKit viewport. A real pointer
+          // event establishes reader intent before moving the document 300px.
+          await page.touchscreen.tap(16, 500);
+          await page.evaluate(() => scrollTo({ top: scrollY + 300, behavior: 'instant' }));
+        } else {
+          await page.mouse.move(200, 600);
+          await page.mouse.wheel(0, 300);
+        }
+        await page.waitForFunction(y => Math.abs(scrollY - y - 300) < 3, top);
         await settleFrames(page);
         const before = await page.evaluate(id => ({ y: scrollY, headingTop: document.getElementById(id).getBoundingClientRect().top }), targetId);
         assert.ok(Math.abs(before.y - top - 300) < 3, 'The reader moved inside the expanded content');
