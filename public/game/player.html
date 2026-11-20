@@ -346,6 +346,13 @@
   <button class="btn sub" data-home data-t="home"></button>
 </div></div>
 
+<div class="ov" id="stageMedia" role="dialog" aria-modal="true" aria-labelledby="stageMediaTitle" aria-describedby="stageMediaStatus"><div class="card">
+  <h2 id="stageMediaTitle" tabindex="-1"></h2>
+  <p id="stageMediaStatus" role="status" aria-live="polite"></p>
+  <button class="btn" id="retryStage" data-t="retry" hidden></button>
+  <button class="btn sub" id="stageMediaHome" data-home data-t="home"></button>
+</div></div>
+
 <script>
 (()=>{
 const W=720;let H=1280;
@@ -369,6 +376,7 @@ const LANGS={ko:'한국어',en:'English',zh:'简体中文',ja:'日本語',es:'Es
 let LANG=(()=>{let q=window.__OSEY_GAME_LANG||new URLSearchParams(location.search).get('lang');let sv=null;try{sv=localStorage.getItem('osey-lang')}catch(e){}
   const nav=(navigator.language||'ko').slice(0,2);for(const c of [q,sv,nav])if(c&&Object.hasOwn(LANGS,c))return c;return 'ko'})();
 const L={ko:{
+  stageLoading:'항구 풍경을 불러오고 있어요.', stageLoadError:'이 항구의 풍경을 불러오지 못했어요. 다시 시도해 주세요.',
   oseySays:(c,f)=>`${c} 사람들이 ${f} 주스를 기다려요`,
   home:'게임 처음으로', progressReplay:c=>`${c} 다시 항해`, progressPostcards:n=>`모은 엽서 ${n} / 8장`,
   title:'출항! 오세이호', subtitle:'과일주스와 함께하는 오디세이 세계여행', oseyAlt:'오세이 선장',
@@ -397,6 +405,7 @@ const L={ko:{
   places:{seoul:['한국','서울','광화문 광장 · 북악산'],tokyo:['일본','도쿄','아사쿠사 가미나리몬 · 스카이트리'],bangkok:['태국','방콕','짜오프라야강 건너 왓 아룬'],dubai:['아랍에미리트','두바이','두바이 분수 호수 · 부르즈 할리파'],rome:['이탈리아','로마','포리 임페리알리 거리 · 콜로세움'],paris:['프랑스','파리','트로카데로에서 본 에펠탑 · 센강'],newyork:['미국','뉴욕','브루클린 브리지 파크 · 로어 맨해튼'],rio:['브라질','리우데자네이루','보타포구만 · 빵산']}
 }};
 L.en={
+  stageLoading:'Loading the harbour scenery.', stageLoadError:'This harbour scenery could not load. Please try again.',
   oseySays:(c,f)=>`People in ${c} are waiting for ${f.toLowerCase()} juice`,
   home:'Game start', progressReplay:c=>`Sail ${c} again`, progressPostcards:n=>`Postcards ${n} / 8`,
   saveHint:'On phones, choose \'Save Image\' in the share sheet to keep it in your photos.', saved:'Saved',
@@ -427,6 +436,7 @@ L.en={
   places:{seoul:['Korea','Seoul','Gwanghwamun Square · Bugaksan'],tokyo:['Japan','Tokyo','Kaminarimon, Asakusa · Skytree'],bangkok:['Thailand','Bangkok','Wat Arun across the Chao Phraya'],dubai:['UAE','Dubai','Dubai Fountain lake · Burj Khalifa'],rome:['Italy','Rome','Via dei Fori Imperiali · Colosseum'],paris:['France','Paris','Eiffel Tower from Trocadéro · Seine'],newyork:['USA','New York','Brooklyn Bridge Park · Lower Manhattan'],rio:['Brazil','Rio de Janeiro','Botafogo Bay · Sugarloaf']}
 };
 L.zh={
+  stageLoading:'正在加载港口风景。', stageLoadError:'未能加载这个港口的风景，请重试。',
   oseySays:(c,f)=>`${c}的朋友们在等${f}果汁`,
   home:'游戏开始页面', progressReplay:c=>`再次航行至${c}`, progressPostcards:n=>`明信片 ${n} / 8`,
   saveHint:'在手机上，请在分享菜单中选择“保存图片”即可存入相册。', saved:'已保存',
@@ -457,6 +467,7 @@ L.zh={
   places:{seoul:['韩国','首尔','光化门广场 · 北岳山'],tokyo:['日本','东京','浅草雷门 · 晴空塔'],bangkok:['泰国','曼谷','隔着湄南河看郑王庙'],dubai:['阿联酋','迪拜','迪拜喷泉湖 · 哈利法塔'],rome:['意大利','罗马','帝国广场大道 · 斗兽场'],paris:['法国','巴黎','从特罗卡德罗看埃菲尔铁塔 · 塞纳河'],newyork:['美国','纽约','布鲁克林大桥公园 · 下曼哈顿'],rio:['巴西','里约热内卢','博塔弗戈湾 · 糖面包山']}
 };
 L.ja={
+  stageLoading:'港の風景を読み込んでいます。', stageLoadError:'この港の風景を読み込めませんでした。もう一度お試しください。',
   oseySays:(c,f)=>`${c}の人たちが${f}のジュースを待っています`,
   home:'ゲームの最初へ', progressReplay:c=>`もう一度${c}へ`, progressPostcards:n=>`絵はがき ${n} / 8枚`,
   saveHint:'スマホでは共有メニューの「画像を保存」で写真に保存できます。', saved:'保存しました',
@@ -487,6 +498,7 @@ L.ja={
   places:{seoul:['韓国','ソウル','光化門広場 · 北岳山'],tokyo:['日本','東京','浅草 雷門 · スカイツリー'],bangkok:['タイ','バンコク','チャオプラヤー川越しのワット・アルン'],dubai:['UAE','ドバイ','ドバイ・ファウンテン · ブルジュ・ハリファ'],rome:['イタリア','ローマ','フォーリ・インペリアーリ通り · コロッセオ'],paris:['フランス','パリ','トロカデロから見たエッフェル塔 · セーヌ川'],newyork:['アメリカ','ニューヨーク','ブルックリン・ブリッジ・パーク · ロウアー・マンハッタン'],rio:['ブラジル','リオデジャネイロ','ボタフォゴ湾 · ポン・ジ・アスーカル']}
 };
 L.es={
+  stageLoading:'Cargando el paisaje del puerto.', stageLoadError:'No se pudo cargar el paisaje de este puerto. Inténtalo de nuevo.',
   oseySays:(c,f)=>`En ${c} esperan jugo de ${f.toLowerCase()}`,
   home:'Inicio del juego', progressReplay:c=>`Navegar de nuevo a ${c}`, progressPostcards:n=>`Postales ${n} / 8`,
   saveHint:'En el móvil, elige \'Guardar imagen\' en el menú de compartir para guardarla en tus fotos.', saved:'Guardado',
@@ -517,6 +529,7 @@ L.es={
   places:{seoul:['Corea','Seúl','Plaza Gwanghwamun · Bugaksan'],tokyo:['Japón','Tokio','Kaminarimon de Asakusa · Skytree'],bangkok:['Tailandia','Bangkok','Wat Arun desde el Chao Phraya'],dubai:['EAU','Dubái','Lago de la Fuente de Dubái · Burj Khalifa'],rome:['Italia','Roma','Vía de los Foros Imperiales · Coliseo'],paris:['Francia','París','Torre Eiffel desde el Trocadéro · Sena'],newyork:['EE. UU.','Nueva York','Parque del Puente de Brooklyn · Bajo Manhattan'],rio:['Brasil','Río de Janeiro','Bahía de Botafogo · Pan de Azúcar']}
 };
 L.id={
+  stageLoading:'Memuat pemandangan pelabuhan.', stageLoadError:'Pemandangan pelabuhan ini tidak dapat dimuat. Silakan coba lagi.',
   oseySays:(c,f)=>`Warga ${c} menunggu jus ${f.toLowerCase()}`,
   home:'Awal game', progressReplay:c=>`Berlayar lagi ke ${c}`, progressPostcards:n=>`Kartu pos ${n} / 8`,
   saveHint:'Di ponsel, pilih \'Simpan gambar\' di menu bagikan untuk menyimpannya ke galeri.', saved:'Tersimpan',
@@ -547,6 +560,7 @@ L.id={
   places:{seoul:['Korea','Seoul','Lapangan Gwanghwamun · Bugaksan'],tokyo:['Jepang','Tokyo','Kaminarimon Asakusa · Skytree'],bangkok:['Thailand','Bangkok','Wat Arun dari seberang Chao Phraya'],dubai:['UEA','Dubai','Danau Dubai Fountain · Burj Khalifa'],rome:['Italia','Roma','Via dei Fori Imperiali · Colosseum'],paris:['Prancis','Paris','Menara Eiffel dari Trocadéro · Seine'],newyork:['AS','New York','Brooklyn Bridge Park · Lower Manhattan'],rio:['Brasil','Rio de Janeiro','Teluk Botafogo · Sugarloaf']}
 };
 L.vi={
+  stageLoading:'Đang tải cảnh bến cảng.', stageLoadError:'Không tải được cảnh bến cảng này. Hãy thử lại.',
   oseySays:(c,f)=>`Người dân ${c} đang chờ nước ép ${f.toLowerCase()}`,
   home:'Màn hình đầu trò chơi', progressReplay:c=>`Quay lại ${c}`, progressPostcards:n=>`Bưu thiếp ${n} / 8`,
   saveHint:'Trên điện thoại, chọn \'Lưu hình ảnh\' trong bảng chia sẻ để lưu vào thư viện ảnh.', saved:'Đã lưu',
@@ -594,9 +608,30 @@ const STAGES=[
   country:T.places[st.id][0],city:T.places[st.id][1],sights:T.places[st.id][2]}));
 const ready=i=>!!(STAGES[i]&&STAGES[i].bg);
 let stageIdx=0,STAGE;
-const BGS=STAGES.map(st=>st.bg?img(st.bg):null);
+const BGS=STAGES.map(()=>null);
+const backgroundLoads=new Map();
+// A city loads once on demand. A failed request can be retried without clearing other ports.
+function loadStageBackground(index){
+  if(BGS[index])return Promise.resolve(BGS[index]);
+  if(backgroundLoads.has(index))return backgroundLoads.get(index);
+  const image=new Image();
+  const pending=new Promise((resolve,reject)=>{
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(new Error('City background unavailable'));
+    image.src=STAGES[index].bg;
+  });
+  const timeout=setTimeout(()=>image.onerror?.(),15000);
+  const loading=pending.then(image=>{BGS[index]=image;return image}).finally(()=>{
+    clearTimeout(timeout);
+    image.onload=null;image.onerror=null;
+    backgroundLoads.delete(index);
+  });
+  backgroundLoads.set(index,loading);
+  return loading;
+}
+let stageMediaAttempt=0;
 let BG;
-function setStage(i){stageIdx=i;const d=i/(STAGES.length-1);STAGE={...STAGES[i],d,goal:10+Math.round(i*1.5),name:STAGES[i].city,treatAlt:t('treatAlt',STAGES[i].city)};BG=BGS[i];
+function setStage(i){stageMediaAttempt++;stageIdx=i;const d=i/(STAGES.length-1);STAGE={...STAGES[i],d,goal:10+Math.round(i*1.5),name:STAGES[i].city,treatAlt:t('treatAlt',STAGES[i].city)};BG=BGS[i]||BG;
   const f=STAGE.fruits.map(k=>T.fruits[k]);
   document.getElementById('firstOrder').innerHTML=t('firstOrder',STAGE.city,LANG==='ko'?jo(f[0],'과','와')+' '+f[1]:(/zh|ja/.test(LANG)?f[0]+t('and')+f[1]:f[0]+' '+t('and')+' '+f[1]));
 }
@@ -1010,9 +1045,54 @@ function celebrate(cardSel){const c=FX.c||(FX.c=document.getElementById('fx')),g
       g.globalAlpha=al;g.fillStyle=q.c;g.save();g.translate(q.x,q.y);g.rotate(q.r);
       if(q.k==='paper'){g.scale(1,Math.cos(q.t*9+q.r));g.fillRect(-q.w/2,-q.h/2,q.w,q.h)}else{g.beginPath();g.arc(0,0,q.w/2.4,0,7);g.fill()}g.restore()}
     g.globalAlpha=1;FX.p=FX.p.filter(q=>q.t<q.life);if(FX.p.length)requestAnimationFrame(step);else{FX.run=false;g.clearRect(0,0,innerWidth,innerHeight)}};requestAnimationFrame(step)}}
-function show(id){if(id)document.querySelectorAll('#'+id+' img[data-src]').forEach(i=>{i.src=i.dataset.src;delete i.dataset.src});if(id==='clear'||id==='finale')setTimeout(()=>celebrate('#'+id+' .card'),350);setTimeout(fitCards,0);if(['pause','over','clear','pcview','finale','howto','log'].includes(id))sfx.popup();document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));syncPortraitMotion();running=id===null||running;if(id&&id!=='pause')roundActive=false;if(id==='start')updateStartProgress();notifyNavigationState()}
-function start(){reset();music(STAGE.id);{const f=STAGE.fruits.map(k=>NAMES[k]);S.say={t:0,a:t('oseySays',STAGE.city,LANG==='ko'?jo(f[0],'과','와')+' '+f[1]:(/zh|ja/.test(LANG)?f[0]+t('and')+f[1]:f[0]+' '+t('and')+' '+f[1])),b:stageIdx>0?t('stageIntro',stageIdx+1):''};S.hint=0;S.spawnT=4.6;S.spot=1.6}document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));syncPortraitMotion();running=true;roundActive=true;notifyNavigationState();try{AC&&AC.resume()}catch(e){}}
+function show(id){if(id!=='stageMedia'&&document.getElementById('stageMedia')?.classList.contains('on'))stageMediaAttempt++;if(id)document.querySelectorAll('#'+id+' img[data-src]').forEach(i=>{i.src=i.dataset.src;delete i.dataset.src});if(id==='clear'||id==='finale')setTimeout(()=>celebrate('#'+id+' .card'),350);setTimeout(fitCards,0);if(['pause','over','clear','pcview','finale','howto','log'].includes(id))sfx.popup();document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));syncPortraitMotion();running=id===null||running;if(id&&id!=='pause')roundActive=false;if(id==='start')updateStartProgress();notifyNavigationState()}
+function start(){
+  if(!BGS[stageIdx]){prepareStage();return}
+  stageMediaAttempt++;
+  BG=BGS[stageIdx];
+  reset();music(STAGE.id);
+  const orderFruits=STAGE.fruits.map(key=>NAMES[key]);
+  const separator=/zh|ja/.test(LANG)?t('and'):' '+t('and')+' ';
+  const fruitNames=LANG==='ko'?jo(orderFruits[0],'과','와')+' '+orderFruits[1]:orderFruits.join(separator);
+  S.say={t:0,a:t('oseySays',STAGE.city,fruitNames),b:stageIdx>0?t('stageIntro',stageIdx+1):''};
+  S.hint=0;S.spawnT=4.6;S.spot=1.6;
+  document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
+  syncPortraitMotion();running=true;roundActive=true;notifyNavigationState();
+  try{AC&&AC.resume()}catch(e){}
+}
+async function prepareStage(){
+  const index=stageIdx,attempt=++stageMediaAttempt;
+  running=false;bgm.pause();show('stageMedia');
+  const title=document.getElementById('stageMediaTitle');
+  const status=document.getElementById('stageMediaStatus');
+  const retry=document.getElementById('retryStage');
+  title.textContent=STAGE.city;status.textContent=t('stageLoading');retry.hidden=true;
+  title.focus({preventScroll:true});
+  const current=()=>attempt===stageMediaAttempt&&stageIdx===index&&document.getElementById('stageMedia').classList.contains('on');
+  try{
+    await loadStageBackground(index);
+    const begin=()=>{
+      if(!current())return;
+      if(document.hidden){document.addEventListener('visibilitychange',begin,{once:true});return}
+      start();cv.tabIndex=-1;cv.focus({preventScroll:true});
+    };
+    begin();
+  }catch{
+    if(!current())return;
+    status.textContent=t('stageLoadError');retry.hidden=false;
+    retry.focus({preventScroll:true});
+  }
+}
 const $=id=>document.getElementById(id);
+$('retryStage').onclick=start;
+$('stageMedia').addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();$('stageMedia').querySelector('[data-home]').click();return}
+  if(event.key!=='Tab')return;
+  const buttons=[...$('stageMedia').querySelectorAll('button')].filter(button=>!button.hidden);
+  const first=buttons[0],last=buttons.at(-1);
+  if(event.shiftKey&&(document.activeElement===first||document.activeElement===$('stageMediaTitle'))){event.preventDefault();last.focus()}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+});
 function setEasy(on){easy=on;const button=$('easy');button.classList.toggle('on',easy);button.setAttribute('aria-pressed',String(easy))}
 setEasy(easy);$('easy').onclick=()=>setEasy(!easy);
 function setSound(on){soundOn=on;try{localStorage.setItem('osey-sound',on?'1':'0')}catch(e){}document.querySelectorAll('#snd,#snd2').forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(soundOn))});if(on){music(bgmKey||'title');sfx.press&&sfx.press()}else bgm.pause()}
@@ -1118,7 +1198,7 @@ $('fSave').onclick=()=>savePostcard('finale');$('fAlbum').onclick=()=>{renderLog
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{running=false;S&&(S.phase='menu');
   const un=readCompletedPorts();
   if(un>0){$('quick').hidden=false;$('openLog').hidden=false;$('next').classList.add('sub')}
-  setStage(Math.min(un,STAGES.length-1));music('title');show('start');if(b.id==='howtoBack')$('next').focus({preventScroll:true})});
+  setStage(Math.min(un,STAGES.length-1));music('title');show('start');if(b.id==='howtoBack')$('next').focus({preventScroll:true});else if(b.id==='stageMediaHome')($('quick').hidden?$('next'):$('quick')).focus({preventScroll:true})});
 $('nextCity').onclick=()=>{sfx.horn();setStage(stageIdx+1);start()};
 async function savePostcard(kind){
   const fin=kind==='finale',st=STAGES[pcIdx];
@@ -1146,7 +1226,7 @@ $('go').onclick=()=>{seen=true;try{localStorage.setItem('osey-howto-seen','1')}c
 $('resume').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));last=performance.now();running=true;notifyNavigationState()};
 $('restart').onclick=start;$('again1').onclick=start;$('again2').onclick=start;
 $('toEasy').onclick=()=>{setEasy(true);start()};
-Promise.all([...BGS,SHEET,SHEET2,OSEY].map(i=>i.decode?i.decode():0)).then(()=>{cutSheet();document.querySelectorAll('img[data-k]').forEach(i=>i.src=sprites[+i.dataset.k].toDataURL());fit();reset();draw();requestAnimationFrame(loop);notifyHost('osey-game-ready')}).catch(()=>notifyHost('osey-game-error'));
+Promise.all([loadStageBackground(stageIdx),...[SHEET,SHEET2,OSEY].map(i=>i.decode?i.decode():0)]).then(([background])=>{BG=background;cutSheet();document.querySelectorAll('img[data-k]').forEach(i=>i.src=sprites[+i.dataset.k].toDataURL());fit();reset();draw();requestAnimationFrame(loop);notifyHost('osey-game-ready')}).catch(()=>notifyHost('osey-game-error'));
 window.__game={get S(){return S},slice:f=>slice(f,0)};
 })();
 </script>

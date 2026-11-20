@@ -44,8 +44,9 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
     <div className="lesson-page-intro"><p className="eyebrow">{bitcoinCourseTitle} · {String(index + 1).padStart(2, '0')} / {String(bitcoinLessons.length).padStart(2, '0')} · <AcademyReadingTime locale="ko" minutes={lesson.minutes} /></p><h1>{lesson.title}</h1><p className="lead">{lesson.summary}</p></div>
     <div className={styles.body}>
       <article className={`reading ${styles.article}`}>
-        <header id="bitcoin-summary" className={styles.answer} tabIndex={-1}>
-          <h2 id="bitcoin-answer" tabIndex={-1}>핵심 답변</h2>
+        <header id="bitcoin-summary" className={styles.answer} tabIndex={-1} aria-labelledby="bitcoin-answer">
+          <p className={styles.entryMeta}>{bitcoinCourseTitle} · {String(index + 1).padStart(2, '0')} / {String(bitcoinLessons.length).padStart(2, '0')}</p>
+          <h2 id="bitcoin-answer" tabIndex={-1}>{lesson.title}</h2>
           <BitcoinTopicBasicReturnLink locale="ko" lessonSlug={slug} position="summary" />
         </header>
         {lesson.sections.map(section => <section key={section.heading}><h3>{section.heading}</h3>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}

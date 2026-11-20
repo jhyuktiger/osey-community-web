@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Globe2, Check, ChevronDown, X } from 'lucide-react';
 import { LOCALES, localeNames, localeShort, languageLabels, languageHref, type SiteLocale } from './locales';
 import { rememberLanguageChoice } from './language-preference';
+import { discardFaqLanguageHandoff, rememberFaqLanguageHandoff } from './faq-language-handoff';
 import styles from './language-switcher.module.css';
 
 const closeLabels: Record<SiteLocale, string> = {
@@ -25,7 +26,11 @@ export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpe
   const trigger = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const update = () => setCurrent(currentLanguageHref());
+    const update = () => {
+      const href = currentLanguageHref();
+      discardFaqLanguageHandoff(href);
+      setCurrent(href);
+    };
     update();
     if (details.current) details.current.open = false;
     setSheetOpen(false);
@@ -80,7 +85,10 @@ export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpe
   const links = <nav aria-label={languageLabels[locale]} className={styles.options}>{LOCALES.map(language =>
     <a key={language} href={languageHref(current, language)} hrefLang={language} lang={language}
       onClick={event => {
-        event.currentTarget.href = languageHref(currentLanguageHref(), language);
+        const href = currentLanguageHref();
+        const destination = languageHref(href, language);
+        event.currentTarget.href = destination;
+        rememberFaqLanguageHandoff(href, destination, window.history.state, locale, language);
         rememberLanguageChoice(language);
         if (language === locale && !document.querySelector('[data-not-found-page]')) {
           event.preventDefault();

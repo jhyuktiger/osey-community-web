@@ -3,7 +3,8 @@
 .article .pagination { margin-top: 24px; }
 .pagination:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
 .article section:first-of-type { margin-top: 24px; }
-.answer h2 { margin: 0; font-size: 26px; }
+.answer .entryMeta { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.answer h2 { margin: 0; font-size: 26px; line-height: 1.5; overflow-wrap: anywhere; }
 .answer, .answer h2 { scroll-margin-block-start: 16px; }
 .answer:focus-visible, .answer h2:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
 .example { padding: 22px 24px; background: var(--soft); border-radius: 6px; }

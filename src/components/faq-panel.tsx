@@ -11,6 +11,8 @@ import { prioritizeFaqSearchResults } from '@/lib/faq-search-order';
 import { inquiryContextHref } from '@/lib/inquiry-context';
 import { faqBrowseAll, faqSearchHandoff, faqSearchQuery } from '@/lib/faq-search-query';
 import { takeFaqBrowseAll } from '@/i18n/faq-browse-intent';
+import { takeFaqLanguageHandoff } from '@/i18n/faq-language-handoff';
+import type { SiteLocale } from '@/i18n/locales';
 import { FAQ_BROWSE_STATE_KEY, parseFaqBrowseState, type FaqBrowseState } from '@/lib/faq-browse-state';
 import { GuideLink } from '@/components/ui';
 import { InquiryComposer } from './inquiry-composer';
@@ -102,6 +104,15 @@ export function FaqPanel() {
       const queryChanged = previousQuery !== undefined && (previousQuery !== urlQuery || previousBrowseAll !== browseAll);
       previousQuery = urlQuery;
       previousBrowseAll = browseAll;
+      const languageState = !initialized.current ? parseFaqBrowseState(takeFaqLanguageHandoff(window.location.pathname + window.location.search + window.location.hash, document.documentElement.lang as SiteLocale)) : null;
+      if (languageState) {
+        browseRef.current = languageState;
+        setBrowse(languageState);
+        setFocusedFaq(resolveFaq(languageState.originId)?.id || (languageState.hashId && languageState.openIds.some(id => resolveFaq(id)?.id === resolveFaq(languageState.hashId)?.id) ? resolveFaq(languageState.hashId)?.id || null : null));
+        initialized.current = true;
+        remember(languageState);
+        return;
+      }
       // An entry can keep its original FAQ hash while the reader changes
       // filters. Only a new target takes precedence over those later edits.
       if ((saved?.hashId !== hash || (!event && queryChanged)) && focus()) return;

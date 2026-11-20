@@ -1,6 +1,6 @@
 import { faqs, resolveFaq } from '../data/faq-catalog.ts';
 
-export const FAQ_BROWSE_STATE_KEY = 'odysseyFaqBrowseV1';
+export { FAQ_BROWSE_STATE_KEY } from '../i18n/faq-language-handoff.ts';
 export type FaqBrowseState = { query: string; category: string; openIds: string[]; originId: string | null; hashId: string | null; view?: 'featured' | 'all'; handoffQuery?: string; handoffView?: 'all' };
 const categories = new Set(['전체', ...faqs.map(faq => faq.group)]);
 
