@@ -1,0 +1,25 @@
+.lookup { min-width: 0; margin: 20px 0; padding: 20px 0; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+.lookup h3 { margin: 0 0 8px; font-size: 18px; font-weight: 650; line-height: 1.6; }
+.lookup .hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.lookup label { display: block; margin-bottom: 8px; color: var(--ink); font-size: 14px; font-weight: 550; line-height: 1.7; }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 12px; max-width: 640px; min-width: 0; }
+.controls input { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--muted); border-radius: 5px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.7; }
+.controls input::-webkit-date-and-time-value { min-height: 1.7em; text-align: start; }
+.controls :global(.button) { min-width: 0; min-height: 48px; padding: 10px 18px; white-space: normal; line-height: 1.7; text-align: center; }
+.controls input:focus-visible, .controls button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.result { min-width: 0; }
+.result p { margin: 16px 0 0; color: var(--ink); font-size: 14px; line-height: 1.85; }
+.result .resultTitle { font-weight: 550; }
+.result dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 12px 0 0; }
+.result dl > div { min-width: 0; }
+.result dt { margin-bottom: 4px; color: var(--muted); font-size: 14px; line-height: 1.7; word-break: keep-all; }
+.result dd { margin: 0; color: var(--ink); font-size: 16px; font-weight: 550; line-height: 1.7; }
+.result time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) {
+  .result dl { grid-template-columns: 1fr; gap: 12px; }
+  .result dl > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; align-items: baseline; }
+  .result dt { margin: 0; }
+}
+@media (max-width: 480px) {
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}

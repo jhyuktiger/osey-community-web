@@ -132,17 +132,24 @@ try {
     assert.equal(new URL(page.url()).pathname, '/guides');
   });
   await check('Crossing the desktop breakpoint closes the menu, preserves visible focus and stays closed on return', async () => {
-    await openMenu();
-    await page.locator('#mobile-navigation').getByRole('link', { name: '홈', exact: true }).focus();
-    await page.setViewportSize({ width: 1191, height: 844 });
-    await closedMenu();
-    assert.ok(await page.getByRole('navigation', { name: '주요 메뉴', exact: true }).isVisible());
-    assert.equal(await page.locator('#menu-toggle').isVisible(), false);
-    assert.ok(await page.evaluate(() => document.activeElement?.closest('.desktop-nav') !== null));
-    await page.setViewportSize({ width: 390, height: 844 });
-    await closedMenu();
-    assert.ok(await page.getByRole('button', { name: '메뉴 열기', exact: true }).isVisible());
-    await page.waitForFunction(() => document.activeElement?.id === 'menu-toggle', undefined, { timeout: 2500 });
+    for (const [route, label, desktopTarget, mobileTarget] of [
+      ['/', '홈', '.brand[aria-current="page"]', '.brand[aria-current="page"]'],
+      ['/guides', '자료·가이드', '.desktop-nav a[href="/guides"][aria-current="page"]', '#menu-toggle'],
+    ]) {
+      await openMenu(route);
+      await page.locator('#mobile-navigation').getByRole('link', { name: label, exact: true }).focus();
+      await page.setViewportSize({ width: 1191, height: 844 });
+      await closedMenu();
+      assert.ok(await page.getByRole('navigation', { name: '주요 메뉴', exact: true }).isVisible());
+      assert.equal(await page.locator('#menu-toggle').isVisible(), false);
+      await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, desktopTarget);
+      assert.ok(await page.locator(desktopTarget).isVisible(), `${route}: the focused desktop destination is visible`);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await closedMenu();
+      assert.ok(await page.getByRole('button', { name: '메뉴 열기', exact: true }).isVisible());
+      await page.waitForFunction(selector => document.querySelector(selector) === document.activeElement, mobileTarget);
+      assert.ok(await page.locator(mobileTarget).isVisible(), `${route}: mobile focus stays on a visible control`);
+    }
   });
   await check('Escape closes the menu and returns focus to its visible toggle', async () => {
     await openMenu();

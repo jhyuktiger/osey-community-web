@@ -9,6 +9,7 @@ const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/home
 const browser = await launchBrowser();
 const errors = [];
 const results = [];
+const startingLinks = ['/start', '/about', '/academy', '/nodes', '/staking', '/guides', '/support', '/support#site-help-videos', '/game?lang=ko', '/sea', '/academy/bitcoin', '/academy/bitcoin/resources'];
 const context = await browser.newContext({ viewport: { width: 1440, height: 1080 } });
 const page = watch(await context.newPage());
 page.setDefaultTimeout(5000);
@@ -29,6 +30,19 @@ async function dialogReady() {
   await page.waitForFunction(() => document.activeElement?.id === 'global-search-input');
 }
 async function hrefs(target, selector) { return target.locator(selector).evaluateAll(items => items.map(item => item.getAttribute('href'))); }
+async function settledAnimations(selector) {
+  try {
+    await page.waitForFunction(selector => document.querySelector(selector)?.getAnimations({ subtree: true })
+      .every(animation => !Number.isFinite(animation.effect?.getComputedTiming().endTime) || ['finished', 'idle'].includes(animation.playState)), selector, { timeout: 5000 });
+  } catch (error) {
+    const animations = await page.locator(selector).evaluate(element => element.getAnimations({ subtree: true }).map(animation => ({
+      name: animation.animationName || '', state: animation.playState,
+      endTime: String(animation.effect?.getComputedTiming().endTime),
+      target: animation.effect?.target instanceof Element ? animation.effect.target.outerHTML.slice(0, 160) : '',
+    })));
+    throw new Error(`${error.message}; pending animations in ${selector}: ${JSON.stringify(animations)}`, { cause: error });
+  }
+}
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
   try { await run(); results.push({ name, status: 'PASS' }); console.log(`PASS ${name}`); }
@@ -39,11 +53,13 @@ try {
   await check('home Academy title searches the unified index and preserves the typed query', async () => {
     await submitHome('오디세이, 어떤 프로젝트인가요?');
     await dialogReady();
-    assert.equal(await page.locator('#global-search-results a[href="/academy/01"]').count(), 1, 'home search must expose the Academy lesson instead of guide-only zero results');
+    assert.equal(await page.locator('#search-result-lesson-01').getAttribute('href'), '/academy/01#video-01', 'the lesson result opens its published video');
+    assert.equal(await page.locator('[data-search-reading-link]').getAttribute('href'), '/academy/01#lesson-summary', 'the companion action opens the reading summary');
     assert.equal(new URL(page.url()).pathname, '/');
     assert.equal(await page.locator('#global-search-input').inputValue(), '오디세이, 어떤 프로젝트인가요?');
     assert.equal(await page.locator('#home-search').inputValue(), '오디세이, 어떤 프로젝트인가요?');
-    assert.equal(await page.locator('dialog').count(), 1);
+    assert.equal(await page.locator('#global-search-dialog').count(), 1);
+    assert.equal(await page.locator('dialog[open]').count(), 1, 'search is the only open dialog');
     const duplicates = await page.locator('[id]').evaluateAll(items => items.map(item => item.id).filter((id, i, all) => all.indexOf(id) !== i));
     assert.deepEqual(duplicates, []);
     await pressKey(page, 'Escape');
@@ -93,9 +109,9 @@ try {
   });
   await check('home node aliases return the same four content groups as header search', async () => {
     await submitHome('node'); await dialogReady();
-    for (const kind of ['페이지', '가이드', 'Academy', 'FAQ']) assert.ok(await page.locator('.global-search-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);
+    for (const kind of ['페이지', '가이드', '학습', '질문']) assert.ok(await page.locator('.global-search-kind').filter({ hasText: new RegExp(`^${kind}$`) }).count() > 0, kind);
     const english = await hrefs(page, '#global-search-results a');
-    for (const destination of ['/nodes', '/guides/node-basics', '/academy/05', '/support#faq-9']) assert.ok(english.includes(destination), destination);
+    for (const destination of ['/nodes', '/guides/node-basics', '/academy/05#video-02', '/support#qa-node-price-supply']) assert.ok(english.includes(destination), destination);
     await pressKey(page, 'Escape');
     await submitHome('노드'); await dialogReady();
     assert.deepEqual(await hrefs(page, '#global-search-results a'), english);
@@ -115,22 +131,22 @@ try {
   });
   await check('home FAQ search navigates to the answer and restores answer focus', async () => {
     await submitHome('오디세이와 OneAI는 어떤 관계인가요?'); await dialogReady();
-    assert.equal(await page.locator('#global-search-results a').first().getAttribute('href'), '/support#faq-1');
+    assert.equal(await page.locator('#global-search-results a').first().getAttribute('href'), '/support#qa-project-structure');
     await pressKey(page, 'Enter');
-    await page.waitForURL(`${base}/support#faq-1`);
-    await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
-    assert.equal(await page.locator('#faq-1').evaluate(item => item.open), true);
+    await page.waitForURL(`${base}/support#qa-project-structure`);
+    await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-project-structure summary'));
+    assert.equal(await page.locator('#qa-project-structure').evaluate(item => item.open), true);
   });
   await check('empty and unmatched home queries keep useful states and reusable keyboard dismissal', async () => {
     await submitHome(''); await dialogReady();
-    assert.equal(await page.getByRole('option').count(), 7);
-    assert.equal(await page.locator('.global-search-kind').filter({ hasText: /^페이지$/ }).count(), 7);
+    assert.deepEqual(await hrefs(page, '#global-search-results a'), startingLinks);
+    assert.equal(await page.locator('.global-search-kind').filter({ hasText: /^페이지$/ }).count(), startingLinks.length);
     await pressKey(page, 'Escape');
     await submitHome('no-match-zzzz'); await dialogReady();
     assert.equal(await page.getByRole('option').count(), 0);
     assert.ok(await page.getByText('일치하는 내용을 찾지 못했어요.', { exact: true }).isVisible());
     await page.getByRole('button', { name: '통합 검색어 지우기', exact: true }).click();
-    assert.equal(await page.getByRole('option').count(), 7);
+    assert.deepEqual(await hrefs(page, '#global-search-results a'), startingLinks);
     await pressKey(page, 'Escape');
     await page.waitForFunction(() => document.activeElement?.id === 'home-search');
     assert.equal(await page.locator('#home-search').inputValue(), 'no-match-zzzz');
@@ -159,10 +175,9 @@ try {
       await target.locator('#home-search').fill('오디세이, 어떤 프로젝트인가요?');
       await target.locator('#home-search').press('Enter');
       await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이, 어떤 프로젝트인가요?');
-      const startingLinks = ['/start', '/about', '/academy', '/nodes', '/staking', '/guides', '/support'];
       const assertStartingLinks = async () => {
         assert.deepEqual(await hrefs(target, 'main .search-page-result'), startingLinks);
-        assert.equal(await target.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), '');
+        assert.equal(await target.locator('main').getByLabel('가이드·학습·질문 통합 검색', { exact: true }).inputValue(), '');
         assert.ok(await target.getByText('검색은 JavaScript가 켜진 브라우저에서 사용할 수 있어요. 아래 주요 페이지에서 원하는 내용을 살펴보세요.', { exact: true }).isVisible());
         assert.equal(await target.locator('main a[href="/academy/01"]').count(), 0, 'static HTML must not claim that the submitted query was processed');
       };
@@ -193,33 +208,43 @@ try {
       await target.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '오디세이, 어떤 프로젝트인가요?');
       // Native URL arrival precedes the static search page's client query/results commit.
       await target.waitForFunction(query => document.querySelector('#search-page-query')?.value === query &&
-        document.querySelector('main .search-page-result[href="/academy/01"]') !== null, '오디세이, 어떤 프로젝트인가요?');
-      assert.equal(await target.locator('main a[href="/academy/01"]').count(), 1);
+        document.getElementById('search-page-result-lesson-01') !== null, '오디세이, 어떤 프로젝트인가요?');
+      const from = '/search?' + new URLSearchParams({ q: '오디세이, 어떤 프로젝트인가요?' });
+      const origin = new URLSearchParams({ from });
+      assert.equal(await target.locator('#search-page-result-lesson-01').getAttribute('href'), `/academy/01?${origin}#video-01`);
+      assert.equal(await target.locator('#search-page-result-lesson-01-reading').getAttribute('href'), `/academy/01?${origin}#lesson-summary`);
     } finally { await fallback.close(); }
   });
   await check('full search escapes and bounds URL input and keeps FAQ destinations', async () => {
     const query = '<img src=x onerror=alert(1)>';
     await goto(page, `/search?q=${encodeURIComponent(query)}`);
     assert.equal(await page.locator('main img').count(), 0);
-    assert.equal(await page.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), query);
+    assert.equal(await page.locator('main').getByLabel('가이드·학습·질문 통합 검색', { exact: true }).inputValue(), query);
     await goto(page, `/search?q=${'x'.repeat(170)}`);
-    assert.equal((await page.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue()).length, 160);
-    await goto(page, `/search?q=${encodeURIComponent('오디세이와 OneAI는 어떤 관계인가요?')}`);
-    await page.locator('main a[href="/support#faq-1"]').click();
-    await page.waitForURL(`${base}/support#faq-1`);
-    await page.waitForFunction(() => document.activeElement === document.querySelector('#faq-1 summary'));
-    assert.equal(await page.locator('#faq-1').evaluate(item => item.open), true);
+    assert.equal((await page.locator('main').getByLabel('가이드·학습·질문 통합 검색', { exact: true }).inputValue()).length, 160);
+    const searchPath = '/search?' + new URLSearchParams({ q: '오디세이와 OneAI는 어떤 관계인가요?' });
+    await goto(page, searchPath);
+    const result = page.locator('#search-page-result-qa-project-structure');
+    const faqHref = '/support?' + new URLSearchParams({ from: searchPath }) + '#qa-project-structure';
+    assert.equal(await result.getAttribute('href'), faqHref);
+    await result.click();
+    await page.waitForURL(base + faqHref);
+    await page.waitForFunction(() => document.activeElement === document.querySelector('#qa-project-structure summary'));
+    assert.equal(await page.locator('#qa-project-structure').evaluate(item => item.open), true);
+    await page.locator('#qa-project-structure [data-search-return]').click();
+    await page.waitForURL(base + searchPath);
+    await page.waitForFunction(() => document.activeElement?.id === 'search-page-result-qa-project-structure');
   });
   await check('full search query follows reset navigation after editing the field', async () => {
     await goto(page, '/search?q=no-match-zzzz');
-    await page.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).fill('edited query');
+    await page.locator('main').getByLabel('가이드·학습·질문 통합 검색', { exact: true }).fill('edited query');
     await page.getByRole('link', { name: '검색 초기화', exact: true }).click();
     await page.waitForURL(`${base}/search`);
     // History changes before the input effect and result tree reflect the reset query.
-    await page.waitForFunction(() => document.querySelector('#search-page-query')?.value === '' &&
-      document.querySelectorAll('main .search-page-result').length === 7);
-    assert.equal(await page.locator('main').getByLabel('가이드·Academy·FAQ 통합 검색', { exact: true }).inputValue(), '');
-    assert.equal(await page.locator('main .search-page-result').count(), 7);
+    await page.waitForFunction(count => document.querySelector('#search-page-query')?.value === '' &&
+      document.querySelectorAll('main .search-page-result').length === count, startingLinks.length);
+    assert.equal(await page.locator('main').getByLabel('가이드·학습·질문 통합 검색', { exact: true }).inputValue(), '');
+    assert.deepEqual(await hrefs(page, 'main .search-page-result'), startingLinks);
   });
   await check('home and full search retain responsive layout and accessible light/dark controls', async () => {
     for (const theme of ['light', 'dark']) {
@@ -227,7 +252,9 @@ try {
         await page.setViewportSize({ width, height: 1080 });
         await submitHome('node'); await dialogReady();
         await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
-        await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+        // Settle the tested dialog without waiting on unrelated home decorations.
+        await settledAnimations('#global-search-dialog');
         const layout = await page.evaluate(() => {
           const dialog = document.querySelector('#global-search-dialog');
           return { viewport: innerWidth, document: document.documentElement.scrollWidth, dialogScroll: dialog.scrollWidth, dialogClient: dialog.clientWidth, overflowing: [...document.querySelectorAll('body *')].filter(item => item.getBoundingClientRect().right > innerWidth + 1).map(item => ({ tag: item.tagName, id: item.id, class: item.className, right: item.getBoundingClientRect().right })).slice(0, 12) };
@@ -240,7 +267,8 @@ try {
         await page.bringToFront(); await pressKey(page, 'Escape');
         await goto(page, '/search?q=node');
         await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
-        await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+        await settledAnimations('main');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `full search ${theme}/${width}`);
         const searchAudit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(searchAudit.violations.map(item => item.id), []);

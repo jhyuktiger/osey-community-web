@@ -4,6 +4,7 @@ import { botComputingSchedule as schedule } from '@/data/bot-computing-schedule'
 import { botComputingScheduleLabels, formatBotScheduleDate } from '@/i18n/bot-computing-schedule-labels';
 import { localePath, type SiteLocale } from '@/i18n/locales';
 import { MediaLanguageLabel } from '@/i18n/media-language';
+import { BotComputingScheduleLookup } from './bot-computing-schedule-lookup';
 import styles from './bot-computing-schedule-notice.module.css';
 
 type Props = {
@@ -54,6 +55,7 @@ export function BotComputingScheduleNotice({ locale, id = 'bot-computing-schedul
     </dl>}
     {(!compact || showPreview) && <p className={styles.note} id={boundaryNoteId}>{labels.firstPeriodNote(formatBotScheduleDate(first.subscriptionEnd, locale))}</p>}
     <p className={styles.note} data-bot-account-check>{labels.accountCheck}</p>
+    {!compact && <BotComputingScheduleLookup locale={locale} id={id} />}
     {compact ? <>
       <Link className={styles.scheduleLink} href={`${localePath('/nodes', locale)}#bot-computing-schedule`} data-bot-schedule-link>{labels.fullSchedule}<ArrowUpRight size={16} aria-hidden="true" /></Link>
       {source}
