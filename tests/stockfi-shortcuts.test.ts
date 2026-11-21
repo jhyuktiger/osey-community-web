@@ -78,8 +78,9 @@ test('the existing desktop and mobile Project groups offer one canonical StockFi
   assert.equal((desktop.match(/href="\/guides\/stockfi-overview"/g) || []).length, 1);
   assert.match(desktop, /data-project-navigation="desktop"[\s\S]*?StockFi 소개/);
   const mobile = page.header('/', true);
-  const group = mobile.match(/<section\b[^>]*data-project-navigation="mobile"[\s\S]*?<\/section>/)?.[0];
+  const group = mobile.match(/<details\b[^>]*data-project-navigation="mobile"[\s\S]*?<\/details>/)?.[0];
   assert.ok(group);
+  assert.doesNotMatch(group.split('>')[0], /\sopen(?:\s|=|$)/, 'The five destinations start folded rather than filling the menu');
   assert.equal((group.match(/href="\/guides\/stockfi-overview"/g) || []).length, 1);
   assert.ok(group.includes('StockFi 소개'));
   for (const href of ['/start', '/about', '/nodes', '/staking']) assert.ok(group.includes(`href="${href}"`));

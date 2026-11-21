@@ -1,12 +1,8 @@
-.secondary {
-  grid-column: 1 / -1;
-  border-top: 1px solid var(--line);
-  margin-top: 8px;
-  color: var(--muted);
-}
-.tutorialLink { grid-column: 1 / -1; }
+.secondary { color: var(--muted); }
 
-.mobileNavigationEntry { animation: mobile-navigation-enter 160ms var(--ease); }
+.mobileNavigationEntry:global(.mobile-navigation) { display: block; padding-block: 8px 16px; animation: mobile-navigation-enter 160ms var(--ease); }
+.mobileNavigationEntry > a { align-items: center; gap: 12px; border-bottom: 1px solid var(--line); line-height: 1.6; }
+.mobileNavigationEntry a { min-width: 0; overflow-wrap: anywhere; }
 
 .projectNavigation { position: relative; align-self: stretch; }
 .projectNavigation > summary {
@@ -72,34 +68,34 @@
 .inner :global(.desktop-nav) .projectLinks a[aria-current="page"]::after { content: none; }
 .inner :global(.desktop-nav) .projectLinks a:focus-visible { outline-offset: -3px; }
 
-.mobileProject {
-  grid-column: 1 / -1;
-  min-width: 0;
-  margin-block: 4px;
-  padding-block: 6px 10px;
-  border-block: 1px solid var(--line);
-}
-.mobileProjectHeading {
-  margin: 0;
-  padding: 6px 8px;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
+.mobileGroup { min-width: 0; border-bottom: 1px solid var(--line); }
+.mobileGroup > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.6;
-  letter-spacing: normal;
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
 }
-.mobileProject[data-project-active="true"] .mobileProjectHeading { color: var(--blue); }
-.mobileProjectLinks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-  gap: 4px 20px;
-  margin-left: 8px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-}
-.mobileProjectLinks a { min-width: 0; align-items: center; gap: 8px; }
-.mobileProjectLinks a:nth-child(-n+2) { grid-column: 1 / -1; }
-.mobileProjectLinks a[data-project-stockfi] { grid-column: 1 / -1; }
+.mobileGroup > summary::-webkit-details-marker { display: none; }
+.mobileGroup > summary > svg { color: var(--muted); }
+.mobileGroup[open] > summary > svg { transform: rotate(180deg); }
+.mobileGroup > summary:hover { background: var(--soft); }
+.mobileGroup[data-project-active="true"] > summary { color: var(--blue); }
+.currentProject { min-width: 0; max-width: 60%; margin-inline-start: auto; color: var(--muted); font-size: 13px; text-align: end; }
+.mobileProjectLinks, .utilityLinks { margin: 0 8px 12px; padding-inline-start: 12px; border-inline-start: 1px solid var(--line); }
+.mobileProjectLinks a, .utilityLinks a { align-items: center; gap: 12px; line-height: 1.6; }
+.mobileProjectLinks a + a, .utilityLinks a + a { border-top: 1px solid var(--line); }
+.utilities { margin-top: 12px; border-bottom: 0; }
+.utilities > summary { color: var(--muted); font-size: 14px; }
+.utilityLinks > fieldset { padding-top: 16px; border-top: 1px solid var(--line); }
 
 .inner :global(.desktop-nav) a.bitcoinLink:hover,
 .inner :global(.desktop-nav) a.bitcoinLink[aria-current="page"] {

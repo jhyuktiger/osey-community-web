@@ -37,6 +37,16 @@ async function openMenu(route = '/', keyboard = false) {
     await pressKey(page, 'Enter');
   } else await toggle.click();
   await page.locator('#mobile-navigation').waitFor({ state: 'visible' });
+  for (const selector of ['details[data-project-navigation="mobile"]', 'details[data-mobile-utilities]']) {
+    const group = page.locator(`#mobile-navigation ${selector}`);
+    assert.equal(await group.count(), 1);
+    assert.equal(await group.evaluate(element => element.open), false, 'Secondary groups start collapsed even on their current route');
+  }
+}
+async function openUtilities() {
+  const group = page.locator('#mobile-navigation details[data-mobile-utilities]');
+  if (!await group.evaluate(element => element.open)) await group.locator(':scope > summary').click();
+  assert.equal(await group.evaluate(element => element.open), true);
 }
 async function closedMenu() {
   await page.locator('#mobile-navigation').waitFor({ state: 'detached', timeout: 2500 });
@@ -48,7 +58,7 @@ try {
     await check(`${locale}: clicking outside dismisses the mobile menu and keeps page focus`, async () => {
       await openMenu(home, true);
       await page.setViewportSize({ width: 390, height: 1000 });
-      await page.locator('#mobile-navigation a').first().focus();
+      await page.locator('#mobile-navigation').getByRole('link').first().focus();
       const point = await page.locator('.site-header').evaluate(header => ({
         x: 16, y: Math.ceil(header.getBoundingClientRect().bottom) + 4,
       }));
@@ -61,6 +71,7 @@ try {
     await check(`${locale}: keyboard exit forward keeps the next main control visible`, async () => {
       await openMenu(home, true);
       const menu = page.locator('#mobile-navigation');
+      await openUtilities();
       await menu.locator('input[data-theme-value]:checked').focus();
       await pressKey(page, 'ArrowRight');
       assert.equal(await menu.locator('input[data-theme-value]:checked').evaluate(input => input === document.activeElement), true, 'Theme selection keeps focus inside the disclosure');
@@ -78,12 +89,13 @@ try {
     await check(`${locale}: keyboard exit backwards closes after returning through the toggle`, async () => {
       await openMenu(home, true);
       const menu = page.locator('#mobile-navigation');
+      const projectSummary = menu.locator('details[data-project-navigation="mobile"] > summary');
       await pressKey(page, 'Tab');
-      assert.equal(await menu.locator('a').first().evaluate(link => link === document.activeElement), true);
+      assert.equal(await projectSummary.evaluate(element => element === document.activeElement), true, 'The collapsed Project summary is the first native tab stop');
       await pressKey(page, 'Tab');
-      assert.equal(await menu.locator('a').nth(1).evaluate(link => link === document.activeElement), true);
+      assert.equal(await menu.locator(':scope > a').first().evaluate(link => link === document.activeElement), true, 'Closed Project children are skipped before Academy');
       await pressKey(page, 'Shift+Tab');
-      assert.equal(await menu.locator('a').first().evaluate(link => link === document.activeElement), true);
+      assert.equal(await projectSummary.evaluate(element => element === document.activeElement), true);
       await pressKey(page, 'Shift+Tab');
       assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'true');
       assert.equal(await page.locator('#menu-toggle').evaluate(toggle => toggle === document.activeElement), true);
@@ -95,7 +107,7 @@ try {
   await check('Clicking non-focusable content outside the menu restores focus to the toggle', async () => {
     await openMenu('/', true);
     await page.setViewportSize({ width: 390, height: 1000 });
-    await page.locator('#mobile-navigation a').first().focus();
+    await page.locator('#mobile-navigation').getByRole('link').first().focus();
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     const point = { x: 16, y: 985 };
     assert.ok(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('footer'), point), 'Click targets the visible footer');
@@ -106,7 +118,7 @@ try {
   await check('Clicking a page jump outside the mobile menu still runs its action and closes the menu', async () => {
     await openMenu('/nodes');
     await page.setViewportSize({ width: 390, height: 1000 });
-    await page.locator('#mobile-navigation a').first().focus();
+    await page.locator('#mobile-navigation').getByRole('link').first().focus();
     const jump = page.locator('.node-comparison-jump');
     await jump.evaluate(link => {
       const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
@@ -119,6 +131,7 @@ try {
   });
   await check('Selecting the current Home page closes the menu and moves keyboard focus to the content', async () => {
     await openMenu();
+    await openUtilities();
     await page.locator('#mobile-navigation').getByRole('link', { name: '홈', exact: true }).focus();
     await pressKey(page, 'Enter');
     await closedMenu();
@@ -137,6 +150,7 @@ try {
       ['/guides', '자료·가이드', '.desktop-nav a[href="/guides"][aria-current="page"]', '#menu-toggle'],
     ]) {
       await openMenu(route);
+      if (route === '/') await openUtilities();
       await page.locator('#mobile-navigation').getByRole('link', { name: label, exact: true }).focus();
       await page.setViewportSize({ width: 1191, height: 844 });
       await closedMenu();
@@ -151,9 +165,15 @@ try {
       assert.ok(await page.locator(mobileTarget).isVisible(), `${route}: mobile focus stays on a visible control`);
     }
   });
-  await check('Escape closes the menu and returns focus to its visible toggle', async () => {
+  await check('Escape closes the open utility group before the menu and restores each opener', async () => {
     await openMenu();
+    await openUtilities();
     await page.locator('#mobile-navigation').getByRole('link', { name: '홈', exact: true }).focus();
+    await pressKey(page, 'Escape');
+    const utilities = page.locator('#mobile-navigation details[data-mobile-utilities]');
+    assert.equal(await utilities.evaluate(element => element.open), false);
+    assert.equal(await utilities.locator(':scope > summary').evaluate(element => element === document.activeElement), true);
+    assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'true');
     await pressKey(page, 'Escape');
     await closedMenu();
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'menu-toggle');

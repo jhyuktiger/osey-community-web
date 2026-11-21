@@ -5,9 +5,19 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
+const origin = new URL(base).origin;
 const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'screenshots/navigation-clarity');
 const browser = await launchBrowser();
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' } });
+await context.addInitScript(() => {
+  Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' });
+  Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true });
+});
+await context.route('**/*', route => {
+  const request = route.request(), url = new URL(request.url());
+  return url.origin === origin && ['GET', 'HEAD'].includes(request.method()) && !/(?:^|\/)api(?:\/|$)|^\/cdn-cgi\//u.test(url.pathname) && request.resourceType() !== 'media'
+    ? route.continue() : route.abort('blockedbyclient');
+});
 const page = await context.newPage();
 const errors = [];
 const results = [];
@@ -28,13 +38,25 @@ async function open(route) {
   await goto(route);
   await page.locator('#menu-toggle').click();
   await page.locator('#mobile-navigation').waitFor({ state: 'visible' });
+  const menu = page.locator('#mobile-navigation');
+  assert.equal(await menu.locator(':scope > a').count(), 5, 'Five direct links accompany the Project summary');
+  for (const group of await menu.locator(':scope > details').all()) assert.equal(await group.evaluate(element => element.open), false, 'Project and utilities start folded on every route');
+}
+async function openUtilities() {
+  const utilities = page.locator('#mobile-navigation details[data-mobile-utilities]');
+  if (!await utilities.evaluate(element => element.open)) await utilities.locator(':scope > summary').click();
+  assert.equal(await utilities.evaluate(element => element.open), true);
 }
 async function current(href) {
   const menu = page.locator('#mobile-navigation');
   assert.equal(await menu.locator('a[aria-current="page"]').count(), href ? 1 : 0);
   if (href) {
     const active = menu.locator(`a[href="${href}"]`);
+    for (const group of await menu.locator(':scope > details').all()) {
+      if (await group.locator(`a[href="${href}"]`).count() && !await group.evaluate(element => element.open)) await group.locator(':scope > summary').click();
+    }
     assert.equal(await active.getAttribute('aria-current'), 'page');
+    assert.equal(await active.isVisible(), true, 'The exact current destination is reachable after native expansion');
     assert.notEqual(await active.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
   }
 }
@@ -67,6 +89,7 @@ try {
     await open('/dashboard');
     const menu = page.locator('#mobile-navigation');
     assert.equal(await menu.getByRole('link', { name: '도움말·문의', exact: true }).getAttribute('href'), '/support');
+    await openUtilities();
     const demo = menu.getByRole('link', { name: '대시보드 미리보기 · DEMO', exact: true });
     assert.equal(await demo.getAttribute('href'), '/dashboard');
     assert.equal(await demo.getAttribute('aria-current'), 'page');
@@ -136,9 +159,9 @@ try {
     // The click that opened the menu leaves the browser in pointer modality.
     // Tab through the actual menu to check the keyboard-only focus-visible ring.
     await page.locator('#menu-toggle').focus();
-    const academyIndex = await page.locator('#mobile-navigation a').evaluateAll(links => links.findIndex(link => link.getAttribute('href') === '/academy'));
-    assert.ok(academyIndex >= 0);
-    for (let index = 0; index <= academyIndex; index++) await pressKey(page, 'Tab');
+    await pressKey(page, 'Tab');
+    assert.equal(await page.locator('#mobile-navigation details[data-project-navigation="mobile"] > summary').evaluate(element => element === document.activeElement), true);
+    await pressKey(page, 'Tab');
     const focused = page.locator('#mobile-navigation a[href="/academy"]');
     assert.equal(await focused.evaluate(el => document.activeElement === el && el.matches(':focus-visible')), true);
     assert.equal(await focused.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');

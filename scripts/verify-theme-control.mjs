@@ -23,6 +23,11 @@ async function fixture(width = 1440, locale = 'ko', blocked = false) {
  await assertDocumentResponse(await navigateDocument(page,base+(locale==='ko'?'/':`/${locale}`),{waitUntil:'networkidle'}));
  return {context,page};
 }
+async function openMobileTools(page) {
+ if (!(await page.locator('#mobile-navigation').isVisible())) await page.locator('#menu-toggle').click();
+ const utilities = page.locator('[data-mobile-utilities]');
+ if (!(await utilities.evaluate(element => element.open))) await utilities.locator(':scope > summary').click();
+}
 async function check(name,run){if(process.env.TEST_CASE&&!name.includes(process.env.TEST_CASE))return;try {await run();results.push({name,status:'PASS'});console.log(`PASS ${name}`);}catch(e){results.push({name,status:'FAIL',error:e.stack});console.error(`FAIL ${name}: ${e.message}`);}}
 try {
  await check('desktop actual DOM menu replaces native popup',async()=>{const {context,page}=await fixture();try {
@@ -42,7 +47,7 @@ try {
  await selectTheme(page,'dark');await page.emulateMedia({colorScheme:'light'});assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),'dark');await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
  await selectTheme(page,'system');await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
- if(width<761){await page.locator('#menu-toggle').click();const group=page.locator('fieldset[data-theme-picker="menu"]');await group.waitFor();assert.equal(await group.locator('input[type="radio"]').count(),3);for(const label of await group.locator('label').all()){const b=await label.boundingBox();assert.ok(b.width>=44&&b.height>=44);assert.equal(await label.locator(':scope > span > span:last-child').evaluate(e=>e.scrollWidth>e.clientWidth+1),false,'Mobile label does not clip');}await page.screenshot({path:path.join(output,`${locale}-${width}-mobile-choices-light.png`)});await selectTheme(page,'dark');await page.screenshot({path:path.join(output,`${locale}-${width}-mobile-choices-dark.png`)});await pressKey(page,'Escape');}
+ if(width<761){await openMobileTools(page);const group=page.locator('fieldset[data-theme-picker="menu"]');await group.waitFor();assert.equal(await group.locator('input[type="radio"]').count(),3);for(const label of await group.locator('label').all()){const b=await label.boundingBox();assert.ok(b.width>=44&&b.height>=44);assert.equal(await label.locator(':scope > span > span:last-child').evaluate(e=>e.scrollWidth>e.clientWidth+1),false,'Mobile label does not clip');}await page.screenshot({path:path.join(output,`${locale}-${width}-mobile-choices-light.png`)});await selectTheme(page,'dark');await page.screenshot({path:path.join(output,`${locale}-${width}-mobile-choices-dark.png`)});await pressKey(page,'Escape');}
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1);assert.equal(await page.locator('.site-header .brand img:visible').count(),1);
  await page.screenshot({path:path.join(output,`${locale}-${width}.png`)});
  }finally{await context.close();}});
@@ -55,10 +60,10 @@ try {
  const x=await page.locator('.header-inner').evaluate(e=>e.getBoundingClientRect().x);await toggle.click();assert.equal(await page.locator('.header-inner').evaluate(e=>e.getBoundingClientRect().x),x);await page.locator('main h1').first().click();await menu.waitFor({state:'hidden'});
  await toggle.click();await page.locator('header [data-language-switcher] > summary').click();await menu.waitFor({state:'hidden'});await pressKey(page,'Escape');
  await toggle.click();await page.locator('.global-search-toggle').click();await menu.waitFor({state:'hidden'});await page.locator('#global-search-input').fill('wallet');assert.ok(await page.locator('#global-search-results [role="option"]').count()>0);await pressKey(page,'Escape');
- await toggle.focus();await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>document.activeElement?.id==='menu-toggle');await page.locator('#menu-toggle').click();await page.locator('input[data-theme-value="dark"]').focus();await page.setViewportSize({width:1440,height:900});await page.waitForFunction(()=>document.activeElement?.getAttribute('data-theme-toggle')==='header');
+ await toggle.focus();await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>document.activeElement?.id==='menu-toggle');await openMobileTools(page);await page.locator('input[data-theme-value="dark"]').focus();await page.setViewportSize({width:1440,height:900});await page.waitForFunction(()=>document.activeElement?.getAttribute('data-theme-toggle')==='header');
  }finally{await context.close();}});
  await check('component accessibility and truthful disabled no-JS control',async()=>{
- for(const width of [1440,390]){const{context,page}=await fixture(width);try{if(width===1440)await page.locator('button[data-theme-toggle="header"]').click();else await page.locator('#menu-toggle').click();const selector=`[data-theme-picker="${width===1440?'header':'menu'}"]`;const axe=await new AxeBuilder({page}).include(selector).analyze();assert.deepEqual(axe.violations,[]);}finally{await context.close();}}
+ for(const width of [1440,390]){const{context,page}=await fixture(width);try{if(width===1440)await page.locator('button[data-theme-toggle="header"]').click();else await openMobileTools(page);const selector=`[data-theme-picker="${width===1440?'header':'menu'}"]`;const axe=await new AxeBuilder({page}).include(selector).analyze();assert.deepEqual(axe.violations,[]);}finally{await context.close();}}
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900}});try{await protectThemeFixture(context);const page=await context.newPage();await assertDocumentResponse(await navigateDocument(page,base,{waitUntil:'networkidle'}));assert.equal(await page.locator('button[data-theme-toggle="header"]').isDisabled(),true);assert.equal(await page.locator('[data-theme-picker="header"] [role="menu"]').count(),0);}finally{await context.close();}
  });
  await check('home image and guide reading smoke',async()=>{const{context,page}=await fixture();try{

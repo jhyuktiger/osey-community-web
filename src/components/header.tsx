@@ -3,8 +3,8 @@ import Image from 'next/image';
 import { SiteHelpLibraryLink } from './site-help-library-link';
 import { IntentLink as Link } from './intent-link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { GlobalSearch } from './global-search';
 import { ThemePicker } from './theme-picker';
 import styles from './header.module.css';
@@ -160,6 +160,13 @@ export function Header() {
   function closeProjectMenu() {
     if (projectMenu.current) projectMenu.current.open = false;
   }
+  function closeMobileGroup(event: ReactKeyboardEvent<HTMLDetailsElement>) {
+    if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector('summary')?.focus({ preventScroll: true });
+  }
   function selectMenuPage(href: string) {
     setOpen(false);
     closeProjectMenu();
@@ -205,14 +212,23 @@ export function Header() {
       }} /><button id="menu-toggle" className="icon-button mobile-menu-toggle" disabled={!ready} onClick={() => { setOpen(!open); closeProjectMenu(); setThemeCloseCount(count => count + 1); }} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? '메뉴 닫기' : '메뉴 열기'}><LucianIcon name="menu" size={22} state={open ? 'open' : 'closed'} /></button></div>
     </div>
     {open && <nav id="mobile-navigation" className={`mobile-navigation container ${styles.mobileNavigationEntry}`} aria-label="모바일 주요 메뉴">
-      <Link href="/" onNavigate={() => selectMenuPage('/')} aria-current={currentHref === '/' ? 'page' : undefined}>홈<ArrowUpRight size={18} aria-hidden="true" /></Link>
-      <section className={styles.mobileProject} data-project-navigation="mobile" data-project-active={projectActive ? 'true' : undefined} aria-labelledby="mobile-project-heading">
-        <h2 id="mobile-project-heading" className={styles.mobileProjectHeading}>프로젝트</h2>
-        <div className={styles.mobileProjectLinks}>{projectNavigation.map(([href, label]) => <Link key={href} href={href} data-project-stockfi={href === '/guides/stockfi-overview' ? '' : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>
-      </section>
+      <details className={styles.mobileGroup} data-project-navigation="mobile" data-project-active={projectActive ? 'true' : undefined} onKeyDown={closeMobileGroup}>
+        <summary><span>프로젝트</span>{projectActive && <span className={styles.currentProject}>{projectNavigation.find(([href]) => href === currentHref)?.[1]}</span>}<ChevronDown size={17} aria-hidden="true" /></summary>
+        <div className={styles.mobileProjectLinks}>{projectNavigation.map(([href, label]) => <Link key={href} href={href} data-project-stockfi={href === '/guides/stockfi-overview' ? '' : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowRight size={17} aria-hidden="true" /></Link>)}</div>
+      </details>
       {navigation.slice(1).map(([href, label]) => href === '/game'
-        ? <OseyGameLink locale="ko" key={href} onNavigate={() => selectMenuPage(href)}><OseyGameLabel locale="ko" /><ArrowUpRight size={18} aria-hidden="true" /></OseyGameLink>
-        : <Link key={href} href={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowUpRight size={18} aria-hidden="true" /></Link>)}<SiteHelpLibraryLink className={styles.tutorialLink} data-menu-help-library onNavigate={() => selectMenuPage('/support#site-help-videos')}>사이트 이용 영상<ArrowUpRight size={18} aria-hidden="true" /></SiteHelpLibraryLink><Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={currentHref === '/dashboard' ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowUpRight size={18} aria-hidden="true" /></Link><ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} /></nav>}
+        ? <OseyGameLink locale="ko" key={href} onNavigate={() => selectMenuPage(href)}><OseyGameLabel locale="ko" /><ArrowRight size={17} aria-hidden="true" /></OseyGameLink>
+        : <Link key={href} href={href} className={href === '/academy/bitcoin' ? styles.bitcoinLink : undefined} onNavigate={() => selectMenuPage(href)} aria-current={currentHref === href ? 'page' : undefined}>{label}<ArrowRight size={17} aria-hidden="true" /></Link>)}
+      <details className={`${styles.mobileGroup} ${styles.utilities}`} data-mobile-utilities onKeyDown={closeMobileGroup}>
+        <summary>사이트 안내·설정<ChevronDown size={17} aria-hidden="true" /></summary>
+        <div className={styles.utilityLinks}>
+          <Link href="/" onNavigate={() => selectMenuPage('/')} aria-current={currentHref === '/' ? 'page' : undefined}>홈<ArrowRight size={17} aria-hidden="true" /></Link>
+          <SiteHelpLibraryLink data-menu-help-library onNavigate={() => selectMenuPage('/support#site-help-videos')}>사이트 이용 영상<ArrowRight size={17} aria-hidden="true" /></SiteHelpLibraryLink>
+          <Link className={styles.secondary} href="/dashboard" onNavigate={() => selectMenuPage('/dashboard')} aria-current={currentHref === '/dashboard' ? 'page' : undefined}>대시보드 미리보기 · DEMO<ArrowRight size={17} aria-hidden="true" /></Link>
+          <ThemePicker placement="menu" mode={themeMode} onChange={selectTheme} />
+        </div>
+      </details>
+    </nav>}
     </header>
   </>;
 }

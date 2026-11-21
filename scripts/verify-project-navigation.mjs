@@ -16,8 +16,8 @@ assert.ok(widths.length && widths.every(width => Number.isInteger(width) && widt
 const defaultOutput = fileURLToPath(new URL('../private-reports/project-navigation/', import.meta.url));
 const output = path.resolve(process.env.TEST_REPORT_DIR || defaultOutput);
 const desktopSelector = 'details[data-project-navigation="desktop"]';
-const mobileSelector = 'section[data-project-navigation="mobile"]';
-const childRoutes = ['/start', '/about', '/nodes', '/staking'];
+const mobileSelector = 'details[data-project-navigation="mobile"]';
+const childRoutes = ['/start', '/about', '/nodes', '/staking', '/guides/stockfi-overview'];
 const primaryRoutes = ['/academy', '/academy/bitcoin', '/guides', '/game', '/support'];
 const readKey = 'odyssey-osey-reading-progress-v1';
 const bookmarkKey = 'odyssey-osey-saved-guides-v1';
@@ -106,11 +106,42 @@ async function openMobile(page) {
   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'true');
   const group = menu.locator(mobileSelector);
   assert.equal(await group.count(), 1, 'Mobile presents one named Project group');
-  assert.equal(await group.locator('h2').isVisible(), true, 'Project heading is visible without another disclosure');
-  assert.ok((await group.locator('h2').innerText()).trim(), 'Project heading has text');
-  assert.equal(await group.locator('summary, button, details').count(), 0, 'Mobile Project children need no extra expansion');
-  for (const route of childRoutes) assert.equal(await linkTo(group, await page.locator('html').getAttribute('lang'), route).isVisible(), true, `${route} is immediately visible inside Project`);
+  const summary = group.locator(':scope > summary');
+  assert.equal(await summary.isVisible(), true);
+  assert.ok((await summary.innerText()).trim(), 'Project summary has a visible label');
+  assert.equal(await summary.getAttribute('aria-current'), null, 'The summary does not impersonate the current destination');
+  assert.equal(await group.evaluate(element => element.open), false, 'Project starts collapsed even on its current child route');
+  const locale = await page.locator('html').getAttribute('lang');
+  assert.deepEqual(await group.locator('a').evaluateAll(elements => elements.map(element => new URL(element.href).pathname)), childRoutes.map(route => routeFor(locale, route)), 'All five original Project destinations remain nested');
+  for (const route of childRoutes) assert.equal(await linkTo(group, locale, route).isVisible(), false, `${route} is folded before native expansion`);
+  if (await group.getAttribute('data-project-active') === 'true') {
+    const active = group.locator('a[aria-current="page"]');
+    assert.equal(await active.count(), 1);
+    assert.ok((await summary.innerText()).includes((await active.textContent()).trim()), 'The collapsed summary names the current child');
+  }
+  const utilities = menu.locator('details[data-mobile-utilities]');
+  assert.equal(await utilities.count(), 1);
+  assert.equal(await utilities.evaluate(element => element.open), false, 'Site utilities also start folded');
+  assert.equal(await utilities.locator(`a[href="${routeFor(locale)}"]`).count(), 1, 'The original Home link stays in utilities');
+  assert.equal(await utilities.locator('[data-menu-help-library]').count(), 1);
+  assert.equal(await utilities.locator(`a[href="${routeFor(locale, '/dashboard')}"]`).count(), 1);
+  assert.deepEqual(await menu.locator(':scope > a').evaluateAll(elements => elements.map(element => new URL(element.href).pathname)), primaryRoutes.map(route => routeFor(locale, route)), 'Five direct destinations accompany the single Project summary');
+  await summary.click();
+  assert.equal(await group.evaluate(element => element.open), true, 'The native summary opens Project');
+  for (const route of childRoutes) assert.equal(await linkTo(group, locale, route).isVisible(), true, `${route} is reachable after native expansion`);
   return { menu, group };
+}
+
+async function closeMobileProject(page, group) {
+  const summary = group.locator(':scope > summary');
+  await summary.focus();
+  await pressKey(page, 'Escape');
+  assert.equal(await group.evaluate(element => element.open), false, 'Escape first folds the focused Project group');
+  assert.equal(await summary.evaluate(element => element === document.activeElement), true);
+  assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'true');
+  await pressKey(page, 'Escape');
+  await mobileClosed(page);
+  assert.equal(await page.locator('#menu-toggle').evaluate(element => element === document.activeElement), true);
 }
 
 async function fitHeader(page, label, expandedRegion) {
@@ -171,7 +202,7 @@ for (const locale of locales) {
       await page.locator('main h1').first().click({ position: { x: 1, y: 1 } });
       await projectClosed(page);
       await openProject(page, 'Enter');
-      await linkTo(details, locale, '/staking').focus();
+      await linkTo(details, locale, childRoutes.at(-1)).focus();
       await pressKey(page, 'Tab');
       await projectClosed(page);
       assert.equal(await linkTo(page.locator('.desktop-nav'), locale, '/academy').evaluate(element => element === document.activeElement), true, 'Tab continues to the next primary entry when leaving Project');
@@ -260,12 +291,37 @@ for (const locale of locales) {
 
   if (widths.some(width => width < 1400)) {
     const width = widths.find(width => width < 1400);
+    check(`${locale}: mobile Project keeps the inquiry guard above group and menu Escape`, () => withPage(`${locale}-mobile-inquiry-guard`, { width, height: 844 }, async page => {
+      await visit(page, locale, '/support#inquiry');
+      const body = page.locator('#inquiry-template');
+      await page.locator('#inquiry-topic:not(:disabled)').waitFor();
+      await body.fill('Unsent mobile Project regression fixture');
+      const { menu, group } = await openMobile(page);
+      const destination = linkTo(group, locale, '/nodes');
+      await destination.focus();
+      await pressKey(page, 'Enter');
+      const guard = page.locator('#inquiry-leave-dialog');
+      await guard.waitFor({ state: 'visible' });
+      await pressKey(page, 'Escape');
+      await guard.waitFor({ state: 'hidden' });
+      assert.equal(await menu.isVisible(), true);
+      assert.equal(await group.evaluate(element => element.open), true, 'Dismissing the inquiry guard leaves Project expanded');
+      assert.equal(await destination.evaluate(element => element === document.activeElement), true);
+      assert.equal(await body.inputValue(), 'Unsent mobile Project regression fixture');
+      assert.equal(new URL(page.url()).pathname, routeFor(locale, '/support'));
+      await closeMobileProject(page, group);
+      assert.equal(await body.inputValue(), 'Unsent mobile Project regression fixture', 'All three Escape layers retain the unsent draft');
+    }));
     check(`${locale}: mobile Project children navigate and same-page selection closes the menu`, () => withPage(`${locale}-mobile-navigation`, { width, height: 844 }, async page => {
       await visit(page, locale);
       let current = await openMobile(page);
       const flatChildren = await current.menu.locator(':scope > a').evaluateAll(elements => elements.map(element => new URL(element.href).pathname));
-      assert.ok(childRoutes.every(route => !flatChildren.includes(routeFor(locale, route))), 'About, Nodes and Staking are nested under the Project heading');
-      assert.equal(await current.menu.locator('[data-menu-help-library]').isVisible(), true, 'Site help videos remain reachable');
+      assert.ok(childRoutes.every(route => !flatChildren.includes(routeFor(locale, route))), 'All Project destinations are nested under the native disclosure');
+      const utilities = current.menu.locator('details[data-mobile-utilities]');
+      assert.equal(await current.menu.locator('[data-menu-help-library]').isVisible(), false, 'Secondary site help starts folded');
+      await utilities.locator(':scope > summary').click();
+      assert.equal(await current.menu.locator('[data-menu-help-library]').isVisible(), true, 'Site help videos remain reachable after native expansion');
+      await utilities.locator(':scope > summary').click();
       for (const route of childRoutes) {
         await linkTo(current.group, locale, route).click();
         await page.waitForURL(url => url.pathname === routeFor(locale, route));
@@ -291,8 +347,8 @@ for (const locale of locales) {
         const region = mobile ? (await openMobile(page)).group : await openProject(page);
         await fitHeader(page, `${locale}-${width}-${mode}`, region);
         await capture(page, `${locale}-${width}-${mode}-project-open`);
-        await pressKey(page, 'Escape');
-        if (mobile) await mobileClosed(page); else await projectClosed(page);
+        if (mobile) await closeMobileProject(page, region);
+        else { await pressKey(page, 'Escape'); await projectClosed(page); }
       }
     }));
   }
@@ -309,16 +365,17 @@ for (const locale of locales) {
       await page.waitForFunction(() => document.activeElement?.id === 'menu-toggle');
       const { group } = await openMobile(page);
       await fitHeader(page, `${locale}-200-percent-equivalent-720x450`, group);
-      const last = linkTo(group, locale, '/staking');
+      const lastRoute = childRoutes.at(-1);
+      const last = linkTo(group, locale, lastRoute);
       await last.scrollIntoViewIfNeeded();
       const box = await last.boundingBox();
       assert.ok(box && box.y >= 0 && box.y + box.height <= 451, 'Final Project child is reachable at 200% equivalent viewport');
       await capture(page, `${locale}-200-percent-equivalent-720x450`);
       await last.click();
-      await page.waitForURL(url => url.pathname === routeFor(locale, '/staking'));
+      await page.waitForURL(url => url.pathname === routeFor(locale, lastRoute));
       await mobileClosed(page);
       const returned = await openMobile(page);
-      await linkTo(returned.group, locale, '/staking').focus();
+      await linkTo(returned.group, locale, lastRoute).focus();
       await page.setViewportSize({ width: 1440, height: 900 });
       await mobileClosed(page);
       await page.waitForFunction(selector => document.querySelector(`${selector} > summary`) === document.activeElement, desktopSelector);
