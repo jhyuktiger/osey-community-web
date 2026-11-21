@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
+import { getSiteHelpCurrentGuide, siteHelpCurrentGuideLabels } from '../src/i18n/site-help-current-guide.ts';
 
 const base = (process.env.TEST_BASE_URL || process.env.BASE_URL || 'http://127.0.0.1:3017').replace(/\/$/, '');
 const origin = new URL(base).origin;
@@ -143,20 +144,39 @@ async function fixture(locale, width) {
     stage = 'localized tutorial players';
     for (const [kind, title] of Object.entries(tutorialTitles)) {
       const launcher = page.locator(`[data-site-help-video-library] [data-help-video-kind="${kind}"]`);
-      assert.ok((await launcher.innerText()).includes(t(title)), `${kind}: visible localized title`);
+      const currentGuide = getSiteHelpCurrentGuide(kind, locale);
+      const currentLabels = siteHelpCurrentGuideLabels[locale];
+      assert.ok((await launcher.innerText()).includes(currentGuide?.title ?? t(title)), `${kind}: visible localized title`);
       await launcher.click();
       const dialog = page.locator(`[data-help-video-dialog][open][data-help-video-active-kind="${kind}"]`);
       await dialog.waitFor({ state: 'visible' });
+      if (currentGuide) {
+        assert.equal(await dialog.getAttribute('data-help-entry-view'), 'guide');
+        assert.equal(await dialog.locator('[data-help-current-step]').count(), 3);
+        assert.equal(await dialog.locator('[data-help-video-player]').count(), 0, 'Retired guidance never mounts media by default');
+        assert.equal(await dialog.locator('[data-help-current-link]').getAttribute('href'), routeFor(locale, currentGuide.href));
+        await dialog.locator('[data-help-video-archive]').click();
+        assert.equal(await dialog.getAttribute('data-help-entry-view'), 'video');
+        assert.ok((await dialog.locator('[data-help-archive-warning]').innerText()).includes(currentGuide.warning));
+      }
       const player = dialog.locator('[data-help-video-player]');
       const version = kind === 'node-comparison' && locale === 'ja' ? 3 : 2;
       const expected = `/media/usage-${kind}-${locale}-v${version}`;
       assert.equal(await player.getAttribute('src'), `${expected}.mp4`, `${kind}: selected page-language recording`);
       assert.equal(await player.getAttribute('poster'), `${expected}.${kind === 'source-check' ? 'webp' : 'jpg'}`, `${kind}: matching localized poster`);
-      assert.equal(await player.getAttribute('aria-label'), t(title));
-      assert.equal(await dialog.locator('h2').innerText(), t(title));
+      const videoTitle = currentGuide ? `${currentGuide.title} · ${currentLabels.archiveTitle}` : t(title);
+      assert.equal(await player.getAttribute('aria-label'), videoTitle);
+      assert.equal(await dialog.locator('h2').innerText(), videoTitle);
       detail.players.push({ kind, src: await player.getAttribute('src'), title: await dialog.locator('h2').innerText() });
-      await dialog.locator('[data-help-video-close]').click();
+      if (currentGuide) {
+        await dialog.locator('[data-help-current-back]').click();
+        assert.equal(await dialog.getAttribute('data-help-entry-view'), 'guide');
+        assert.equal(await dialog.locator('[data-help-video-player]').count(), 0);
+        assert.equal(await dialog.locator('h2').evaluate(element => document.activeElement === element), true);
+      }
+      await pressKey(page, 'Escape');
       await dialog.waitFor({ state: 'hidden' });
+      assert.equal(await launcher.evaluate(element => document.activeElement === element), true, 'Closing a guide or video returns focus to the launcher');
     }
 
     stage = 'same-page Support search preserves the FAQ query and Back restoration';

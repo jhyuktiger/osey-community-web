@@ -9,6 +9,7 @@ import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { translateData, translateSource } from '../scripts/localize-source.mjs';
 import type { SiteLocale } from '../src/i18n/locales.ts';
+import { siteHelpCurrentGuideLabels } from '../src/i18n/site-help-current-guide.ts';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -48,7 +49,7 @@ async function fixture(locale: SiteLocale, { openDialog = false, recentVideoKey 
       }
       if (id === '@/i18n/use-academy-recent-video') return { useAcademyRecentVideo: () => ({ videoKey: recentVideoKey, storageAvailable: true }) };
       if (id === 'next/navigation') return { usePathname: () => locale === 'ko' ? '/' : `/${locale}`, useSearchParams: () => new URLSearchParams() };
-      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, onNavigate: _onNavigate, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
+      if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, onNavigate: _onNavigate, prefetch: _prefetch, ...props }: Record<string, unknown>) => createElement('a', props, children as ReactNode) };
       if (id === 'next/image') return { __esModule: true, default: (props: Record<string, unknown>) => createElement('img', props) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
       const target = id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id);
@@ -101,7 +102,7 @@ test('first, recent and latest Academy shortcuts disclose Korean audio before fo
   }
 });
 
-test('next and previous usage tutorials announce their real localized audio in all seven locales', async () => {
+test('usage continuations disclose localized audio only when opening a recording, and identify current guides', async () => {
   for (const expected of expectations) {
     for (const [kind, selector, language, text] of [
       ['source-check', 'data-help-video-next', expected.locale, expected.own],
@@ -112,7 +113,10 @@ test('next and previous usage tutorials announce their real localized audio in a
       const html = renderToStaticMarkup(createElement(Help, { kind, locale: expected.locale }));
       const button = [...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)].find(match => match[0].includes(selector))?.[0];
       assert.ok(button, `${expected.locale}: ${selector}`);
-      assertAccessibleAudio(button, language, text);
+      if (kind === 'term-help') {
+        assert.doesNotMatch(button, /data-media-language=/, 'A current written guide does not claim an audio recording');
+        assert.ok(button.includes(siteHelpCurrentGuideLabels[expected.locale].previous));
+      } else assertAccessibleAudio(button, language, text);
     }
   }
 });

@@ -22,6 +22,14 @@ const index = createSearchIndex({ guides, lessons, faqs });
 // episode queries strict and exercise its purpose through the final sentence.
 const purposeQuery = (description: string) => description.split(/(?<=[.!?。！？])\s*/u).filter(Boolean).at(-1)!;
 
+test('tutorial search excerpts describe current guides while previous wording remains searchable', () => {
+  const library = index.find(item => item.id === 'page-site-help-videos')!;
+  assert.match(library.description, /현재 화면 안내/);
+  assert.match(library.sources?.join(' ') || '', /PDF는 비공개/);
+  assert.match(library.sources?.join(' ') || '', /540일·720일/);
+  assert.doesNotMatch(library.sources?.join(' ') || '', /영상에는 변경 전 옵션이 나옵니다/);
+});
+
 test('guide questions find the same guide destinations as global search', () => {
   for (const [q, expected] of [
     ['노드가 뭐예요', ['node-basics']],
@@ -88,7 +96,7 @@ test('all six localized builds retain tutorial discovery and guide question inte
   const sources = [
     'src/lib/global-search.ts', 'src/lib/academy-search.ts', 'src/data/stockfi.ts', 'src/lib/guide-filters.ts', 'src/lib/search.ts', 'src/lib/academy-videos.ts', 'src/lib/safety.ts',
     'src/data/beginner-learning-summary.ts', 'src/data/node-learning-summary.ts', 'src/data/glossary.ts',
-    'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts', 'src/i18n/moonlight-search.ts', 'src/i18n/dubai-summit.ts',
+    'src/data/bitcoin-academy.ts', 'src/data/site-help-videos.ts', 'src/i18n/search-intents.ts', 'src/i18n/search-normalization.ts', 'src/i18n/site-help-entry.ts', 'src/i18n/osey-game.ts', 'src/i18n/moonlight-search.ts', 'src/i18n/dubai-summit.ts', 'src/i18n/site-help-current-guide.ts',
   ];
   const questions = {
     en: ['what is a node', 'when can I get my principal back'],

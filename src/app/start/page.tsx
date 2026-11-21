@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import Link from '@/i18n/document-link';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CircleHelp } from 'lucide-react';
 import { PageIntro, ExternalResource } from '@/components/ui';
 import { participationChecklist } from '@/data/participation-checklist';
 import { checklistGuideHref } from '@/lib/participation-checklist';
@@ -11,6 +11,7 @@ import { TopicLearningGuide } from '@/i18n/topic-learning-guide';
 import styles from './checklist.module.css';
 import { StartHashFocus } from './start-hash-focus';
 import { SiteHelpVideo } from '@/components/site-help-video';
+import { ParticipationQuestionsCopy } from '@/components/participation-questions-copy';
 export const metadata: Metadata = { ...indexingMetadata('/start'), title: '처음 시작하는 이용자 가이드' };
 export default function Start(){
   const lessonTitles = lessons.map(({ id, title }) => ({ id, title }));
@@ -45,8 +46,10 @@ export default function Start(){
       <ol className="start-steps">{steps.map((step,i)=><li key={step.title}><span className="start-number">0{i+1}</span><div><h2>{step.title}</h2><p>{step.text}</p>{i===3&&<Link className="text-link" href="/staking">스테이킹 조건도 읽기<ArrowUpRight size={17} aria-hidden="true" /></Link>}</div><Link className="text-link" href={step.href}>{step.label}<ArrowUpRight size={18} aria-hidden="true" /></Link></li>)}</ol>
     </details>
     <section className="section split"><div><p className="eyebrow">BEFORE YOU CONTINUE</p><h2 id="participation-checklist" tabIndex={-1} className={styles.checklist}>참여 전 확인 목록</h2>
+      <p className={styles.checklistIntro}>이 목록은 참여 전에 확인할 질문입니다. 현재 적용되는 조건은 본사의 답변이나 공식 공지로 확인해야 합니다.</p>
+      <ParticipationQuestionsCopy value={participationChecklist.map(item => item.title).join('\n')} />
       <ul className={styles.items} data-participation-checklist>{participationChecklist.map(item => <li key={item.id} id={`checklist-${item.id}`} tabIndex={-1} data-checklist-item={item.id}>
-        <Check size={17} aria-hidden="true" /><div><p id={`checklist-title-${item.id}`} className={styles.itemTitle}>{item.title}</p><div className={styles.itemAnswer} data-checklist-answer={item.id} data-checklist-current-check={item.id}><strong>공식 확인 필요:</strong> {item.answer}</div><div className={styles.itemLinks}>{item.links.map(link => <Link key={link.guideId} href={checklistGuideHref(item.id, link.guideId)}>{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>)}</div><details className={styles.itemDetail} data-checklist-detail={item.id}><summary aria-describedby={`checklist-title-${item.id}`}>자료와 세부 조건 보기</summary><p>{item.detail}</p></details></div>
+        <CircleHelp size={17} aria-hidden="true" /><div><p id={`checklist-title-${item.id}`} className={styles.itemTitle}>{item.title}</p><div className={styles.itemAnswer} data-checklist-answer={item.id} data-checklist-current-check={item.id}><strong>공식 확인 필요:</strong> {item.answer}</div><div className={styles.itemLinks}>{item.links.map(link => <Link key={link.guideId} href={checklistGuideHref(item.id, link.guideId)}>{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>)}</div><details className={styles.itemDetail} data-checklist-detail={item.id}><summary aria-describedby={`checklist-title-${item.id}`}>자료와 세부 조건 보기</summary><p>{item.detail}</p></details></div>
       </li>)}</ul>
     </div><div><ExternalResource href={participation.officialSiteUrl} className="button secondary">ODYSSEY 공식 사이트 열기</ExternalResource><p className="small-note">연결된 주소는 공식 홈페이지입니다. 현재 가입·결제·출금 창구로 확인된 링크는 아니므로, 실제 참여 주소와 적용 조건은 해당 프로젝트의 공식 안내에서 확인하세요.</p><p className="small-note">시드 문구·개인키를 타인에게 전달하지 마세요.</p></div></section>
   </div>;

@@ -24,6 +24,7 @@ function FooterLayout({ videos, readingNavigation, videoKey, mode, showOverviewR
   return <div className={styles.footer} data-academy-lesson-footer data-continuation-mode={mode} data-active-video={video?.key}>
     {mode === 'video' && video ? <>
       {video.navigation}
+      <p className={styles.sequenceNote} data-academy-sequence-note>영상은 공개 순서로, 글은 학습 순서로 이어집니다.</p>
       {showOverviewReading ? <div className={styles.overviewReading} data-reading-sequence data-reading-continuation="overview">
         {readingNavigation}
       </div> : <details className={styles.reading} data-reading-sequence>

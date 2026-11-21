@@ -227,14 +227,14 @@ try {
         await expectedLinks(videoNext, [routeFor(locale, '/academy/05#video-02')], 'EP.01 continues to the actual EP.02 player at guide05');
         assert.equal(await page.locator('.academy-video-navigation').getAttribute('aria-label'), translated(locale, '공개 영상 이어보기'));
         assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/02#lesson-summary'));
-        assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(`${translated(locale, '다음 학습 가이드 ·')} 02`));
+        assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(translated(locale, '다음 읽을 글')));
         await videoNext.click();
         await page.waitForURL(url => url.pathname === routeFor(locale, '/academy/05') && url.hash === '#video-02');
         await assertVideo(page, locale, '05');
         await stored(page);
         await expectedLinks(page.locator('.academy-video-navigation a'), [routeFor(locale, '/academy/01#video-01'), routeFor(locale, '/academy/03#video-03')], 'EP.02 links to the actual EP.01 and EP.03 players');
         assert.equal(await page.locator('.lesson-pagination > a').last().getAttribute('href'), routeFor(locale, '/academy/06#lesson-summary'));
-        assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(`${translated(locale, '다음 학습 가이드 ·')} 06`));
+        assert.ok((await page.locator('.lesson-pagination > a').last().innerText()).includes(translated(locale, '다음 읽을 글')));
         if (locale === 'ko' || locale === 'en') {
           await page.locator('.academy-video-navigation').scrollIntoViewIfNeeded();
           await page.screenshot({ path: path.join(output, `${locale}-${width}-episode-continuation.png`) });

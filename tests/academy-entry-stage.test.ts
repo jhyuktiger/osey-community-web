@@ -152,3 +152,27 @@ test('only the final introductory step offers an unfiltered locale-specific full
     }
   }
 });
+
+
+test('video and reading continuations use distinct labels with their real destinations and one sequence note', async () => {
+  const fixture = await lessonFixture();
+  const html = await fixture.render('01');
+  const readingNav = html.match(/<nav\b[^>]*class="lesson-pagination"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+  const videoNav = html.match(/<nav\b[^>]*data-footer-video-navigation="01"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+  assert.ok(readingNav.includes('href="/academy/02#lesson-summary"'), 'Reading continues to the OneAI guide');
+  assert.ok(text(readingNav).includes('다음 읽을 글'));
+  assert.ok(text(readingNav).includes('OneAI'));
+  assert.ok(videoNav.includes('href="/academy/05#video-02"'), 'Published EP.02 remains the node video');
+  assert.ok(text(videoNav).includes('다음 영상'));
+  assert.ok(text(videoNav).includes('노드'));
+  assert.doesNotMatch(text(readingNav), /다음 학습 가이드 · \d+/);
+  assert.equal((html.match(/data-academy-sequence-note/g) ?? []).length, 1, 'Explain the two sequences only once where they meet');
+  assert.ok(text(html).includes('영상은 공개 순서로, 글은 학습 순서로 이어집니다.'));
+
+  const middle = await fixture.render('05');
+  const middleReading = middle.match(/<nav\b[^>]*class="lesson-pagination"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+  assert.ok(text(middleReading).includes('이전 읽을 글'));
+  assert.ok(text(middleReading).includes('다음 읽을 글'));
+  assert.ok(middleReading.includes('href="/academy/04#lesson-summary"'));
+  assert.ok(middleReading.includes('href="/academy/06#lesson-summary"'));
+});

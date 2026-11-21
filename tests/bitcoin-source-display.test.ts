@@ -67,6 +67,29 @@ test('starter, topic and catalogue disclose source language and purpose before o
   }
 });
 
+test('basic reading fragments share the single visible article title and stage', async () => {
+  for (const [index, lesson] of bitcoinLessons.entries()) {
+    const { html } = await renderSourceSurface('starter', 'ko', false, { slug: lesson.slug });
+    const titles = [...html.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gu)]
+      .map(([, text]) => text.replace(/<[^>]*>/gu, ''));
+    assert.equal(titles.filter(title => title === lesson.title).length, 1, `${lesson.id}: the visible article title is not repeated`);
+    const stage = `${String(index + 1).padStart(2, '0')} / ${String(bitcoinLessons.length).padStart(2, '0')}`;
+    assert.equal(html.split(stage).length - 1, 1, `${lesson.id}: the reading stage appears once`);
+    const entry = html.match(/<header\b[^>]*id="bitcoin-summary"[^>]*>[\s\S]*?<\/header>/u)?.[0];
+    assert.ok(entry, `${lesson.id}: the published summary fragment remains`);
+    assert.match(entry, /aria-labelledby="bitcoin-answer"/u);
+    assert.match(entry, /<h1\b[^>]*id="bitcoin-answer"[^>]*tabindex="-1"/u);
+    assert.ok(entry.includes(lesson.summary), `${lesson.id}: the introductory explanation remains visible`);
+    const sectionTitles = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].map(([, title]) => title.replace(/<[^>]*>/gu, ''));
+    for (const section of lesson.sections) assert.ok(sectionTitles.includes(section.heading), `${lesson.id}: section headings follow the sole H1 without skipping a level`);
+  }
+  for (const topic of bitcoinStudyGuides) {
+    const { html } = await renderSourceSurface('topic', 'ko', false, { slug: topic.slug });
+    assert.equal((html.match(/<h1\b/gu) || []).length, 1, topic.slug);
+    assert.match(html, /<header[^>]*id="topic-summary"[^>]*aria-labelledby="topic-title"/u);
+  }
+});
+
 test('all seven page languages retain the verified source language rather than relabelling the original', async () => {
   for (const locale of locales) {
     const { html } = await renderSourceSurface('topic', locale);

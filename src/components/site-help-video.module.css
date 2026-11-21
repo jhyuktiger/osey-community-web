@@ -125,3 +125,15 @@ button.guide { padding: 0; border: 0; background: transparent; font-family: inhe
   .seriesButtons { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .seriesButtons .next { grid-column: auto; }
 }
+
+.currentSteps { margin: 12px 0; padding: 0; list-style: none; }
+.currentSteps li { display: flex; align-items: start; gap: 12px; padding-block: 14px; }
+.currentSteps li + li { border-top: 1px solid var(--line); }
+.currentSteps li > div { min-width: 0; }
+.currentSteps h3 { margin: 0 0 4px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.currentSteps p { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.archiveChoice { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+.archiveChoice .entryVideo { color: var(--muted); font-size: 13px; }
+.archiveWarning { margin: 0 16px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.archiveWarning p { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.archiveWarning .entryBack { margin: 4px 0 0; }

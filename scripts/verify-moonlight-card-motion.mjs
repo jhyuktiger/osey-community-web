@@ -55,11 +55,19 @@ async function parts(page) {
   return page.locator(cardSelector).evaluate(card => Object.fromEntries(['boat', 'moon', 'reflection', 'arrow'].map(name => {
     const node = card.querySelector(`[data-moonlight-motion-part="${name}"]`);
     return [name, node ? { transform: getComputedStyle(node).transform, opacity: getComputedStyle(node).opacity,
-      animations: node.getAnimations().map(animation => ({ currentTime: animation.currentTime, playState: animation.playState, timing: { duration: animation.effect.getTiming().duration, iterations: animation.effect.getTiming().iterations } })) } : null];
+      animations: node.getAnimations().map(animation => ({ currentTime: animation.currentTime, playState: animation.playState, pending: animation.pending, timing: { duration: animation.effect.getTiming().duration, iterations: animation.effect.getTiming().iterations } })) } : null];
   })));
 }
 async function state(page, value) {
   await page.waitForFunction(({ selector, value }) => document.querySelector(selector)?.dataset.moonlightMotion === value, { selector: cardSelector, value });
+}
+async function pauseCommitted(page) {
+  // pause() reports playState synchronously, but its pending task can consume
+  // the next animation frame. Compare frozen times only after that commit.
+  await page.waitForFunction(selector => {
+    const animations = document.querySelector(selector)?.getAnimations({ subtree: true }) || [];
+    return animations.length === 4 && animations.every(animation => animation.playState === 'paused' && !animation.pending);
+  }, cardSelector, { polling: 25 });
 }
 async function start(page) {
   await page.locator(cardSelector).scrollIntoViewIfNeeded();
@@ -67,6 +75,9 @@ async function start(page) {
 }
 function nearBox(actual, expected, label) {
   for (const key of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(actual[key] - expected[key]) < 1, `${label}/${key}: ${actual[key]} vs ${expected[key]}`);
+}
+function relativeBox(box, card) {
+  return { ...box, x: box.x - card.x, y: box.y - card.y };
 }
 async function contract(page) {
   const card = page.locator(cardSelector);
@@ -87,13 +98,17 @@ async function stableLayout(page, width, locale, theme) {
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   if (before) {
     assert.equal(actual.href, before.href); assert.equal(actual.text, before.text, 'Approved card wording remains exact');
-    nearBox(actual.card, before.card, 'card'); nearBox(actual.art, before.art, 'art');
+    // Home copy above this card can intentionally change document position.
+    // Preserve card size/gutter and every internal offset against the original
+    // baseline instead of treating the old page's absolute Y as a contract.
+    nearBox({ ...actual.card, y: 0 }, { ...before.card, y: 0 }, 'card-size-and-gutter');
+    nearBox(relativeBox(actual.art, actual.card), relativeBox(before.art, before.card), 'relative-art');
     assert.equal(actual.copy.length, before.copy.length);
-    actual.copy.forEach((box, i) => { assert.equal(box.text, before.copy[i].text); nearBox(box, before.copy[i], 'copy' + i); });
+    actual.copy.forEach((box, i) => { assert.equal(box.text, before.copy[i].text); nearBox(relativeBox(box, actual.card), relativeBox(before.copy[i], before.card), 'relative-copy' + i); });
   }
   assert.equal(await page.locator('html').getAttribute('lang'), locale);
   assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
-  measurements.push({ name: 'layout', width, locale, theme, baselineCompared: Boolean(before), ...actual });
+  measurements.push({ name: 'layout', width, locale, theme, baselineCompared: Boolean(before), baselineCoordinateSystem: 'Original card size/gutter and card-relative art/copy offsets', documentYDelta: before ? actual.card.y - before.card.y : null, ...actual });
   await page.locator(cardSelector).screenshot({ path: path.join(output, `card-${locale}-${width}-${theme}.png`) });
 }
 async function check(name, width, locale, theme, run, options = {}) {
@@ -169,6 +184,8 @@ try {
     await page.waitForFunction(selector => document.querySelector(selector)?.getAnimations({ subtree: true }).some(animation => Number(animation.currentTime) >= 350), cardSelector);
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await state(page, 'paused');
+    const pendingPause = await parts(page);
+    await pauseCommitted(page);
     const paused = await parts(page);
     await page.waitForTimeout(320);
     const still = await parts(page);
@@ -179,7 +196,7 @@ try {
     await start(page);
     const resumed = await parts(page);
     for (const name of Object.keys(paused)) assert.ok(Number(resumed[name].animations[0].currentTime) >= Number(paused[name].animations[0].currentTime) - 2, name + ' resumes its remaining time instead of restarting');
-    measurements.push({ name: 'offscreen-pause-resume', paused, still, resumed });
+    measurements.push({ name: 'offscreen-pause-resume', pendingPause, paused, still, resumed });
   });
   await check('visibility-pause-resume', 390, 'ko', 'light', async page => {
     await start(page);
@@ -194,6 +211,8 @@ try {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await state(page, 'paused');
+    const pendingPause = await parts(page);
+    await pauseCommitted(page);
     const paused = await parts(page); await page.waitForTimeout(280); const still = await parts(page);
     for (const name of Object.keys(paused)) {
       assert.equal(still[name].animations[0].playState, 'paused');
@@ -206,7 +225,7 @@ try {
     });
     await state(page, 'running'); const resumed = await parts(page);
     for (const name of Object.keys(paused)) assert.ok(Number(resumed[name].animations[0].currentTime) >= Number(paused[name].animations[0].currentTime) - 2, name + ' continues its remaining time after visibility returns');
-    measurements.push({ name: 'visibility-pause-resume', method: nativeHidden ? 'Native Page Visibility on tab change' : 'Simulated Page Visibility getter/event fixture; headless engine kept both pages visible', paused, still, resumed });
+    measurements.push({ name: 'visibility-pause-resume', method: nativeHidden ? 'Native Page Visibility on tab change' : 'Simulated Page Visibility getter/event fixture; headless engine kept both pages visible', pendingPause, paused, still, resumed });
   });
   await check('reduced-motion-static', 390, 'ko', 'light', async page => {
     await page.locator(cardSelector).scrollIntoViewIfNeeded();

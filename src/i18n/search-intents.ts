@@ -20,15 +20,19 @@ export const searchTopicIds = {
   subscriptionPrice: ['qa-faq-04-03', 'guide-oneai-overview'],
   signup: ['guide-signup-guide', 'page-start', 'faq-8'],
   learningStart: ['page-start', 'lesson-01'],
+  bitcoinFees: ['btc-transactions-and-fees'],
+  nodeParticipation: ['guide-signup-guide', 'qa-faq-03-01', 'qa-faq-06-01', 'guide-node-basics'],
+  stakingExit: ['qa-staking-principal-release', 'guide-staking-howto', 'guide-staking-terms'],
   activity: ['qa-faq-09-07', 'guide-node-conditions'],
   videos: ['page-academy'],
   siteHelp: ['page-site-help-videos'],
 } as const;
 export type SearchTopic = keyof typeof searchTopicIds;
-// Exact legacy tokens from these documents' searchable copy before 2026-10-29.
+// Legacy words remain searchable when their visible wording changes.
 // Append only to search corpora, never titles, answers or preview sources.
 // Other query tokens must still match the current document; no global synonym rewrite.
-const legacyRightsTokens: Readonly<Record<string, string>> = {
+const legacySearchTokens: Readonly<Record<string, string>> = {
+  'page-about': 'OSEY 오세이 안내자 가이드',
   'guide-signup-guide': '권익은',
   'guide-node-basics': '권익 권익을',
   'guide-node-purchase': '권익과 권익을',
@@ -42,7 +46,7 @@ const legacyRightsTokens: Readonly<Record<string, string>> = {
   'qa-faq-03-01': '권익은',
 };
 export function withLegacySearchKeywords(text: string, documentId: string): string {
-  const tokens = legacyRightsTokens[documentId];
+  const tokens = legacySearchTokens[documentId];
   return tokens ? `${text} ${tokens}` : text;
 }
 const questions: Record<SearchTopic, readonly string[]> = {
@@ -51,6 +55,9 @@ const questions: Record<SearchTopic, readonly string[]> = {
   subscriptionPrice: ['월 구독료 얼마예요', '월 구독료는 얼마인가요', 'OneAI 구독료 얼마예요', 'how much is the monthly subscription', '每月订阅费是多少', '月額料金はいくらですか', 'cuánto cuesta la suscripción mensual', 'berapa biaya langganan bulanan', 'phí đăng ký hàng tháng là bao nhiêu'],
   signup: ['가입 방법', '어떻게 가입해요', '가입은 어디서 해요', '어디서 가입하나요', '어디서 가입해요', 'how do I sign up', 'where can I sign up', '怎么注册', '在哪里注册', '登録方法', 'どこで登録できますか', 'cómo me registro', 'dónde puedo registrarme', 'bagaimana cara mendaftar', 'di mana saya bisa mendaftar', 'làm sao để đăng ký', 'tôi có thể đăng ký ở đâu'],
   learningStart: ['뭘 먼저 보면 돼요', '무엇부터 보면 되나요', '어디서부터 보면 되나요', 'what should I read first', '应该先看什么', '最初に何を読めばいいですか', 'qué debo leer primero', 'apa yang harus saya baca terlebih dahulu', 'tôi nên đọc gì trước'],
+  bitcoinFees: ['비트코인 수수료는 왜 달라요', 'why do bitcoin fees vary', '比特币手续费为什么不同', 'ビットコインの手数料はなぜ変わりますか', 'por qué cambian las comisiones de bitcoin', 'mengapa biaya transaksi bitcoin berubah', 'tại sao phí bitcoin thay đổi'],
+  nodeParticipation: ['노드는 꼭 사야 하나요', 'do I have to buy a node', '必须购买节点吗', 'ノードを購入する必要がありますか', 'tengo que comprar un nodo', 'apakah saya harus membeli node', 'tôi có bắt buộc mua node không'],
+  stakingExit: ['스테이킹 중간에 해지할 수 있나요', 'can I end staking early', '质押可以提前解除吗', 'ステーキングを途中で解約できますか', 'puedo cancelar el staking antes de tiempo', 'bisakah staking dihentikan sebelum waktunya', 'có thể kết thúc staking sớm không'],
   activity: ['교육 꼭 받아야 하나요', '교육을 꼭 받아야 하나요', '교육 참여는 필수인가요', 'is training required', '必须参加培训吗', '研修への参加は必須ですか', 'es obligatorio participar en la formación', 'apakah pelatihan wajib', 'có bắt buộc tham gia đào tạo không'],
   videos: ['영상만 보고 싶어요', '영상은 어디서 봐요', 'I just want to watch the videos', '只想看视频', '動画だけ見たいです', 'solo quiero ver los vídeos', 'saya hanya ingin menonton video', 'tôi chỉ muốn xem video'],
   siteHelp: Object.values(siteHelpEntryLabels).map(({ title }) => title),
@@ -69,8 +76,19 @@ function completeQuestion(raw: string): string {
   return foldLatinSearchText(raw).replace(/[?？!！¿¡。.,，]/gu, '').trim().replace(/\s+/gu, ' ');
 }
 const completeIntents = new Map(Object.entries(questions).flatMap(([topic, values]) => values.map(value => [completeQuestion(value), topic as SearchTopic] as const)));
+// Fully anchored forms accept particles and polite endings without dropping a
+// qualifier, a second intent, a negation or a number from the original query.
+const questionForms: readonly (readonly [SearchTopic, RegExp])[] = [
+  ['learningStart', /^(?:처음(?:에는|에|은)?\s*)?(?:뭘|무엇을|(?:뭐|무엇)부터)\s*(?:먼저\s*)?(?:보면|읽으면)\s*(?:되나요|될까요|돼요)$/u],
+  ['bitcoinFees', /^(?:비트코인|bitcoin|btc)\s*(?:(?:거래|송금)\s*)?수수료(?:는|가|율은|율이)?\s*왜\s*(?:달라요|달라지나요|다른가요|다릅니까)$/u],
+  ['nodeParticipation', /^노드(?:는|를|도)?\s*(?:꼭|반드시)\s*(?:사야|구매해야)\s*(?:하나요|해요|되나요|돼요|합니까)$/u],
+  ['nodeParticipation', /^노드\s*구매(?:는|가)?\s*필수(?:인가요|예요|입니까)$/u],
+  ['stakingExit', /^스테이킹(?:은|을|도)?\s*(?:중간에|도중에|만기 전에|기간 중에)\s*(?:해지|해제|종료)할\s*수\s*(?:있나요|있어요|있습니까)$/u],
+  ['stakingExit', /^스테이킹(?:은|을)?\s*(?:중도|조기)\s*해지(?:가|는)?\s*(?:가능한가요|가능해요|할 수 있나요)$/u],
+];
 export function questionSearchTopic(query: string): SearchTopic | undefined {
-  return completeIntents.get(completeQuestion(query.slice(0, 160)));
+  const question = completeQuestion(query.slice(0, 160));
+  return completeIntents.get(question) ?? questionForms.find(([, form]) => form.test(question))?.[0];
 }
 
 /** Recovery suggestions never discard an explicit numeric or negative condition. */
@@ -87,5 +105,11 @@ export function relatedSearchTopics(query: string): SearchTopic[] {
   if (/\bods\b/u.test(text)) topics.push('ods');
   if (/(?:노드\s*혜택|혜택과\s*권리|권익|권리|权益|権益)|\b(?:rights|derechos|hak|quyen loi|quyen)\b/u.test(text)) topics.push('rights');
   if (/(?:오디세이|오딧세이)|\bodyssey\b/u.test(text)) topics.push('project');
+  if (topics.length === 1 && topics[0] === 'node' && /(?:구매|사야)/u.test(text) && /(?:꼭|반드시|필수|필요)/u.test(text)) return ['nodeParticipation'];
+  if (topics.length === 1 && topics[0] === 'staking' && /(?:중간|도중|중도|조기|만기\s*전|해지|해제)/u.test(text)) return ['stakingExit'];
+  if (!topics.length) {
+    if (/(?:비트코인|比特币|ビットコイン)|\b(?:bitcoin|btc)\b/u.test(text) && /(?:수수료|手续费|手数料)|\b(?:fees?|commissions?|comisiones?|biaya|phi)\b/u.test(text)) return ['bitcoinFees'];
+    if (/(?:처음(?:에는|에)?\s*(?:읽|볼|보|뭘|무엇)|(?:무엇|뭐)부터\s*(?:읽|보))/u.test(text)) return ['learningStart'];
+  }
   return topics;
 }

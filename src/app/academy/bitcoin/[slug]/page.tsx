@@ -42,16 +42,16 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
     <BitcoinLessonVisit id={lesson.id} />
     <BitcoinReadingEntry id={lesson.id} />
     <SearchReturnLink locale="ko" className="text-link back-link" expectedPathname={`/academy/bitcoin/${slug}`} fallback={<Link href="/academy/bitcoin" className="text-link back-link"><ArrowLeft size={17} aria-hidden="true" />{bitcoinCourseTitle}</Link>} />
-    <div className="lesson-page-intro"><p className="eyebrow">{bitcoinCourseTitle} · {String(index + 1).padStart(2, '0')} / {String(bitcoinLessons.length).padStart(2, '0')} · <AcademyReadingTime locale="ko" minutes={lesson.minutes} /></p><h1>{lesson.title}</h1><p className="lead">{lesson.summary}</p></div>
+    <header id="bitcoin-summary" className={`lesson-page-intro ${styles.answer}`} tabIndex={-1} aria-labelledby="bitcoin-answer">
+      <p className="eyebrow">{bitcoinCourseTitle} · {String(index + 1).padStart(2, '0')} / {String(bitcoinLessons.length).padStart(2, '0')} · <AcademyReadingTime locale="ko" minutes={lesson.minutes} /></p>
+      <h1 id="bitcoin-answer" tabIndex={-1}>{lesson.title}</h1>
+      <p className="lead">{lesson.summary}</p>
+      <BitcoinTopicBasicReturnLink locale="ko" lessonSlug={slug} position="summary" />
+    </header>
     <div className={styles.body}>
       <article className={`reading ${styles.article}`}>
-        <header id="bitcoin-summary" className={styles.answer} tabIndex={-1} aria-labelledby="bitcoin-answer">
-          <p className={styles.entryMeta}>{bitcoinCourseTitle} · {String(index + 1).padStart(2, '0')} / {String(bitcoinLessons.length).padStart(2, '0')}</p>
-          <h2 id="bitcoin-answer" tabIndex={-1}>{lesson.title}</h2>
-          <BitcoinTopicBasicReturnLink locale="ko" lessonSlug={slug} position="summary" />
-        </header>
-        {lesson.sections.map(section => <section key={section.heading}><h3>{section.heading}</h3>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}
-        <section className={styles.example}><h3>예를 들어</h3><p>{lesson.example}</p></section>
+        {lesson.sections.map(section => <section key={section.heading}><h2 className={styles.sectionTitle}>{section.heading}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}
+        <section className={styles.example}><h2 className={styles.sectionTitle}>예를 들어</h2><p>{lesson.example}</p></section>
         <BitcoinSelfCheck key={lesson.id} id={lesson.id} check={lesson.check} />
         <BitcoinReadToggle id={lesson.id} />
         <BitcoinTopicBasicReturnLink locale="ko" lessonSlug={slug} position="end" />

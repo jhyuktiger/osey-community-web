@@ -1,4 +1,5 @@
 .footer[data-continuation-mode='video'] { margin-top: 48px; }
+.sequenceNote { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .reading { border-block: 1px solid var(--line); }
 .reading > summary {
   min-height: 48px;

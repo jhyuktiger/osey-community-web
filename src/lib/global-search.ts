@@ -14,6 +14,7 @@ import { readingUpdateSearchText } from './academy-search.ts';
 import { isOseyGameHref, oseyGameLocale, oseyGameSearchEntry } from '../i18n/osey-game.ts';
 import { moonlightHref, moonlightPageId, moonlightSearchEntry } from '../i18n/moonlight-search.ts';
 import { dubaiSummitSearchContent } from '../i18n/dubai-summit.ts';
+import { getSiteHelpCurrentGuide, siteHelpCurrentGuideLabels } from '../i18n/site-help-current-guide.ts';
 
 export type SearchKind = '페이지' | '가이드' | 'Academy' | 'FAQ';
 export type SearchResult = { id: string; kind: SearchKind; title: string; description: string; href: string; text: string; sources?: string[]; idAliases?: string[]; courseLabel?: string; bitcoinReadingOrder?: number; videoEpisode?: number; videoEpisodeLabel?: string; readingHref?: string; videoHref?: string };
@@ -25,7 +26,7 @@ export function isStandaloneSearchResult(item: Pick<SearchResult, 'id' | 'href'>
 
 const pages: SearchResult[] = [
   { id: 'page-start', kind: '페이지', title: '처음 시작하기', description: '프로젝트 이해부터 참여 조건 확인까지, 순서별 시작 가이드', href: '/start', text: '처음 시작하기 신규 가입 참여 준비 시작 가이드' },
-  { id: 'page-about', kind: '페이지', title: 'ODYSSEY 프로젝트 소개', description: 'BOT Chain · CaryPact · ODYSSEY · OneAI의 역할', href: '/about', text: ['ODYSSEY 프로젝트 소개 BOT Chain CaryPact OneAI 생태계', 'OSEY는 이 사이트에서 자료를 풀어 설명하는 안내자입니다.', 'OSEY는 여러분의 가이드', 'ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.'].join(' '), sources: ['ODYSSEY는 프로젝트와 커뮤니티, 서비스가 만나는 중심입니다. OSEY(오세이)는 그 안의 복잡한 개념을 영상과 교육 콘텐츠로 전달하는 브랜드입니다.'] },
+  { id: 'page-about', kind: '페이지', title: 'ODYSSEY 프로젝트 소개', description: 'BOT Chain · CaryPact · ODYSSEY · OneAI의 역할', href: '/about', text: withLegacySearchKeywords(['ODYSSEY 프로젝트 소개 BOT Chain CaryPact OneAI 생태계', 'ODYSSEY 자료는 AI 서비스와 교육·커뮤니티를 연결하는 사업 계획을 소개합니다.', 'OSEY는 이 자료를 쉽게 읽도록 돕는 커뮤니티 학습 사이트입니다. 공개된 기능과 발표자료의 계획, 확인이 필요한 이용 조건을 구분해 안내합니다.'].join(' '), 'page-about'), sources: ['ODYSSEY 자료는 AI 서비스와 교육·커뮤니티를 연결하는 사업 계획을 소개합니다.', 'OSEY는 이 자료를 쉽게 읽도록 돕는 커뮤니티 학습 사이트입니다. 공개된 기능과 발표자료의 계획, 확인이 필요한 이용 조건을 구분해 안내합니다.'] },
   { id: 'page-academy', kind: '페이지', title: 'OSEY Academy', description: '오세이와 함께 읽는 8편의 프로젝트 학습 시리즈', href: '/academy', text: 'OSEY Academy 오세이 교육 학습 영상 시리즈' },
   { id: 'page-nodes', kind: '페이지', title: '노드 알아보기', description: '4가지 노드의 참여 조건과 혜택 비교', href: '/nodes', text: '노드 비교 Explorer Warrior Sage Captain 참여 조건 혜택' },
   { id: 'page-staking', kind: '페이지', title: '스테이킹 이해하기', description: 'ODS 변경 안내 · 자유형, 360일, 540일, 720일', href: '/staking', text: 'ODS 스테이킹 자유형 M 360일 2.5M 540일 2.7M 720일 3M 기간 조건' },
@@ -33,10 +34,11 @@ const pages: SearchResult[] = [
   { id: 'page-support', kind: '페이지', title: '도움말·문의', description: '자주 묻는 질문과 문의 준비', href: '/support', text: '도움말 자료 커뮤니티 지원 FAQ 자주 묻는 질문 문의 도움' },
   {
     id: 'page-site-help-videos', kind: '페이지', title: '사이트 이용 영상',
-    description: '사용법 7편을 선택한 언어의 영상으로 볼 수 있어요.', href: '/support#site-help-videos',
+    description: siteHelpCurrentGuideLabels[oseyGameLocale('/search')].libraryDescription, href: '/support#site-help-videos',
     // Index the seven authored topics once, rather than each localized recording.
-    text: siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]).join(' '),
-    sources: siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]),
+    // Retain familiar recording wording as discovery aliases, not source excerpts.
+    text: ['사용법 7편을 선택한 언어의 영상으로 볼 수 있어요.', ...siteHelpVideoSeries.flatMap(kind => [helpVideos[kind].title, helpVideos[kind].description]), ...siteHelpVideoSeries.flatMap(kind => { const current = getSiteHelpCurrentGuide(kind, oseyGameLocale('/search')); return current ? [current.title, current.description, ...current.steps.flatMap(step => [step.title, step.description])] : []; })].join(' '),
+    sources: siteHelpVideoSeries.flatMap(kind => { const current = getSiteHelpCurrentGuide(kind, oseyGameLocale('/search')); return current ? [current.title, current.description, ...current.steps.flatMap(step => [step.title, step.description])] : [helpVideos[kind].title, helpVideos[kind].description]; }),
   },
   { ...oseyGameSearchEntry(oseyGameLocale('/search')), kind: '페이지' },
   { ...moonlightSearchEntry(oseyGameLocale('/search')), kind: '페이지' },
@@ -163,7 +165,7 @@ export function searchContent(index: SearchResult[], query: string, limit: numbe
   const explicitVideo = episodes.length > 0 || /(?:^| )(?:영상|동영상|비디오|videos?|動画|ビデオ|视频|影片)(?: |$)/u.test(normalized);
   const topic = questionSearchTopic(boundedQuery);
   const intendedIds: readonly string[] = topic ? searchTopicIds[topic] : [];
-  const firstResultId = topic === 'siteHelp' || topic === 'nodeBenefitStart' ? searchTopicIds[topic][0] : undefined;
+  const firstResultId = topic === 'siteHelp' || topic === 'nodeBenefitStart' || topic === 'nodeParticipation' ? searchTopicIds[topic][0] : undefined;
   const rank = (item: SearchResult) => {
     const title = normalizeQuery(item.title);
     return (title === normalized ? 100 : title.startsWith(normalized) ? 60 : title.includes(normalized) ? 30 : 0)

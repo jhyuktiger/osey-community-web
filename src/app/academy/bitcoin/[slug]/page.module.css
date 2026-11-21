@@ -1,14 +1,14 @@
 .body { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(230px, 1fr); gap: 75px; }
 .article { min-width: 0; }
+.article .sectionTitle { font-size: 23px; margin-bottom: 1em; }
 .article .pagination { margin-top: 24px; }
 .pagination:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
 .article section:first-of-type { margin-top: 24px; }
-.answer .entryMeta { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.7; }
-.answer h2 { margin: 0; font-size: 26px; line-height: 1.5; overflow-wrap: anywhere; }
-.answer, .answer h2 { scroll-margin-block-start: 16px; }
-.answer:focus-visible, .answer h2:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
+.answer h1 { overflow-wrap: anywhere; }
+.answer, .answer h1 { scroll-margin-block-start: 16px; }
+.answer:focus-visible, .answer h1:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
 .example { padding: 22px 24px; background: var(--soft); border-radius: 6px; }
-.example h3 { margin-bottom: 12px; }
+.example .sectionTitle { margin-bottom: 12px; }
 .example p { margin: 0; }
 .related { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
 .related h2 { margin-bottom: 12px; font-size: 24px; }

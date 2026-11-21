@@ -64,6 +64,7 @@ test('OSEY role searches reach the existing brand explanation on About', () => {
     const result = searchContent(index, query).find(item => item.id === 'page-about');
     assert.ok(result, query);
     assert.equal(result.href, '/about');
-    assert.match(result.sources?.join(' ') || '', /OSEY\(오세이\)[^.]*브랜드/u);
+    assert.match(result.sources?.join(' ') || '', /OSEY[^.]*커뮤니티 학습 사이트/u);
+    assert.doesNotMatch(result.sources?.join(' ') || '', /서비스가 만나는 중심/u);
   }
 });

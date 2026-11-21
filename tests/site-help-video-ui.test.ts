@@ -9,16 +9,19 @@ import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { translateData, translateSource } from '../scripts/localize-source.mjs';
 import type { SiteLocale } from '../src/i18n/locales.ts';
+import { getSiteHelpCurrentGuide, siteHelpCurrentGuideLabels } from '../src/i18n/site-help-current-guide.ts';
+import { getSiteHelpVideoMedia } from '../src/i18n/site-help-video-media.ts';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const kinds = ['source-check', 'term-help', 'node-comparison', 'staking-period', 'academy-learning', 'search-inquiry', 'language-device'];
 
-async function fixture(locale: SiteLocale = 'ko') {
+async function fixture(locale: SiteLocale = 'ko', { openDialog = false, archived = false, pathname = locale === 'ko' ? '/support' : `/${locale}/support` } = {}) {
   const { loadBindings, transformSync } = require('next/dist/build/swc');
   await loadBindings();
   const dictionary = locale === 'ko' ? {} : JSON.parse(readFileSync(path.join(root, `src/i18n/messages/${locale}.json`), 'utf8'));
   const cache = new Map<string, Record<string, unknown>>();
+  let stateIndex = 0;
   const load = (file: string): Record<string, unknown> => {
     if (file.endsWith('.css')) return new Proxy({}, { get: (_target, key) => String(key) });
     if (cache.has(file)) return cache.get(file)!;
@@ -31,7 +34,14 @@ async function fixture(locale: SiteLocale = 'ko') {
     const module = { exports: {} as Record<string, unknown> };
     cache.set(file, module.exports);
     vm.runInNewContext(code, { module, exports: module.exports, URL, URLSearchParams, require: (id: string) => {
-      if (id === 'next/navigation') return { usePathname: () => locale === 'ko' ? '/support' : `/${locale}/support` };
+      if (id === 'react' && file.endsWith('/site-help-video.tsx')) {
+        const react = require('react');
+        return { ...react, useState: (initial: unknown) => {
+          const index = stateIndex++;
+          return react.useState(openDialog && index === 0 ? true : archived && index === 3 ? 'video' : initial);
+        } };
+      }
+      if (id === 'next/navigation') return { usePathname: () => pathname };
       if (id === 'next/link' || id === '@/i18n/document-link') return { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', { ...props, 'data-next-link': '' }, children as never) };
       if (id === 'next/image') return { __esModule: true, default: (props: Record<string, unknown>) => createElement('img', props) };
       if (!id.startsWith('@/') && !id.startsWith('.')) return require(id);
@@ -57,18 +67,19 @@ test('the usage library initially offers seven distinct manual launchers without
   assert.doesNotMatch(html, /<video\b|<iframe\b|\bsrc="[^"]+\.mp4|EP\.0[1-7]/);
 });
 
-test('usage library shows the actual page-language audio for all seven recordings', async () => {
+test('usage library distinguishes current written guides from five direct localized recordings', async () => {
   for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
     const load = await fixture(locale);
     const Library = load(path.join(root, 'src/components/site-help-video-library.tsx')).SiteHelpVideoLibrary as ComponentType<{ locale: SiteLocale }>;
     const html = renderToStaticMarkup(createElement(Library, { locale }));
-    assert.equal((html.match(/data-media-language="ko"/g) || []).length, locale === 'ko' ? 7 : 0, locale);
-    assert.equal((html.match(/data-media-kind="video"/g) || []).length, 7, locale);
+    assert.equal((html.match(/data-media-language="ko"/g) || []).length, locale === 'ko' ? 5 : 0, locale);
+    assert.equal((html.match(/data-media-kind="video"/g) || []).length, 5, locale);
     const launchers = new Map([...html.matchAll(/<button\b[^>]*data-help-video-kind="([^"]+)"[^>]*>[\s\S]*?<\/button>/g)].map(match => [match[1], match[0]]));
     assert.equal(launchers.size, 7, locale);
-    assert.match(launchers.get('source-check')!, new RegExp(`data-media-language="${locale}"`), locale);
+    assert.doesNotMatch(launchers.get('source-check')!, /data-media-language=/, locale);
+    assert.doesNotMatch(launchers.get('staking-period')!, /data-media-language=/, locale);
     assert.match(launchers.get('node-comparison')!, new RegExp(`data-media-language="${locale}"`), locale);
-    for (const kind of kinds) assert.match(launchers.get(kind)!, new RegExp(`data-media-language="${locale}"`), `${locale} ${kind}`);
+    for (const kind of kinds.filter(kind => kind !== 'source-check' && kind !== 'staking-period')) assert.match(launchers.get(kind)!, new RegExp(`data-media-language="${locale}"`), `${locale} ${kind}`);
     if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, locale);
   }
 });
@@ -120,5 +131,66 @@ test('the common first-use guide offers the same three localized destinations wi
     const samePageHrefs = [...samePage.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual(samePageHrefs, ['#start-overview-title', `${prefix}/academy/01?learning=overview#lesson-summary`, '#participation-checklist'], `${locale}: section-only links retain the current query`);
     assert.equal((samePage.match(/data-next-link=/g) || []).length, 1, `${locale}: same-page anchors emit native hash changes for destination focus`);
+  }
+});
+
+
+test('outdated source and staking recordings open current written steps before mounting archived video in every language', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
+    const prefix = locale === 'ko' ? '' : `/${locale}`;
+    for (const [kind, href] of [['source-check', '/guides/reading-sources#section-1'], ['staking-period', '/staking#staking-selection-title']]) {
+      const load = await fixture(locale, { openDialog: true });
+      const Help = load(path.join(root, 'src/components/site-help-video.tsx')).SiteHelpVideo as ComponentType<{ kind: string; locale: SiteLocale }>;
+      const html = renderToStaticMarkup(createElement(Help, { kind, locale }));
+      assert.match(html, /data-help-entry-view="guide"/, `${locale}: ${kind}`);
+      assert.match(html, new RegExp(`data-help-current-guide="${kind}"`));
+      assert.equal((html.match(/data-help-current-step=/g) ?? []).length, 3, `${locale}: ${kind}`);
+      assert.ok(html.includes(`href="${prefix}${href}"`), `${locale}: ${kind} current destination`);
+      assert.match(html, /data-help-video-archive/);
+      assert.match(html, /data-help-video-series/);
+      assert.doesNotMatch(html, /<video\b|<img\b|data-help-video-file|data-help-video-player|\.mp4/);
+      const launcher = html.match(/<button\b[^>]*data-help-video-open[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+      assert.match(launcher, /lucide-book-open/);
+      assert.doesNotMatch(launcher, /data-media-language=|data-video-duration-seconds=/);
+      if (kind === 'staking-period') for (const days of ['360', '540', '720']) assert.ok(html.includes(days));
+      if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/, `${locale}: ${kind}`);
+    }
+  }
+});
+
+
+test('explicit archived views retain the original fourteen files and display the current-guidance warning before each player', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) for (const kind of ['source-check', 'staking-period'] as const) {
+    const load = await fixture(locale, { openDialog: true, archived: true });
+    const Help = load(path.join(root, 'src/components/site-help-video.tsx')).SiteHelpVideo as ComponentType<{ kind: string; locale: SiteLocale }>;
+    const html = renderToStaticMarkup(createElement(Help, { kind, locale }));
+    const current = getSiteHelpCurrentGuide(kind, locale)!;
+    const original = getSiteHelpVideoMedia(kind, locale);
+    assert.match(html, /data-help-entry-view="video"/);
+    assert.ok(html.includes(current.warning), `${locale}: ${kind} truthful warning`);
+    assert.ok(html.indexOf('data-help-archive-warning') < html.indexOf('<video'), 'The warning appears before the retired guidance');
+    assert.ok(html.includes(`src="${original.src}"`));
+    assert.ok(html.includes(`poster="${original.poster}"`));
+    assert.ok(html.includes(`href="${original.src}"`));
+    assert.ok(html.includes(`data-video-duration-seconds="${original.durationSeconds}"`));
+    assert.ok(html.includes(`data-media-language="${locale}"`));
+    assert.ok(html.includes(siteHelpCurrentGuideLabels[locale].archiveTitle));
+    assert.match(html, /data-help-current-back/);
+    if (locale !== 'ko') assert.doesNotMatch(html, /[가-힣]/);
+  }
+});
+
+test('current written actions on the same page remain native anchors and retain selected conditions', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) for (const [kind, route, hash] of [
+    ['source-check', '/guides/reading-sources', '#section-1'],
+    ['staking-period', '/staking', '#staking-selection-title'],
+  ] as const) {
+    const pathname = `${locale === 'ko' ? '' : `/${locale}`}${route}`;
+    const load = await fixture(locale, { openDialog: true, pathname });
+    const Help = load(path.join(root, 'src/components/site-help-video.tsx')).SiteHelpVideo as ComponentType<{ kind: string; locale: SiteLocale }>;
+    const html = renderToStaticMarkup(createElement(Help, { kind, locale }));
+    const action = html.match(/<a\b[^>]*data-help-current-link[^>]*>/)?.[0] ?? '';
+    assert.ok(action.includes(`href="${hash}"`));
+    assert.doesNotMatch(action, /data-next-link/, 'Native hash navigation retains the existing query and its destination focus');
   }
 });

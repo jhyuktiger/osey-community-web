@@ -12,6 +12,7 @@
 .home :global(.home-hero h1 span)::after { content: none; }
 .home :global(.hero-copy h1) { text-wrap: balance; }
 .home :global(.hero-lead) { text-wrap: pretty; }
+.siteRole { margin: 0 0 12px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .home :global(.hero-actions) { flex-wrap: wrap; }
 .heroControls { display: grid; gap: 20px; margin-bottom: 24px; }
 .heroControls :global(.hero-actions) { margin-bottom: 0; }

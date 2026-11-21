@@ -112,7 +112,7 @@ try {
         await goto(page, `/academy/${ids[index]}?from=${encodeURIComponent(filtered)}`);
         const next = page.locator('.lesson-pagination > a').last();
         await page.waitForFunction(href => document.querySelector('.lesson-pagination > a:last-child')?.getAttribute('href') === href, `/academy/${ids[index + 1]}?from=${encodeURIComponent(filtered)}#lesson-summary`);
-        assert.ok((await next.textContent()).includes(`다음 학습 가이드 · ${ids[index + 1]}`));
+        assert.ok((await next.textContent()).includes('다음 읽을 글'));
         assert.equal(await page.getByRole('link', { name: '공식 자료·링크 확인', exact: true }).count(), 0);
       }
       await goto(page, `/academy/08?from=${encodeURIComponent(filtered)}`);

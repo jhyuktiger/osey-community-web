@@ -67,3 +67,5 @@
   margin-top: 12px;
   margin-bottom: 0;
 }
+
+.roleStatement > span { display: inline-block; max-width: 100%; text-wrap: balance; }

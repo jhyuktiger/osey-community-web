@@ -41,3 +41,5 @@
 .itemDetail > summary:hover { color: var(--ink); }
 .itemDetail > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 .itemDetail > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+
+.checklistIntro { margin: 12px 0 16px; color: var(--muted); font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
