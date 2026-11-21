@@ -69,7 +69,7 @@ test('an incoming reply opens by HTTP when all 24 world socket seats are occupie
 
 test('initial UI readiness dispatches a queued reply before a world snapshot arrives',async()=>{
   const {context,opened}=incoming({ready:false});
-  Object.assign(context,{setSeaLoading(){},root:{dataset:{}},contextButton:{disabled:true},$(){return {};},changeAction(){},world:{getPose(){return {};}},chrome:{},connect(){},hasChosenProfile:()=>true,justRecovered:false,showArrivalGuidance(){}});
+  Object.assign(context,{setSeaLoading(){},root:{dataset:{}},contextButton:{disabled:true},$(){return {};},changeAction(){},world:{getPose(){return {};}},chrome:{},connect(){},initializeSledInbox(){},sledInbox:{load:async()=>{}},hasChosenProfile:()=>true,justRecovered:false,showArrivalGuidance(){}});
   const tail=source.slice(source.lastIndexOf("  setSeaLoading(root,'ready');"),source.indexOf('} catch (error) {\n  setSeaLoading'));
   runInContext(tail,context);
   await Promise.resolve();

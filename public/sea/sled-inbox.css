@@ -1,0 +1,15 @@
+.sea-sled-inbox{color:var(--sea-ink,#233e4c);min-width:0}
+.sea-sled-inbox-intro,.sea-sled-inbox-empty,.sea-sled-inbox-status,.sea-sled-inbox-retention{font-size:14px;line-height:1.65;color:var(--sea-muted,#586e77);word-break:keep-all;overflow-wrap:anywhere}
+.sea-sled-inbox-intro{margin:0 0 14px}.sea-sled-inbox-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.sea-sled-inbox-summary p{margin:0;font-size:14px;font-weight:650}
+.sea-sled-inbox-card{margin:0 0 12px;padding:17px;border:1px solid var(--sea-line,#d9e7ec);border-radius:17px;background:var(--sea-glass-inner,#f6f8f9a6)}
+.sea-sled-inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.sea-sled-inbox-heading h3{min-width:0;margin:0;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.sea-sled-inbox-new{flex-shrink:0;color:#1755c8;background:#e5edfd;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:650}
+.sea-sled-inbox-scores{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:17px 0 9px}.sea-sled-inbox-scores>div{min-width:0}.sea-sled-inbox-scores dt{font-size:13px;color:var(--sea-muted,#586e77);line-height:1.5}.sea-sled-inbox-scores dd{margin:5px 0 0;font-size:21px;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sea-sled-inbox-comparison{margin:9px 0;font-size:14px;line-height:1.65;font-weight:600;word-break:keep-all}.sea-sled-inbox-date{margin:0 0 14px;font-size:12px;line-height:1.5;color:var(--sea-muted,#586e77)}
+.sea-sled-inbox-action{min-height:44px;padding:10px 14px;border:1px solid var(--sea-line,#d9e7ec);border-radius:12px;background:var(--sea-surface,#f7fafb);color:var(--sea-ink,#233e4c);font:600 14px/1.45 var(--sea-font,'Avenir Next','Apple SD Gothic Neo',sans-serif);cursor:pointer;touch-action:manipulation;white-space:normal;max-width:100%}.sea-sled-inbox-card>.sea-sled-inbox-action{width:100%;background:#1755e8;border-color:#1755e8;color:#fff}.sea-sled-inbox-action:focus-visible{outline:3px solid #1755e8;outline-offset:3px}.sea-sled-inbox-action:disabled{opacity:.5;cursor:default}.sea-sled-inbox-action:active:not(:disabled){filter:brightness(.94)}
+.sea-sled-inbox-error{font-size:14px;line-height:1.65;color:#87452c;word-break:keep-all}.sea-sled-inbox-empty{padding:20px 0}.sea-sled-inbox-retention{margin:16px 0 0;font-size:12px}
+.sea-sled-inbox-menu-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#1755e8;color:#fff;font-size:11px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums}.sea-sled-inbox-menu-count[hidden]{display:none}
+#sea-mobile-menu{position:relative}#sea-sled-inbox-badge{position:absolute;top:-5px;right:-5px;pointer-events:none}
+@media(hover:hover){.sea-sled-inbox-action:hover:not(:disabled){border-color:#9fb6d8}.sea-sled-inbox-card>.sea-sled-inbox-action:hover:not(:disabled){background:#1348c8}}
+@media(max-width:360px){.sea-sled-inbox-card{padding:14px}.sea-sled-inbox-scores dd{font-size:19px}}
+
+#sea-app[data-sled-unread="true"] #sea-mobile-menu::after{left:7px;right:auto}

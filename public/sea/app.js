@@ -37,6 +37,7 @@ import { createPhotoBooth } from './photo-booth.js';
 import { isSledChallengeToken, readSledRecord, readSledChallenge } from './sled-records.js';
 import { renderSledRecords, formatSledRecordTime } from './sled-records-ui.js';
 import { readWardrobeState, readWardrobeAppearance, renderWardrobe } from './wardrobe.js';
+import { createSledInboxController, renderSledInbox } from './sled-inbox.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
@@ -87,6 +88,7 @@ function worldControlsLocked(){return Boolean(panel)||Boolean(travelRequest)||sl
 let travelRequest=null,travelTimer,skippingGame,skippingRefreshTimer;
 let photoBooth;
 let sledBest = null, sledChallenge = null, sledRecordsBusy = false, sledRecordsError = '', sledRecordsRevision = 0;
+let sledInbox;
 let wardrobeState = readWardrobeState(null), wardrobeBusy = false, wardrobeError = '', wardrobeRevision = 0;
 const wardrobeAppearances = new Map();
 function photoOpen(){return photoBooth?.isOpen() === true;}
@@ -255,6 +257,50 @@ class ApiError extends Error {
 const api = createSeaApi({ createApiError: (code, status) => new ApiError(code, status) });
 
 function roomPath(suffix = '') { return '/api/sea/rooms/' + encodeURIComponent(roomId) + suffix; }
+function initializeSledInbox() {
+  if (sledInbox) return;
+  sledInbox = createSledInboxController({
+    request: body => api(roomPath('/sled'), body ? { method: 'POST', body } : {}),
+    onChange: () => {
+      refreshSledInboxBadge();
+      if (panel === 'sled-inbox') renderPanel();
+    },
+    onNotice: () => {
+      if (ready && !destroyed && !document.hidden && !panel && !worldControlsLocked() && avatarAction === 'idle') tell('친구의 썰매 도전 결과가 도착했어요. 메뉴의 도전 결과함에서 확인해 보세요.');
+    },
+  });
+}
+function sledInboxLabel() {
+  const count = sledInbox?.getState().inbox.unreadCount || 0;
+  return '도전 결과함' + (count ? ' · 새 결과 ' + count + '개' : '');
+}
+function refreshSledInboxBadge() {
+  const count = sledInbox?.getState().inbox.unreadCount || 0;
+  const badge = $('#sea-sled-inbox-badge');
+  if (badge) { badge.hidden = count === 0; badge.textContent = count ? String(count) : ''; }
+  root.dataset.sledUnread = String(count > 0);
+  const labels = ['장소와 설정'];
+  if (root.dataset.miningGlow === 'true') labels.push('채굴의 빛 보유');
+  if (count) labels.push('새 도전 결과 ' + count + '개');
+  $('#sea-mobile-menu')?.setAttribute('aria-label', labels.join(', '));
+  root.querySelectorAll('[data-action="sled-inbox"]').forEach(node => { node.textContent = sledInboxLabel(); });
+}
+function openSledInbox() {
+  if (!ready || photoOpen() || sledLocked() || skippingOpen() || exitOpen()) return;
+  initializeSledInbox(); openPanel('sled-inbox');
+  if (panel === 'sled-inbox') void sledInbox.load();
+}
+async function counterSledResult(id, version) {
+  if (!ready || panel !== 'sled-inbox' || document.hidden || destroyed || photoOpen() || exitOpen() || sledLocked() || skippingOpen()) return;
+  if (!connected || snapshotEpoch !== socketEpoch) { tell('해변에 다시 연결한 뒤 도전해 주세요.'); return; }
+  const isCurrent = panelScope.capture(), epoch = socketEpoch;
+  const challenge = await sledInbox.counter(id, version);
+  if (!challenge || !isCurrent() || panel !== 'sled-inbox' || document.hidden || destroyed || !connected || epoch !== socketEpoch || snapshotEpoch !== socketEpoch) return;
+  if (challenge.expiresAt <= Date.now()) { showInlineError('도전 링크가 만료됐어요. 결과를 다시 불러와 주세요.'); return; }
+  closePanel(false); clearSledChallengeUrl();
+  go('sled', { sledChallengeToken: challenge.token });
+}
+
 let wardrobeUpdates = 0;
 function pruneWardrobeAppearances() {
   const keep = new Set([me?.id, ...players.keys(), ...[...publicBoats.values()].map(boat => boat.ownerId)]);
@@ -334,6 +380,7 @@ async function openSledRecords(token = null) {
     ]);
     if (revision !== sledRecordsRevision || destroyed) return;
     applySledBest(records.best);
+    sledInbox?.sync(records.inbox);
     sledChallenge = opened ? readSledChallenge(opened.challenge) : null;
     if (token && !sledChallenge) throw new Error('도전 기록을 확인하지 못했어요. 새 링크를 받아 주세요.');
   } catch (error) {
@@ -530,7 +577,7 @@ function renderMining(state) {
   card.hidden = !working && !state.available;
   root.dataset.mining = state.status;
   root.dataset.miningGlow = String(state.available);
-  $('#sea-mobile-menu').setAttribute('aria-label', state.available ? '장소와 설정, 채굴의 빛 보유' : '장소와 설정');
+  refreshSledInboxBadge();
   refreshMobileAction();
   const phase = state.status === 'starting' ? '채굴을 준비하는 중' : !working&&state.available ? '채굴의 빛을 담을 수 있어요' : state.phase === 'found' ? '블록 후보 발견' : state.phase === 'validate' || state.status === 'finishing' ? '노드들이 확인하는 중' : '곡괭이로 캐는 중';
   if ($('#sea-mining-title').textContent !== phase) $('#sea-mining-title').textContent = phase;
@@ -721,6 +768,7 @@ function connectionState(state) {
   $('#sea-room-short-status').hidden = connected;
   $('.sea-room-people').hidden = !connected;
   refreshConnectionDetail();
+  if (panel === 'sled-inbox') renderPanel();
   if (!connected) {
     clearSledExperience();
     suppressDockGuidance(); mining.cancel(); players.clear(); syncPlayers();
@@ -859,6 +907,7 @@ async function connect() {
       snapshotEpoch = epoch;
       boatRepliesUi.refresh();
       void refreshReplyNotice();
+      void sledInbox?.load();
       openIncomingExperience();
       // Start from this scene's current pose; the server applies its movement bound.
       setTimeout(() => { if (epoch === socketEpoch) sendPose(world?.getPose(), true); }, 100);
@@ -883,6 +932,8 @@ async function connect() {
       receiveSledRace(value.race, value.serverNow, value.steerAck);
     } else if (value.type === 'sled-result') {
       finishSledRace(value);
+    } else if (value.type === 'sled-inbox') {
+      sledInbox?.sync(value.inbox, { announce: true });
     } else if (value.type === 'sled-record') {
       applySledBest(value.best);
       if (panel === 'sled-records') renderPanel();
@@ -1173,7 +1224,12 @@ function renderPanel() {
   const focusKey = { id: active?.id, boat: active?.dataset?.boat, action: active?.dataset?.action };
   rememberComposeDraft(); disposeMuseum(); sheetBody.replaceChildren();
   sheetFooter.replaceChildren(); sheetFooter.hidden = true;
-  if (panel === 'wardrobe') {
+  if (panel === 'sled-inbox') {
+    sheetTitle.textContent = '도전 결과함';
+    renderSledInbox({ body: sheetBody, state: sledInbox.getState(), canStart: connected && snapshotEpoch === socketEpoch,
+      onCounter: (id, version) => { void counterSledResult(id, version); }, onAcknowledge: () => { void sledInbox.acknowledge(); }, onRetry: () => { void sledInbox.load(); } });
+    sheetBody.append(button('sled-records', '내 썰매 기록 보기', 'sea-menu-help'));
+  } else if (panel === 'wardrobe') {
     sheetTitle.textContent = '내 꾸미기';
     renderWardrobe(sheetBody, wardrobeState, { onEquip: equipWardrobe, busy: wardrobeBusy, error: wardrobeError });
     if (wardrobeError) { sheetFooter.append(button('wardrobe-retry', '선물 다시 확인하기', 'sea-secondary')); sheetFooter.hidden = false; }
@@ -1189,6 +1245,8 @@ function renderPanel() {
       if (navigator.share) actions.append(button('sled-link-share', '도전장 보내기', 'sea-secondary'));
       sheetBody.append(input, actions);
     }
+    sheetBody.append(paragraph('친구가 내 기록에 도전하면 도전 결과함에서 결과를 확인할 수 있어요.', 'sea-note'));
+    sheetBody.append(button('sled-inbox', sledInboxLabel(), 'sea-menu-help'));
     sheetFooter.hidden = !sheetFooter.children.length;
   } else if (panel === 'sled') {
     sheetTitle.textContent = '모래언덕 썰매';
@@ -1274,7 +1332,7 @@ function renderPanel() {
     sheetBody.append(el('h3', 'sea-menu-label', '풍경'), scenery);
     const tools = el('div', 'sea-menu-grid');
     tools.append(button('camera-menu', '시점 조절', 'sea-menu-item'), button('mining-overview', '달빛파크 전체 보기', 'sea-menu-item'), button('stargaze', '별 보기', 'sea-menu-item'), button('sound', harborAudio.isEnabled() ? '소리 끄기' : '소리 켜기', 'sea-menu-item'));
-    sheetBody.append(el('h3', 'sea-menu-label', '둘러보기'), tools, button('wardrobe', '내 꾸미기', 'sea-menu-help'), button('sled-records', '내 썰매 기록·친구 도전', 'sea-menu-help'), button('quality', '화질과 성능', 'sea-menu-help'), button('recovery', '기록 백업·복구', 'sea-menu-help'), button('connection', '연결 상태 확인', 'sea-menu-help'), button('help', '이용 방법 보기', 'sea-menu-help'));
+    sheetBody.append(el('h3', 'sea-menu-label', '둘러보기'), tools, button('wardrobe', '내 꾸미기', 'sea-menu-help'), button('sled-records', '내 썰매 기록·친구 도전', 'sea-menu-help'), button('sled-inbox', sledInboxLabel(), 'sea-menu-help'), button('quality', '화질과 성능', 'sea-menu-help'), button('recovery', '기록 백업·복구', 'sea-menu-help'), button('connection', '연결 상태 확인', 'sea-menu-help'), button('help', '이용 방법 보기', 'sea-menu-help'));
   } else if (panel === 'social') {
     sheetTitle.textContent = '표현과 인사';
     const objective = el('section', 'sea-friend-objective'); objective.setAttribute('aria-label', '친구와 인사 목표'); objective.append(el('h3', '', '서로 인사 주고받기'), paragraph('', 'sea-note')); objective.lastChild.id = 'sea-friend-objective-status'; sheetBody.append(objective); refreshFriendObjective();
@@ -2010,6 +2068,8 @@ function renderSledResult() {
       : '도전한 기록보다 ' + formatSledRecordTime(Math.abs(delta)) + (delta < 0 ? ' 빨랐어요.' : ' 늦었어요.'), 'sea-sled-record-comparison'));
   }
   sheetBody.append(button('sled-records', '내 최고 기록·도전 링크', 'sea-menu-help'));
+  sheetBody.append(button('sled-inbox', sledInboxLabel(), 'sea-menu-help'));
+
   const opponent = sledResult.results.find(result => result.playerId !== me?.id);
   if (opponent && !socialVisibility.isHidden(opponent.playerId)) {
     const rematch = button('sled-rematch', '같은 친구와 재대결');
@@ -2163,6 +2223,7 @@ root.addEventListener('click', async event => {
     go('shore', { openPhoto: true });
     return;
   }
+  if (action === 'sled-inbox') { openSledInbox(); return; }
   if (action === 'wardrobe') { openPanel('wardrobe'); if (panel === 'wardrobe') void loadWardrobe(); return; }
   if (action === 'wardrobe-retry') { void loadWardrobe(); return; }
   if (action === 'sled-records') { void openSledRecords(); return; }
@@ -2402,7 +2463,7 @@ document.addEventListener('visibilitychange', () => {
   else { world?.setPaused(panel === 'mining-info'||exitOpen()); world?.setControlsLocked(worldControlsLocked()); if (ready) connect(); resumeIncomingExperienceSoon(); }
 });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-window.addEventListener('pagehide', () => { exitGuard?.destroy();overlayViewport.destroy();disposeMuseum(); guestReporter?.dispose(); recoveryBackup=null; mining.cancel(); destroyed = true; photoBooth?.destroy(); ++socketEpoch; clearTimeout(travelTimer); clearTimeout(sledRequestTimer); clearTimeout(sledExpiryTimer); clearInterval(sledClockTimer); sledRace=null; sledSteering.destroy(); resetMeetInvite(); stopVerifyingBlock(); clearTimeout(verificationExpiry); clearTimeout(eveningTimer); poseSender.reset(); clearTimeout(reconnectTimer); clearInterval(heartbeat); clearTimeout(quickChatTimer); closeChatMenu(); socket?.close(1000, 'leaving'); controls?.destroy(); unbindJumpButton(); emoteMenu.destroy(); document.removeEventListener('pointerdown', closeOutsideMenus); document.removeEventListener('focusin', closeOutsideMenus); harborAudio.dispose(); for (const boat of ownRecords.values()) boat.text = ''; ownRecords.clear(); sheetBody.replaceChildren(); clearTimeout(skippingRefreshTimer);skippingGame?.destroy();world?.destroy(); avatarLibrary?.dispose(); });
+window.addEventListener('pagehide', () => { exitGuard?.destroy();overlayViewport.destroy();disposeMuseum(); guestReporter?.dispose(); recoveryBackup=null; mining.cancel(); destroyed = true; sledInbox?.destroy(); photoBooth?.destroy(); ++socketEpoch; clearTimeout(travelTimer); clearTimeout(sledRequestTimer); clearTimeout(sledExpiryTimer); clearInterval(sledClockTimer); sledRace=null; sledSteering.destroy(); resetMeetInvite(); stopVerifyingBlock(); clearTimeout(verificationExpiry); clearTimeout(eveningTimer); poseSender.reset(); clearTimeout(reconnectTimer); clearInterval(heartbeat); clearTimeout(quickChatTimer); closeChatMenu(); socket?.close(1000, 'leaving'); controls?.destroy(); unbindJumpButton(); emoteMenu.destroy(); document.removeEventListener('pointerdown', closeOutsideMenus); document.removeEventListener('focusin', closeOutsideMenus); harborAudio.dispose(); for (const boat of ownRecords.values()) boat.text = ''; ownRecords.clear(); sheetBody.replaceChildren(); clearTimeout(skippingRefreshTimer);skippingGame?.destroy();world?.destroy(); avatarLibrary?.dispose(); });
 
 try {
   let session;
@@ -2472,6 +2533,7 @@ try {
   if (session.mining?.active?.actionId) api(roomPath('/mining'), { method: 'POST', body: { action: 'cancel', actionId: session.mining.active.actionId }, keepalive: true }).catch(() => {});
   setSeaLoading(root,'ready');
   ready = true; root.dataset.ready = 'true'; contextButton.disabled = false;$('#sea-star-button').disabled=false; changeAction({ action: world.getPose()?.action || 'idle' }); chrome.inert = false; $('#sea-world').inert = false; $('#sea-loading').hidden = true;
+  initializeSledInbox(); void sledInbox.load();
   connect();
   if (!hasChosenProfile()) openPanel('profile'); else if(justRecovered)tell('이 해변의 캐릭터와 종이배 기록을 가져왔어요.');else showArrivalGuidance();
   resumeIncomingExperienceSoon();

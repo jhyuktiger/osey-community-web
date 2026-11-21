@@ -21,9 +21,9 @@ function fixture(){
 test('a server-completed personal best survives reload, expired results, duplicate settlement and recovery aliases',async()=>{
  const f=fixture();try{
   const {id,socket}=await f.guest('a');
-  const empty=await f.call(id);assert.equal(empty.status,200);assert.deepEqual(await empty.json(),{best:null});
+  const empty=await f.call(id);assert.equal(empty.status,200);assert.deepEqual(await empty.json(),{best:null,inbox:{revision:0,unreadCount:0,entries:[]}});
   f.send(socket,'sled-start');const race=f.latest(socket,'sled-race').race;
-  assert.deepEqual(await(await f.call(id)).json(),{best:null},'starting and client clocks never grant a result');
+  assert.deepEqual(await(await f.call(id)).json(),{best:null,inbox:{revision:0,unreadCount:0,entries:[]}},'starting and client clocks never grant a result');
   f.advance(15000);await f.room.alarm();const result=f.latest(socket,'sled-result');
   assert.equal(result.results[0].isPersonalBest,true);
   const {best}=await(await f.call(id)).json();assert.equal(best.timeMs,result.results[0].timeMs);assert.equal(best.courseRevision,2);
