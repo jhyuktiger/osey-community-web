@@ -28,6 +28,11 @@
   transform: translateY(-42%);
 }
 
+.art [data-moonlight-motion-part] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .card::before {
   position: absolute;
   z-index: -1;
