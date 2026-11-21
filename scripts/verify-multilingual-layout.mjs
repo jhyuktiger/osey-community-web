@@ -170,11 +170,16 @@ async function academy(page, locale, width) {
 }
 async function states(page, locale, section) {
   if (section === 'journey') {
-    await go(page, locale, '/'); await capture(page, 'journey', 'nav:has([data-journey-line])');
-    await fit(page, 'nav:has([data-journey-line])', 'nav:has([data-journey-line]) a');
-    await measure(page, 'nav:has([data-journey-line]) li');
-    const hrefs = await page.locator('nav:has([data-journey-line]) a').evaluateAll(nodes => nodes.map(e => e.getAttribute('href')));
-    assert.equal(hrefs.length, 3); assert.ok(hrefs.every(href => editionLink(href, locale)), 'Three journey destinations retain their edition');
+    await go(page, locale, '/'); await capture(page, 'journey', '[data-home-journey]');
+    await fit(page, '[data-home-journey]', '[data-home-journey] a');
+    await measure(page, '[data-home-journey] li');
+    const links = page.locator('[data-home-journey] ol > li > a');
+    assert.equal(await page.locator('[data-home-journey] ol > li').count(), 3, 'Three native ordered steps remain visible');
+    assert.deepEqual((await page.locator('[data-home-journey] [data-journey-step]').allTextContents()).map(text => text.trim()), ['1', '2', '3']);
+    assert.deepEqual(await links.evaluateAll(nodes => nodes.map(e => e.getAttribute('href'))), [
+      localized(locale, '/about'), localized(locale, '/academy/01?learning=overview#lesson-summary'), localized(locale, '/start#participation-checklist'),
+    ], 'Numbered journey actions retain their exact destinations and edition');
+    assert.equal(await page.locator('[data-journey-line]').count(), 0, 'The navigation has no simulated progress line');
   } else if (section === 'start') {
     await go(page, locale, '/start'); await opened(page, '[data-topic-disclosure], details:has(> .start-steps)');
     await capture(page, 'start-open'); await fit(page, '[data-topic-disclosure], .start-steps, [data-beginner-intro]', '[data-learning-recommendation], .start-steps a');

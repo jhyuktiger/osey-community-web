@@ -113,10 +113,12 @@ test('all seven generated menus and home shortcuts use native anchors and the ma
     assert.doesNotMatch(game, /data-next-link|<(?:img|video|audio|iframe)\b/);
     const actions = home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0];
     assert.ok(actions?.includes(`href="${page.prefix}/start"`), locale);
-    assert.ok(actions?.includes(`href="${page.prefix}/about"`), locale);
-    assert.doesNotMatch(actions!, /data-osey-game-entry="hero"/, 'The game cannot change the primary start/about row width');
+    assert.ok(actions?.includes('href="#home-learning"'), locale);
+    assert.doesNotMatch(actions!, /data-osey-game-entry="hero"/, 'The game cannot change the primary start/course row width');
     assert.equal((home.match(/data-osey-game-entry="hero"/g) || []).length, 1, locale);
-    assert.ok(home.indexOf('data-osey-game-entry="hero"') < home.indexOf('id="home-stockfi"'));
+    assert.ok(home.indexOf('data-home-content-panel') < home.indexOf('data-home-play'), locale);
+    assert.ok(home.indexOf('id="home-stockfi"') < home.indexOf('data-osey-game-entry="hero"'), locale);
+    assert.match(home, /<aside\b[^>]*data-home-play[\s\S]*data-osey-game-entry="hero"[\s\S]*<\/aside>/);
     if (locale !== 'ko') assert.doesNotMatch(game, /[가-힣]/);
   }
 });
@@ -130,7 +132,8 @@ test('the Moonlight Beach shortcut follows the game and links directly to the be
     assert.match(entries[0], /href="\/sea"/);
     assert.doesNotMatch(entries[0], /data-next-link|prefetch/);
     assert.ok(home.indexOf('data-osey-game-entry="hero"') < home.indexOf(entries[0]), locale);
-    assert.ok(home.indexOf(entries[0]) < home.indexOf('id="home-stockfi"'), locale);
+    assert.ok(home.indexOf('id="home-stockfi"') < home.indexOf(entries[0]), locale);
+    assert.match(home, /<aside\b[^>]*data-home-play[\s\S]*data-moonlight-entry="home"[\s\S]*<\/aside>/);
     if (locale !== 'ko') assert.doesNotMatch(entries[0], /[가-힣]/);
   }
 });

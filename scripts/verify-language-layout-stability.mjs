@@ -38,14 +38,15 @@ async function frames(page) {
 
 async function geometry(page) {
   return page.evaluate(({ readKey, savedKey }) => {
-    const lastStep = document.querySelector('[data-journey-line]')?.closest('nav')?.querySelector('li:last-child a');
+    const lastStep = document.querySelector('[data-home-journey] ol > li:last-child > a');
     const elements = {
       brand: document.querySelector('.site-header .brand'),
       language: document.querySelector('header [data-language-switcher] > summary'),
       search: document.querySelector('.global-search-toggle'),
       menu: document.querySelector('#menu-toggle'),
       homeSearch: document.querySelector('.home-search'),
-      journeyLine: document.querySelector('[data-journey-line]'),
+      journeyActions: document.querySelector('[data-home-journey]'),
+      firstJourneyNumber: document.querySelector('[data-home-journey] [data-journey-step]'),
       finalJourneyLabel: lastStep,
     };
     const boxes = {};
