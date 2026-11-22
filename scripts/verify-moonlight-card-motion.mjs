@@ -98,17 +98,31 @@ async function stableLayout(page, width, locale, theme) {
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   if (before) {
     assert.equal(actual.href, before.href); assert.equal(actual.text, before.text, 'Approved card wording remains exact');
-    // Home copy above this card can intentionally change document position.
-    // Preserve card size/gutter and every internal offset against the original
-    // baseline instead of treating the old page's absolute Y as a contract.
-    nearBox({ ...actual.card, y: 0 }, { ...before.card, y: 0 }, 'card-size-and-gutter');
-    nearBox(relativeBox(actual.art, actual.card), relativeBox(before.art, before.card), 'relative-art');
+    const placement = await page.evaluate(() => {
+      const box = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height }; };
+      return { copy: box('.hero-copy'), academy: box('[data-home-academy]'), play: box('[data-home-play]') };
+    });
+    const rightColumn = placement.academy.x > placement.copy.x + 10;
+    if (rightColumn) {
+      // The approved desktop move changes only placement and available width.
+      // Keep original artwork size/right inset and text metrics/left padding.
+      assert.ok(Math.abs(actual.card.x - placement.academy.x) < 1, 'Desktop Moonlight aligns with Academy');
+      assert.ok(Math.abs(actual.card.width - placement.academy.width) < 1, 'Desktop Moonlight fills the Academy column');
+      assert.ok(Math.abs(placement.play.y - placement.academy.y - placement.academy.height - 24) < 1, 'Desktop play follows Academy with its 24px gap');
+      assert.ok(Math.abs(actual.card.height - before.card.height) < 1, 'Approved card height remains');
+      const actualArt = relativeBox(actual.art, actual.card), beforeArt = relativeBox(before.art, before.card);
+      nearBox({ ...actualArt, x: actual.card.width - actualArt.x - actualArt.width }, { ...beforeArt, x: before.card.width - beforeArt.x - beforeArt.width }, 'original-art-size-and-right-inset');
+    } else {
+      // Copy above may change document Y; one-column card geometry stays exact.
+      nearBox({ ...actual.card, y: 0 }, { ...before.card, y: 0 }, 'card-size-and-gutter');
+      nearBox(relativeBox(actual.art, actual.card), relativeBox(before.art, before.card), 'relative-art');
+    }
     assert.equal(actual.copy.length, before.copy.length);
     actual.copy.forEach((box, i) => { assert.equal(box.text, before.copy[i].text); nearBox(relativeBox(box, actual.card), relativeBox(before.copy[i], before.card), 'relative-copy' + i); });
   }
   assert.equal(await page.locator('html').getAttribute('lang'), locale);
   assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
-  measurements.push({ name: 'layout', width, locale, theme, baselineCompared: Boolean(before), baselineCoordinateSystem: 'Original card size/gutter and card-relative art/copy offsets', documentYDelta: before ? actual.card.y - before.card.y : null, ...actual });
+  measurements.push({ name: 'layout', width, locale, theme, baselineCompared: Boolean(before), baselineCoordinateSystem: 'Desktop: Academy column and compact gap; one-column: original gutter/size; original art size/right inset and copy metrics throughout', documentYDelta: before ? actual.card.y - before.card.y : null, ...actual });
   await page.locator(cardSelector).screenshot({ path: path.join(output, `card-${locale}-${width}-${theme}.png`) });
 }
 async function check(name, width, locale, theme, run, options = {}) {

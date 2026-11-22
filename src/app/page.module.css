@@ -1,4 +1,10 @@
-.featureColumn { position: relative; min-width: 0; }
+.featureColumn { position: relative; min-width: 0; grid-area: feature; }
+.heroCopy { min-width: 0; grid-area: copy; }
+.home .heroGrid:global(.home-hero) {
+  grid-template-areas: "copy feature" "copy play";
+  grid-template-rows: min-content 1fr;
+  row-gap: 24px;
+}
 .helpMobile { display: none; }
 .helpVideos { display: none; }
 .helpDesktop { margin-bottom: 16px; }
@@ -288,7 +294,8 @@
 }
 
 /* Primary reading actions precede optional activities without altering their state. */
-.playArea { max-width: 492px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.playArea { grid-area: play; width: 100%; min-width: 0; margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.playArea > :global([data-moonlight-entry="home"]) { max-width: none; }
 .playHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .playHeading h2 { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; letter-spacing: -.02em; }
 .playHeading > a { flex-shrink: 0; }
@@ -300,7 +307,26 @@
 .learningBand:focus-visible { outline: 0; }
 .learningBand:focus-visible .learningHeading { outline: 3px solid var(--blue); outline-offset: 4px; }
 
+@media (max-width: 1000px) {
+  :global(html:not([lang="ko"])) .home .heroGrid:global(.home-hero) {
+    grid-template-areas: "copy" "play" "feature";
+    grid-template-rows: auto auto auto;
+    row-gap: 0;
+  }
+  :global(html:not([lang="ko"])) .featureColumn { margin-top: 32px; }
+  :global(html:not([lang="ko"])) .playArea { max-width: 492px; margin-top: 24px; }
+}
+
 @media (max-width: 760px) {
+  .home .heroGrid:global(.home-hero) {
+    grid-template-areas: "copy" "play" "feature";
+    grid-template-rows: auto auto auto;
+    row-gap: 0;
+  }
+  .featureColumn { margin-top: 36px; }
+  :global(html:not([lang="ko"])) .featureColumn { margin-top: 36px; }
+  .playArea { max-width: 492px; }
+  :global(html:not([lang="ko"])) .playArea { margin-top: 20px; }
   .helpDesktop { display: none; }
   .heroControls { gap: 18px; margin-bottom: 18px; }
   .home .heroControls :global(.hero-actions) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: center; }
