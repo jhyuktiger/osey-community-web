@@ -7,12 +7,57 @@ async function close(p){await p.locator('.sea-sheet-close').click();await p.loca
 async function menu(p,name){await p.locator(act('explore')+':visible').first().click();await p.locator(act(name)).click();await panel(p,name);}
 async function inbox(p){await menu(p,'sled-inbox');await p.locator('.sea-sled-inbox[aria-busy="false"]').waitFor();}
 async function bounds(p){const size=p.viewportSize();for(const b of await p.locator('.sea-sled-inbox button:visible,.sea-sheet-close').all()){await b.scrollIntoViewIfNeeded();const r=await b.boundingBox();assert.ok(r&&r.height>=44&&r.x>=0&&r.y>=0&&r.x+r.width<=size.width+1&&r.y+r.height<=size.height+1,'inbox controls fit and are44px');}const box=await p.locator('.sea-sheet').boundingBox();assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=size.width+1&&box.y+box.height<=size.height+1);}
+async function firstCounterFits(p) {
+  await p.locator('#sea-sheet-body').evaluate(element => { element.scrollTop = 0; });
+  const fits = await p.locator('[data-inbox-action="counter"]').first().evaluate(element => {
+    const button = element.getBoundingClientRect(), body = document.querySelector('#sea-sheet-body').getBoundingClientRect();
+    return button.top >= body.top && button.bottom <= body.bottom && button.height >= 44;
+  });
+  assert.ok(fits, 'first landscape counter is fully visible without scrolling');
+}
+async function responsiveInbox(p) {
+  for (const [width, height] of [[844,390],[812,375],[667,375],[568,320],[390,844],[360,740],[320,568]]) {
+    await p.setViewportSize({ width, height });
+    if (width > height && height >= 375) await firstCounterFits(p);
+    await bounds(p);
+    for (const button of await p.locator('.sea-sled-inbox button:visible').all()) {
+      await button.scrollIntoViewIfNeeded();
+      assert.ok(await button.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('button') === element;
+      }), 'inbox action remains reachable without another control covering it');
+    }
+  }
+  await p.setViewportSize({ width:844, height:390 });
+  await p.locator('#sea-sheet-body').evaluate(element => { element.scrollTop = 0; });
+  console.log('PASS seven portrait/landscape sizes,44px actions and unobstructed touch targets');
+}
+async function counterWhileRotating(p) {
+  let release, signal, counterRequests = 0;
+  const held = new Promise(resolve => { signal = resolve; }), pattern = '**/api/sea/rooms/*/sled';
+  await p.route(pattern, async route => {
+    if (route.request().method() === 'POST' && route.request().postDataJSON()?.action === 'counter-challenge') {
+      if (++counterRequests === 1) await new Promise(resolve => { release = resolve; signal(); });
+    }
+    await route.continue();
+  });
+  await p.locator('[data-inbox-action="counter"]').first().click();
+  await held;
+  await p.setViewportSize({ width:844, height:390 });
+  assert.equal(await p.locator('.sea-sled-inbox').getAttribute('aria-busy'), 'true');
+  assert.equal(await p.locator('[data-inbox-action="counter"]').first().isEnabled(), false);
+  release();
+  await p.locator('#sea-app[data-sled-riding]').waitFor({ state:'attached' });
+  assert.equal(counterRequests, 1);
+  await p.unroute(pattern);
+  console.log('PASS rotating during pending counter keeps one request and starts the accepted run');
+}
 try{
 let a=await enter('모래친구',base+'/sea',{width:390,height:844});await a.locator('#sea-map-button').click();await panel(a,'map');await a.locator('.sea-map-pin').filter({hasText:'썰매장'}).click();await a.locator('#sea-context-button').filter({hasText:'썰매 타기'}).click();await panel(a,'sled');await a.locator(act('sled-solo')).click();await panel(a,'sled-result');await a.locator(act('sled-records')).click();await panel(a,'sled-records');await a.locator(act('sled-record-share')).click();await a.locator('#sea-sled-challenge-link').waitFor();const url=await a.locator('#sea-sled-challenge-link').inputValue(),room=new URL(url).searchParams.get('room');const aState=await a.context().storageState();await a.context().close();console.log('PASS owner real completion/share then offline');
 let b=await enter('바다친구',url,{width:844,height:390});await panel(b,'sled-records');await b.locator(act('sled-record-start')).click();await b.locator('#sea-app[data-sled-riding]').waitFor({state:'attached'});await panel(b,'sled-result');const bResult=packets.get(b).filter(e=>e.type==='sled-result').at(-1);assert.ok(bResult.ghost);const bTime=bResult.results[0].timeMs,bState=await b.context().storageState();await b.context().close();console.log('PASS friend completed while owner offline',bTime);
 a=await enter('모래친구',base+'/sea?room='+room,{width:390,height:844},{saved:aState});await a.locator('#sea-sled-inbox-badge:not([hidden])').waitFor({state:'attached'});assert.equal(await a.locator('#sea-sled-inbox-badge').innerText(),'1');await inbox(a);assert.match(await a.locator('.sea-sled-inbox').innerText(),/바다친구/);assert.ok((await a.locator('.sea-sled-inbox').innerText()).includes((bTime/1000).toFixed(3)+'초'));await bounds(a);await a.screenshot({path:dir+'/portrait-returned-result.png'});await a.locator('[data-inbox-action="ack"]').click();await a.locator('.sea-sled-inbox[aria-busy="false"]').waitFor();assert.equal(await a.locator('#sea-sled-inbox-badge').isVisible(),false);await close(a);await a.reload({waitUntil:'domcontentloaded'});await a.locator('#sea-enter-button').click();await a.locator('#sea-app[data-connection="connected"]').waitFor({state:'attached'});await inbox(a);assert.equal(await a.locator('[data-inbox-action="ack"]').count(),0);console.log('PASS owner return private receipt, explicit acknowledgement and reload persistence');
-await a.locator('[data-inbox-action="counter"]').first().click();await a.locator('#sea-app[data-sled-riding]').waitFor({state:'attached'});const aRace=packets.get(a).filter(e=>e.type==='sled-race'&&e.race.ghost).at(-1).race;assert.equal(aRace.ghost.record.timeMs,bTime,'counter replays actual friend attempt');await panel(a,'sled-result');await a.context().close();console.log('PASS one-action counter-challenge travelled and replayed friend run');
-b=await enter('바다친구',base+'/sea?room='+room,{width:844,height:390},{saved:bState});await b.locator('#sea-sled-inbox-badge:not([hidden])').waitFor({state:'attached'});await inbox(b);assert.match(await b.locator('.sea-sled-inbox').innerText(),/모래친구/);await bounds(b);await b.screenshot({path:dir+'/landscape-counter-return.png'});console.log('PASS counter result returned to original friend');
+await counterWhileRotating(a);const aRace=packets.get(a).filter(e=>e.type==='sled-race'&&e.race.ghost).at(-1).race;assert.equal(aRace.ghost.record.timeMs,bTime,'counter replays actual friend attempt');await panel(a,'sled-result');await a.context().close();console.log('PASS one-action counter-challenge travelled and replayed friend run');
+b=await enter('바다친구',base+'/sea?room='+room,{width:844,height:390},{saved:bState});await b.locator('#sea-sled-inbox-badge:not([hidden])').waitFor({state:'attached'});await inbox(b);assert.match(await b.locator('.sea-sled-inbox').innerText(),/모래친구/);await responsiveInbox(b);await bounds(b);await b.screenshot({path:dir+'/landscape-counter-return.png'});console.log('PASS counter result returned to original friend');
 let release,signalHeld;const isHeld=new Promise(resolve=>signalHeld=resolve);let held=false;await b.route('**/api/sea/rooms/*/sled',async route=>{const body=route.request().postDataJSON();if(route.request().method()==='POST'&&body?.action==='counter-challenge'&&!held){held=true;await new Promise(resolve=>{release=resolve;signalHeld();});}await route.continue();});await b.locator('[data-inbox-action="counter"]').first().click();await b.waitForFunction(()=>document.querySelector('.sea-sled-inbox')?.getAttribute('aria-busy')==='true');await isHeld;await b.locator('.sea-sheet-close').click();release();await b.waitForTimeout(1200);assert.equal(await b.locator('#sea-app').getAttribute('data-sled-riding'),null);assert.equal(await b.locator('#sea-app').getAttribute('data-travelling'),null);assert.equal(await b.locator('#sea-app').getAttribute('data-panel'),null);await b.unroute('**/api/sea/rooms/*/sled');console.log('PASS delayed counter response after sheet close does not auto-travel');
 let releaseHidden,signalHidden;const hiddenHeld=new Promise(resolve=>signalHidden=resolve);let interceptedHidden=false;await b.route('**/api/sea/rooms/*/sled',async route=>{if(route.request().method()==='POST'&&route.request().postDataJSON()?.action==='counter-challenge'&&!interceptedHidden){interceptedHidden=true;await new Promise(resolve=>{releaseHidden=resolve;signalHidden();});}await route.continue();});await inbox(b);await b.locator('[data-inbox-action="counter"]').first().click();await hiddenHeld;await b.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});releaseHidden();await b.waitForTimeout(800);assert.equal(await b.locator('#sea-app').getAttribute('data-sled-riding'),null);assert.equal(await b.locator('#sea-app').getAttribute('data-travelling'),null);await b.evaluate(()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});await b.locator('#sea-app[data-connection="connected"]').waitFor({state:'attached'});await b.unroute('**/api/sea/rooms/*/sled');await close(b);console.log('PASS backgrounded pending counter cannot start travel and reconnect remains usable');
 const saved=await b.context().storageState();await b.context().close();const pc=await enter('바다친구',base+'/sea?room='+room,{width:1440,height:900},{saved,touch:false});await inbox(pc);await bounds(pc);await pc.screenshot({path:dir+'/desktop-inbox.png'});await close(pc);await pc.locator('#sea-world').focus();await pc.keyboard.down('w');await pc.waitForTimeout(350);await pc.keyboard.up('w');await pc.keyboard.press('Space');await pc.waitForTimeout(700);console.log('PASS fine-pointer desktop inbox and returned keyboard controls');
