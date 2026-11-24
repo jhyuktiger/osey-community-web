@@ -38,6 +38,15 @@
 .source p > span { font-size: inherit; }
 .compact .source { margin-top: 0; }
 .compact .source a { min-height: 44px; }
+.providedNotice { min-width: 0; }
+.providedNotice > summary { min-height: 44px; padding: 10px 0; color: var(--blue); font-size: 14px; line-height: 1.7; cursor: pointer; overflow-wrap: anywhere; }
+.providedNotice > summary:hover { color: var(--ink); }
+.providedNotice > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.source .providedNotice > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.providedFacts { margin: 0 0 12px; }
+.providedFacts > div { margin-top: 8px; }
+.providedFacts dt { color: var(--ink); font-size: 14px; font-weight: 550; line-height: 1.7; }
+.providedFacts dd { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .preview { grid-template-columns: 1fr; gap: 8px; }
   .preview > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; gap: 8px 16px; }

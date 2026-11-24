@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import fs from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 // @ts-expect-error game verifier deliberately has no build step
@@ -9,6 +10,30 @@ const player = readFileSync(new URL('../public/game/player.html', import.meta.ur
 test('the player document excludes base64 media and every extracted byte has reviewed original provenance', async () => {
   const result = await verifyGameMedia();
   assert.ok(result.playerBytes < 180000, 'Initial HTML must shrink materially from the measured 4,606,731 byte player');
+});
+
+test('regenerated reference counts cannot bless an unrelated removed media reference', async t => {
+  const manifest = JSON.parse(readFileSync(new URL('../assets/games/osey-voyage.json', import.meta.url), 'utf8'));
+  const removed = manifest.extractedMedia.files.find((item: { sha256: string }) => item.sha256 === '9036a5725635b67c505f41e93f547516c477194d586b8787b9d01fd68cfc21ac');
+  const replacement = manifest.extractedMedia.files.find((item: { sha256: string }) => item.sha256 === '9a3c44914f97e1dd15a395e61b9cc35a617914ff9dfb60c2dfdf271626e2bad3');
+  assert.ok(removed && replacement);
+  removed.distributedReferences = removed.sourceReferences - 1;
+  manifest.extractedMedia.distributedReferences--;
+  let tampered = player.replace(removed.path.slice('public'.length), '/game/unreviewed.webp');
+  assert.notEqual(tampered, player);
+  const readFile = fs.readFile.bind(fs);
+  t.mock.method(fs, 'readFile', async (...args: Parameters<typeof fs.readFile>) => {
+    if (args[0] === 'assets/games/osey-voyage.json') return JSON.stringify(manifest);
+    if (args[0] === 'public/game/player.html') return tampered;
+    return readFile(...args);
+  });
+  await assert.rejects(verifyGameMedia(), { code: 'ERR_ASSERTION' }, 'A matching regenerated total cannot approve the unrelated loss');
+
+  // Restoring the total with another duplicated URL must not hide the loss either.
+  tampered = tampered.replace('/game/unreviewed.webp', replacement.path.slice('public'.length));
+  replacement.distributedReferences = replacement.sourceReferences + 1;
+  manifest.extractedMedia.distributedReferences++;
+  await assert.rejects(verifyGameMedia(), { code: 'ERR_ASSERTION' }, 'A compensated total still rejects changes outside the reviewed title exception');
 });
 
 test('failed critical image decode never cuts an empty sprite sheet or announces a playable game', async () => {

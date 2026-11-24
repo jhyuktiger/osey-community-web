@@ -112,7 +112,8 @@ test('all seven generated menus and home shortcuts use native anchors and the ma
     assert.ok(game.includes(`href="${expected}"`), locale);
     assert.doesNotMatch(game, /data-next-link|<(?:img|video|audio|iframe)\b/);
     const actions = home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0];
-    assert.ok(actions?.includes(`href="${page.prefix}/start"`), locale);
+    assert.ok(actions?.includes(`href="${page.prefix}/academy/01?learning=overview#lesson-summary"`), locale);
+    assert.equal((actions?.match(/data-home-primary-learning/g) || []).length, 1, `${locale}: the learning destination remains the primary action`);
     assert.ok(actions?.includes('href="#home-learning"'), locale);
     assert.doesNotMatch(actions!, /data-osey-game-entry="hero"/, 'The game cannot change the primary start/course row width');
     assert.equal((home.match(/data-osey-game-entry="hero"/g) || []).length, 1, locale);

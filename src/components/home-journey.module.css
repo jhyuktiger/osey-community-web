@@ -21,8 +21,17 @@
 }
 
 .journey { min-width: 0; width: 100%; }
-.journey > h2 { margin: 0 0 5px; color: var(--ink); font-size: 17px; line-height: 1.5; letter-spacing: -.02em; }
-.journey > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; list-style: none; cursor: pointer; border-bottom: 1px solid var(--line); }
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary h2 { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; font-weight: 600; letter-spacing: -.02em; }
+.disclosure > summary svg { flex-shrink: 0; color: var(--muted); }
+.disclosure[open] > summary svg { transform: rotate(180deg); }
+.disclosure > summary:hover h2 { color: var(--blue); }
+.disclosure > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
+.contents { padding-top: 12px; }
+.contents > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.guide { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; color: var(--blue); font-size: 13px; line-height: 1.6; }
+.guide:hover, .guide:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
 .steps li { min-width: 0; }
 .steps a { display: grid; grid-template-columns: 24px minmax(0, 1fr) 16px; align-items: center; gap: 8px; height: 100%; min-height: 64px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }

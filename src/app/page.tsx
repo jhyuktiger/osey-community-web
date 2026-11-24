@@ -15,13 +15,13 @@ import { indexingMetadata } from '@/lib/indexing-policy';
 import Link from '@/i18n/document-link';
 import { IntentLink } from '@/components/intent-link';
 import Image from 'next/image';
-import { ArrowRight, ArrowDown, ArrowUpRight, BookOpen, Layers, Compass } from 'lucide-react';
-import { ButtonLink, GuideLink } from '@/components/ui';
+import { ArrowRight, ArrowUpRight, BookOpen, Layers, Compass } from 'lucide-react';
+import { GuideLink } from '@/components/ui';
 import { HomeSearch } from '@/components/home-search';
 import { HomeAcademyFeature } from '@/components/home-academy-feature';
 import { HomeBitcoinCourseChoice } from '@/components/home-bitcoin-course-choice';
 import { HomeJourney } from '@/components/home-journey';
-import { HomeRecentLearning } from '@/components/home-recent-learning';
+import { HomeLearningActions } from '@/components/home-learning-actions';
 import { AcademyRecentVideoLink } from '@/components/academy-video-shortcuts';
 import { PresenceStatus } from '@/components/presence-status';
 import { ContentLibrarySummary } from '@/components/content-library-summary';
@@ -33,7 +33,7 @@ import ecosystemStyles from './home-ecosystem.module.css';
 export const metadata: Metadata = indexingMetadata('/');
 export default function Home() {
   return <div className={`home-page ${styles.home}`}>
-    <div className="container"><SiteHelpVideo kind="entry" locale="ko"><section className={`home-hero ${styles.heroGrid}`} aria-labelledby="home-title"><div className={`hero-copy ${styles.heroCopy}`}><p className={styles.siteRole}>OSEY 커뮤니티 학습 안내</p><h1 id="home-title">오디세이를 쉽게 알아보세요</h1><p className="hero-lead">입문 3편으로 사업 계획을 이해하고, 참여 전에 확인할 조건을 살펴보세요.</p><div className={styles.heroControls} data-home-controls><div className="hero-actions"><ButtonLink href="/start">처음 시작하기</ButtonLink><a className="text-link" href="#home-learning">학습 과정 보기<ArrowDown size={18} aria-hidden="true" /></a></div><HomeJourney /><div className={styles.helpMobile} data-home-help="mobile"><div className={styles.helpVideos} data-home-video-help><SiteHelpVideoLauncher thumbnail /><SiteHelpLibraryLink className={styles.helpLibraryLink} data-home-help-library>전체 이용 영상 보기<ArrowUpRight size={16} aria-hidden="true" /></SiteHelpLibraryLink></div></div></div><HomeSearch /><HomeContentPanel locale="ko" reading={<HomeRecentLearning home guideTitles={Object.fromEntries(guides.map(guide => [guide.id, guide.title]))} />} recentVideo={<AcademyRecentVideoLink home />} latestVideo={<LatestAcademyVideoLink home />} stockFi={<HomeStockFiShortcut home />} summit={<DubaiSummitHomeLink locale="ko" />} /></div>
+    <div className="container"><SiteHelpVideo kind="entry" locale="ko"><section className={`home-hero ${styles.heroGrid}`} aria-labelledby="home-title"><div className={`hero-copy ${styles.heroCopy}`}><p className={styles.siteRole}>OSEY 커뮤니티 학습 안내</p><h1 id="home-title">오디세이를 쉽게 알아보세요</h1><p className="hero-lead">입문 3편으로 사업 계획을 이해하고, 참여 전에 확인할 조건을 살펴보세요.</p><div className={styles.heroControls} data-home-controls><HomeLearningActions locale="ko" /><HomeJourney locale="ko" /><div className={styles.helpMobile} data-home-help="mobile"><div className={styles.helpVideos} data-home-video-help><SiteHelpVideoLauncher thumbnail /><SiteHelpLibraryLink className={styles.helpLibraryLink} data-home-help-library>전체 이용 영상 보기<ArrowUpRight size={16} aria-hidden="true" /></SiteHelpLibraryLink></div></div></div><HomeSearch /><HomeContentPanel locale="ko" reading={null} recentVideo={<AcademyRecentVideoLink home />} latestVideo={<LatestAcademyVideoLink home />} stockFi={<HomeStockFiShortcut home />} summit={<DubaiSummitHomeLink locale="ko" />} /></div>
     <aside className={styles.playArea} aria-labelledby="home-play-title" data-home-play><div className={styles.playHeading}><h2 id="home-play-title">잠깐 쉬어가기</h2><OseyGameHeroLink locale="ko" /></div><MoonlightHomeEntry locale="ko" /></aside>
     <div className={styles.featureColumn} data-home-academy><PresenceStatus locale="ko" /><div className={styles.helpDesktop} data-home-help="desktop"><SiteHelpVideoLauncher thumbnail /><SiteHelpLibraryLink className={styles.helpLibraryLink} data-home-help-library>전체 이용 영상 보기<ArrowUpRight size={16} aria-hidden="true" /></SiteHelpLibraryLink></div><HomeAcademyFeature locale="ko" /></div></section></SiteHelpVideo>
     <div className="quick-paths"><IntentLink href="/nodes"><Layers size={23} aria-hidden="true" /><div><strong>노드 알아보기</strong><span>공지상 적용일 2026.11.08<br />ODYSSEY·BOT 컴퓨팅 혜택 각각 25% → 20%<br />연산 자원 관련 혜택 비율 · 현금 수익률 아님</span></div></IntentLink><IntentLink href="/staking"><Compass size={23} aria-hidden="true" /><div><strong>스테이킹 이해하기</strong><span>ODS 변경 안내 · 자유형, 360일, 540일, 720일</span></div></IntentLink><IntentLink href="/support"><BookOpen size={23} aria-hidden="true" /><div><strong>궁금한 내용 찾기</strong><span>가이드와 자주 묻는 질문</span></div></IntentLink></div>

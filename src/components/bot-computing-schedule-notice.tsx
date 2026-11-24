@@ -2,6 +2,7 @@ import Link from '@/i18n/document-link';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { botComputingSchedule as schedule } from '@/data/bot-computing-schedule';
 import { botComputingScheduleLabels, formatBotScheduleDate } from '@/i18n/bot-computing-schedule-labels';
+import { botProvidedNoticeLabels } from '@/i18n/bot-provided-notice-labels';
 import { localePath, type SiteLocale } from '@/i18n/locales';
 import { MediaLanguageLabel } from '@/i18n/media-language';
 import { BotComputingScheduleLookup } from './bot-computing-schedule-lookup';
@@ -14,8 +15,22 @@ type Props = {
 
 export function BotComputingScheduleSource({ locale, id }: { locale: SiteLocale; id: string }) {
   const labels = botComputingScheduleLabels[locale];
+  const provided = botProvidedNoticeLabels[locale];
   const metaId = `${id}-source-meta`;
+  const first = schedule.rows[0];
+  const sourceDate = (value: string) => <time dateTime={value}>{value.replaceAll('-', '.')}</time>;
   return <div className={styles.source}>
+    <details className={styles.providedNotice} data-bot-provided-notice data-bot-source-kind={schedule.firstBatchSource.kind}>
+      <summary>{provided.summary} · {sourceDate(schedule.firstBatchPublishedAt)}</summary>
+      <p data-bot-provided-provenance>{provided.provenance} {provided.unavailable}</p>
+      <dl className={styles.providedFacts}>
+        <div data-bot-provided-fact="subscription"><dt>{labels.subscription}</dt><dd>{sourceDate(first.subscriptionEnd)} · {provided.eligibility}</dd></div>
+        <div data-bot-provided-fact="distribution"><dt>{labels.distributed}</dt><dd>{sourceDate(first.distributedAt)} · {provided.distribution}</dd></div>
+        <div data-bot-provided-fact="rewards"><dt>{labels.rewards}</dt><dd>{sourceDate(first.rewardsFrom)} · {provided.rewards}</dd></div>
+        <div data-bot-provided-fact="account"><dt>{provided.accountTitle}</dt><dd>{provided.account}</dd></div>
+      </dl>
+      <p data-bot-account-unverified>{provided.unverified}</p>
+    </details>
     <a href={schedule.sourceHref} target="_blank" rel="noopener noreferrer" data-bot-schedule-source aria-describedby={metaId}>{schedule.noticeId} · {labels.source}<ArrowUpRight size={16} aria-hidden="true" /></a>
     <p id={metaId}><time dateTime={schedule.publishedAt}>{schedule.publishedAt.replaceAll('-', '.')}</time> · <MediaLanguageLabel locale={locale} sourceLanguage="ko" /> · {labels.sourceFormat} · {labels.newTab}</p>
   </div>;
