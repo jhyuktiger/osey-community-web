@@ -13,3 +13,12 @@
 @media(max-width:360px){.sea-sled-inbox-card{padding:14px}.sea-sled-inbox-scores dd{font-size:19px}}
 
 #sea-app[data-sled-unread="true"] #sea-mobile-menu::after{left:7px;right:auto}
+
+@media (orientation:landscape) and (max-height:500px){
+  .sea-sled-inbox-intro{margin-bottom:8px}
+  .sea-sled-inbox-summary{margin-bottom:8px}
+  .sea-sled-inbox-card{padding:12px;margin-bottom:10px}
+  .sea-sled-inbox-scores{margin:10px 0 6px}
+  .sea-sled-inbox-comparison{margin:6px 0}
+  .sea-sled-inbox-date{margin-bottom:8px}
+}
