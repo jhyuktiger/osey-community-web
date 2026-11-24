@@ -2835,5 +2835,15 @@
   "질문을 복사했어요.": "Preguntas copiadas.",
   "자동 복사가 되지 않으면 아래 질문을 선택해 복사하세요.": "Si no funciona la copia automática, selecciona y copia las preguntas de abajo.",
   "확인할 질문": "Preguntas para confirmar",
-  "사이트 안내·설정": "Guía del sitio y ajustes"
+  "사이트 안내·설정": "Guía del sitio y ajustes",
+  "이더리움에서 ‘스마트 계약’이라는 프로그램을 실행하는 환경입니다. 스마트 계약은 미리 정한 규칙대로 작동합니다.": "Un entorno que ejecuta en Ethereum programas llamados «contratos inteligentes». Estos programas funcionan según reglas definidas de antemano.",
+  "블록체인에 연결해 일부 기능을 실행하는 앱입니다. 화면을 둘러보는 것과 지갑에서 거래를 승인하는 것은 별개입니다.": "Una aplicación que se conecta a una blockchain para ejecutar algunas de sus funciones. Explorar sus pantallas y aprobar una transacción en una billetera son acciones distintas.",
+  "모임 장부에 같은 회비를 두 번 사용한 것으로 적으면 잔액이 맞지 않습니다. 디지털 돈도 이미 사용한 금액을 다시 쓰지 못하도록 기록을 확인해야 합니다.": "Si el libro de cuentas de una asociación registra la misma cuota como gastada dos veces, el saldo no cuadrará. El dinero digital también necesita comprobar registros para impedir que una cantidad ya gastada se use otra vez.",
+  "1미터를 센티미터로 나누어 적듯이 BTC도 더 작은 단위로 표현할 수 있습니다. 0.00001000 BTC와 1,000사토시는 같은 금액입니다.": "Igual que un metro puede expresarse en centímetros, BTC puede expresarse en unidades menores. 0,00001000 BTC y 1.000 satoshis representan la misma cantidad.",
+  "가상의 거래 크기가 200 vB이고 수수료율이 5 sat/vB라면 수수료는 1,000사토시입니다. 송금액 자체를 곱하는 계산이 아닙니다.": "Si una transacción hipotética mide 200 vB y la tarifa es de 5 sat/vB, la comisión es de 1.000 satoshis. No se multiplica el importe enviado.",
+  "잔액이 표시되어도 결제 경로의 한 구간에 보낼 여유가 부족하면 결제가 실패할 수 있습니다. 도로가 연결되어 있어도 필요한 방향의 통행 여유가 있어야 한다는 비유로 이해해 보세요.": "Aunque aparezca un saldo, el pago puede fallar si un tramo de la ruta no tiene capacidad suficiente en la dirección necesaria. Piense en carreteras conectadas que aun así necesitan espacio para circular en ese sentido.",
+  "적립식 매수(DCA)는 정해 둔 금액을 일정한 간격으로 나누어 투자하는 방식입니다. 가격이 낮을 때 더 많은 수량을, 높을 때 더 적은 수량을 사게 됩니다.": "El promedio del coste de compra (DCA) consiste en invertir una cantidad prevista a intervalos regulares. La misma cantidad compra más unidades a precios bajos y menos a precios altos.",
+  "방법을 비교할 때는 생활비와 비상자금, 부채, 감당할 수 있는 손실부터 따로 적어 보세요. 하락했다는 이유로 예정된 자금을 당겨 쓰는 행동은 원래의 계획과 다릅니다.": "Antes de comparar métodos, separe gastos cotidianos, fondos de emergencia, deudas y pérdidas tolerables. Adelantar fondos futuros tras una caída cambia el plan.",
+  "가상의 10,000원으로 개당 5,000원인 자산은 2개, 개당 10,000원인 자산은 1개를 살 수 있습니다.": "Una cantidad hipotética de 10.000 wones surcoreanos compra dos unidades a 5.000 wones y una a 10.000 wones.",
+  "가상의 상품 가격이 1,000사토시라면 결제 단위와 추가 비용부터 확인합니다.": "Para un artículo hipotético de 1,000 satoshis, compruebe primero unidad y costes adicionales."
 }

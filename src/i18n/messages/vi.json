@@ -2835,5 +2835,15 @@
   "질문을 복사했어요.": "Đã sao chép câu hỏi.",
   "자동 복사가 되지 않으면 아래 질문을 선택해 복사하세요.": "Nếu không thể sao chép tự động, hãy chọn và sao chép các câu hỏi bên dưới.",
   "확인할 질문": "Câu hỏi cần xác nhận",
-  "사이트 안내·설정": "Hướng dẫn và cài đặt"
+  "사이트 안내·설정": "Hướng dẫn và cài đặt",
+  "이더리움에서 ‘스마트 계약’이라는 프로그램을 실행하는 환경입니다. 스마트 계약은 미리 정한 규칙대로 작동합니다.": "Môi trường chạy các chương trình gọi là “hợp đồng thông minh” trên Ethereum. Hợp đồng thông minh hoạt động theo quy tắc được đặt ra từ trước.",
+  "블록체인에 연결해 일부 기능을 실행하는 앱입니다. 화면을 둘러보는 것과 지갑에서 거래를 승인하는 것은 별개입니다.": "Ứng dụng kết nối với blockchain để chạy một số chức năng. Xem giao diện ứng dụng và phê duyệt giao dịch trong ví là hai thao tác riêng biệt.",
+  "모임 장부에 같은 회비를 두 번 사용한 것으로 적으면 잔액이 맞지 않습니다. 디지털 돈도 이미 사용한 금액을 다시 쓰지 못하도록 기록을 확인해야 합니다.": "Nếu sổ quỹ của hội ghi cùng một khoản hội phí là đã chi hai lần, số dư sẽ không khớp. Tiền số cũng cần kiểm tra sổ sách để khoản đã chi không được dùng lại.",
+  "1미터를 센티미터로 나누어 적듯이 BTC도 더 작은 단위로 표현할 수 있습니다. 0.00001000 BTC와 1,000사토시는 같은 금액입니다.": "Giống như một mét có thể viết bằng xentimét, BTC có thể biểu thị bằng đơn vị nhỏ hơn. 0,00001000 BTC và 1.000 satoshi là cùng một số tiền.",
+  "가상의 거래 크기가 200 vB이고 수수료율이 5 sat/vB라면 수수료는 1,000사토시입니다. 송금액 자체를 곱하는 계산이 아닙니다.": "Nếu giao dịch giả định có kích thước 200 vB và mức phí 5 sat/vB, phí là 1.000 satoshi. Phép tính này không nhân số tiền gửi.",
+  "잔액이 표시되어도 결제 경로의 한 구간에 보낼 여유가 부족하면 결제가 실패할 수 있습니다. 도로가 연결되어 있어도 필요한 방향의 통행 여유가 있어야 한다는 비유로 이해해 보세요.": "Dù hiển thị số dư, thanh toán vẫn có thể thất bại nếu một đoạn đường thiếu khả năng chuyển theo hướng cần thiết. Có thể ví như các con đường nối nhau nhưng vẫn cần chỗ cho xe đi đúng hướng.",
+  "적립식 매수(DCA)는 정해 둔 금액을 일정한 간격으로 나누어 투자하는 방식입니다. 가격이 낮을 때 더 많은 수량을, 높을 때 더 적은 수량을 사게 됩니다.": "Bình quân giá mua (DCA) là đầu tư khoản tiền dự kiến theo khoảng thời gian đều đặn. Cùng số tiền mua nhiều đơn vị hơn khi rẻ và ít hơn khi đắt.",
+  "방법을 비교할 때는 생활비와 비상자금, 부채, 감당할 수 있는 손실부터 따로 적어 보세요. 하락했다는 이유로 예정된 자금을 당겨 쓰는 행동은 원래의 계획과 다릅니다.": "Trước khi so sánh cách làm, hãy tách chi phí sống, quỹ khẩn cấp, nợ và mức lỗ chịu được. Dùng trước tiền tương lai sau khi giá giảm là thay đổi kế hoạch ban đầu.",
+  "가상의 10,000원으로 개당 5,000원인 자산은 2개, 개당 10,000원인 자산은 1개를 살 수 있습니다.": "Khoản giả định 10.000 won Hàn Quốc mua được hai đơn vị ở giá 5.000 won và một đơn vị ở giá 10.000 won.",
+  "가상의 상품 가격이 1,000사토시라면 결제 단위와 추가 비용부터 확인합니다.": "Với món hàng giả định giá 1,000 satoshi, hãy xem đơn vị và chi phí bổ sung trước."
 }
