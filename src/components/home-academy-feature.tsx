@@ -3,7 +3,6 @@
 import Link from '@/i18n/document-link';
 import { ArrowRight } from 'lucide-react';
 import { lessons } from '@/data/academy';
-import { guides } from '@/data/content';
 import { selectHomeAcademyContinuation } from '@/lib/academy-resume';
 import { AcademyResumeLabel } from '@/i18n/academy-resume-label';
 import { learningPathLabels } from '@/i18n/learning-path-labels';
@@ -17,14 +16,14 @@ import { HomePortraitMotionControl, useHomePortraitMotion } from './home-portrai
 import portraitStyles from './osey-feature-image.module.css';
 import styles from '@/app/page.module.css';
 
-export function HomeAcademyFeature({ locale = 'ko' }: { locale?: SiteLocale }) {
+export function HomeAcademyFeature({ locale = 'ko', guideSummaries }: { locale?: SiteLocale; guideSummaries: readonly { id: string; title: string; desc: string }[] }) {
   const portraitMotion = useHomePortraitMotion();
   const { lastVisitedId, context } = useAcademyResume();
   const { readIds } = useReadingProgress();
   const target = selectHomeAcademyContinuation(lastVisitedId, readIds, context);
   const { selection, path } = target;
   const lesson = target.kind === 'lesson' ? lessons.find(value => value.id === target.id) : null;
-  const guide = target.kind === 'guide' ? guides.find(value => value.id === target.id) : null;
+  const guide = target.kind === 'guide' ? guideSummaries.find(value => value.id === target.id) : null;
   const title = lesson?.title ?? guide?.title ?? (target.kind === 'checklist' ? '참여 전 확인 목록 읽기' : '전체 학습 목록');
   const subtitle = lesson?.subtitle ?? guide?.desc ?? (target.kind === 'checklist' ? '처음 알아보기 3편 읽음' : '8편 읽음');
   const action = target.kind === 'checklist' ? '참여 전 확인 목록 읽기'

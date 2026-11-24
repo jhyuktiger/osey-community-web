@@ -60,6 +60,12 @@
 .library-active-conditions button:hover { border-color: var(--blue); }
 .library-active-conditions button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .library-results { border-top: 1px solid var(--line); }
+.library-preview-note { margin: 0 0 14px; color: var(--muted); font-size: .875rem; line-height: 1.7; }
+.library-more { margin-top: 16px; border-block: 1px solid var(--line); }
+.library-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 12px 0; color: var(--blue); font-size: .9375rem; font-weight: 600; line-height: 1.7; list-style: none; cursor: pointer; }
+.library-more > summary::-webkit-details-marker { display: none; }
+.library-more > summary > svg { flex-shrink: 0; }
+.library-more[open] > summary > svg { transform: rotate(180deg); }
 .library-guide { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
 .library-guide-label { display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: .8125rem; line-height: 1.65; }
 .library-guide-stage { display: none; }
@@ -71,7 +77,7 @@
 .library-guide h3 a:hover { color: var(--blue); }
 .library-guide h3 svg { flex-shrink: 0; align-self: center; color: var(--blue); }
 .library-guide-body > p:not(.library-guide-kind) { font-size: .875rem; line-height: 1.8; margin: 0; color: var(--muted); }
-.library-guide-meta { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; min-width: 0; max-width: 100%; color: var(--muted); font-size: .8125rem; line-height: 1.65; margin-top: 16px; }
+.library-guide-meta { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; min-width: 0; max-width: 100%; color: var(--muted); font-size: .875rem; line-height: 1.65; margin-top: 16px; }
 .library-guide-meta > * { white-space: nowrap; }
 .library-guide-actions { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin-top:12px; }
 .library-guide-actions > .library-guide-meta { flex: 1 0 auto; }

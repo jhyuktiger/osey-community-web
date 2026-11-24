@@ -28,12 +28,14 @@ export function getGuideReturnTarget(value: string | null): string {
   if (input.get('recent') === '1') params.set('recent', '1');
   if (input.get('saved') === '1') params.set('saved', '1');
   if ((input.get('view') || input.get('mode')) === 'grid') params.set('view', 'grid');
+  if (input.get('expanded') === '1') params.set('expanded', '1');
   const query = params.toString();
   return `/guides${query ? `?${query}` : ''}`;
 }
 
-export function guideListReturnTarget(state: GuideFilters & { view: 'grid' | 'list' }): string {
+export function guideListReturnTarget(state: GuideFilters & { view: 'grid' | 'list'; expanded?: boolean }): string {
   const params = new URLSearchParams({ q: state.q, stage: state.stage, topic: state.topic, sort: state.sort, recent: state.recent ? '1' : '0', saved: state.saved ? '1' : '0', view: state.view });
+  if (state.expanded) params.set('expanded', '1');
   return getGuideReturnTarget(`/guides?${params}`);
 }
 

@@ -24,14 +24,16 @@ function game(savedRating?: string) {
   const context = vm.createContext({
     STAGE: stage, STAGES: [stage], stageIdx: 0, sprites: [], JUICE: [], stroke: [], W: 720, H: 1280, NAMES: ['pear'], C: { blue: '#1755e8' },
     sfx: new Proxy({}, { get: () => () => {} }), navigator: {},
+    cv: { tabIndex: -1, addEventListener() {} }, exitPause: null, addEventListener() {},
     t: (key: string, ...args: unknown[]) => key + args.join(','), notifyNavigationState() {}, show: (id: string) => overlays.push(id), play() {}, ready: () => false,
     readCompletedPorts: () => 0,
     localStorage: { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: unknown) => { writes.push({ key, value }); values.set(key, String(value)); } },
-    document: { getElementById: node, querySelectorAll: () => [] },
+    document: { getElementById: node, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, hidden: false },
     setTimeout: (callback: () => void, delay: number) => { const id = ++timerId; timers.set(id, { at: now + delay, callback }); return id; },
     clearTimeout: (id: number) => timers.delete(id), requestAnimationFrame() {}, draw() {},
   });
   vm.runInContext(section('/* ---------- state ---------- */', '/* ---------- input ---------- */') + '\n'
+    + section('/* Keyboard slicing shares', '/* End keyboard slicing. */') + '\n'
     + section('function segDist(', '/* ---------- draw ---------- */') + '\n'
     + section('let last=0,running=false;', 'function fitCards(') + '\n'
     + section('const getRate=', 'function renderLog('), context);

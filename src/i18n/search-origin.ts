@@ -10,6 +10,9 @@ const guideIds = new Set([
   "market-connection", "issuance-supply", "computing-power", "return-pool", "vip-rewards", "reward-weights",
   "node-conditions", "reading-sources", "stockfi-overview",
 ]);
+export function isPublishedGuideId(value: unknown): value is string {
+  return typeof value === 'string' && guideIds.has(value);
+}
 const faqIds = new Set([
   "qa-project-structure", "qa-faq-01-02", "qa-faq-01-03", "qa-faq-01-04", "qa-operating-principles",
   "qa-faq-01-07", "qa-faq-01-08", "qa-faq-01-09", "qa-faq-02-01", "qa-faq-02-02", "qa-faq-02-03", "qa-faq-02-04",
@@ -84,7 +87,7 @@ function identity(pathname: string, hash: string): { hash: string; resultIds: re
   const resultIds = (...ids: string[]) => ids.map(id => 'search-page-result-' + id);
   const guide = path.match(/^\/guides\/([a-z0-9-]+)$/u)?.[1];
   // Guide TOC navigation never changes its original search result identity.
-  if (guide && guideIds.has(guide)) return { hash: '', resultIds: resultIds('guide-' + guide) };
+  if (guide && isPublishedGuideId(guide)) return { hash: '', resultIds: resultIds('guide-' + guide) };
   const lesson = path.match(/^\/academy\/(\d{2})$/u)?.[1];
   if (lesson && Object.hasOwn(lessonEpisodes, lesson)) {
     const main = 'lesson-' + lesson;

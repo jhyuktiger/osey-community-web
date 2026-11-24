@@ -52,7 +52,7 @@ function fixture(storedSound: string | null = null) {
   const escapeStart = html.indexOf("addEventListener('keydown',e=>{if(e.key!=='Escape')"), escapeEnd = html.indexOf("$('langNow').textContent", escapeStart);
   vm.runInContext(html.slice(escapeStart, escapeEnd), context);
   buttons.langSheet = { hidden: true };
-  return { context, buttons, storage, music, stages, get focused() { return focused; }, get overlay() { return overlay; }, run: (source: string) => vm.runInContext(source, context), escape() { let prevented = false; listeners.get('keydown')?.({ key: 'Escape', preventDefault() { prevented = true; } }); return prevented; } };
+  return { context, buttons, storage, music, stages, get focused() { return focused; }, get overlay() { return overlay; }, run: (source: string) => vm.runInContext(source, context), escape(extra: Record<string, unknown> = {}) { let prevented = false; listeners.get('keydown')?.({ key: 'Escape', preventDefault() { prevented = true; }, ...extra }); return prevented; } };
 }
 
 test('setting buttons expose their actual default pressed state', () => {
@@ -111,4 +111,12 @@ test('how-to return uses the existing safe title-screen path and restores its tr
 test('Escape returns from how-to through the same internal action', () => {
   const f = fixture(); assert.equal(f.escape(), true);
   assert.equal(f.overlay, 'start'); assert.equal(f.focused, 'next'); assert.equal(f.context.roundActive, false);
+});
+
+
+test('an IME composition Escape leaves the how-to and its return action untouched', () => {
+  for (const extra of [{ isComposing: true }, { keyCode: 229 }]) {
+    const f = fixture(); assert.equal(f.escape(extra), false);
+    assert.equal(f.overlay, 'howto'); assert.equal(f.focused, '');
+  }
 });

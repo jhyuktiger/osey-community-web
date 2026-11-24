@@ -4,16 +4,19 @@
 <base href="/game/">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>출항! 오세이호</title>
 <style>
   :root{--paper:#f8f7f3;--surface:#fffefa;--ink:#172333;--muted:#59616a;--line:#dcdfdc;--blue:#1755e8;--blue-d:#0f3fae;--soft:#edf1f8;--cream:#efede5}
-  html,body{word-break:keep-all;margin:0;height:100%;background:#120c08;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
+  html,body{word-break:keep-all;margin:0;height:100%;background:#120c08;overflow:hidden;touch-action:auto;-webkit-user-select:none;user-select:none;
     font-family:"Avenir Next","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;inset:0;display:flex;align-items:center;justify-content:center}
   #wrap::before{content:"";position:absolute;inset:-40px;background:url(/game/media/9036a5725635b67c505f41e93f547516c477194d586b8787b9d01fd68cfc21ac.webp) center/cover;filter:blur(22px) brightness(.55);z-index:-1}
   #wrap{z-index:0}
   canvas{box-shadow:0 0 60px rgba(0,0,0,.5)}
-  canvas{display:block;touch-action:none}
+  canvas{display:block;touch-action:pan-y pinch-zoom}
+  #c{touch-action:none}
+  #c:focus-visible{outline:4px solid #fff;outline-offset:-4px}
+  .game-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
   .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:5}
   .ov.on{display:flex;background:rgba(23,35,51,.35)}
   #howto.on{background:rgba(23,35,51,.25) url(/game/media/9036a5725635b67c505f41e93f547516c477194d586b8787b9d01fd68cfc21ac.webp) center/cover;background-blend-mode:multiply}
@@ -139,7 +142,7 @@
   .lsBack{position:absolute;inset:0;background:rgba(20,24,32,.35);opacity:0;transition:opacity .25s}
   .lsPanel{position:absolute;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 -10px 40px rgba(10,20,40,.25);color:var(--ink)}
   .lsTitle{font-size:14px;font-weight:650;color:var(--muted);padding:4px 20px 8px}
-  #langList{list-style:none;margin:0;padding:0 8px 8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  #langList{list-style:none;margin:0;padding:0 8px 8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
   #langList button{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:19px;padding:15px 14px;border:0;background:none;border-radius:12px;color:var(--ink);cursor:pointer;text-align:left}
   #langList button:active,#langList button:hover{background:rgba(23,85,232,.08)}
   #langList button.cur{color:#1755e8;font-weight:700}#langList button.cur::after{content:'✓';font-weight:800}
@@ -193,7 +196,7 @@
     .card p.note{font-size:14px!important}
   }
 /* Integration: keep every control reachable in a short or narrow viewport. */
-  .ov{box-sizing:border-box;padding:12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-items:safe center}
+  .ov{box-sizing:border-box;padding:12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;align-items:safe center}
   .card{box-sizing:border-box;min-width:0;max-width:100%;flex-shrink:0}
   .togs{flex-wrap:wrap}.togs .tog{min-width:0;flex:1 1 130px;gap:8px}.togs .tog>div{min-width:0;white-space:normal;overflow-wrap:anywhere}
   .pcbig{box-sizing:border-box;max-width:100%;flex-shrink:0}
@@ -212,12 +215,12 @@
   @media(max-width:760px) and (max-aspect-ratio:1/1){.start-progress{padding:8px 10px;margin-top:8px;gap:2px 10px}}
   /* Reuse the short-screen scroll region only when the title card actually overflows. */
   #start .start-card.scroll-intro{display:grid;grid-template-rows:minmax(0,1fr) auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
-  #start .start-card.scroll-intro .start-intro{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-inline:2px}
+  #start .start-card.scroll-intro .start-intro{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-inline:2px}
   #start .start-card.scroll-intro .start-intro:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
   /* Short viewports keep the real progress and game actions visible. */
   @media(max-height:600px){
     #start .start-card{display:grid;grid-template-rows:minmax(0,1fr) auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
-    #start .start-intro{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-inline:2px}
+    #start .start-intro{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-inline:2px}
     #start .start-intro:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
     #start .start-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
     #start .start-actions .start-progress{grid-column:1/-1;margin:0;padding:6px 10px}
@@ -237,7 +240,7 @@
   /* Keep the first action visible while the original instructions remain scrollable. */
   @media (max-width:600px),(max-height:820px){
     #howto .howto-card{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
-    #howto .howto-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-inline:2px}
+    #howto .howto-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-inline:2px}
     #howto .howto-body:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
     #howto .howto-footer{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
     #howto .howto-footer .btn{margin-top:0;min-height:44px}
@@ -245,7 +248,9 @@
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="c"></canvas></div>
+<div id="wrap"><canvas id="c" tabindex="-1" role="application" data-t-aria="gameBoard" aria-describedby="gameInstructions gameStatus"><span data-t="keyboardHelp"></span></canvas></div>
+<p id="gameInstructions" class="game-sr-only" data-t="keyboardHelp"></p>
+<p id="gameStatus" class="game-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <div class="ov on" id="start"><div class="card start-card">
@@ -288,6 +293,7 @@
     <li><span class="ico"><img data-k="1" alt=""><img data-k="3" alt=""></span><div data-t="step4"></div></li>
     <li><span class="ico glass"></span><div data-t="step5"></div></li>
   </ol>
+  <p class="note" data-t="keyboardHelp"></p>
   <p class="note" style="margin:8px 0 0" id="firstOrder"></p>
   <div class="togs"><div class="tog"><div data-t="easy"></div><button class="sw" id="easy" type="button" data-t-aria="easy" aria-pressed="false"></button></div>
   <div class="tog"><div data-t="sound"></div><button class="sw on" id="snd" type="button" data-t-aria="sound" aria-pressed="true"></button></div></div>
@@ -375,6 +381,8 @@ const LANGS={ko:'한국어',en:'English',zh:'简体中文',ja:'日本語',es:'Es
 let LANG=(()=>{let q=window.__OSEY_GAME_LANG||new URLSearchParams(location.search).get('lang');let sv=null;try{sv=localStorage.getItem('osey-lang')}catch(e){}
   const nav=(navigator.language||'ko').slice(0,2);for(const c of [q,sv,nav])if(c&&Object.hasOwn(LANGS,c))return c;return 'ko'})();
 const L={ko:{
+  keyboardHelp:"키보드: 게임 화면에 초점을 둔 뒤 방향키로 흰 조준점을 움직여요. Space 또는 Enter를 누르면 자르고, 누른 채 움직이면 이어서 잘라요. Escape로 일시정지하고, Tab으로 게임 화면을 벗어날 수 있어요.", gameBoard:"과일 썰기 게임 화면",
+  gameStatus:(c,f,d,g,h)=>`${c}. 주문 과일: ${f}. 완성한 과일 ${d} / ${g}개. 남은 하트 ${h}개.`,
   stageLoading:'항구 풍경을 불러오고 있어요.', stageLoadError:'이 항구의 풍경을 불러오지 못했어요. 다시 시도해 주세요.',
   oseySays:(c,f)=>`${c} 사람들이 ${f} 주스를 기다려요`,
   home:'게임 처음으로', progressReplay:c=>`${c} 다시 항해`, progressPostcards:n=>`모은 엽서 ${n} / 8장`,
@@ -404,6 +412,8 @@ const L={ko:{
   places:{seoul:['한국','서울','광화문 광장 · 북악산'],tokyo:['일본','도쿄','아사쿠사 가미나리몬 · 스카이트리'],bangkok:['태국','방콕','짜오프라야강 건너 왓 아룬'],dubai:['아랍에미리트','두바이','두바이 분수 호수 · 부르즈 할리파'],rome:['이탈리아','로마','포리 임페리알리 거리 · 콜로세움'],paris:['프랑스','파리','트로카데로에서 본 에펠탑 · 센강'],newyork:['미국','뉴욕','브루클린 브리지 파크 · 로어 맨해튼'],rio:['브라질','리우데자네이루','보타포구만 · 빵산']}
 }};
 L.en={
+  keyboardHelp:"Keyboard: Focus the game board and move the white cursor with the arrow keys. Press Space or Enter to cut, or hold it while moving to keep slicing. Escape pauses. Tab leaves the game board.", gameBoard:"Fruit slicing game board",
+  gameStatus:(c,f,d,g,h)=>`${c}. Order fruit: ${f}. Fruit completed: ${d} of ${g}. Hearts left: ${h}.`,
   stageLoading:'Loading the harbour scenery.', stageLoadError:'This harbour scenery could not load. Please try again.',
   oseySays:(c,f)=>`People in ${c} are waiting for ${f.toLowerCase()} juice`,
   home:'Game start', progressReplay:c=>`Sail ${c} again`, progressPostcards:n=>`Postcards ${n} / 8`,
@@ -435,6 +445,8 @@ L.en={
   places:{seoul:['Korea','Seoul','Gwanghwamun Square · Bugaksan'],tokyo:['Japan','Tokyo','Kaminarimon, Asakusa · Skytree'],bangkok:['Thailand','Bangkok','Wat Arun across the Chao Phraya'],dubai:['UAE','Dubai','Dubai Fountain lake · Burj Khalifa'],rome:['Italy','Rome','Via dei Fori Imperiali · Colosseum'],paris:['France','Paris','Eiffel Tower from Trocadéro · Seine'],newyork:['USA','New York','Brooklyn Bridge Park · Lower Manhattan'],rio:['Brazil','Rio de Janeiro','Botafogo Bay · Sugarloaf']}
 };
 L.zh={
+  keyboardHelp:"键盘：将焦点移到游戏画面，用方向键移动白色准星。按 Space 或 Enter 切水果，也可以按住并移动准星连续切。Escape 暂停，Tab 离开游戏画面。", gameBoard:"切水果游戏画面",
+  gameStatus:(c,f,d,g,h)=>`${c}。订单水果：${f}。已完成水果：${d} / ${g}。剩余爱心：${h}。`,
   stageLoading:'正在加载港口风景。', stageLoadError:'未能加载这个港口的风景，请重试。',
   oseySays:(c,f)=>`${c}的朋友们在等${f}果汁`,
   home:'游戏开始页面', progressReplay:c=>`再次航行至${c}`, progressPostcards:n=>`明信片 ${n} / 8`,
@@ -466,6 +478,8 @@ L.zh={
   places:{seoul:['韩国','首尔','光化门广场 · 北岳山'],tokyo:['日本','东京','浅草雷门 · 晴空塔'],bangkok:['泰国','曼谷','隔着湄南河看郑王庙'],dubai:['阿联酋','迪拜','迪拜喷泉湖 · 哈利法塔'],rome:['意大利','罗马','帝国广场大道 · 斗兽场'],paris:['法国','巴黎','从特罗卡德罗看埃菲尔铁塔 · 塞纳河'],newyork:['美国','纽约','布鲁克林大桥公园 · 下曼哈顿'],rio:['巴西','里约热内卢','博塔弗戈湾 · 糖面包山']}
 };
 L.ja={
+  keyboardHelp:"キーボード：ゲーム画面にフォーカスを合わせ、方向キーで白い照準を動かします。Space または Enter で切り、押したまま動かすと続けて切れます。Escape で一時停止、Tab でゲーム画面から移動できます。", gameBoard:"フルーツを切るゲーム画面",
+  gameStatus:(c,f,d,g,h)=>`${c}。注文の果物：${f}。完成した果物：${d} / ${g}。残りのハート：${h}。`,
   stageLoading:'港の風景を読み込んでいます。', stageLoadError:'この港の風景を読み込めませんでした。もう一度お試しください。',
   oseySays:(c,f)=>`${c}の人たちが${f}のジュースを待っています`,
   home:'ゲームの最初へ', progressReplay:c=>`もう一度${c}へ`, progressPostcards:n=>`絵はがき ${n} / 8枚`,
@@ -497,6 +511,8 @@ L.ja={
   places:{seoul:['韓国','ソウル','光化門広場 · 北岳山'],tokyo:['日本','東京','浅草 雷門 · スカイツリー'],bangkok:['タイ','バンコク','チャオプラヤー川越しのワット・アルン'],dubai:['UAE','ドバイ','ドバイ・ファウンテン · ブルジュ・ハリファ'],rome:['イタリア','ローマ','フォーリ・インペリアーリ通り · コロッセオ'],paris:['フランス','パリ','トロカデロから見たエッフェル塔 · セーヌ川'],newyork:['アメリカ','ニューヨーク','ブルックリン・ブリッジ・パーク · ロウアー・マンハッタン'],rio:['ブラジル','リオデジャネイロ','ボタフォゴ湾 · ポン・ジ・アスーカル']}
 };
 L.es={
+  keyboardHelp:"Teclado: Enfoca el tablero y mueve el cursor blanco con las flechas. Pulsa Space o Enter para cortar, o mantenlo pulsado mientras te mueves para seguir cortando. Escape pausa. Tab sale del tablero.", gameBoard:"Tablero del juego de cortar fruta",
+  gameStatus:(c,f,d,g,h)=>`${c}. Fruta del pedido: ${f}. Frutas completadas: ${d} de ${g}. Corazones restantes: ${h}.`,
   stageLoading:'Cargando el paisaje del puerto.', stageLoadError:'No se pudo cargar el paisaje de este puerto. Inténtalo de nuevo.',
   oseySays:(c,f)=>`En ${c} esperan jugo de ${f.toLowerCase()}`,
   home:'Inicio del juego', progressReplay:c=>`Navegar de nuevo a ${c}`, progressPostcards:n=>`Postales ${n} / 8`,
@@ -528,6 +544,8 @@ L.es={
   places:{seoul:['Corea','Seúl','Plaza Gwanghwamun · Bugaksan'],tokyo:['Japón','Tokio','Kaminarimon de Asakusa · Skytree'],bangkok:['Tailandia','Bangkok','Wat Arun desde el Chao Phraya'],dubai:['EAU','Dubái','Lago de la Fuente de Dubái · Burj Khalifa'],rome:['Italia','Roma','Vía de los Foros Imperiales · Coliseo'],paris:['Francia','París','Torre Eiffel desde el Trocadéro · Sena'],newyork:['EE. UU.','Nueva York','Parque del Puente de Brooklyn · Bajo Manhattan'],rio:['Brasil','Río de Janeiro','Bahía de Botafogo · Pan de Azúcar']}
 };
 L.id={
+  keyboardHelp:"Keyboard: Fokuskan papan permainan dan gerakkan kursor putih dengan tombol panah. Tekan Space atau Enter untuk memotong, atau tahan sambil bergerak untuk terus memotong. Escape menjeda. Tab keluar dari papan permainan.", gameBoard:"Papan permainan memotong buah",
+  gameStatus:(c,f,d,g,h)=>`${c}. Buah pesanan: ${f}. Buah selesai: ${d} dari ${g}. Sisa hati: ${h}.`,
   stageLoading:'Memuat pemandangan pelabuhan.', stageLoadError:'Pemandangan pelabuhan ini tidak dapat dimuat. Silakan coba lagi.',
   oseySays:(c,f)=>`Warga ${c} menunggu jus ${f.toLowerCase()}`,
   home:'Awal game', progressReplay:c=>`Berlayar lagi ke ${c}`, progressPostcards:n=>`Kartu pos ${n} / 8`,
@@ -559,6 +577,8 @@ L.id={
   places:{seoul:['Korea','Seoul','Lapangan Gwanghwamun · Bugaksan'],tokyo:['Jepang','Tokyo','Kaminarimon Asakusa · Skytree'],bangkok:['Thailand','Bangkok','Wat Arun dari seberang Chao Phraya'],dubai:['UEA','Dubai','Danau Dubai Fountain · Burj Khalifa'],rome:['Italia','Roma','Via dei Fori Imperiali · Colosseum'],paris:['Prancis','Paris','Menara Eiffel dari Trocadéro · Seine'],newyork:['AS','New York','Brooklyn Bridge Park · Lower Manhattan'],rio:['Brasil','Rio de Janeiro','Teluk Botafogo · Sugarloaf']}
 };
 L.vi={
+  keyboardHelp:"Bàn phím: Đưa tiêu điểm vào màn chơi rồi dùng phím mũi tên để di chuyển tâm ngắm trắng. Nhấn Space hoặc Enter để cắt, hoặc giữ phím khi di chuyển để cắt liên tục. Escape tạm dừng. Tab rời màn chơi.", gameBoard:"Màn chơi cắt trái cây",
+  gameStatus:(c,f,d,g,h)=>`${c}. Trái cây được đặt: ${f}. Đã hoàn thành: ${d} / ${g}. Số tim còn lại: ${h}.`,
   stageLoading:'Đang tải cảnh bến cảng.', stageLoadError:'Không tải được cảnh bến cảng này. Hãy thử lại.',
   oseySays:(c,f)=>`Người dân ${c} đang chờ nước ép ${f.toLowerCase()}`,
   home:'Màn hình đầu trò chơi', progressReplay:c=>`Quay lại ${c}`, progressPostcards:n=>`Bưu thiếp ${n} / 8`,
@@ -739,6 +759,7 @@ function spawnWave(){
 let down=false,stroke=[];
 function pt(e){return{x:(e.clientX-offX)/scale,y:(e.clientY-offY)/scale}}
 cv.addEventListener('pointerdown',e=>{
+  clearKeyboardInput();
   const p=pt(e);
   if(S&&running&&S.phase==='play'&&p.x>W-140&&p.y>268&&p.y<354){running=false;show('pause');return}
   if(S&&running&&S.phase==='play'&&p.x>W-140&&p.y>=354&&p.y<436){setSound(!soundOn);return}
@@ -753,6 +774,62 @@ const up=()=>{if(down&&stroke.length>=2&&S){
     }
   down=false;stroke=[]};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',up);
+
+
+/* Keyboard slicing shares the pointer collision/scoring path; it never selects fruit automatically. */
+const keyboardCursor={x:W/2,y:H*.6,visible:false};
+const keyboardKeys=new Set();
+const keyboardArrows=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+function gameplayInputActive(){return !!(S&&running&&roundActive&&S.phase==='play'&&!document.hidden&&!exitPause&&!document.querySelector('.ov.on')&&document.getElementById('langSheet').hidden)}
+function keyboardInputActive(){return gameplayInputActive()&&document.activeElement===cv}
+function clearKeyboardInput(){keyboardKeys.clear();keyboardCursor.visible=false}
+function syncGameInput(){
+  const active=gameplayInputActive();cv.tabIndex=active?0:-1;
+  if(!active)clearKeyboardInput();
+  if(!S)return;
+  const status=document.getElementById('gameStatus');
+  const detail=t('gameStatus',STAGE.city,STAGE.fruits.map(k=>NAMES[k]).join(', '),S.done,STAGE.goal,S.hearts);
+  const state=S.phase==='over'?t('overTitle'):S.phase==='end'?t('juiceDone'):roundActive&&!running?t('pauseTitle'):!roundActive?t('home'):'';
+  const text=state?state+' · '+detail:detail;
+  if(status.textContent!==text)status.textContent=text;
+}
+cv.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||!keyboardInputActive())return;
+  const cut=e.key===' '||e.key==='Enter';
+  if(!cut&&!keyboardArrows.includes(e.key))return;
+  e.preventDefault();keyboardCursor.visible=true;
+  if(keyboardKeys.has(e.key))return;
+  keyboardKeys.add(e.key);
+  if(cut){stroke=[];S.trail.push({...keyboardCursor,t:S.t});hitTest(keyboardCursor,keyboardCursor,true)}
+});
+addEventListener('keyup',e=>{keyboardKeys.delete(e.key)});
+cv.addEventListener('blur',clearKeyboardInput);
+addEventListener('blur',clearKeyboardInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeyboardInput()});
+function updateKeyboardInput(dt){
+  if(!keyboardInputActive()){clearKeyboardInput();return}
+  const dx=Number(keyboardKeys.has('ArrowRight'))-Number(keyboardKeys.has('ArrowLeft'));
+  const dy=Number(keyboardKeys.has('ArrowDown'))-Number(keyboardKeys.has('ArrowUp'));
+  if(!dx&&!dy)return;
+  const from={x:keyboardCursor.x,y:keyboardCursor.y},step=720*dt/Math.hypot(dx,dy);
+  keyboardCursor.x=Math.max(24,Math.min(W-24,from.x+dx*step));
+  keyboardCursor.y=Math.max(24,Math.min(H-24,from.y+dy*step));
+  if(keyboardKeys.has(' ')||keyboardKeys.has('Enter')){
+    S.trail.push({...keyboardCursor,t:S.t});hitTest(from,keyboardCursor,false);
+  }
+}
+function drawKeyboardCursor(){
+  if(!keyboardCursor.visible||!keyboardInputActive())return;
+  const {x,y}=keyboardCursor;
+  cx.save();
+  for(const [color,width] of [['#172333',9],['#fff',4]]){
+    cx.strokeStyle=color;cx.lineWidth=width;cx.beginPath();cx.arc(x,y,24,0,Math.PI*2);
+    cx.moveTo(x-36,y);cx.lineTo(x-12,y);cx.moveTo(x+12,y);cx.lineTo(x+36,y);
+    cx.moveTo(x,y-36);cx.lineTo(x,y-12);cx.moveTo(x,y+12);cx.lineTo(x,y+36);cx.stroke();
+  }
+  cx.restore();
+}
+/* End keyboard slicing. */
 
 function segDist(a,b,p){
   const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;
@@ -989,12 +1066,13 @@ function draw(){
   if(S.phase==='end'&&S.t-S.endT>1.1){cx.fillStyle=`rgba(248,247,243,${Math.min(.85,(S.t-S.endT-1.1)*1.5)})`;cx.fillRect(0,0,W,H)}
   for(const p of S.pops){const k=p.t/p.life;cx.globalAlpha=1-k*k;cx.font=`700 34px ${FONT}`;const hw=Math.min(W/2-20,cx.measureText(p.txt).width/2+24);const px=Math.max(hw,Math.min(W-hw,p.x));pill(px-hw+4,p.y-k*60-30,hw*2-8,60,p.bg||C.navy);txt(p.txt,px,p.y-k*60+1,34,p.bg?'#fff':p.col,'center',false,hw*2-36)}
   cx.globalAlpha=1;
+  drawKeyboardCursor();
   cx.restore();
 }
 
 /* ---------- loop & UI ---------- */
 let last=0,running=false;
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running){update(dt);draw()}requestAnimationFrame(loop)}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;syncGameInput();if(running){updateKeyboardInput(dt);update(dt);draw()}requestAnimationFrame(loop)}
 function fitCards(){document.querySelectorAll('.ov.on .card').forEach(c=>{
   c.style.transform='none';const ov=c.parentElement;
   if(ov.id==='start'){c.classList.remove('scroll-intro');c.classList.toggle('scroll-intro',c.offsetHeight+24>innerHeight)}
@@ -1056,7 +1134,7 @@ function start(){
   S.say={t:0,a:t('oseySays',STAGE.city,fruitNames),b:stageIdx>0?t('stageIntro',stageIdx+1):''};
   S.hint=0;S.spawnT=4.6;S.spot=1.6;
   document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
-  syncPortraitMotion();running=true;roundActive=true;notifyNavigationState();
+  syncPortraitMotion();running=true;roundActive=true;notifyNavigationState();cv.tabIndex=0;cv.focus({preventScroll:true});
   try{AC&&AC.resume()}catch(e){}
 }
 async function prepareStage(){
@@ -1073,7 +1151,7 @@ async function prepareStage(){
     const begin=()=>{
       if(!current())return;
       if(document.hidden){document.addEventListener('visibilitychange',begin,{once:true});return}
-      start();cv.tabIndex=-1;cv.focus({preventScroll:true});
+      start();cv.tabIndex=0;cv.focus({preventScroll:true});
     };
     begin();
   }catch{
@@ -1170,7 +1248,7 @@ $('langSheet').addEventListener('keydown',e=>{if(e.key!=='Tab'||!langOpen)return
   const target=e.shiftKey&&document.activeElement===first?last:!e.shiftKey&&document.activeElement===last?first:null;
   if(target){e.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}});
 $('langBtn').onclick=openLang;$('langSheet').querySelector('.lsBack').onclick=closeLang;
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('langSheet').hidden){closeLang();return}if($('howto').classList.contains('on')){e.preventDefault();$('howtoBack').click();return}if(running&&S&&S.phase==='play'){e.preventDefault();running=false;show('pause')}});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(e.isComposing||e.keyCode===229)return;if(!$('langSheet').hidden){closeLang();return}if($('howto').classList.contains('on')){e.preventDefault();$('howtoBack').click();return}if(running&&S&&S.phase==='play'){e.preventDefault();running=false;show('pause')}});
 $('langNow').textContent=LANGS[LANG];document.documentElement.lang=LANG;updateAcademyExit();
 let unlocked=readCompletedPorts();
 setStage(Math.min(unlocked,STAGES.findLastIndex((x,i)=>ready(i))));
@@ -1222,7 +1300,7 @@ window.__savePc=savePostcard;
 $('pcSave').onclick=()=>savePostcard();
 $('pcOpen').onclick=()=>openPc(stageIdx,'clear');$('pcClose').onclick=()=>{if(pcBack==='log')renderLog();show(pcBack)};$('pcPlay').onclick=()=>{setStage(pcIdx);start()};
 $('go').onclick=()=>{seen=true;try{localStorage.setItem('osey-howto-seen','1')}catch(e){}start()};
-$('resume').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));last=performance.now();running=true;notifyNavigationState()};
+$('resume').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));last=performance.now();running=true;notifyNavigationState();cv.tabIndex=0;cv.focus({preventScroll:true})};
 $('restart').onclick=start;$('again1').onclick=start;$('again2').onclick=start;
 $('toEasy').onclick=()=>{setEasy(true);start()};
 Promise.all([loadStageBackground(stageIdx),...[SHEET,SHEET2,OSEY].map(i=>i.decode?i.decode():0)]).then(([background])=>{BG=background;cutSheet();document.querySelectorAll('img[data-k]').forEach(i=>i.src=sprites[+i.dataset.k].toDataURL());fit();reset();draw();requestAnimationFrame(loop);notifyHost('osey-game-ready')}).catch(()=>notifyHost('osey-game-error'));

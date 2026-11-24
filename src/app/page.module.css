@@ -8,7 +8,7 @@
 .helpMobile { display: none; }
 .helpVideos { display: none; }
 .helpDesktop { margin-bottom: 16px; }
-.helpLibraryLink { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; margin-left: auto; color: var(--blue); font-size: 13px; line-height: 1.6; }
+.helpLibraryLink { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; margin-left: auto; color: var(--blue); font-size: 14px; line-height: 1.6; }
 .helpLibraryLink svg { flex-shrink: 0; }
 .helpLibraryLink:hover { text-decoration: underline; text-underline-offset: 4px; }
 .helpLibraryLink:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
@@ -311,7 +311,7 @@
 
 @media (max-width: 1000px) {
   :global(html:not([lang="ko"])) .home .heroGrid:global(.home-hero) {
-    grid-template-areas: "copy" "play" "feature";
+    grid-template-areas: "copy" "feature" "play";
     grid-template-rows: auto auto auto;
     row-gap: 0;
   }
@@ -321,7 +321,7 @@
 
 @media (max-width: 760px) {
   .home .heroGrid:global(.home-hero) {
-    grid-template-areas: "copy" "play" "feature";
+    grid-template-areas: "copy" "feature" "play";
     grid-template-rows: auto auto auto;
     row-gap: 0;
   }

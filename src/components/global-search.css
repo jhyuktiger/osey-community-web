@@ -73,3 +73,6 @@
 @media (prefers-reduced-motion: reduce) {
   .global-search-dialog[open][data-search-entry="opened"] { animation: none; }
 }
+.global-search-toggle[hidden], .global-search-fallback[hidden] { display: none; }
+.global-search-loading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 26px 16px; }
+.global-search-loading-actions > a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--blue); font-size: 13px; overflow-wrap: anywhere; }
