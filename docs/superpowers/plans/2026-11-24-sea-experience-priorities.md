@@ -64,8 +64,8 @@
 
 **Files:** Modify park-camera.js and tests/sea-park-camera.test.ts; create a deterministic GLB image-only recompression utility/test; update3 companion GLBs only after pixel/non-image validation. If verified, add export-only ES module minifier/build integration and tests with exact licensed minification dependency.
 **Interfaces:** exported files retain original URLs and ESM imports; source bytes never changed by build. GLB positions/indices/materials/rig/animation and decoded texture pixels stay identical. Camera fit exposes existing interface with revised HUD-aware fit.
-- [ ] Confirm current geometry/resource measurements and write regressions for camera safe fit, GLB non-image/pixel preservation and exported-module syntax/license/import/source immutability; observe RED where behavior changes.
-- [ ] Implement smallest verified fit and compression/minification changes; retain original model fallback and disposal safety.
+- [x] Confirm current geometry/resource measurements and write regressions for camera safe fit, GLB non-image/pixel preservation and exported-module syntax/license/import/source immutability; observe RED where behavior changes.
+- [x] Implement smallest verified fit and compression/minification changes; retain original model fallback and disposal safety.
 - [ ] Run full release plus offline/local two-guest journey/menu/return/race checks, compare resource totals with original sample, inspect images and console.
 - [ ] Request one fresh whole-branch review; fix material findings with RED/GREEN regressions, verify final Korean copy once, commit.
 - [ ] Push authorized branch, wait for CI and compare public export bytes, authentication and homepage routes; verify actual public portrait/landscape UI.

@@ -1,0 +1,17 @@
+/* Keep park tools together without repeating the beach game shortcut. */
+#sea-app[data-zone="mine"] #sea-skipping-entry { display: none; }
+
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape),
+       (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #sea-app[data-mining-overview="true"] :is(.sea-walk-wrap,.sea-context-wrap) { display: none; }
+  #sea-app[data-mining-overview="true"] :is(#sea-zone,.sea-location-dot,#sea-map-button > span,#sea-star-button) { display: none; }
+  #sea-app[data-mining-overview="true"] #sea-map-button { width: 44px; min-width: 44px; padding-inline: 0; justify-content: center; }
+  #sea-app[data-mining-overview="true"] #sea-mine-overview { width: 82px; min-width: 82px; padding-inline: 4px; }
+  #sea-app[data-mining-overview="true"] .sea-park-flow {
+    position: absolute; top: 0; left: 144px; right: 56px;
+    width: auto; height: 44px; padding: 0 4px;
+  }
+  #sea-app[data-mining-overview="true"] .sea-park-flow .sea-block-shortcut { display: none; }
+  #sea-app[data-mining-overview="true"] .sea-park-flow ol { height: 44px; }
+  #sea-app[data-mining-overview="true"] .sea-park-flow li > button { height: 44px; padding: 0; }
+}

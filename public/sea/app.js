@@ -40,6 +40,7 @@ import { createSledInboxController, renderSledInbox } from './sled-inbox.js';
 import { readSeaEntryIntent, resolveSeaArrival } from './entry-intent.js';
 import { renderExploreMenu } from './explore-menu.js';
 import { createReturnSummary } from './return-summary.js';
+import { chooseParkViewport } from './park-viewport.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
@@ -81,7 +82,7 @@ const atmosphereKey = 'osey.sea.atmosphere.v1';
 const atmospheres = { day: '낮', sunset: '노을', night: '밤' };
 let world, avatarLibrary, me, roomId, homeRoomId, socket, socketEpoch = 0, snapshotEpoch = -1, reconnectTimer, heartbeat, reconnectAttempt = 0;
 let ready = false, connected = false, destroyed = false, panel = null, selectedId = null, lastFocus = null;
-let exploreCategory = 'places', returnSummary = null;
+let exploreCategory = 'places', returnSummary = null, parkViewportFrame = 0;
 let evening = { schedule: eveningSchedule(), waitingUntil: null, memories: [] };
 let eveningBusy = false, eveningError = '', eveningView = null, eveningTimer, eveningRevision = 0;
 const panelScope = createPanelScope();
@@ -154,6 +155,19 @@ function openReturnSummaryAction(action) {
   if (action === 'boat-replies') openPanel('boat-replies', null, opener);
   else if (action === 'sled-inbox') openSledInbox(opener);
   else if (action === 'sled-records') void openSledRecords(null, opener);
+}
+function scheduleParkViewport() {
+  if (parkViewportFrame || !world || destroyed || root.dataset.miningOverview !== 'true') return;
+  parkViewportFrame = requestAnimationFrame(() => {
+    parkViewportFrame = 0;
+    if (!world || destroyed || root.dataset.miningOverview !== 'true') return;
+    const viewport = $('#sea-world').getBoundingClientRect();
+    const obstacles = [...root.querySelectorAll('.sea-brand,.sea-header-actions,.sea-place-stack,.sea-zone-line,.sea-destination-nav,.sea-scene-settings,.sea-room-pill,.sea-park-flow,.sea-mining-card,.sea-walk-wrap,.sea-context-wrap,.sea-desktop-reset,#sea-return-camera')]
+      .filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect())
+      .filter(rect => rect.width > 0 && rect.height > 0)
+      .map(rect => ({ left: rect.left - viewport.left, right: rect.right - viewport.left, top: rect.top - viewport.top, bottom: rect.bottom - viewport.top }));
+    world.setParkSafeRect(chooseParkViewport({ width: viewport.width, height: viewport.height, obstacles }));
+  });
 }
 function hiddenKey() { return 'osey.sea.hidden.v1.' + roomId; }
 function loadSocialVisibility() { try { socialVisibility = createSocialVisibility(JSON.parse(localStorage.getItem(hiddenKey()) || '[]')); } catch { socialVisibility = createSocialVisibility(); } }
@@ -640,7 +654,7 @@ function renderMining(state) {
     if (!state.available) { input.checked = false; composeDraft.useMiningGlow = false; }
   }
   if (rewardChanged) changeInteraction();
-  if (rewardChanged || statusChanged) refreshSkippingEntry();
+  if (rewardChanged || statusChanged) { refreshSkippingEntry(); scheduleParkViewport(); }
 }
 function requestMining() {
   if (!ready || panel || exitOpen() || skippingOpen() || root.dataset.photo==='true' || stargazing || document.hidden || destroyed) return false;
@@ -2516,8 +2530,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { dismissReturnSummary(); photoBooth?.close({restoreFocus:false}); finishTravelRequest(); mining.cancel(); emoteMenu.close(); closeChatMenu(); closeCameraMenu(); poseSender.reset(); stopWalking(); world?.setPaused(true); clearTimeout(reconnectTimer); clearInterval(heartbeat); ++socketEpoch; socket?.close(1000, 'background'); connectionState('disconnected'); }
   else { world?.setPaused(panel === 'mining-info'||exitOpen()); world?.setControlsLocked(worldControlsLocked()); if (ready) connect(); resumeIncomingExperienceSoon(); }
 });
+window.addEventListener('resize', scheduleParkViewport);
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-window.addEventListener('pagehide', () => { exitGuard?.destroy();overlayViewport.destroy();disposeMuseum(); guestReporter?.dispose(); recoveryBackup=null; mining.cancel(); destroyed = true; sledInbox?.destroy(); photoBooth?.destroy(); ++socketEpoch; clearTimeout(travelTimer); clearTimeout(sledRequestTimer); clearTimeout(sledExpiryTimer); clearInterval(sledClockTimer); sledRace=null; sledSteering.destroy(); resetMeetInvite(); stopVerifyingBlock(); clearTimeout(verificationExpiry); clearTimeout(eveningTimer); poseSender.reset(); clearTimeout(reconnectTimer); clearInterval(heartbeat); clearTimeout(quickChatTimer); closeChatMenu(); socket?.close(1000, 'leaving'); controls?.destroy(); unbindJumpButton(); emoteMenu.destroy(); document.removeEventListener('pointerdown', closeOutsideMenus); document.removeEventListener('focusin', closeOutsideMenus); harborAudio.dispose(); for (const boat of ownRecords.values()) boat.text = ''; ownRecords.clear(); sheetBody.replaceChildren(); clearTimeout(skippingRefreshTimer);skippingGame?.destroy();world?.destroy(); avatarLibrary?.dispose(); });
+window.addEventListener('pagehide', () => { cancelAnimationFrame(parkViewportFrame); window.removeEventListener('resize', scheduleParkViewport); exitGuard?.destroy();overlayViewport.destroy();disposeMuseum(); guestReporter?.dispose(); recoveryBackup=null; mining.cancel(); destroyed = true; sledInbox?.destroy(); photoBooth?.destroy(); ++socketEpoch; clearTimeout(travelTimer); clearTimeout(sledRequestTimer); clearTimeout(sledExpiryTimer); clearInterval(sledClockTimer); sledRace=null; sledSteering.destroy(); resetMeetInvite(); stopVerifyingBlock(); clearTimeout(verificationExpiry); clearTimeout(eveningTimer); poseSender.reset(); clearTimeout(reconnectTimer); clearInterval(heartbeat); clearTimeout(quickChatTimer); closeChatMenu(); socket?.close(1000, 'leaving'); controls?.destroy(); unbindJumpButton(); emoteMenu.destroy(); document.removeEventListener('pointerdown', closeOutsideMenus); document.removeEventListener('focusin', closeOutsideMenus); harborAudio.dispose(); for (const boat of ownRecords.values()) boat.text = ''; ownRecords.clear(); sheetBody.replaceChildren(); clearTimeout(skippingRefreshTimer);skippingGame?.destroy();world?.destroy(); avatarLibrary?.dispose(); });
 
 try {
   let session;
@@ -2569,7 +2584,7 @@ try {
       const overview = $('#sea-mine-overview');
       overview.textContent = active ? '캐릭터 시점' : '전체 보기';
       overview.setAttribute('aria-label', active ? '캐릭터 시점으로 돌아가기' : '달빛파크 전체 보기');
-      refreshMobileAction();
+      refreshMobileAction(); scheduleParkViewport();
     },
     onViewChange: changed => { $('#sea-return-camera').hidden = !changed; },
     onNavigationBlocked: () => { suppressDockGuidance(); changeInteraction(); tell('길이 잠시 막혔어요. 다른 곳을 눌러 이동해 주세요.'); },
