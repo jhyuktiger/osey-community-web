@@ -64,7 +64,6 @@ const palette = {
 };
 const greetings = { rest: '잠깐 같이 걸을래?', work: '오늘도 수고했어', quiet: '아무 말 없이 쉬어도 돼' };
 const beachFeedback={volleyball:'공이 모래 위로 굴러가요.',dog:'강아지가 반가워하며 귀를 쫑긋해요.',crab:'꽃게가 집게발로 인사해요.',sandcastle:'모래성이 조금 무너졌어요.',bonfire:'모닥불 곁에서 잠시 쉬어 가요.'};
-const params = new URLSearchParams(location.search);
 const entryIntent = readSeaEntryIntent(location);
 const requestedRoom = entryIntent.requestedRoom;
 let pendingReply = entryIntent.replyToken;

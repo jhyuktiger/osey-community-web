@@ -16,7 +16,9 @@ function entry(search: string, hash = '') {
   const location = new URL('https://osey.app/sea' + search + hash);
   const context = createContext({ location, URLSearchParams, getBoatReplyToken, isMeetInviteToken,
     isSkippingChallengeToken, isSledChallengeToken, readSeaEntryIntent });
-  const body = source.slice(source.indexOf('const params = new URLSearchParams'), source.indexOf('let meetInvite ='));
+  const begin = Math.max(source.indexOf('const params = new URLSearchParams'), source.indexOf('const entryIntent ='));
+  assert.ok(begin >= 0, 'initial entry parsing is available');
+  const body = source.slice(begin, source.indexOf('let meetInvite ='));
   runInContext(body, context);
   return runInContext('({requestedRoom,invited,pendingMeet,pendingReply,pendingSkipping,pendingSledChallenge})', context);
 }

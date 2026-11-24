@@ -35,12 +35,12 @@
 
 ### Task 2: Contextual invitation landing and safe share metadata
 
-**Files:** Modify public/sea/entrance.js/.css, sea.html and entry-intent helper; create tests/sea-entry-copy.test.ts plus integration regression; reuse true preview image.
+**Files:** Modify public/sea/entrance.js/.css, sea.html and entry-copy.js/.d.ts helper; create tests/sea-entry-copy.test.ts plus integration regression; reuse true preview image.
 **Interfaces:** entry copy resolver consumes Task1 intent and produces safe plain strings/line arrays. Existing openIncomingExperience owns all automatic navigation.
-- [ ] Write behavioral regressions for meet,reply,sled,skip,hello,unknown/duplicates and fallback; observe RED.
-- [ ] Render purpose-specific headings/CTA without echoing tokens, names or private content; update generic product OG metadata only.
-- [ ] Check invalid/expired invitation error path, initial profile and duplicate-open prevention; keep existing authenticated card fetch after entry.
-- [ ] Run npm test and focused browser checks, record evidence and commit.
+- [x] Write behavioral regressions for meet,reply,sled,skip,hello,unknown/duplicates and fallback; observe RED.
+- [x] Render purpose-specific headings/CTA without echoing tokens, names or private content; update generic product OG metadata only.
+- [x] Check invalid/expired invitation error path, initial profile and duplicate-open prevention; keep existing authenticated card fetch after entry.
+- [x] Run npm test and focused browser checks, record evidence and commit.
 
 ### Task 3: Group menu without adding a step to result access
 

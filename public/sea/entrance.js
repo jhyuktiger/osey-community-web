@@ -1,16 +1,20 @@
 import { createSeaExitGuard } from './exit-guard.js';
 import { bindOverlayViewport } from './overlay-viewport.js';
 import { setSeaLoading } from './loading-state.js';
+import { readSeaEntryIntent } from './entry-intent.js';
+import { getSeaEntryCopy } from './entry-copy.js';
 /** Bind the small entrance before requesting the 3D application and its assets. */
 export function waitForSeaEntrance(root) {
   const entrance = root.querySelector('#sea-entrance');
   const start = root.querySelector('#sea-enter-button');
   if (!entrance || !start) return Promise.resolve();
-  const invitation = new URLSearchParams(location.search);
-  if (invitation.has('room') && (['rest', 'work', 'quiet'].includes(invitation.get('hello')) || invitation.has('skip') || location.hash.startsWith('#reply='))) {
-    entrance.querySelector('.sea-entrance-eyebrow').textContent = '친구가 초대한 해변이에요';
-    start.querySelector('span').textContent = '초대받은 해변 들어가기';
-  }
+  const intent = readSeaEntryIntent(location);
+  const copy = getSeaEntryCopy(intent);
+  entrance.querySelector('.sea-entrance-eyebrow').textContent = copy.eyebrow;
+  entrance.querySelectorAll('.sea-entrance-title span').forEach((node, index) => { node.textContent = copy.title[index]; });
+  entrance.querySelectorAll('.sea-entrance-description span').forEach((node, index) => { node.textContent = copy.description[index]; });
+  start.querySelector('span').textContent = copy.enterLabel;
+  entrance.querySelector('.sea-entrance-note').textContent = copy.note;
   return new Promise(resolve => {
     const enter = () => {
       start.disabled = true;
@@ -22,7 +26,7 @@ export function waitForSeaEntrance(root) {
       resolve();
     };
     try {
-      const room = invitation.get('room');
+      const room = intent.requestedRoom;
       const returningHome = room && sessionStorage.getItem('osey.sea.return-room') === room;
       const recovered = room && sessionStorage.getItem('osey.sea.recovered-room') === room;
       if (returningHome || recovered) {
