@@ -55,10 +55,10 @@
 
 **Files:** Create public/sea/return-summary.js/.d.ts/.css and tests/sea-return-summary.test.ts plus app regressions; modify app.js and sea.html.
 **Interfaces:** a pure/controller view state consumes arrival kind, readiness/locks, confirmed reply/result counts and dismissal. Existing refreshReplyNotice and sledInbox onChange update it. No new server polling or persisted private copy.
-- [ ] Write tests for new/invited/recovered suppression, count-confirmation/failure, same-page dismissal, late/live updates, active overlays/games/background, no acknowledgement and direct existing actions; observe RED.
-- [ ] Render the small dismissible card with direct reply/inbox or record actions; keep all existing privacy and ownership guards.
-- [ ] Run real two-guest offline-return/reply/counter scenarios and rotate while pending; verify44px controls/focus.
-- [ ] Run npm test, update ledger and commit.
+- [x] Write tests for new/invited/recovered suppression, count-confirmation/failure, same-page dismissal, late/live updates, active overlays/games/background, no acknowledgement and direct existing actions; observe RED.
+- [x] Render the small dismissible card with direct reply/inbox or record actions; keep all existing privacy and ownership guards.
+- [x] Run real two-guest offline-return/reply/counter scenarios and rotate while pending; verify44px controls/focus.
+- [x] Run npm test, update ledger and commit.
 
 ### Task 5: Park framing and measured export/model optimization
 

@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="/sea/sled-records-ui.css">
     <link rel="stylesheet" href="/sea/sled-inbox.css">
     <link rel="stylesheet" href="/sea/explore-menu.css">
+    <link rel="stylesheet" href="/sea/return-summary.css">
     <link rel="stylesheet" href="/sea/wardrobe.css">
   </head>
   <body>
@@ -146,6 +147,17 @@
             </button>
           </div>
         </div>
+
+            <section id="sea-return-summary" class="sea-return-summary" aria-labelledby="sea-return-title" hidden>
+              <h2 id="sea-return-title">돌아오셨군요</h2>
+              <p id="sea-return-message"></p>
+              <div class="sea-return-summary-actions">
+                <button type="button" data-return-action="boat-replies" hidden></button>
+                <button type="button" data-return-action="sled-inbox" hidden></button>
+                <button type="button" data-return-action="sled-records" hidden></button>
+              </div>
+              <button type="button" class="sea-return-summary-close" data-action="return-summary-dismiss" aria-label="다시 온 해변 안내 닫기">×</button>
+            </section>
 
         <div class="sea-walk-wrap">
           <div id="sea-joystick" class="sea-joystick" role="group" tabindex="0" aria-label="이동 조이스틱" aria-describedby="sea-joystick-help">

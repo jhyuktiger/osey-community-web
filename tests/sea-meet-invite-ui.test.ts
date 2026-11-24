@@ -30,7 +30,7 @@ function fixture() {
     exitOpen: () => false, skippingOpen: () => false, stargazing: false, waitingForSled: () => true,
     ownSled: () => false, sledRequest: null, sledLocked: () => true, worldControlsLocked: () => true,
     rememberComposeDraft() {}, disposeMuseum() {}, resumeIncomingExperienceSoon() {},
-    suppressDockGuidance() {}, mining: { cancel() {} }, closeCameraMenu() {}, closeChatMenu() {},
+    dismissReturnSummary() {}, suppressDockGuidance() {}, mining: { cancel() {} }, closeCameraMenu() {}, closeChatMenu() {},
     emoteMenu: null, requestAnimationFrame() {}, stopWalking() {}, renderPanel: () => context.refreshMeetInvite(),
   });
   for (const [start, end] of [

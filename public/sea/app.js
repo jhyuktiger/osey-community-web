@@ -39,6 +39,7 @@ import { readWardrobeState, readWardrobeAppearance, renderWardrobe } from './war
 import { createSledInboxController, renderSledInbox } from './sled-inbox.js';
 import { readSeaEntryIntent, resolveSeaArrival } from './entry-intent.js';
 import { renderExploreMenu } from './explore-menu.js';
+import { createReturnSummary } from './return-summary.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
@@ -80,7 +81,7 @@ const atmosphereKey = 'osey.sea.atmosphere.v1';
 const atmospheres = { day: '낮', sunset: '노을', night: '밤' };
 let world, avatarLibrary, me, roomId, homeRoomId, socket, socketEpoch = 0, snapshotEpoch = -1, reconnectTimer, heartbeat, reconnectAttempt = 0;
 let ready = false, connected = false, destroyed = false, panel = null, selectedId = null, lastFocus = null;
-let exploreCategory = 'places';
+let exploreCategory = 'places', returnSummary = null;
 let evening = { schedule: eveningSchedule(), waitingUntil: null, memories: [] };
 let eveningBusy = false, eveningError = '', eveningView = null, eveningTimer, eveningRevision = 0;
 const panelScope = createPanelScope();
@@ -121,6 +122,39 @@ function selectExploreCategory(category) {
   sheetBody.scrollTop = 0;
   sheetBody.querySelector('#sea-explore-category-' + category)?.focus({ preventScroll: true });
 }
+function returnSummaryBlocked() {
+  return !ready || destroyed || document.hidden || worldControlsLocked() || !chatPopover.hidden || !emotePopover.hidden
+    || stargazing || Boolean(eveningView) || avatarAction !== 'idle'
+    || ['starting', 'active', 'finishing'].includes(root.dataset.mining)
+    || Boolean(pendingMeet || pendingReply || pendingSkipping || pendingSledChallenge);
+}
+function refreshReturnSummary() {
+  const card = $('#sea-return-summary');
+  if (!card || !returnSummary) return;
+  const state = returnSummary.getState({ blocked: returnSummaryBlocked() });
+  card.hidden = !state.visible;
+  if (!state.visible) return;
+  $('#sea-return-title').textContent = state.title;
+  $('#sea-return-message').textContent = state.message;
+  card.querySelectorAll('[data-return-action]').forEach(node => {
+    const item = state.actions.find(item => item.action === node.dataset.returnAction);
+    node.hidden = !item;
+    if (item) node.textContent = item.label;
+  });
+}
+function dismissReturnSummary() {
+  returnSummary?.dismiss();
+  $('#sea-return-summary').hidden = true;
+}
+function openReturnSummaryAction(action) {
+  const state = returnSummary?.getState({ blocked: returnSummaryBlocked() });
+  if (!state?.visible || !state.actions.some(item => item.action === action)) return;
+  const opener = action === 'boat-replies' ? $('.sea-header-actions [data-action="fleet"]') : $('#sea-mobile-menu');
+  dismissReturnSummary();
+  if (action === 'boat-replies') openPanel('boat-replies', null, opener);
+  else if (action === 'sled-inbox') openSledInbox(opener);
+  else if (action === 'sled-records') void openSledRecords(null, opener);
+}
 function hiddenKey() { return 'osey.sea.hidden.v1.' + roomId; }
 function loadSocialVisibility() { try { socialVisibility = createSocialVisibility(JSON.parse(localStorage.getItem(hiddenKey()) || '[]')); } catch { socialVisibility = createSocialVisibility(); } }
 function saveSocialVisibility() { try { localStorage.setItem(hiddenKey(), JSON.stringify(socialVisibility.ids())); } catch {} }
@@ -154,7 +188,7 @@ function changeStargazing(active) {
   root.dataset.stargazing = String(stargazing);
   $('#sea-sky-view').hidden = !stargazing;
   closeCameraMenu(); closeChatMenu(); emoteMenu?.close();
-  if (stargazing) $('#sea-sky-exit').focus({ preventScroll: true });
+  if (stargazing) { dismissReturnSummary(); $('#sea-sky-exit').focus({ preventScroll: true }); }
   else {
     focusHudControl($('#sea-star-button'));
     resumeIncomingExperienceSoon();
@@ -182,7 +216,7 @@ function refreshMobileAction(context = getInteraction()) {
 const publicBoats = new Map();
 const ownRecords = new Map();
 const players = new Map();
-let unreadReplyCount = 0, replyNoticeRevision = 0;
+let unreadReplyCount = 0, replyNoticeRevision = 0, replyNoticeStatus = 'pending';
 const harborAudio = createHarborAudio({ onStateChange: refreshSoundState });
 const volumeKey = 'osey.sea.volume.v1';
 let soundSwitchPending = false;
@@ -270,7 +304,9 @@ function initializeSledInbox() {
   if (sledInbox) return;
   sledInbox = createSledInboxController({
     request: body => api(roomPath('/sled'), body ? { method: 'POST', body } : {}),
-    onChange: () => {
+    onChange: state => {
+      returnSummary?.update({ sled: state.status === 'ready' ? { status: 'ready', count: state.inbox.unreadCount } : { status: state.status } });
+      refreshReturnSummary();
       refreshSledInboxBadge();
       if (panel === 'sled-inbox') renderPanel();
     },
@@ -294,9 +330,9 @@ function refreshSledInboxBadge() {
   $('#sea-mobile-menu')?.setAttribute('aria-label', labels.join(', '));
   root.querySelectorAll('[data-action="sled-inbox"]').forEach(node => { node.textContent = sledInboxLabel(); });
 }
-function openSledInbox() {
+function openSledInbox(opener = document.activeElement) {
   if (!ready || photoOpen() || sledLocked() || skippingOpen() || exitOpen()) return;
-  initializeSledInbox(); openPanel('sled-inbox');
+  initializeSledInbox(); openPanel('sled-inbox', null, opener);
   if (panel === 'sled-inbox') void sledInbox.load();
 }
 async function counterSledResult(id, version) {
@@ -376,11 +412,11 @@ function applySledBest(value) {
   if (!best || (sledBest && best.timeMs >= sledBest.timeMs)) return;
   sledBest = best;
 }
-async function openSledRecords(token = null) {
+async function openSledRecords(token = null, opener = document.activeElement) {
   if (!ready || photoOpen() || sledLocked() || skippingOpen() || exitOpen()) return;
   sledChallenge = null; sledRecordsError = ''; sledRecordsBusy = true;
   const revision = ++sledRecordsRevision;
-  openPanel('sled-records', token);
+  openPanel('sled-records', token, opener);
   if (panel !== 'sled-records') return;
   try {
     const [records, opened] = await Promise.all([
@@ -678,6 +714,7 @@ function refreshRunChoice() {
   $('#sea-run-label').textContent = mobileRunning ? '달리기' : '걷기';
 }
 function walkStarted() {
+  dismissReturnSummary();
   if (!finePointer.matches && root.dataset.inputMode !== 'keyboard') $('#sea-walk-hint').hidden = true;
 }
 function button(action, text, className = 'sea-primary') {
@@ -705,14 +742,23 @@ async function refreshReplyNotice() {
   try {
     const { threads } = await api(roomPath('/boats'), { method: 'POST', body: { action: 'reply-list' } });
     if (destroyed || revision !== replyNoticeRevision || actor !== me?.id || beach !== roomId) return;
-    unreadReplyCount = threads.filter(thread => thread.role === 'owner' && thread.unread).length;
+    const count = threads.filter(thread => thread.role === 'owner' && thread.unread).length;
+    replyNoticeStatus = 'ready';
+    unreadReplyCount = count;
     const badge = $('#sea-unread-replies');
     badge.hidden = unreadReplyCount === 0;
     badge.textContent = String(unreadReplyCount);
     $('[data-action="fleet"]').setAttribute('aria-label', unreadReplyCount ? '내 종이배 보기, 읽지 않은 답장 ' + unreadReplyCount + '개' : '내 종이배 보기');
     const inbox = sheetBody.querySelector('[data-action="boat-replies"]');
     if (inbox) inbox.textContent = replyInboxLabel();
-  } catch { /* A failed refresh keeps the last confirmed unread count. */ }
+    returnSummary?.update({ replies: { status: 'ready', count: unreadReplyCount } });
+    refreshReturnSummary();
+  } catch {
+    if (destroyed || revision !== replyNoticeRevision || actor !== me?.id || beach !== roomId) return;
+    if (replyNoticeStatus !== 'ready') replyNoticeStatus = 'unavailable';
+    returnSummary?.update({ replies: replyNoticeStatus === 'ready' ? { status: 'ready', count: unreadReplyCount } : { status: 'unavailable' } });
+    refreshReturnSummary();
+  }
 }
 function replyInboxLabel() {
   return '답장 종이배 보기' + (unreadReplyCount ? ' · 새 답장 ' + unreadReplyCount + '개' : '');
@@ -1096,7 +1142,7 @@ function changeAction({ action = 'idle', emote, reason } = {}) {
   const previousEmote = activeEmote?.id;
   activeEmote = action === 'emote' ? emoteById(emote) : null;
   avatarAction = action; root.dataset.avatarAction = action;
-  if (action !== 'idle') suppressDockGuidance();
+  if (action !== 'idle') { dismissReturnSummary(); suppressDockGuidance(); }
   runButton.disabled = !ready;
   jumpButton.disabled = !ready || action === 'jump' || action === 'sit';
   jumpButton.setAttribute('aria-label', action === 'sit' ? '앉아 있는 동안에는 점프할 수 없습니다' : '점프 · Space');
@@ -1163,6 +1209,7 @@ function openPanel(name, id = null, opener = document.activeElement) {
   if(exitOpen()||skippingOpen()||root.dataset.photo==='true'||(sledLocked()&&!waitingInvite)||stargazing)return;
   if (saving && panel === 'profile') return;
   if (!ready && name !== 'help') return;
+  dismissReturnSummary();
   rememberComposeDraft(); if (panel === 'report' && name !== 'report') { guestReporter?.dispose(); guestReporter = null; reportTarget = null; } if (name !== 'recovery') recoveryBackup = null; suppressDockGuidance(); mining.cancel();
   emoteMenu?.close();
   closeCameraMenu(); closeChatMenu();
@@ -1845,6 +1892,7 @@ function go(destination, { useMiningGlow = false, openSledChoices = false, remat
   dismissFirstStep();
   if (!ready || !world || panel || exitOpen() || skippingOpen() || root.dataset.photo==='true' || sledLocked() || document.hidden || destroyed || travelRequest) return;
   if(!connected||socket?.readyState!==WebSocket.OPEN){tell('해변과 다시 연결된 뒤 이동해 주세요.');return;}
+  dismissReturnSummary();
   suppressDockGuidance(); mining.cancel(); stopWalking(); requestRunning(mobileRunning);
   if (destination === 'dock') dockGuidance.request({ useMiningGlow });
   startTravel(destination, { type: 'travel', zone: destination }, { useMiningGlow, openSledChoices, rematchStartedAt, joinSled, sledChallengeToken, openPhoto });
@@ -2205,6 +2253,10 @@ async function copyInvite(expectedUrl) {
 root.addEventListener('click', async event => {
   const pressed = event.target.closest('button');
   if (pressed?.disabled) return;
+  const returnAction = pressed?.dataset.returnAction;
+  if (returnAction) { openReturnSummaryAction(returnAction); return; }
+  if (pressed?.dataset.action === 'return-summary-dismiss') { dismissReturnSummary(); $('#sea-world').focus({ preventScroll: true }); return; }
+  if (pressed && !pressed.closest('#sea-return-summary')) dismissReturnSummary();
   if (pressed && !pressed.dataset.dir && !pressed.dataset.boat && !['sound', 'close', 'help', 'profile', 'fleet', 'invite', 'jump', 'context', 'launch', 'copy-invite', 'native-share', 'go-dock', 'locate'].includes(pressed.dataset.action)) harborAudio.play('button');
   const scenery = event.target.closest('button[data-atmosphere]');
   if (scenery) { if (ready && (!panel || panel === 'explore')) { endEveningView(false); world.setAtmosphere(scenery.dataset.atmosphere); changeAtmosphere(scenery.dataset.atmosphere); announce(atmospheres[atmosphere] + ' 바다로 바꿨어요.'); } return; }
@@ -2423,6 +2475,7 @@ exitGuard=createSeaExitGuard({document,mount:root,onConfirmNavigate:url=>locatio
   },
   onOpen:()=>{
     if(saving){tell('저장을 마친 뒤 이동해 주세요.');return false;}
+    dismissReturnSummary();
     if(panel)closePanel(false,false);
     if(skippingOpen())skippingGame.exit();
     closeCameraMenu();closeChatMenu();emoteMenu?.close();
@@ -2460,7 +2513,7 @@ cover.addEventListener('keydown', event => {
 reducedMotion.addEventListener('change', event => { world?.setReduced(event.matches); museumView?.setReducedMotion(event.matches || document.hidden); });
 document.addEventListener('visibilitychange', () => {
   museumView?.setReducedMotion(document.hidden || reducedMotion.matches);
-  if (document.hidden) { photoBooth?.close({restoreFocus:false}); finishTravelRequest(); mining.cancel(); emoteMenu.close(); closeChatMenu(); closeCameraMenu(); poseSender.reset(); stopWalking(); world?.setPaused(true); clearTimeout(reconnectTimer); clearInterval(heartbeat); ++socketEpoch; socket?.close(1000, 'background'); connectionState('disconnected'); }
+  if (document.hidden) { dismissReturnSummary(); photoBooth?.close({restoreFocus:false}); finishTravelRequest(); mining.cancel(); emoteMenu.close(); closeChatMenu(); closeCameraMenu(); poseSender.reset(); stopWalking(); world?.setPaused(true); clearTimeout(reconnectTimer); clearInterval(heartbeat); ++socketEpoch; socket?.close(1000, 'background'); connectionState('disconnected'); }
   else { world?.setPaused(panel === 'mining-info'||exitOpen()); world?.setControlsLocked(worldControlsLocked()); if (ready) connect(); resumeIncomingExperienceSoon(); }
 });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
@@ -2474,6 +2527,7 @@ try {
   if (hasChosenProfile()) saveProfilePreference();
   try { if (sessionStorage.getItem('osey.sea.recovered-room') === roomId) { sessionStorage.removeItem('osey.sea.recovered-room');saveProfilePreference();justRecovered=true; } } catch {}
   const arrival = resolveSeaArrival({ intent: entryIntent, roomId, profileChosen: hasChosenProfile(), recovered: justRecovered });
+  returnSummary = createReturnSummary({ arrivalKind: arrival.kind });
   invited = arrival.kind === 'invitation';
   needsFirstStep = arrival.showFirstStep;
   arrivalGuidance = createArrivalGuidance({ invited, firstVisit: needsFirstStep });

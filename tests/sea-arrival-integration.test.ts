@@ -43,7 +43,7 @@ test('duplicate room parameters cannot select one beach and one incoming action 
 function arrival(search: string, acceptedRoom: string, profileChosen = false, recovered = false) {
   const location = new URL('https://osey.app/sea' + search);
   const context = createContext({ entryIntent:readSeaEntryIntent(location), roomId:acceptedRoom, justRecovered:recovered,
-    hasChosenProfile:() => profileChosen, resolveSeaArrival, createArrivalGuidance:() => ({}), greeting:'rest', params:location.searchParams, greetings:{rest:'hello'},
+    hasChosenProfile:() => profileChosen, resolveSeaArrival, createReturnSummary:() => null, returnSummary:null, createArrivalGuidance:() => ({}), greeting:'rest', params:location.searchParams, greetings:{rest:'hello'},
     invited:false, needsFirstStep:false, arrivalGuidance:null });
   const start = source.indexOf('  const arrival = resolveSeaArrival(');
   const oldStart = source.lastIndexOf('  needsFirstStep =');

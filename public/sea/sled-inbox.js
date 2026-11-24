@@ -34,15 +34,15 @@ const friendlyError = error => errors[error?.code] || '도전 결과를 확인�
 
 /** Private, monotonic state; an older request cannot resurrect unread receipts. */
 export function createSledInboxController({ request, onChange = () => {}, onNotice = () => {} }) {
-  let inbox = { revision: 0, unreadCount: 0, entries: [] }, loading = false, busy = false, pendingId = null, error = '', destroyed = false, loadRevision = 0;
-  const getState = () => ({ inbox: copyInbox(inbox), loading, busy, pendingId, error });
+  let inbox = { revision: 0, unreadCount: 0, entries: [] }, status = 'pending', loading = false, busy = false, pendingId = null, error = '', destroyed = false, loadRevision = 0;
+  const getState = () => ({ inbox: copyInbox(inbox), status, loading, busy, pendingId, error });
   const changed = () => { if (!destroyed) onChange(getState()); };
   function sync(value, { announce = false } = {}) {
     const next = readSledInbox(value);
     if (destroyed || !next || next.revision < inbox.revision) return false;
     const old = new Map(inbox.entries.map(entry => [entry.id, entry]));
     const fresh = next.entries.some(entry => entry.unread && (!old.has(entry.id) || old.get(entry.id).version < entry.version));
-    inbox = next; changed();
+    inbox = next; status = 'ready'; changed();
     if (announce && fresh) onNotice(copyInbox(inbox));
     return true;
   }
@@ -56,7 +56,7 @@ export function createSledInboxController({ request, onChange = () => {}, onNoti
       if (!readSledInbox(value?.inbox)) throw Error('Invalid inbox');
       sync(value.inbox); return true;
     } catch (failure) {
-      if (!destroyed && revision === loadRevision && current === inbox.revision) error = friendlyError(failure);
+      if (!destroyed && revision === loadRevision && current === inbox.revision) { error = friendlyError(failure); if (status !== 'ready') status = 'unavailable'; }
       return false;
     } finally { if (!destroyed && revision === loadRevision) { loading = false; changed(); } }
   }
