@@ -46,10 +46,10 @@
 
 **Files:** Create public/sea/explore-menu.js/.d.ts/.css and tests/sea-explore-menu.test.ts; modify app.js, sea.html and relevant browser scripts.
 **Interfaces:** one render helper consumes category plus existing callbacks/count labels and produces the common sheet contents; category values places/play/settings. Existing action IDs remain the contract.
-- [ ] Write tests proving all former actions are present in the union of categories, direct fleet/inbox access, valid selected category, disabled/conditional states and keyboard focus; observe RED.
-- [ ] Integrate category rendering into the same explore panel. Retain no-close-before-travel regressions and invitation waiting behavior.
-- [ ] Inspect all categories portrait/landscape/PC, long labels, and restored close/focus behavior.
-- [ ] Run npm test, update ledger and commit.
+- [x] Write tests proving all former actions are present in the union of categories, direct fleet/inbox access, valid selected category, disabled/conditional states and keyboard focus; observe RED.
+- [x] Integrate category rendering into the same explore panel. Retain no-close-before-travel regressions and invitation waiting behavior.
+- [x] Inspect all categories portrait/landscape/PC, long labels, and restored close/focus behavior.
+- [x] Run npm test, update ledger and commit.
 
 ### Task 4: Nonblocking returning-user news
 

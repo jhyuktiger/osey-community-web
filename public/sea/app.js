@@ -38,6 +38,7 @@ import { renderSledRecords, formatSledRecordTime } from './sled-records-ui.js';
 import { readWardrobeState, readWardrobeAppearance, renderWardrobe } from './wardrobe.js';
 import { createSledInboxController, renderSledInbox } from './sled-inbox.js';
 import { readSeaEntryIntent, resolveSeaArrival } from './entry-intent.js';
+import { renderExploreMenu } from './explore-menu.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
@@ -79,6 +80,7 @@ const atmosphereKey = 'osey.sea.atmosphere.v1';
 const atmospheres = { day: '낮', sunset: '노을', night: '밤' };
 let world, avatarLibrary, me, roomId, homeRoomId, socket, socketEpoch = 0, snapshotEpoch = -1, reconnectTimer, heartbeat, reconnectAttempt = 0;
 let ready = false, connected = false, destroyed = false, panel = null, selectedId = null, lastFocus = null;
+let exploreCategory = 'places';
 let evening = { schedule: eveningSchedule(), waitingUntil: null, memories: [] };
 let eveningBusy = false, eveningError = '', eveningView = null, eveningTimer, eveningRevision = 0;
 const panelScope = createPanelScope();
@@ -112,6 +114,13 @@ let socialVisibility = createSocialVisibility();
 const friendObjective = createFriendGreetingObjective();
 function showArrivalGuidance() { const hint = arrivalGuidance?.take({ profileReady: hasChosenProfile() }); if (hint) tell(hint.message); }
 function dismissFirstStep() { needsFirstStep = false; $('#sea-first-step').hidden = true; }
+function selectExploreCategory(category) {
+  if (panel !== 'explore' || destroyed || document.hidden || !['places', 'play', 'settings'].includes(category)) return;
+  exploreCategory = category;
+  renderPanel();
+  sheetBody.scrollTop = 0;
+  sheetBody.querySelector('#sea-explore-category-' + category)?.focus({ preventScroll: true });
+}
 function hiddenKey() { return 'osey.sea.hidden.v1.' + roomId; }
 function loadSocialVisibility() { try { socialVisibility = createSocialVisibility(JSON.parse(localStorage.getItem(hiddenKey()) || '[]')); } catch { socialVisibility = createSocialVisibility(); } }
 function saveSocialVisibility() { try { localStorage.setItem(hiddenKey(), JSON.stringify(socialVisibility.ids())); } catch {} }
@@ -1321,18 +1330,10 @@ function renderPanel() {
     if (visitingAnotherBeach()) sheetBody.append(button('return-home-beach', '내 해변으로 돌아가기', 'sea-menu-help'));
   } else if (panel === 'explore') {
     sheetTitle.textContent = '장소와 설정';
-    const places = placeChoices(false);
-    if (!ownBoats().length) sheetBody.append(paragraph('처음이라면 달빛선착장에 가서 오늘의 마음을 종이배에 담아 보세요.', 'sea-storage-note'));
-    sheetBody.append(el('h3', 'sea-menu-label', '어디로 갈까요?'), places);
-    if (visitingAnotherBeach()) sheetBody.append(button('return-home-beach', '내 해변으로 돌아가기', 'sea-menu-help'));
-    sheetBody.append(button('museum', readMuseumBookmark() ? '비트코인 박물관 · 이어 읽기' : '비트코인 박물관', 'sea-menu-help'), button('social', '친구와 인사 나누기', 'sea-menu-help'));
-    if (mining.getState().available) { const reward = button('mining-dock', '채굴의 빛을 종이배에 담기', 'sea-menu-reward'); sheetBody.append(reward); }
-    const scenery = el('div', 'sea-menu-scenery'); scenery.setAttribute('aria-label', '바다 풍경 선택');
-    for (const [mode, label] of Object.entries(atmospheres)) { const node = button('', label, 'sea-menu-item'); node.dataset.atmosphere = mode; node.setAttribute('aria-pressed', String(mode === atmosphere)); scenery.append(node); }
-    sheetBody.append(el('h3', 'sea-menu-label', '풍경'), scenery);
-    const tools = el('div', 'sea-menu-grid');
-    tools.append(button('camera-menu', '시점 조절', 'sea-menu-item'), button('mining-overview', '달빛파크 전체 보기', 'sea-menu-item'), button('stargaze', '별 보기', 'sea-menu-item'), button('sound', harborAudio.isEnabled() ? '소리 끄기' : '소리 켜기', 'sea-menu-item'));
-    sheetBody.append(el('h3', 'sea-menu-label', '둘러보기'), tools, button('wardrobe', '내 꾸미기', 'sea-menu-help'), button('sled-records', '내 썰매 기록·친구 도전', 'sea-menu-help'), button('sled-inbox', sledInboxLabel(), 'sea-menu-help'), button('quality', '화질과 성능', 'sea-menu-help'), button('recovery', '기록 백업·복구', 'sea-menu-help'), button('connection', '연결 상태 확인', 'sea-menu-help'), button('help', '이용 방법 보기', 'sea-menu-help'));
+    renderExploreMenu({ body:sheetBody, category:exploreCategory, onCategory:selectExploreCategory, createAction:button,
+      atmosphere, currentPlace:nearDock ? 'dock' : zone === 'mine' ? 'mining' : zone,
+      visiting:visitingAnotherBeach(), hasMiningGlow:mining.getState().available,
+      soundEnabled:harborAudio.isEnabled(), museumResume:Boolean(readMuseumBookmark()), inboxLabel:sledInboxLabel() });
   } else if (panel === 'social') {
     sheetTitle.textContent = '표현과 인사';
     const objective = el('section', 'sea-friend-objective'); objective.setAttribute('aria-label', '친구와 인사 목표'); objective.append(el('h3', '', '서로 인사 주고받기'), paragraph('', 'sea-note')); objective.lastChild.id = 'sea-friend-objective-status'; sheetBody.append(objective); refreshFriendObjective();
