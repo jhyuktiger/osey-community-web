@@ -25,6 +25,13 @@ async function visit(page, route) {
     await page.locator('#node-reference-summary').click();
     assert.equal(await reference.evaluate(element => element.open), true, 'reference opens before using its vocabulary help');
   }
+  if (route === '/about') {
+    const reference = page.locator('details[data-content-disclosure]').filter({ has: page.locator('[data-term-help-group] button[id$="-api"]') });
+    assert.equal(await reference.count(), 1, 'API help belongs to one supporting disclosure');
+    assert.equal(await reference.evaluate(element => element.open), false, 'OneAI reference starts folded');
+    await reference.locator(':scope > summary').click();
+    assert.equal(await reference.evaluate(element => element.open), true, 'OneAI reference opens before using its vocabulary help');
+  }
 }
 async function check(name, run) {
   if (process.env.TEST_CASE && !name.includes(process.env.TEST_CASE)) return;
@@ -67,7 +74,10 @@ try {
           assert.match(text, new RegExp(term));
           assert.ok(text.length < 220, 'definition stays short');
           if (term === 'EVM') assert.match(text, /이더리움.*스마트 계약.*실행/s);
-          if (term === 'DApp') assert.match(text, /분산 네트워크.*스마트 계약.*앱/s);
+          if (term === 'DApp') {
+            assert.match(text, /블록체인.*앱/s);
+            assert.match(text, /화면을 둘러보는 것.*지갑에서 거래를 승인하는 것.*별개/s);
+          }
           if (term === 'API') assert.match(text, /프로그램.*기능.*데이터/s);
           if (term === 'U') { assert.match(text, /원문.*표시 단위/s); assert.match(text, /별도 확인/); assert.doesNotMatch(text, /USD|USDT|달러/); }
           if (term === 'DAO') assert.match(text, /현재 투표권.*보장하지/s);

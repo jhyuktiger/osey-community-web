@@ -2835,5 +2835,15 @@
   "질문을 복사했어요.": "Pertanyaan telah disalin.",
   "자동 복사가 되지 않으면 아래 질문을 선택해 복사하세요.": "Jika penyalinan otomatis tidak berhasil, pilih dan salin pertanyaan di bawah ini.",
   "확인할 질문": "Pertanyaan untuk diperiksa",
-  "사이트 안내·설정": "Panduan dan pengaturan situs"
+  "사이트 안내·설정": "Panduan dan pengaturan situs",
+  "이더리움에서 ‘스마트 계약’이라는 프로그램을 실행하는 환경입니다. 스마트 계약은 미리 정한 규칙대로 작동합니다.": "Lingkungan untuk menjalankan program yang disebut “kontrak pintar” di Ethereum. Kontrak pintar bekerja sesuai aturan yang ditetapkan sebelumnya.",
+  "블록체인에 연결해 일부 기능을 실행하는 앱입니다. 화면을 둘러보는 것과 지갑에서 거래를 승인하는 것은 별개입니다.": "Aplikasi yang terhubung ke blockchain untuk menjalankan sebagian fungsinya. Melihat-lihat tampilan aplikasi dan menyetujui transaksi di dompet adalah dua tindakan yang berbeda.",
+  "모임 장부에 같은 회비를 두 번 사용한 것으로 적으면 잔액이 맞지 않습니다. 디지털 돈도 이미 사용한 금액을 다시 쓰지 못하도록 기록을 확인해야 합니다.": "Jika buku kas perkumpulan mencatat iuran yang sama sebagai pengeluaran dua kali, saldonya tidak cocok. Uang digital juga memerlukan pemeriksaan catatan agar jumlah yang sudah dibelanjakan tidak dipakai lagi.",
+  "1미터를 센티미터로 나누어 적듯이 BTC도 더 작은 단위로 표현할 수 있습니다. 0.00001000 BTC와 1,000사토시는 같은 금액입니다.": "Seperti meter yang dapat dinyatakan dalam sentimeter, BTC dapat dinyatakan dalam satuan lebih kecil. 0,00001000 BTC dan 1.000 satoshi adalah jumlah yang sama.",
+  "가상의 거래 크기가 200 vB이고 수수료율이 5 sat/vB라면 수수료는 1,000사토시입니다. 송금액 자체를 곱하는 계산이 아닙니다.": "Jika ukuran transaksi hipotetis 200 vB dan tarifnya 5 sat/vB, biayanya 1.000 satoshi. Perhitungan ini tidak mengalikan jumlah kiriman.",
+  "잔액이 표시되어도 결제 경로의 한 구간에 보낼 여유가 부족하면 결제가 실패할 수 있습니다. 도로가 연결되어 있어도 필요한 방향의 통행 여유가 있어야 한다는 비유로 이해해 보세요.": "Pembayaran bisa gagal meskipun saldo terlihat, jika satu bagian jalur tidak memiliki kapasitas yang cukup ke arah pengiriman. Bayangkan jalan yang terhubung tetapi tetap memerlukan ruang untuk lalu lintas pada arah yang dibutuhkan.",
+  "적립식 매수(DCA)는 정해 둔 금액을 일정한 간격으로 나누어 투자하는 방식입니다. 가격이 낮을 때 더 많은 수량을, 높을 때 더 적은 수량을 사게 됩니다.": "Dollar-cost averaging (DCA) berarti menginvestasikan jumlah yang direncanakan pada interval teratur. Jumlah yang sama membeli lebih banyak unit ketika murah dan lebih sedikit ketika mahal.",
+  "방법을 비교할 때는 생활비와 비상자금, 부채, 감당할 수 있는 손실부터 따로 적어 보세요. 하락했다는 이유로 예정된 자금을 당겨 쓰는 행동은 원래의 계획과 다릅니다.": "Sebelum membandingkan cara, pisahkan biaya hidup, dana darurat, utang, dan kerugian yang sanggup ditanggung. Memajukan dana masa depan setelah harga turun mengubah rencana awal.",
+  "가상의 10,000원으로 개당 5,000원인 자산은 2개, 개당 10,000원인 자산은 1개를 살 수 있습니다.": "Jumlah hipotetis 10.000 won Korea membeli dua unit pada harga 5.000 won dan satu unit pada 10.000 won.",
+  "가상의 상품 가격이 1,000사토시라면 결제 단위와 추가 비용부터 확인합니다.": "Untuk barang hipotetis senilai 1,000 satoshi, periksa satuan dan biaya tambahan dahulu."
 }
