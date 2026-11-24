@@ -30,11 +30,19 @@ for (const match of original.toString('utf8').matchAll(pattern)) {
 let player = await fs.readFile('public/game/player.html', 'utf8');
 player = player.replace(pattern, data => { assert.ok(sources.has(data), 'Only approved original embedded bytes can be externalized'); return sources.get(data); });
 await fs.writeFile('public/game/player.html', player);
+const mediaFiles = [...entries.values()].sort((a, b) => a.path.localeCompare(b.path));
+for (const item of mediaFiles) {
+  const references = player.split(item.path.slice('public'.length)).length - 1;
+  const reviewedReferences = item.sha256 === 'babb7a7b4cb52ac6c23725a5d7d019ee1b1f8eb46eb91f95753713a878bf1f5a' ? 1 : item.sourceReferences;
+  assert.equal(references, reviewedReferences, `Only the reviewed mobile title reference may differ: ${item.path}`);
+  if (references !== item.sourceReferences) item.distributedReferences = references;
+}
 manifest.extractedMedia = {
   sourcePackage: manifest.source.package, sourceIndexSha256: manifest.source.index.sha256,
   processing: 'Decode the 45 original image/video base64 references without transcoding, resizing, cropping or re-encoding. Deduplicate by full SHA-256; preserve every original reference and all 22 original external MP3 files.',
   uniqueFiles: entries.size, sourceReferences: [...entries.values()].reduce((sum, item) => sum + item.sourceReferences, 0),
-  files: [...entries.values()].sort((a, b) => a.path.localeCompare(b.path)),
+  distributedReferences: mediaFiles.reduce((sum, item) => sum + (item.distributedReferences ?? item.sourceReferences), 0),
+  files: mediaFiles,
 };
 const files = [];
 async function scan(directory) {

@@ -10,6 +10,9 @@ export async function verifyGameMedia({ directory = 'public/game', original } = 
   assert.equal(media.sourceIndexSha256, manifest.source.index.sha256);
   assert.equal(media.uniqueFiles, 38); assert.equal(media.sourceReferences, 45);
   assert.equal(media.files.reduce((sum, item) => sum + item.sourceReferences, 0), 45);
+  const distributedReferences = media.distributedReferences ?? media.sourceReferences;
+  assert.equal(distributedReferences, 44, 'Only the reviewed duplicate mobile title background reference is removed');
+  assert.equal(media.files.reduce((sum, item) => sum + (item.distributedReferences ?? item.sourceReferences), 0), distributedReferences);
   assert.equal(media.files.reduce((sum, item) => sum + item.bytes, 0), 3050975);
   assert.ok(!/data:(?:image|video)\//.test(player), 'Media is delivered separately from the player document');
   const paths = new Set(media.files.map(item => item.path));
@@ -23,7 +26,11 @@ export async function verifyGameMedia({ directory = 'public/game', original } = 
     assert.equal(bytes.length, item.bytes);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256, item.path);
     const url = item.path.slice('public'.length);
-    assert.equal(player.split(url).length - 1, item.sourceReferences, `Every original reference retained: ${url}`);
+    const references = item.distributedReferences ?? item.sourceReferences;
+    const reviewedReferences = item.sha256 === 'babb7a7b4cb52ac6c23725a5d7d019ee1b1f8eb46eb91f95753713a878bf1f5a' ? 1 : item.sourceReferences;
+    assert.equal(references, reviewedReferences, `Only the reviewed mobile title reference may differ: ${url}`);
+    assert.ok(Number.isSafeInteger(references) && references > 0, `Approved media remains referenced: ${url}`);
+    assert.equal(player.split(url).length - 1, references, `Reviewed distributed media references: ${url}`);
     assert.ok(manifest.distributed.files.some(file => file.path === item.path && file.bytes === item.bytes && file.sha256 === item.sha256));
   }
   if (original) {
@@ -42,6 +49,6 @@ export async function verifyGameMedia({ directory = 'public/game', original } = 
       assert.deepEqual(await fs.readFile(`${directory}/media/${item.sha256}.${item.mime === 'image/webp' ? 'webp' : 'mp4'}`), source.bytes, 'Extracted bytes exactly match the approved original package');
     }
   }
-  return { uniqueFiles: 38, references: 45, mediaBytes: 3050975, playerBytes: Buffer.byteLength(player), originalVerified: !!original };
+  return { uniqueFiles: 38, sourceReferences: media.sourceReferences, references: distributedReferences, mediaBytes: 3050975, playerBytes: Buffer.byteLength(player), originalVerified: !!original };
 }
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file:').href) console.log(JSON.stringify(await verifyGameMedia({ original: process.env.GAME_ORIGINAL_INDEX }), null, 2));

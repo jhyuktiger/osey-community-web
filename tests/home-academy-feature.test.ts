@@ -67,18 +67,22 @@ async function homeFixture(locale: SiteLocale = 'ko') {
     const html = renderToStaticMarkup(createElement(Home));
     const feature = html.match(/<a\b[^>]*class="[^"]*hero-feature[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0];
     assert.ok(feature, 'The initial HTML contains the existing large Academy link');
-    return { html, feature, recent: html.match(/<a\b[^>]*class="[^"]*home-recent-learning[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0] };
+    const primary = html.match(/<a\b[^>]*data-home-primary-learning[^>]*>[\s\S]*?<\/a>/)?.[0];
+    assert.ok(primary, 'The actual Home view renders the primary learning action');
+    const recent = html.match(/<a\b[^>]*class="[^"]*home-recent-learning[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0];
+    assert.equal(recent, undefined, 'Reading continuation is unified into the primary action in every state');
+    return { html, feature, primary, recent };
   }, { renderComponent });
 }
 
-test('the existing large home card and compact link agree on the selected introductory destination', async () => {
+test('the existing large home card and primary action agree on the selected introductory destination', async () => {
   const render = await homeFixture();
   for (const [lastVisitedId, readIds, target, step, episode] of [
     ['01', ['01'], '02', '2/3', '06'], ['02', ['01', '02'], '05', '3/3', '02'],
   ] as const) {
-    const { feature, recent } = render({ lastVisitedId, readIds: [...readIds], context: { id: lastVisitedId, topic: 'overview' } });
+    const { feature, primary } = render({ lastVisitedId, readIds: [...readIds], context: { id: lastVisitedId, topic: 'overview' } });
     assert.ok(feature.includes(`href="/academy/${target}?learning=overview#lesson-summary"`));
-    assert.ok(recent?.includes(`href="/academy/${target}?learning=overview#lesson-summary"`));
+    assert.ok(primary.includes(`href="/academy/${target}?learning=overview#lesson-summary"`));
     assert.ok(feature.includes(`입문 ${step}`));
     assert.ok(feature.includes(`EP.${episode}`), 'Video identity follows the selected lesson rather than its path position');
   }
@@ -87,8 +91,10 @@ test('the existing large home card and compact link agree on the selected introd
 test('fresh and unavailable-storage home keep the first lesson and approved still image without loading motion in server HTML', async () => {
   const render = await homeFixture();
   for (const storageAvailable of [true, false]) {
-    const { feature, recent } = render({ lastVisitedId: null, readIds: [], storageAvailable });
+    const { feature, primary, recent } = render({ lastVisitedId: null, readIds: [], storageAvailable });
     assert.ok(feature.includes('href="/academy/01?learning=overview#lesson-summary"'));
+    assert.ok(primary.includes('href="/academy/01?learning=overview#lesson-summary"'));
+    assert.ok(primary.includes('입문 3편 시작'));
     assert.ok(feature.includes('오디세이, 어떤 프로젝트인가요?'));
     assert.ok(feature.includes('한 손을 펼쳐 학습을 안내하는 오세이'));
     assert.equal((feature.match(/<img\b/g) ?? []).length, 1);
@@ -100,7 +106,8 @@ test('fresh and unavailable-storage home keep the first lesson and approved stil
   }
   const inMemory = render({ lastVisitedId: '04', readIds: ['01'], storageAvailable: false });
   assert.ok(inMemory.feature.includes('href="/academy/04#lesson-summary"'));
-  assert.ok(inMemory.recent?.includes('href="/academy/04#lesson-summary"'));
+  assert.ok(inMemory.primary.includes('href="/academy/04#lesson-summary"'));
+  assert.ok(inMemory.primary.includes('이어 읽기'));
 });
 
 test('portrait variants keep the new home still separate from the approved Academy and Bitcoin images', async () => {
@@ -161,14 +168,17 @@ test('home guide and completion cards have accurate destinations without stale l
   const render = await homeFixture();
   const guide = render({ lastVisitedId: '05', readIds: ['05'], context: { id: '05', topic: 'nodes' } });
   assert.ok(guide.feature.includes('href="/guides/node-basics?learning=nodes"'));
-  assert.ok(guide.recent?.includes('href="/guides/node-basics?learning=nodes"'));
+  assert.ok(guide.primary.includes('href="/guides/node-basics?learning=nodes"'));
   assert.doesNotMatch(guide.feature, /data-home-video-episode|id="home-video-language"/);
   const completed = render({ lastVisitedId: '05', readIds: ['01', '02', '05'], context: { id: '05', topic: 'overview' } });
   assert.ok(completed.feature.includes('href="/start#participation-checklist"'));
-  assert.ok(completed.recent?.includes('href="/start#participation-checklist"'));
+  assert.ok(completed.primary.includes('href="/start#participation-checklist"'));
+  assert.ok(completed.primary.includes('참여 조건 확인'));
   const allRead = render({ lastVisitedId: '08', readIds: ['01', '02', '03', '04', '05', '06', '07', '08'] });
   assert.ok(allRead.feature.includes('href="/academy"'));
-  assert.ok(allRead.recent?.includes('href="/academy"'));
+  assert.ok(allRead.primary.includes('href="/academy"'));
+  assert.ok(allRead.primary.includes('전체 과정 보기'));
+  assert.doesNotMatch(allRead.primary, /\/academy\/09/);
   assert.doesNotMatch(allRead.feature, /data-home-video-episode|id="home-video-language"/);
 });
 
@@ -176,10 +186,24 @@ test('all seven generated homes keep native labels and exactly one locale prefix
   for (const [locale, introductory] of [['ko', '입문'], ['en', 'Introduction'], ['zh-CN', '入门'], ['ja', '入門'], ['es', 'Introducción'], ['id', 'Pengantar'], ['vi', 'Nhập môn']] as const) {
     const render = await homeFixture(locale);
     const prefix = locale === 'ko' ? '' : `/${locale}`;
-    const { feature, recent } = render({ lastVisitedId: '01', readIds: ['01'], context: { id: '01', topic: 'overview' } });
+    const { feature, primary } = render({ lastVisitedId: '01', readIds: ['01'], context: { id: '01', topic: 'overview' } });
     assert.ok(feature.includes(`href="${prefix}/academy/02?learning=overview#lesson-summary"`), locale);
-    assert.ok(recent?.includes(`href="${prefix}/academy/02?learning=overview#lesson-summary"`), locale);
+    assert.ok(primary.includes(`href="${prefix}/academy/02?learning=overview#lesson-summary"`), locale);
     assert.ok(feature.includes(`${introductory} 2/3`), locale);
-    if (locale !== 'ko') assert.doesNotMatch(feature, /[가-힣]/);
+    if (locale !== 'ko') { assert.doesNotMatch(feature, /[가-힣]/); assert.doesNotMatch(primary, /[가-힣]/); }
+    for (const [state, href] of [
+      [{ lastVisitedId: null, readIds: [] }, '/academy/01?learning=overview#lesson-summary'],
+      [{ lastVisitedId: null, readIds: [], storageAvailable: false }, '/academy/01?learning=overview#lesson-summary'],
+      [{ lastVisitedId: '04', readIds: ['01'] }, '/academy/04#lesson-summary'],
+      [{ lastVisitedId: '05', readIds: ['05'], context: { id: '05', topic: 'nodes' } }, '/guides/node-basics?learning=nodes'],
+      [{ lastVisitedId: '05', readIds: ['01', '02', '05'], context: { id: '05', topic: 'overview' } }, '/start#participation-checklist'],
+      [{ lastVisitedId: '08', readIds: ['01', '02', '03', '04', '05', '06', '07', '08'] }, '/academy'],
+    ] satisfies [State, string][]) {
+      const selected = render(state);
+      for (const link of [selected.primary, selected.feature]) {
+        assert.ok(link.includes(`href="${prefix}${href}"`), `${locale}: ${href}`);
+        if (locale !== 'ko') assert.doesNotMatch(link, /[가-힣]/);
+      }
+    }
   }
 });

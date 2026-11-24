@@ -113,9 +113,23 @@ test('FAQ source actions keep latest and historical notice labels paired with th
   const load = await fixture();
   const FaqPanel = load(path.join(root, 'src/components/faq-panel.tsx')).FaqPanel as ComponentType;
   const html = renderToStaticMarkup(createElement(FaqPanel));
-  const entries = [...html.matchAll(/<details\b[^>]*id="qa-node-benefit-[^"]*"[\s\S]*?<\/details>/gu)];
+  const entries: string[] = [];
+  const stack: { start: number; nodePolicyQuestion: boolean }[] = [];
+  // FAQ answers can contain native disclosures. End an answer only when its
+  // matching closing tag is reached, so its later source links stay in scope.
+  for (const tag of html.matchAll(/<\/?details\b[^>]*>/gu)) {
+    if (tag[0].startsWith('<details')) {
+      stack.push({ start: tag.index, nodePolicyQuestion: /\bid="qa-node-benefit-[^"]*"/u.test(tag[0]) });
+    } else {
+      const opening = stack.pop();
+      assert.ok(opening, 'rendered FAQ disclosures have matching opening tags');
+      if (opening.nodePolicyQuestion) entries.push(html.slice(opening.start, tag.index + tag[0].length));
+    }
+  }
+  assert.equal(stack.length, 0, 'rendered FAQ disclosures have matching closing tags');
   assert.ok(entries.length > 0, 'at least one node-policy question is in the real featured answers');
-  for (const [entry] of entries) {
+  assert.ok(entries.some(entry => entry.includes('id="qa-node-benefit-start"')), 'the answer with the nested provided-notice disclosure is checked');
+  for (const entry of entries) {
     const actions = [...entry.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu)];
     const latest = actions.find(([, href]) => href === latestHref);
     const original = actions.find(([, href]) => href === originalHref);

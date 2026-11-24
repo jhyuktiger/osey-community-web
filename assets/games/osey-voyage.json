@@ -127,7 +127,7 @@
   },
   "distributed": {
     "fileCount": 64,
-    "totalBytes": 8945272,
+    "totalBytes": 8944976,
     "files": [
       {
         "path": "public/game/audio/bgm_bangkok.mp3",
@@ -441,8 +441,8 @@
       },
       {
         "path": "public/game/player.html",
-        "bytes": 115721,
-        "sha256": "d7196eaa0714109723351b065534b91f48a9e530a9c5ffd8964c60734dc1a6b9"
+        "bytes": 115425,
+        "sha256": "78e9458755738ce031204e7c4275b1bcf1460d28d36b063f5f46faf7131ce32b"
       },
       {
         "path": "public/game/runtime.js",
@@ -500,6 +500,7 @@
     "processing": "Decode the 45 original image/video base64 references without transcoding, resizing, cropping or re-encoding. Deduplicate by full SHA-256; preserve every original reference and all 22 original external MP3 files.",
     "uniqueFiles": 38,
     "sourceReferences": 45,
+    "distributedReferences": 44,
     "files": [
       {
         "path": "public/game/media/10052adc0eb1c394347f3ccda8d0a6ac59f39784dda87b1868a104115f524af7.webp",
@@ -709,7 +710,8 @@
         "mime": "image/webp",
         "bytes": 82984,
         "sha256": "babb7a7b4cb52ac6c23725a5d7d019ee1b1f8eb46eb91f95753713a878bf1f5a",
-        "sourceReferences": 2
+        "sourceReferences": 2,
+        "distributedReferences": 1
       },
       {
         "path": "public/game/media/c6b7468cec9818cf4664ab0d303d9bb097790957285506c3e8c28f985b993a08.webp",

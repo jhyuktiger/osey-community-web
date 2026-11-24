@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { SiteLocale } from '../src/i18n/locales.ts';
+import { translateData, translateSource } from '../scripts/localize-source.mjs';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -24,16 +25,19 @@ const expectedRows = [
   ['2026-12-06', '2026-12-10', '2026-12-11', '2026-12-12'],
 ] as const;
 
-async function fixture() {
+async function fixture(locale: SiteLocale = 'ko') {
   assert.ok(existsSync(componentFile), 'the BOT schedule notice can be rendered by public pages');
   const { loadBindings, transformSync } = require('next/dist/build/swc');
   await loadBindings();
   const cache = new Map<string, Record<string, unknown>>();
+  const dictionary = locale === 'ko' ? {} : JSON.parse(readFileSync(path.join(root, `src/i18n/messages/${locale}.json`), 'utf8'));
   const load = (file: string): Record<string, unknown> => {
     if (file.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
     if (cache.has(file)) return cache.get(file)!;
-    const source = readFileSync(file, 'utf8');
-    if (file.endsWith('.json')) return JSON.parse(source);
+    const original = readFileSync(file, 'utf8');
+    const authored = !file.startsWith(path.join(root, 'src/i18n/'));
+    if (file.endsWith('.json')) return (locale === 'ko' ? JSON.parse(original) : translateData(JSON.parse(original), locale, dictionary)) as Record<string, unknown>;
+    const source = locale !== 'ko' && authored ? translateSource(original, { locale, file: path.relative(root, file), dictionary }) : original;
     const { code } = transformSync(source, {
       filename: file,
       jsc: { parser: { syntax: 'typescript', tsx: file.endsWith('.tsx') }, transform: { react: { runtime: 'automatic' } }, target: 'es2022' },
@@ -87,6 +91,53 @@ test('seven-language schedule renders the six supplied rows and revised original
     assert.doesNotMatch(html, /2026-12-(?:1[3-9]|2\d|3[01])/u, `${locale}: no extrapolated dates`);
     if (locale === 'ko') assert.match(rows[0][0], /11월 15일<\/time>\s*까지/u);
     else assert.doesNotMatch(html.replace(/<[^>]*>/gu, ''), /[가-힣]/u, locale);
+  }
+});
+
+// A link to the older image cannot substantiate the latest inclusive cutoff.
+test('the supplied November 16 text is independently inspectable beside the earlier image in every schedule mode and language', async () => {
+  const load = await fixture();
+  const Notice = load(componentFile).BotComputingScheduleNotice as ComponentType<NoticeProps>;
+  for (const locale of locales) {
+    for (const mode of [{}, { compact: true }, { foldSchedule: true }]) {
+      const html = renderToStaticMarkup(createElement(Notice, { locale, ...mode }));
+      const excerpt = html.match(/<details\b[^>]*data-bot-provided-notice[^>]*>[\s\S]*?<\/details>/u)?.[0] ?? '';
+      assert.ok(excerpt, `${locale}: supplied text remains accessible in ${JSON.stringify(mode)}`);
+      assert.equal((excerpt.match(/data-bot-provided-fact=/gu) ?? []).length, 4);
+      for (const date of ['2026-11-15', '2026-11-16', '2026-11-17']) assert.ok(excerpt.includes(`dateTime="${date}"`), locale);
+      assert.match(excerpt, /data-bot-provided-provenance/u, locale);
+      assert.match(excerpt, /data-bot-account-unverified/u, locale);
+      assert.match(excerpt, /ODYSSEY DAPP/u, locale);
+      assert.doesNotMatch(excerpt, /<a\b|<img\b/u, 'supplied text must not invent a publisher URL or image');
+      assert.ok(html.includes(`href="${sourceHref}"`), `${locale}: older image remains separately available`);
+      if (locale === 'ko') {
+        assert.match(excerpt, /제공받은 공지/u);
+        assert.match(excerpt, /ODYSSEY 글로벌 운영부/u);
+        assert.match(excerpt, /공개 원문 주소·이미지는 확보하지 못했습니다/u);
+        assert.match(excerpt, /개인별 실제 지급을 확인한 것은 아닙니다/u);
+      } else assert.doesNotMatch(excerpt.replace(/<[^>]*>/gu, ''), /[가-힣]/u, locale);
+    }
+  }
+});
+
+// Older policy explanations and a general homepage must not look like current answers.
+test('five participation records keep current applicability and confirmation pending while separating their sources in all seven languages', async () => {
+  for (const locale of locales) {
+    const load = await fixture(locale);
+    const Start = load(path.join(root, 'src/app/start/page.tsx')).default as ComponentType;
+    const html = renderToStaticMarkup(createElement(Start));
+    const rows = [...html.matchAll(/<li\b[^>]*data-checklist-item="([^"]+)"[^>]*>[\s\S]*?<\/li>/gu)];
+    assert.deepEqual(rows.map(row => row[1]), ['address', 'network', 'referrer', 'subscription', 'withdrawal']);
+    assert.equal((html.match(/data-checklist-guide-action=/gu) ?? []).length, 6, locale);
+    for (const [, id] of rows) {
+      const row = rows.find(candidate => candidate[1] === id)![0];
+      assert.match(row, /data-checklist-evidence-status="pending"/u, `${locale}/${id}`);
+      for (const field of ['applicability', 'confirmed-at', 'historical-source']) assert.ok(row.includes(`data-checklist-${field}`), `${locale}/${id}/${field}`);
+      assert.doesNotMatch(row, /https:\/\//u, `${locale}/${id}: no unverified transaction or contact link`);
+      assert.doesNotMatch(row, /<time\b/u, `${locale}/${id}: do not invent a current verification date`);
+      if (locale !== 'ko') assert.doesNotMatch(row.replace(/<[^>]*>/gu, ''), /[가-힣]/u, locale);
+    }
+    assert.equal((html.match(/href="https:\/\/www\.odyssey\.site\/"/gu) ?? []).length, 1, `${locale}: one shared general homepage remains available`);
   }
 });
 

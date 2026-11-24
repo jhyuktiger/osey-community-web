@@ -105,7 +105,10 @@ test('Home gains one compact reading shortcut after the existing primary hero ac
   assert.ok(shortcut.includes('StockFi 소개'));
   assert.ok(html.includes('data-home-updates'), 'Reading shortcut belongs to the clearly named new-content group');
   assert.ok(html.indexOf('class="hero-actions"') < html.indexOf('id="home-stockfi"'));
-  assert.ok(html.includes('href="/start"') && html.includes('처음 시작하기'));
+  const primary = html.match(/<a\b[^>]*data-home-primary-learning[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.ok(primary, 'Fresh Home renders its primary learning action');
+  assert.ok(primary?.includes('href="/academy/01?learning=overview#lesson-summary"') && primary.includes('입문 3편 시작'), 'Fresh Home keeps a direct introductory learning action');
+  assert.ok(html.indexOf(primary) < html.indexOf('id="home-stockfi"'), 'StockFi remains after the actual primary learning action');
   assert.ok(html.includes('href="/about"') && html.includes('프로젝트 소개'));
 });
 

@@ -18,7 +18,7 @@ const viewports = [
   { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1366, height: 768 },
   { width: 1437, height: 2430 }, { width: 1514, height: 2560 },
   { width: 760, height: 1100 }, { width: 761, height: 1100 },
-  { width: 390, height: 844 }, { width: 320, height: 568 }, { width: 844, height: 390 },
+  { width: 390, height: 844 }, { width: 430, height: 932 }, { width: 320, height: 568 }, { width: 844, height: 390 },
   // A 1440x900 desktop at 200% zoom exposes this CSS viewport.
   { width: 720, height: 450 },
 ];
@@ -58,8 +58,7 @@ for (const engine of engines) {
           return { width: innerWidth, height: innerHeight, overlay: { ...rect(overlay), scrollHeight: overlay.scrollHeight, clientHeight: overlay.clientHeight, align: style.alignItems, backgroundLayers: (style.backgroundImage.match(/url\(/g) || []).length }, card: rect(card), title: { ...rect(document.getElementById('start-title')), fontSize: getComputedStyle(document.getElementById('start-title')).fontSize }, intro: { ...rect(intro), scrollHeight: intro.scrollHeight, clientHeight: intro.clientHeight, overflowY: getComputedStyle(intro).overflowY }, actions: [...overlay.querySelectorAll('.start-actions button:not([hidden])')].map(button => ({ id: button.id, ...rect(button), text: button.textContent })), body: { width: document.body.clientWidth, height: document.body.clientHeight, scrollHeight: document.body.scrollHeight }, records: Object.fromEntries(['osey-unlocked', 'osey-rate-seoul', 'osey-howto-seen', 'osey-sound', 'odyssey-osey-reading-progress-v1'].map(key => [key, localStorage.getItem(key)])) };
         });
         host = await page.evaluate(() => ({ height: innerHeight, bodyHeight: document.body.clientHeight, bodyScrollHeight: document.body.scrollHeight, frame: document.querySelector('iframe').getBoundingClientRect().height, frameY: document.querySelector('iframe').getBoundingClientRect().y }));
-        const compactPortrait = state.width <= 760 && state.width <= state.height;
-        assert.equal(state.overlay.backgroundLayers, compactPortrait ? 2 : 1, `${key}: approved mobile layers only belong to narrow portrait screens`);
+        assert.equal(state.overlay.backgroundLayers, 1, `${key}: the approved title scene stays continuous without stacked photos`);
         assert.ok(state.card.x >= 0 && state.card.right <= state.width + 1, `${key}: card stays within viewport width`);
         assert.ok(state.card.y >= 0 && state.card.bottom <= state.height + 1, `${key}: first title card is fully visible`);
         for (const button of state.actions) assert.ok(button.y >= 0 && button.bottom <= state.height + 1 && button.height >= 44, `${key}: ${button.id} is visible with a usable target`);
@@ -89,7 +88,7 @@ for (const engine of engines) {
           await frame.waitForFunction(({ width }) => {
             const overlay = document.getElementById('start'), card = overlay.querySelector('.card'), r = card.getBoundingClientRect();
             const layers = (getComputedStyle(overlay).backgroundImage.match(/url\(/g) || []).length;
-            return innerWidth === width && layers === (innerWidth <= 760 && innerWidth <= innerHeight ? 2 : 1) && r.y >= 0 && r.bottom <= innerHeight + 1 && (width !== 1437 || !card.classList.contains('scroll-intro')) && (width !== 1366 || card.classList.contains('scroll-intro'));
+            return innerWidth === width && layers === 1 && r.y >= 0 && r.bottom <= innerHeight + 1 && (width !== 1437 || !card.classList.contains('scroll-intro')) && (width !== 1366 || card.classList.contains('scroll-intro'));
           }, next);
           const resized = await frame.evaluate(() => {
             const overlay = document.getElementById('start'), card = overlay.querySelector('.card'), r = card.getBoundingClientRect();
