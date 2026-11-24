@@ -24,7 +24,6 @@ import { renderParkFlow } from './park-flow.js';
 import { BLOCK_VERIFICATION_NODES, blockVerificationNode, nearbyBlockVerificationNode, readBlockVerification } from './block-verification.js';
 import { isMeetInviteToken } from './meet-invite.js';
 import { createBoatRepliesUi, getBoatReplyToken } from './boat-replies-ui.js';
-import { isSkippingChallengeToken } from './skipping-challenge.js';
 import { eveningSchedule, isAtEveningLookout } from './evening-event.js';
 import { renderEveningPanel } from './evening-ui.js';
 import { createHarborMap } from './harbor-map.js';
@@ -38,6 +37,7 @@ import { isSledChallengeToken, readSledRecord, readSledChallenge } from './sled-
 import { renderSledRecords, formatSledRecordTime } from './sled-records-ui.js';
 import { readWardrobeState, readWardrobeAppearance, renderWardrobe } from './wardrobe.js';
 import { createSledInboxController, renderSledInbox } from './sled-inbox.js';
+import { readSeaEntryIntent, resolveSeaArrival } from './entry-intent.js';
 
 const root = document.getElementById('sea-app');
 const overlayViewport = bindOverlayViewport({root});
@@ -65,12 +65,13 @@ const palette = {
 const greetings = { rest: '잠깐 같이 걸을래?', work: '오늘도 수고했어', quiet: '아무 말 없이 쉬어도 돼' };
 const beachFeedback={volleyball:'공이 모래 위로 굴러가요.',dog:'강아지가 반가워하며 귀를 쫑긋해요.',crab:'꽃게가 집게발로 인사해요.',sandcastle:'모래성이 조금 무너졌어요.',bonfire:'모닥불 곁에서 잠시 쉬어 가요.'};
 const params = new URLSearchParams(location.search);
-const requestedRoom = params.get('room');
-let pendingReply = requestedRoom ? getBoatReplyToken(location) : null;
-let pendingSkipping = requestedRoom && isSkippingChallengeToken(params.get('skip')) ? params.get('skip') : null;
-let pendingSledChallenge = requestedRoom && isSledChallengeToken(params.get('sled')) ? params.get('sled') : null;
-const invited = Boolean(requestedRoom && (params.has('hello') || pendingReply || pendingSkipping || pendingSledChallenge));
-let pendingMeet = requestedRoom && isMeetInviteToken(params.get('meet')) ? params.get('meet') : null;
+const entryIntent = readSeaEntryIntent(location);
+const requestedRoom = entryIntent.requestedRoom;
+let pendingReply = entryIntent.replyToken;
+let pendingSkipping = entryIntent.skippingToken;
+let pendingSledChallenge = entryIntent.sledToken;
+let invited = entryIntent.invitationKind !== null;
+let pendingMeet = entryIntent.meetToken;
 let meetInvite = null, meetRequest = null, meetTimer, meetExpiryTimer;
 let meetLinkSelected = false;
 let blockVerification = null, verificationExpiry, verifyingNode = null, verifyTimer;
@@ -1345,8 +1346,8 @@ function renderPanel() {
     for (const phrase of QUICK_PHRASES) { const node = button('', phrase.label, 'sea-menu-item'); node.dataset.quickPhrase = phrase.id; node.disabled = !connected || Date.now() - lastQuickChatAt < 1000; phrases.append(node); }
     sheetBody.append(el('h3', 'sea-menu-label', '한마디 건네기'), phrases, paragraph('고르면 같은 해변의 친구들에게 보여요.', 'sea-note'));
   } else if (panel === 'profile') {
-    sheetTitle.textContent = '어떤 오세이로 걸어볼까요?';
-    sheetBody.append(paragraph(invited && !hasChosenProfile() ? '친구가 초대한 해변이에요. 이름과 모습을 고르면 같은 해변에서 만날 수 있어요.' : '회원가입 없이 이름과 모습을 골라 주세요. 이름표의 그림과 색으로 서로를 알아볼 수 있어요.'));
+    sheetTitle.textContent = '해변에서 쓸 이름과 모습';
+    sheetBody.append(paragraph(invited && !hasChosenProfile() ? '이름과 모습을 고르면 친구가 보낸 초대 내용을 확인할 수 있어요.' : '회원가입 없이 시작해요. 지금 모습 그대로 들어가도 되고, 나중에 바꿀 수 있어요.'));
     const nameGroup = el('div', 'sea-name-group'); nameGroup.id = 'sea-name-group';
     const label = el('label', 'sea-label', '해변에서 사용할 이름'); label.htmlFor = 'sea-name-input';
     const input = el('input', 'sea-input'); input.id = 'sea-name-input'; input.value = profileDraft.nickname; input.maxLength = 32; input.autocomplete = 'nickname'; input.enterKeyHint = 'done'; input.setAttribute('aria-describedby', 'sea-name-help sea-name-error');
@@ -1363,7 +1364,7 @@ function renderPanel() {
     sheetBody.append(choices(Object.entries(palette).map(([key, value]) => [key, value.label]), 'sea-avatar-color', profileDraft.color));
     sheetBody.append(choices(BADGES.map(value => [value.id, value.label]), 'sea-badge', profileDraft.badge, 'sea-badge-options'));
     sheetBody.append(paragraph('같은 브라우저에서 기록이 이어집니다. 다른 기기에서 쓰려면 복구 코드를 미리 보관해 주세요.', 'sea-storage-note'), button('recovery', '다른 기기 기록 가져오기', 'sea-menu-help'));
-    sheetFooter.append(button('save-profile', '이 모습으로 해변 걷기')); sheetFooter.hidden = false;
+    sheetFooter.append(button('save-profile', '이 모습으로 시작하기')); sheetFooter.hidden = false;
   } else if (panel === 'player') {
     sheetTitle.textContent = '가까이 있는 여행자';
     const player = players.get(selectedId);
@@ -2472,9 +2473,11 @@ try {
   me = session.me; roomId = session.roomId; homeRoomId = session.homeRoomId || roomId; loadSocialVisibility();
   if (hasChosenProfile()) saveProfilePreference();
   try { if (sessionStorage.getItem('osey.sea.recovered-room') === roomId) { sessionStorage.removeItem('osey.sea.recovered-room');saveProfilePreference();justRecovered=true; } } catch {}
-  needsFirstStep = !hasChosenProfile();
+  const arrival = resolveSeaArrival({ intent: entryIntent, roomId, profileChosen: hasChosenProfile(), recovered: justRecovered });
+  invited = arrival.kind === 'invitation';
+  needsFirstStep = arrival.showFirstStep;
   arrivalGuidance = createArrivalGuidance({ invited, firstVisit: needsFirstStep });
-  if (greetings[params.get('hello')]) greeting = params.get('hello');
+  if (entryIntent.greeting) greeting = entryIntent.greeting;
   const current = new URL(location.href);
   current.searchParams.set('room', roomId); current.searchParams.delete('hello');
   if (requestedRoom !== roomId || !pendingMeet) { pendingMeet = null; current.searchParams.delete('meet'); }
