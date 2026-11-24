@@ -20,3 +20,7 @@ Verification:
 Receipts and the reproducible local browser fixture are retained in ignored `test-results/game-access-2026-11-24/`. Earlier failed receipts are preserved: the first short random sweep did not obtain a positive score; the second exposed unsupported mobile-WebKit wheel automation; an optional direct-player pinch probe timed out while clicking before readiness, before any pinch was issued; the fourth caught the WebKit Start-focus issue corrected above. Final `report.json` is the successful run. Browser screenshots were inspected for the mobile instructions/Start footer and visible cursor/real cut.
 
 These are isolated browser viewports, not physical devices, native-speaker review or screen-reader research. Actual finger pinch, native/text enlargement and assistive-technology validation remain unclaimed. Future game-package updates must carry forward the keyboard, focus, description and gesture integration listed in `docs/osey-game-update-guide.md`.
+
+## Integration follow-up
+
+The shared search restoration fixture was subsequently updated to execute the real deferred catalog and wait for its import continuation. All original restoration/cancellation assertions were retained. The integrated full release check after merging the current Sea work passed **2,147/2,147 tests**, content/type checks and all seven language exports. The earlier99/102 result above remains an accurate subtask receipt, not the final integration status. Physical pinch and nonvisual gameplay are still unverified.
