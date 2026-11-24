@@ -1,7 +1,7 @@
 import { phraseById } from './social-actions.js';
 
 export const HARBOR_JOURNEY_COPY = Object.freeze({
-  firstVisitGoal: '달빛선착장에서 종이배 한 척을 띄워 보세요.',
+  firstVisitGoal: '내 해변에 도착했어요. 첫 종이배를 띄우고 친구에게 답장 링크를 보내 보세요.',
   invitationArrival: '초대받은 해변에 도착했어요. 같은 링크로 들어온 친구와 만날 수 있어요.',
   friendGoal: '서로 인사 주고받기',
   friendWaiting: '같은 해변의 친구와 한마디씩 건네 보세요.',

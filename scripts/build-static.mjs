@@ -8,6 +8,7 @@ import { isPublicIndexingEnabled } from '../src/lib/indexing-policy.ts';
 import { createStaticHeaders } from './static-headers.mjs';
 import { applyDeploymentPrune, planDeploymentPrune, recordCurrentDeployment, withDeploymentLock } from './deployment-retention.ts';
 import { replaceStaticOutput } from './static-output.ts';
+import { minifySeaExport } from './minify-sea-export.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 // The fallback public origin is for share-image URLs only. It must not opt an
@@ -45,6 +46,8 @@ await withDeploymentLock(path.join(root, 'deploy-artifacts'), async lock => {
     });
     const siteUrl = process.env.SITE_URL || 'https://osey.app';
     await replaceStaticOutput(root, path.join(directory, 'out'), async pending => {
+      const sea = await minifySeaExport(pending, { publicDirectory: path.join(directory, 'public') });
+      console.log(`Sea export: ${sea.files.length} modules, ${sea.sourceBytes} → ${sea.outputBytes} bytes; authored source retained.`);
       if (publicIndexing) {
         const headerFile = path.join(pending, '_headers');
         const headers = createStaticHeaders(await fs.readFile(headerFile, 'utf8'), await fs.readdir(pending, { recursive: true }), siteUrl, process.env.SITE_INDEXING);

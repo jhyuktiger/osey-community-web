@@ -15,7 +15,7 @@ import {SKIPPING_GESTURE_DURATION} from './chibi-skipping.js';
 import { PET_DURATION } from './chibi-pet.js';
 import { createMiningSite } from './mining-site.js';
 import { blockVerificationNode, nearbyBlockVerificationNode } from './block-verification.js';
-import { fitParkView } from './park-camera.js';
+import { fitParkFrame } from './park-camera.js';
 import { createRenderQuality } from './render-quality.js';
 import { MINING_SITE,MINING_INSTALLATION,MINING_DURATION_MS,MINING_STRIKES,MINING_BOAT_EFFECT,miningPhase,isNearMiningSite } from './mining-rules.js';
 import { SLED_COURSE, SLED_DECK_BACK_Z, isNearSledStart } from './sled-course.js';
@@ -92,6 +92,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   var parkCenter=MINING_INSTALLATION.park.center;
   var miningViewAnchor={group:{position:new THREE.Vector3(parkCenter.x,groundHeightAt(parkCenter.x,parkCenter.z)+1.3,parkCenter.z)}};
   var parkViewBounds=null;
+  var parkSafeRect=null,parkViewportWidth=410,parkViewportHeight=650,parkFrameCache=null;
   var defaultYaw = 0.32, orbitYaw = defaultYaw, orbitElevation = 0.28, orbitDistance = 10.2;
   var cameraRig=createHarborCameraRig(),skyPreviousMode=null;
   const coarsePointer=window.matchMedia?.('(pointer: coarse)');
@@ -115,7 +116,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   function box(w, h, d, mat, parent, x, y, z) { return mesh(new THREE.BoxGeometry(w, h, d), mat, parent, x, y, z); }
   function cylinder(rt, rb, h, segments, mat, parent, x, y, z) { return mesh(new THREE.CylinderGeometry(rt, rb, h, segments || 7), mat, parent, x, y, z); }
   function ico(radius, detail, mat, parent, x, y, z) { return mesh(new THREE.IcosahedronGeometry(radius, detail || 0), mat, parent, x, y, z); }
-  function clearFocus(){var mine=focusedMine;focusedBoat=null;focusedMine=false;if(mine)notify('onMineViewChange',false);stopWatchingSledRide();}
+  function clearFocus(){var mine=focusedMine;focusedBoat=null;focusedMine=false;if(mine&&camera.view?.enabled)camera.clearViewOffset();if(mine)notify('onMineViewChange',false);stopWatchingSledRide();}
   function cameraGesture(){autoNavigationView=false;if(!focusedMine)clearFocus();}
   function notify(name, value) { if (typeof callbacks[name] === 'function') { try { callbacks[name](value); } catch (error) { console.error(error); } } }
   var wood = material(0xa5835a), woodLight = material(0xb69266), woodDark = material(0x674c35);
@@ -874,6 +875,13 @@ export function createOseyWorld(THREE, mount, callbacks) {
     notify('onMineViewChange',true);
     publishView();wake();return true;
   }
+  function setParkSafeRect(rect) {
+    if(disposed)return false;
+    if(rect!==null&&(!rect||![rect.left,rect.right,rect.bottom,rect.top].every(Number.isFinite)
+      ||rect.left< -1||rect.right>1||rect.bottom< -1||rect.top>1||rect.left>=rect.right||rect.bottom>=rect.top))return false;
+    parkSafeRect=rect===null?null:{left:rect.left,right:rect.right,bottom:rect.bottom,top:rect.top};
+    wake();return true;
+  }
   function readMiningInfo(id){
     if(disposed||controlsLocked||!MINING_INSTALLATION.info.some(item=>item.id===id))return false;
     notify('onMiningInfo',{id:id});return true;
@@ -1393,8 +1401,20 @@ export function createOseyWorld(THREE, mount, callbacks) {
     var focus = focusedMine?miningViewAnchor:focusedBoat !== null ? boatMap.get(focusedBoat) : null;
     // Keep a selected boat in view until the user returns to the avatar or moves.
     var distance = orbitDistance;
+    var parkFrame=null;
     var viewFov=focusedMine&&camera.aspect<.8?72:58;
-    if (focus) { desiredTarget.copy(focus.group.position); desiredTarget.y = focusedMine?miningViewAnchor.group.position.y:0.38; distance = focusedMine?fitParkView({bounds:parkViewBounds,target:desiredTarget,aspect:camera.aspect,yaw:orbitYaw,elevation:orbitElevation,fov:viewFov})*(orbitDistance/17):8.1; }
+    if (focus) {
+      desiredTarget.copy(focus.group.position); desiredTarget.y = focusedMine?miningViewAnchor.group.position.y:0.38;
+      if(focusedMine){
+        const cached=parkFrameCache;
+        if(!cached||cached.bounds!==parkViewBounds||cached.x!==desiredTarget.x||cached.y!==desiredTarget.y||cached.z!==desiredTarget.z
+          ||cached.aspect!==camera.aspect||cached.yaw!==orbitYaw||cached.elevation!==orbitElevation||cached.fov!==viewFov||cached.safeRect!==parkSafeRect)
+          parkFrameCache={bounds:parkViewBounds,x:desiredTarget.x,y:desiredTarget.y,z:desiredTarget.z,aspect:camera.aspect,yaw:orbitYaw,elevation:orbitElevation,fov:viewFov,safeRect:parkSafeRect,
+            frame:fitParkFrame({bounds:parkViewBounds,target:desiredTarget,aspect:camera.aspect,yaw:orbitYaw,elevation:orbitElevation,fov:viewFov,safeRect:parkSafeRect})};
+        parkFrame=parkFrameCache.frame;distance=parkFrame.distance*(orbitDistance/17);
+      }
+      else distance=8.1;
+    }
     else desiredTarget.set(position.x-Math.sin(orbitYaw)*1.35,Math.max(-.1,groundHeight(position.x,position.z)+.70),position.z-Math.cos(orbitYaw)*1.35);
     if(skippingMode&&skippingSpot){
       // Look past the right shoulder so the first skips clear the large toy head.
@@ -1479,6 +1499,12 @@ export function createOseyWorld(THREE, mount, callbacks) {
     camera.lookAt(scratch.copy(camera.position).add(viewDirection));
     var fov=viewFov+(Math.max(38,Math.min(75,58*orbitDistance/10.2))-viewFov)*view.skyBlend;
     if(Math.abs(camera.fov-fov)>.001){camera.fov=fov;camera.updateProjectionMatrix();}
+    if(parkFrame&&focusedMine&&!skippingMode&&!rider&&!photoState&&!view.stargazing&&view.skyBlend===0){
+      const offsetX= -parkFrame.offsetX*parkViewportWidth/2,offsetY=parkFrame.offsetY*parkViewportHeight/2,projection=camera.view;
+      if(!projection?.enabled||projection.fullWidth!==parkViewportWidth||projection.fullHeight!==parkViewportHeight
+        ||Math.abs(projection.offsetX-offsetX)>.00001||Math.abs(projection.offsetY-offsetY)>.00001)
+        camera.setViewOffset(parkViewportWidth,parkViewportHeight,offsetX,offsetY,parkViewportWidth,parkViewportHeight);
+    }else if(camera.view?.enabled)camera.clearViewOffset();
     // Foliage can surround a mobile camera during an orbit. Keep only the
     // intersecting crown out of the sightline; the coastal trees stay in place.
     sightline.copy(focus ? desiredTarget : avatar.position).sub(camera.position);
@@ -1737,6 +1763,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   function resize() {
     if (disposed) return;
     var width = Math.max(1, mount.clientWidth || 410), height = Math.max(1, mount.clientHeight || 650);
+    parkViewportWidth=width;parkViewportHeight=height;
     renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); wake();
   }
   function resetView() { autoNavigationView=false;if(cameraRig.getState().stargazing)setStargazing(false);clearFocus();if(savedMiningView){cameraRig.frame(savedMiningView);savedMiningView=null;}else cameraRig.reset();publishView(); wake(); }
@@ -1905,5 +1932,5 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
   }
   resize(); updateCamera(0.016, true); renderer.render(scene, camera); publishZone(); publishPose(true); wake(); notify('onQualityReport', quality.getReport());
-  return {setWardrobe,beginPhoto,setPhotoPose,isPhotoActive,endPhoto,capturePhoto,applySledRace,clearSledRace,watchSledRide,stopWatchingSledRide,routeToEveningLookout:routeToEveningLookout,focusEveningLookout:focusEveningLookout,setEveningDisplay:setEveningDisplay,routeToBlockNode:routeToBlockNode,setBlockVerification:setBlockVerification,setSkippingMode:setSkippingMode,setSkippingAim:setSkippingAim,applySkippingThrow:applySkippingThrow,celebrateMiningReward:celebrateMiningReward,focusMining:focusMining,readMiningInfo:readMiningInfo,requestMining:requestMining,beginMining:beginMining,cancelMining:cancelMining,interactBeachLife:interactBeachLife,applyBeachAction:applyBeachAction,applyCreatureMotion:applyCreatureMotion,showQuickChat:showQuickChat,clearQuickChat:clearQuickChat,setQuality:setQuality,getQualityReport:getQualityReport,setStargazing:setStargazing,adjustCamera:adjustCamera,getCameraState:cameraRig.getState, emote:emote,cancelEmote:cancelEmote,setRunning:setRunning,setAtmosphere:setAtmosphere, getAtmosphere:getAtmosphere, jump:jump, sitOnBench:sitOnBench, standUp:standUp, getInteraction:getInteraction, setLocalAvatar: setLocalAvatar, syncPlayers: syncPlayers, snapPlayer:snapPlayer, removePlayer: removePlayer, getPose: getPose, setPose: setPose, setInput: setInput, goToZone: goToZone, getPosition: getPosition, addBoat: addBoat, focusBoat: focusBoat, removeBoat: removeBoat, setPaused: setPaused, setControlsLocked: setControlsLocked, setReduced: setReduced, resetView: resetView, resize: resize, destroy: destroy };
+  return {setWardrobe,beginPhoto,setPhotoPose,isPhotoActive,endPhoto,capturePhoto,applySledRace,clearSledRace,watchSledRide,stopWatchingSledRide,routeToEveningLookout:routeToEveningLookout,focusEveningLookout:focusEveningLookout,setEveningDisplay:setEveningDisplay,routeToBlockNode:routeToBlockNode,setBlockVerification:setBlockVerification,setSkippingMode:setSkippingMode,setSkippingAim:setSkippingAim,applySkippingThrow:applySkippingThrow,celebrateMiningReward:celebrateMiningReward,focusMining:focusMining,setParkSafeRect:setParkSafeRect,readMiningInfo:readMiningInfo,requestMining:requestMining,beginMining:beginMining,cancelMining:cancelMining,interactBeachLife:interactBeachLife,applyBeachAction:applyBeachAction,applyCreatureMotion:applyCreatureMotion,showQuickChat:showQuickChat,clearQuickChat:clearQuickChat,setQuality:setQuality,getQualityReport:getQualityReport,setStargazing:setStargazing,adjustCamera:adjustCamera,getCameraState:cameraRig.getState, emote:emote,cancelEmote:cancelEmote,setRunning:setRunning,setAtmosphere:setAtmosphere, getAtmosphere:getAtmosphere, jump:jump, sitOnBench:sitOnBench, standUp:standUp, getInteraction:getInteraction, setLocalAvatar: setLocalAvatar, syncPlayers: syncPlayers, snapPlayer:snapPlayer, removePlayer: removePlayer, getPose: getPose, setPose: setPose, setInput: setInput, goToZone: goToZone, getPosition: getPosition, addBoat: addBoat, focusBoat: focusBoat, removeBoat: removeBoat, setPaused: setPaused, setControlsLocked: setControlsLocked, setReduced: setReduced, resetView: resetView, resize: resize, destroy: destroy };
 }

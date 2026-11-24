@@ -7,13 +7,17 @@
     <meta name="robots" content="noindex, nofollow">
     <script src="./sea/file-entry.js"></script>
     <title>달빛별모래 | 오세이</title>
-    <meta name="description" content="별빛 아래, 우리 잠깐 만날까? 오세이의 달빛별모래에서 친구와 걷고, 종이배에 마음을 담아요. 회원가입 없이 시작해요.">
+    <meta name="description" content="내 해변을 열고 초대 링크로 친구를 불러요. 종이배로 답장하고, 친구 기록에 도전하고, 함께 쉬어가는 달빛별모래. 회원가입 없이 시작해요.">
     <link rel="canonical" href="https://osey.app/sea">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="달빛별모래에 초대합니다 | 오세이">
-    <meta property="og:description" content="친구와 걷고, 춤추고, 별도 보는 작은 해변. 회원가입 없이 만나요.">
+    <meta property="og:title" content="달빛별모래 | 친구와 머무는 작은 해변">
+    <meta property="og:description" content="종이배로 답장하고, 친구 기록에 도전해요. 내 해변에서 함께 만나요. 회원가입 없이 시작해요.">
     <meta property="og:url" content="https://osey.app/sea">
-    <meta property="og:image" content="https://osey.app/brand/osey-brand.png">
+    <meta property="og:image" content="https://osey.app/sea/assets/brand/moonlight-beach-preview.jpg">
+    <meta property="og:image:width" content="1120">
+    <meta property="og:image:height" content="700">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta name="twitter:card" content="summary_large_image">
     <meta property="og:locale" content="ko_KR">
     <link rel="icon" href="/brand/osey-icon-32-v1.png" type="image/png">
     <link rel="stylesheet" href="/sea/sea.css">
@@ -29,6 +33,9 @@
     <link rel="stylesheet" href="/sea/photo-booth.css">
     <link rel="stylesheet" href="/sea/sled-records-ui.css">
     <link rel="stylesheet" href="/sea/sled-inbox.css">
+    <link rel="stylesheet" href="/sea/explore-menu.css">
+    <link rel="stylesheet" href="/sea/return-summary.css">
+    <link rel="stylesheet" href="/sea/park-viewport.css">
     <link rel="stylesheet" href="/sea/wardrobe.css">
   </head>
   <body>
@@ -39,16 +46,16 @@
           <a class="sea-entrance-parent" href="https://osey.app/" data-sea-home aria-label="오세이 홈으로"><img src="/brand/osey-icon-192-v1.png" alt="" width="24" height="24"><span>오세이</span></a>
         </header>
         <div class="sea-entrance-main">
-          <div class="sea-entrance-art" aria-hidden="true"><img src="/sea/assets/brand/moonlight-shore.svg" alt="" width="640" height="560" fetchpriority="high"></div>
+          <figure class="sea-entrance-art sea-entrance-preview"><img src="/sea/assets/brand/moonlight-beach-preview.jpg" alt="캐릭터가 종이배 선착장 앞에 서 있는 달빛별모래의 실제 해변" width="1120" height="700" fetchpriority="high"><figcaption>이 해변에서 함께 만나요</figcaption></figure>
           <div class="sea-entrance-copy">
-            <p class="sea-entrance-eyebrow">함께 걷고, 마음을 띄우는 작은 바다</p>
-            <h1 id="sea-entrance-title" class="sea-entrance-title"><span>별빛 아래,</span><span>우리 잠깐 만날까?</span></h1>
-            <p class="sea-entrance-description"><span>친구와 나란히 걷고, 종이배에 마음을 담아요.</span><span>아무 말 없이 쉬어 가도 좋아요.</span></p>
-            <button id="sea-enter-button" class="sea-entrance-enter" type="button" disabled><span>달빛별모래 들어가기</span><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-            <p class="sea-entrance-note">회원가입 없이 시작해요</p>
+            <p class="sea-entrance-eyebrow">내 해변을 열고, 친구를 초대해요</p>
+            <h1 id="sea-entrance-title" class="sea-entrance-title"><span>별빛 아래,</span><span>친구와 쉬어가요</span></h1>
+            <p class="sea-entrance-description"><span>나만의 해변에서 시작해 초대 링크로 친구를 불러요.</span><span>먼저 종이배 한 척에 오늘의 마음을 담아 보세요.</span></p>
+            <button id="sea-enter-button" class="sea-entrance-enter" type="button" disabled><span>내 해변 열기</span><svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+            <p class="sea-entrance-note">회원가입 없이 · 기록은 같은 브라우저에서 이어져요</p>
           </div>
         </div>
-        <footer class="sea-entrance-footer"><p><span>함께 걷기</span><span>종이배 띄우기</span><span>별 바라보기</span></p><span>오세이가 만든 작은 쉼표</span></footer>
+        <footer class="sea-entrance-footer"><p><span>종이배로 답장하기</span><span>친구 기록에 도전하기</span><span>함께 쉬어가기</span></p><span>오세이가 만든 작은 쉼표</span></footer>
       </section>
       <div id="sea-world" tabindex="0" role="region" inert aria-label="함께 걷는 3D 바닷가. 방향키로 이동하고 Shift를 함께 눌러 달립니다. Space로 점프하고 E로 가까운 여행자나 벤치와 상호작용합니다. G로 표현을 열고 1부터 6까지의 숫자 키로 선택합니다."></div>
 
@@ -103,7 +110,7 @@
                 <span id="sea-block-progress" class="sea-block-progress" role="status" aria-atomic="true">0 / 2 노드</span>
               </div>
             </section>
-            <section id="sea-first-step" class="sea-first-step" aria-label="첫 산책 안내" hidden><p>첫 종이배를 띄워볼까요?</p><button type="button" data-go="dock">선착장으로 <span aria-hidden="true">→</span></button><button class="sea-first-step-dismiss" type="button" data-action="first-step-dismiss" aria-label="첫 산책 안내 닫기">×</button></section>
+            <section id="sea-first-step" class="sea-first-step" aria-label="첫 산책 안내" hidden><p>내 해변에 도착했어요</p><p class="sea-first-step-copy">종이배를 띄우고 친구에게 답장 링크를 보내 보세요.</p><button type="button" data-go="dock">첫 종이배 띄우기 <span aria-hidden="true">→</span></button><button class="sea-first-step-dismiss" type="button" data-action="first-step-dismiss" aria-label="첫 산책 안내 닫기">×</button></section>
             <section id="sea-mining-card" class="sea-mining-card" aria-labelledby="sea-mining-title" hidden>
               <div class="sea-mining-heading">
                 <svg class="sea-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 20 9-12M4 6c5-4 11-3 16 2l-3 2c-3-3-6-4-10-2L4 6Z"/></svg>
@@ -141,6 +148,17 @@
             </button>
           </div>
         </div>
+
+            <section id="sea-return-summary" class="sea-return-summary" aria-labelledby="sea-return-title" hidden>
+              <h2 id="sea-return-title">돌아오셨군요</h2>
+              <p id="sea-return-message"></p>
+              <div class="sea-return-summary-actions">
+                <button type="button" data-return-action="boat-replies" hidden></button>
+                <button type="button" data-return-action="sled-inbox" hidden></button>
+                <button type="button" data-return-action="sled-records" hidden></button>
+              </div>
+              <button type="button" class="sea-return-summary-close" data-action="return-summary-dismiss" aria-label="다시 온 해변 안내 닫기">×</button>
+            </section>
 
         <div class="sea-walk-wrap">
           <div id="sea-joystick" class="sea-joystick" role="group" tabindex="0" aria-label="이동 조이스틱" aria-describedby="sea-joystick-help">

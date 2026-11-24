@@ -1,0 +1,38 @@
+.sea-explore-menu { min-width: 0; }
+.sea-explore-menu button { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; white-space: normal; }
+.sea-explore-menu .sea-explore-direct {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.sea-explore-menu .sea-explore-direct > :is([data-action="return-home-beach"], [data-action="mining-dock"]) { grid-column: 1 / -1; }
+.sea-explore-menu .sea-explore-direct .sea-menu-reward { margin-top: 0; }
+.sea-explore-menu .sea-explore-direct > :is([data-action="fleet"], [data-action="sled-inbox"]) { font-weight: 600; }
+.sea-explore-menu .sea-explore-categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border: 1px solid var(--sea-line);
+  border-radius: 16px;
+  background: var(--sea-soft);
+}
+.sea-explore-menu .sea-explore-category {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sea-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sea-explore-menu .sea-explore-category[aria-pressed="true"] { background: var(--sea-blue); color: var(--sea-surface); }
+.sea-explore-menu .sea-explore-category:not([aria-pressed="true"]):hover:enabled { background: var(--sea-glass-inner); color: var(--sea-ink); }
+.sea-explore-menu .sea-explore-category:focus-visible { outline: 2px solid var(--sea-blue); outline-offset: 2px; }
+.sea-explore-menu .sea-explore-section + .sea-explore-section { margin-top: 20px; }
+.sea-explore-menu .sea-explore-section > .sea-menu-label { margin: 0 0 10px; }
+.sea-explore-menu .sea-explore-item { min-height: 48px; }

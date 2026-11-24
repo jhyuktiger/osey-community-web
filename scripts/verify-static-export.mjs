@@ -8,6 +8,7 @@ import { LOCALES, languageAlternates } from '../src/i18n/locales.ts';
 import { checkPresenceConfig } from './check-presence-config.mjs';
 import { parseStaticHeaderRules, staticHeaderValue } from './static-headers.mjs';
 import { verifyGameMedia } from './verify-game-media.mjs';
+import { verifySeaExport } from './minify-sea-export.mjs';
 
 const output = path.resolve('out');
 const files = [];
@@ -40,6 +41,7 @@ async function inspect(directory) {
   }
 }
 await inspect(output);
+await verifySeaExport(output);
 assert.ok(files.length > 40 && files.length <= 20000);
 for (const file of ['index.html', '404.html', 'search.html', 'academy.html', 'academy/01.html', 'academy/08.html', 'guides/node-basics.html', 'robots.txt', 'sitemap.xml', '_headers', 'academy/01.txt', 'academy/01/__next._tree.txt']) assert.ok(files.some(entry => entry.file === file), `Missing static route/payload: ${file}`);
 // A loader rule that silently stops matching would otherwise ship the original

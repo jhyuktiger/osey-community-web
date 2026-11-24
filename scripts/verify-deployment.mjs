@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { LOCALES, localePath } from '../src/i18n/locales.ts';
 import { indexablePaths, PRIMARY_SITE_URL } from '../src/lib/indexing-policy.ts';
+import { deploymentAssetBytes } from './minify-sea-export.mjs';
 
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const staticSite = process.env.TEST_STATIC_EXPORT === '1';
@@ -59,7 +60,7 @@ await check(staticSite ? 'static search shell retains useful links and an honest
   assert.match(missingHtml, /일치하는 내용을 찾지 못했어요/);
   assert.doesNotMatch(missingHtml, /class="search-page-result /);
 });
-await check('approved public assets preserve their exact source bytes and headers', async () => {
+await check('approved public assets preserve their reviewed source or static export bytes and headers', async () => {
   for (const file of await fs.readdir('public', { recursive: true })) {
     const original = path.join('public', file);
     if (!(await fs.stat(original)).isFile()) continue;
@@ -69,7 +70,8 @@ await check('approved public assets preserve their exact source bytes and header
     assert.equal(response.status, 200, file);
     securityHeaders(response);
     const actual = createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
-    const expected = createHash('sha256').update(await fs.readFile(original)).digest('hex');
+    const expectedBytes = await deploymentAssetBytes(file.split(path.sep).join('/'), await fs.readFile(original), staticSite);
+    const expected = createHash('sha256').update(expectedBytes).digest('hex');
     assert.equal(actual, expected, file);
   }
 });
