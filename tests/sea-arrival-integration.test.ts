@@ -64,3 +64,9 @@ test('server room mismatch drops invitation guidance and restores ordinary first
   assert.deepEqual(arrival('?room=' + room + '&sled=' + 'a'.repeat(32), '55555555-5555-4555-8555-555555555555'), { invited:false, showFirstStep:true });
   assert.deepEqual(arrival('?room=' + room, room, true), { invited:false, showFirstStep:false });
 });
+
+test('a compound initial URL schedules only the landing purpose, rather than a second surprise activity on close',()=>{
+ const query='?room='+room+'&sled='+'b'.repeat(32)+'&skip='+'c'.repeat(32);
+ const reply=entry(query,'#reply='+'a'.repeat(64));assert.equal(reply.pendingReply,'a'.repeat(64));assert.equal(reply.pendingSledChallenge,null);assert.equal(reply.pendingSkipping,null);
+ const meeting=entry(query+'&meet='+meet,'#reply='+'a'.repeat(64));assert.equal(meeting.pendingMeet,meet);assert.equal(meeting.pendingReply,null);assert.equal(meeting.pendingSledChallenge,null);assert.equal(meeting.pendingSkipping,null);
+});

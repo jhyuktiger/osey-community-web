@@ -69,11 +69,11 @@ const greetings = { rest: '잠깐 같이 걸을래?', work: '오늘도 수고했
 const beachFeedback={volleyball:'공이 모래 위로 굴러가요.',dog:'강아지가 반가워하며 귀를 쫑긋해요.',crab:'꽃게가 집게발로 인사해요.',sandcastle:'모래성이 조금 무너졌어요.',bonfire:'모닥불 곁에서 잠시 쉬어 가요.'};
 const entryIntent = readSeaEntryIntent(location);
 const requestedRoom = entryIntent.requestedRoom;
-let pendingReply = entryIntent.replyToken;
-let pendingSkipping = entryIntent.skippingToken;
-let pendingSledChallenge = entryIntent.sledToken;
+let pendingReply = entryIntent.invitationKind === 'reply' ? entryIntent.replyToken : null;
+let pendingSkipping = entryIntent.invitationKind === 'skip' ? entryIntent.skippingToken : null;
+let pendingSledChallenge = entryIntent.invitationKind === 'sled' ? entryIntent.sledToken : null;
 let invited = entryIntent.invitationKind !== null;
-let pendingMeet = entryIntent.meetToken;
+let pendingMeet = entryIntent.invitationKind === 'meet' ? entryIntent.meetToken : null;
 let meetInvite = null, meetRequest = null, meetTimer, meetExpiryTimer;
 let meetLinkSelected = false;
 let blockVerification = null, verificationExpiry, verifyingNode = null, verifyTimer;
@@ -132,6 +132,7 @@ function returnSummaryBlocked() {
 function refreshReturnSummary() {
   const card = $('#sea-return-summary');
   if (!card || !returnSummary) return;
+  const focused = card.contains(document.activeElement) ? document.activeElement : null;
   const state = returnSummary.getState({ blocked: returnSummaryBlocked() });
   card.hidden = !state.visible;
   if (!state.visible) return;
@@ -142,6 +143,7 @@ function refreshReturnSummary() {
     node.hidden = !item;
     if (item) node.textContent = item.label;
   });
+  if (focused?.hidden) (card.querySelector('[data-return-action]:not([hidden])') || card.querySelector('.sea-return-summary-close')).focus({ preventScroll: true });
 }
 function dismissReturnSummary() {
   returnSummary?.dismiss();
@@ -155,6 +157,14 @@ function openReturnSummaryAction(action) {
   if (action === 'boat-replies') openPanel('boat-replies', null, opener);
   else if (action === 'sled-inbox') openSledInbox(opener);
   else if (action === 'sled-records') void openSledRecords(null, opener);
+}
+function changeParkOverview(active) {
+  root.dataset.miningOverview = String(active);
+  const overview = $('#sea-mine-overview');
+  overview.hidden = !active && zone !== 'mine';
+  overview.textContent = active ? '캐릭터 시점' : '전체 보기';
+  overview.setAttribute('aria-label', active ? '캐릭터 시점으로 돌아가기' : '달빛파크 전체 보기');
+  refreshMobileAction(); scheduleParkViewport();
 }
 function scheduleParkViewport() {
   if (parkViewportFrame || !world || destroyed || root.dataset.miningOverview !== 'true') return;
@@ -756,7 +766,10 @@ async function refreshReplyNotice() {
   try {
     const { threads } = await api(roomPath('/boats'), { method: 'POST', body: { action: 'reply-list' } });
     if (destroyed || revision !== replyNoticeRevision || actor !== me?.id || beach !== roomId) return;
-    const count = threads.filter(thread => thread.role === 'owner' && thread.unread).length;
+    if (!Array.isArray(threads) || threads.some(thread => !thread || !['owner', 'recipient'].includes(thread.role)
+      || !['waiting', 'opened', 'answered'].includes(thread.status)
+      || (thread.role === 'owner' && thread.status === 'answered' ? typeof thread.unread !== 'boolean' : Object.hasOwn(thread, 'unread')))) throw new Error('Invalid reply summary');
+    const count = threads.filter(thread => thread.role === 'owner' && thread.status === 'answered' && thread.unread === true).length;
     replyNoticeStatus = 'ready';
     unreadReplyCount = count;
     const badge = $('#sea-unread-replies');
@@ -1080,7 +1093,7 @@ async function connect() {
 }
 function changeZone(data) {
   zone = data.zone; nearDock = Boolean(data.nearDock); root.dataset.zone = zone;
-  $('#sea-mine-overview').hidden = zone !== 'mine';
+  $('#sea-mine-overview').hidden = zone !== 'mine' && root.dataset.miningOverview !== 'true';
   $('#sea-zone').textContent = nearDock ? '달빛선착장 · 종이배 띄우기' : zone === 'mine' ? '달빛파크' : zone === 'sled' ? '모래언덕 썰매장' : zone === 'bench' ? '달빛해변 · 벤치' : '달빛해변';
   changeInteraction();
   root.querySelectorAll('[data-go]').forEach(node => { if (node.dataset.go === (zone === 'mine' ? 'mining' : zone)) node.setAttribute('aria-current', 'location'); else node.removeAttribute('aria-current'); });
@@ -1143,7 +1156,7 @@ function chooseEmote(id) {
 function toggleEmoteMenu() {
   if (!ready || panel || exitOpen() || skippingOpen() || root.dataset.photo==='true' || stargazing || document.hidden || destroyed) return false;
   if (compactHud.matches) { openPanel('social'); return true; }
-  suppressDockGuidance(); closeCameraMenu();
+  dismissReturnSummary(); suppressDockGuidance(); closeCameraMenu();
   closeChatMenu();
   refreshEmoteState(); stopWalking(); return emoteMenu.toggle();
 }
@@ -2552,7 +2565,11 @@ try {
   if (requestedRoom !== roomId || !pendingMeet) { pendingMeet = null; current.searchParams.delete('meet'); }
   if (requestedRoom !== roomId || !pendingSkipping) { pendingSkipping = null; current.searchParams.delete('skip'); }
   if (requestedRoom !== roomId || !pendingSledChallenge) { pendingSledChallenge = null; current.searchParams.delete('sled'); }
-  if (requestedRoom !== roomId) { pendingReply = null; if(current.hash.startsWith('#reply='))current.hash=''; }
+  if (requestedRoom !== roomId || !pendingReply) {
+    pendingReply = null;
+    const fragment = new URLSearchParams(current.hash.slice(1));
+    fragment.delete('reply'); current.hash = fragment.toString();
+  }
   history.replaceState(null, '', current);
   $('#sea-self-name').textContent = me.nickname;
   $('#sea-load-text').textContent = '달빛별모래를 준비하고 있어요';
@@ -2579,13 +2596,7 @@ try {
     onMiningProgress: value => mining.progress(value),
     onMiningReadyToFinish: value => mining.finish(value),
     onMiningCancel: value => mining.cancel(value),
-    onMineViewChange: active => {
-      root.dataset.miningOverview = String(active);
-      const overview = $('#sea-mine-overview');
-      overview.textContent = active ? '캐릭터 시점' : '전체 보기';
-      overview.setAttribute('aria-label', active ? '캐릭터 시점으로 돌아가기' : '달빛파크 전체 보기');
-      refreshMobileAction(); scheduleParkViewport();
-    },
+    onMineViewChange: changeParkOverview,
     onViewChange: changed => { $('#sea-return-camera').hidden = !changed; },
     onNavigationBlocked: () => { suppressDockGuidance(); changeInteraction(); tell('길이 잠시 막혔어요. 다른 곳을 눌러 이동해 주세요.'); },
     onNavigationStart: ({ x, z }) => {

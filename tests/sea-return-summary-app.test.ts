@@ -21,12 +21,12 @@ test('late reply notice cannot change return news after another room, actor or n
  for(const invalidate of [(c:any)=>c.roomId='other',(c:any)=>c.me={id:'other'},(c:any)=>c.replyNoticeRevision++,(c:any)=>c.destroyed=true]){
   let resolve!:(v:any)=>void;const changes:any[]=[];
   const ctx=createContext({roomId:'room',me:{id:'me'},destroyed:false,replyNoticeRevision:0,api:()=>new Promise(r=>resolve=r),roomPath:()=>'/boats',unreadReplyCount:0,returnSummary:{update:(v:any)=>changes.push(v)},refreshReturnSummary:()=>changes.push('render'),$ :()=>({setAttribute(){}}),sheetBody:{querySelector:()=>null},replyInboxLabel:()=>''});
-  runInContext(extract('refreshReplyNotice'),ctx);const work=ctx.refreshReplyNotice();invalidate(ctx);resolve({threads:[{role:'owner',unread:true}]});await work;assert.deepEqual(changes,[]);
+  runInContext(extract('refreshReplyNotice'),ctx);const work=ctx.refreshReplyNotice();invalidate(ctx);resolve({threads:[{role:'owner',status:'answered',unread:true}]});await work;assert.deepEqual(changes,[]);
  }
 });
 test('reply failure settles unknown news without erasing a previously confirmed count',async()=>{
  const updates:any[]=[],nodes:any={};let fail=false;
- const ctx=createContext({roomId:'room',me:{id:'me'},destroyed:false,replyNoticeRevision:0,replyNoticeStatus:'pending',unreadReplyCount:0,api:async()=>{if(fail)throw Error('offline');return{threads:[{role:'owner',unread:true}]};},roomPath:()=>'/boats',returnSummary:{update:(v:any)=>updates.push(v)},refreshReturnSummary(){},$ :()=>({setAttribute(){}}),sheetBody:{querySelector:()=>null},replyInboxLabel:()=>''});
+ const ctx=createContext({roomId:'room',me:{id:'me'},destroyed:false,replyNoticeRevision:0,replyNoticeStatus:'pending',unreadReplyCount:0,api:async()=>{if(fail)throw Error('offline');return{threads:[{role:'owner',status:'answered',unread:true}]};},roomPath:()=>'/boats',returnSummary:{update:(v:any)=>updates.push(v)},refreshReturnSummary(){},$ :()=>({setAttribute(){}}),sheetBody:{querySelector:()=>null},replyInboxLabel:()=>''});
  runInContext(extract('refreshReplyNotice'),ctx);fail=true;await ctx.refreshReplyNotice();assert.equal(updates.at(-1).replies.status,'unavailable');fail=false;await ctx.refreshReplyNotice();assert.deepEqual(structuredClone(updates.at(-1)),{replies:{status:'ready',count:1}});fail=true;await ctx.refreshReplyNotice();assert.equal(ctx.unreadReplyCount,1);assert.equal(updates.at(-1).replies.status,'ready');
 });
 
@@ -36,4 +36,18 @@ test('initial connection guidance suppression does not consume returning news be
 
 test('a malformed reply payload is unavailable rather than a confirmed empty inbox',async()=>{
  const updates:any[]=[];const ctx=createContext({roomId:'room',me:{id:'me'},destroyed:false,replyNoticeRevision:0,replyNoticeStatus:'pending',unreadReplyCount:0,api:async()=>({threads:null}),roomPath:()=>'/boats',returnSummary:{update:(v:any)=>updates.push(v)},refreshReturnSummary(){}});runInContext(extract('refreshReplyNotice'),ctx);await ctx.refreshReplyNotice();assert.equal(updates.at(-1).replies.status,'unavailable');
+});
+
+test('malformed reply rows cannot claim confirmed zero or turn a string flag into unread news',async()=>{
+ for(const threads of [[{}],[{role:'owner',status:'answered',unread:'false'}],[{role:'owner',status:'answered'}],[{role:'recipient',status:'answered',unread:true}]]){
+  const updates:any[]=[];const ctx=createContext({roomId:'room',me:{id:'me'},destroyed:false,replyNoticeRevision:0,replyNoticeStatus:'pending',unreadReplyCount:0,api:async()=>({threads}),roomPath:()=>'/boats',returnSummary:{update:(v:any)=>updates.push(v)},refreshReturnSummary(){},$ :()=>({setAttribute(){}}),sheetBody:{querySelector:()=>null}});runInContext(extract('refreshReplyNotice'),ctx);await ctx.refreshReplyNotice();assert.equal(updates.at(-1).replies.status,'unavailable');
+ }
+});
+test('live news preserves keyboard focus when the records action is replaced',()=>{
+ const records:any={dataset:{returnAction:'sled-records'},hidden:false},result:any={dataset:{returnAction:'sled-inbox'},hidden:true,focus(){ctx.document.activeElement=this;}},close:any={focus(){ctx.document.activeElement=this;}};
+ const card:any={hidden:false,contains:(n:any)=>n===records||n===result,querySelectorAll:()=>[records,result],querySelector:(s:string)=>s.includes('data-return-action')?result:close};
+ const ctx=createContext({document:{activeElement:records},returnSummary:{getState:()=>({visible:true,title:'title',message:'news',actions:[{action:'sled-inbox',label:'result'}]})},returnSummaryBlocked:()=>false,$:(s:string)=>s==='#sea-return-summary'?card:{}});runInContext(extract('refreshReturnSummary'),ctx);ctx.refreshReturnSummary();assert.equal(records.hidden,true);assert.equal(ctx.document.activeElement,result);
+});
+test('the desktop keyboard expression opener consumes returning news before opening its popover',()=>{
+ let dismissed=0,toggled=0;const ctx=createContext({ready:true,panel:null,exitOpen:()=>false,skippingOpen:()=>false,root:{dataset:{}},stargazing:false,document:{hidden:false},destroyed:false,compactHud:{matches:false},dismissReturnSummary:()=>dismissed++,suppressDockGuidance(){},closeCameraMenu(){},closeChatMenu(){},refreshEmoteState(){},stopWalking(){},emoteMenu:{toggle:()=>{toggled++;return true;}}});runInContext(extract('toggleEmoteMenu'),ctx);assert.equal(ctx.toggleEmoteMenu(),true);assert.equal(dismissed,1);assert.equal(toggled,1);
 });

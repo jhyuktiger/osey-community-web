@@ -308,6 +308,60 @@ try {
   await empty.context().close();
   pass('both confirmed zero counts offer existing saved records without auto-read or repeated summary');
 
+  const focusedOwner = await enter('Return owner', '/sea', { saved: ownerState, width: 1440, height: 900, touch: false });
+  await summary(focusedOwner).waitFor({ state: 'visible' });
+  await focusedOwner.locator(returnAction('sled-records')).waitFor({ state: 'visible' });
+  assert.equal(await focusedOwner.locator('#sea-app').getAttribute('data-zone'), 'shore', 'persisted shore position keeps the next real landing clear');
+  assert.deepEqual(await unread(focusedOwner, room), { replies: 0, sled: 0 });
+  const acknowledgedInbox = await api(focusedOwner, room, '/sled');
+  const acknowledgedVersion = Math.max(0, ...acknowledgedInbox.inbox.entries.map(entry => entry.version));
+  await focusedOwner.locator(returnAction('sled-records')).focus();
+  assert.equal(await focusedOwner.locator(returnAction('sled-records')).evaluate(element => element === document.activeElement), true);
+  const beforeFocusedUpdate = pages.get(focusedOwner).packets.length;
+  friend = await enter('Return friend', challengeUrl, { saved: friendState, width: 844, height: 390 });
+  await challengeRun(friend);
+  const focusedUpdateDeadline = Date.now() + 10000;
+  while (!pages.get(focusedOwner).packets.slice(beforeFocusedUpdate).some(event => event.type === 'sled-inbox'
+    && event.inbox?.entries.some(entry => entry.version > acknowledgedVersion && entry.unread))) {
+    assert.ok(Date.now() < focusedUpdateDeadline, 'focused owner received the third real private challenge receipt');
+    await focusedOwner.waitForTimeout(50);
+  }
+  await focusedOwner.waitForFunction(() => {
+    const previous = document.querySelector('#sea-return-summary [data-return-action="sled-records"]');
+    const next = document.querySelector('#sea-return-summary [data-return-action="sled-inbox"]');
+    return previous?.hidden && next && !next.hidden && next === document.activeElement && next.getClientRects().length > 0;
+  });
+  assert.equal(await summary(focusedOwner).isVisible(), true, 'live replacement keeps the nonmodal summary visible');
+  assert.deepEqual(await unread(focusedOwner, room), { replies: 0, sled: 1 });
+  assertNoAcknowledgement(focusedOwner);
+  await focusedOwner.screenshot({ path: path.join(dir, 'focused-record-replaced-by-live-result.png') });
+  await friend.context().close();
+  pass('a third real challenge replaces the focused records fallback with a visible focused result action without acknowledgement');
+
+  await focusedOwner.locator('#sea-world').focus();
+  assert.equal(await summary(focusedOwner).isVisible(), true, 'focusing the world alone does not consume returning news');
+  await focusedOwner.keyboard.press('G');
+  await focusedOwner.locator('#sea-emote-popover').waitFor({ state: 'visible' });
+  assert.equal(await summary(focusedOwner).isVisible(), false, 'keyboard emote menu consumes the visible return summary');
+  await focusedOwner.keyboard.press('Escape');
+  await focusedOwner.locator('#sea-emote-popover').waitFor({ state: 'hidden' });
+  assert.equal(await summary(focusedOwner).isVisible(), false, 'closing the keyboard emote menu does not resurrect returning news');
+  const afterEmoteReplies = focusedOwner.waitForResponse(response => response.request().method() === 'POST'
+    && new URL(response.url()).pathname.endsWith('/boats') && response.request().postDataJSON()?.action === 'reply-list');
+  const afterEmoteSled = focusedOwner.waitForResponse(response => response.request().method() === 'GET'
+    && new URL(response.url()).pathname.endsWith('/sled'));
+  await focusedOwner.evaluate(() => {
+    if (document.hidden) throw new Error('foreground refresh must not background/dismiss the summary');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await Promise.all([afterEmoteReplies, afterEmoteSled].map(async response => (await response).finished()));
+  await focusedOwner.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  assert.equal(await summary(focusedOwner).isVisible(), false, 'fresh foreground counts do not resurrect news after the keyboard menu closes');
+  assert.deepEqual(await unread(focusedOwner, room), { replies: 0, sled: 1 });
+  assertNoAcknowledgement(focusedOwner);
+  await focusedOwner.context().close();
+  pass('PC G opens the emote menu and dismisses returning news; Escape closes it without resurrection or acknowledgement');
+
   assert.deepEqual(errors, [], 'zero page errors');
   assert.deepEqual(gpuErrors, [], 'zero shader errors');
   pass('zero page or shader errors; synthetic fixture content stayed in loopback storage');
