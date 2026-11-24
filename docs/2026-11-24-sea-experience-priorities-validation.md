@@ -24,4 +24,12 @@ These are byte measurements, not a claim about physical-device heat or a percent
 
 Public UI copy contained no account details, private letters or invitation tokens before external proofreading. Readability was 86/A. A proofreading proposal incorrectly removed the separate confirmed-zero state; manual semantic checking and an explicit preservation comparison rejected it. Original UI wording was retained. No corrected source copy was adopted.
 
-Public deployment, exported-byte matching and live UI checks are performed after publication and are not claimed by this pre-publication record.
+## Published verification
+
+Code revision `f17f7d1` was published to https://osey.app/sea. Workers Builds succeeded on 2026-11-24 at 21:26:45 KST. The public check matched all 109 reviewed Sea JS/CSS/HTML/preview/companion files (4,365,727 bytes) exactly. Home, English Home and Academy returned 200; unauthenticated private sled access returned 401.
+
+The actual public site passed entrance, profile, generated invite-link, grouped menu and shore-to-overview return checks at all four viewport sizes, with zero page errors. A separate local WebKit/WebGL2 check also passed entry, settings and park return on the minified export.
+
+A fresh public measurement used the same Chromium 158.0.8127.88, 1440×1000, DPR1, unthrottled cold-context method as the audit, with one sample per revision. Including the document, transfers changed from 110 requests / 6,744,768 bytes to 118 requests / 5,514,641 bytes (18.24% fewer bytes). JS bodies changed from 2,339,023 to 1,330,371 bytes; the four initial GLBs changed from 4,115,792 to 3,831,024 bytes. The lightweight entrance alone increased from 257,444 to 320,346 bytes because it now includes the truthful photo and small intent/menu assets. Request count and entrance bytes are tradeoffs, not claimed improvements. No physical-device heat or loading-time percentage claim is made.
+
+The publication completion entry changes documentation only; all product code above was verified on the published revision.
