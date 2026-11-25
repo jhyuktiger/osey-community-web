@@ -31,6 +31,7 @@ async function renderLibrary(q: string, locale: SiteLocale = 'ko', saved = false
   // Keep the library's real filtering, conditional rendering and links. Only
   // substitute the initialized browser state and unrelated child widgets for SSR.
   vm.runInNewContext(code, { module, exports: module.exports, require: (id: string) => {
+    if (id.endsWith('.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => key }) };
     if (id === 'react') return { ...react, useState: (initial: unknown) => react.useState(initial && typeof initial === 'object' && 'q' in initial ? { ...initial, q, saved } : initial) };
     if (id === '@/i18n/document-link') return loadDocumentLink();
     if (id === 'next/navigation') return { useSearchParams: () => new URLSearchParams() };

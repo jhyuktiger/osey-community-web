@@ -24,6 +24,7 @@ import { ReadingTimeLabel } from '@/i18n/quantity-label-components';
 import { GuideCountSummary, GuideFilterNote, GuideRecoveryCount, ViewResultsLabel } from '@/i18n/search-count-components';
 import { isBitcoinGuideQuery } from '@/i18n/guide-discovery';
 import { GuidePreviewMore, GuidePreviewNote } from '@/i18n/guide-preview-labels';
+import emptyStyles from './guide-empty.module.css';
 
 type LibraryState = GuideFilters & { view: 'grid' | 'list'; expanded: boolean };
 const GUIDE_PREVIEW_COUNT = 6;
@@ -250,7 +251,16 @@ export function GuideLibrary() {
           {results.slice(GUIDE_PREVIEW_COUNT).map((guide, index) => renderGuide(guide, index + GUIDE_PREVIEW_COUNT))}
         </div></details>}
         {results.length > 6 && (!previewMode || state.expanded) && <GuideToolsReturn locale="ko" />}
-        {results.length === 0 && <div className="library-empty"><Search size={28} aria-hidden="true" /><h3>{state.saved && savedIds.length === 0 ? '아직 저장한 자료가 없어요.' : '찾는 자료가 아직 없어요.'}</h3><p>{state.saved && savedIds.length === 0 ? '가이드의 ‘나중에 읽기’를 눌러 이곳에 모아보세요.' : '검색어를 짧게 바꾸거나 단계·주제 선택을 풀어보세요.'}<br />{recoveries.length ? '조건 하나를 풀면 다음 자료를 찾을 수 있어요.' : '예: 노드, 구독, 스테이킹'}</p>{recoveries.length > 0 && <div className="library-recovery" aria-label="검색 조건 완화">{recoveries.map(item => <button type="button" key={item.filter} data-recover-filter={item.filter} data-recover-count={item.count} onClick={() => recover(item.filter)}>{recoveryLabels[item.filter]}<span><GuideRecoveryCount locale="ko" count={item.count} /><ArrowUpRight size={16} aria-hidden="true" /></span></button>)}</div>}<div className="library-empty-actions">{faqHref && <Link className="text-link" href={faqHref}>같은 질문으로 도움말 찾기<ArrowUpRight size={17} aria-hidden="true" /></Link>}<button type="button" className="button secondary" onClick={showAllResources}>전체 자료 보기</button></div></div>}
+        {results.length === 0 && <div className={`library-empty ${emptyStyles.empty}`}>
+          <Search size={28} aria-hidden="true" />
+          <h3>{state.saved && savedIds.length === 0 ? '아직 저장한 자료가 없어요.' : '찾는 자료가 아직 없어요.'}</h3>
+          <p>{state.saved && savedIds.length === 0 ? '가이드의 ‘나중에 읽기’를 눌러 이곳에 모아보세요.' : '검색어를 짧게 바꾸거나 단계·주제 선택을 풀어보세요.'}<br />{recoveries.length ? '조건 하나를 풀면 다음 자료를 찾을 수 있어요.' : '예: 노드, 구독, 스테이킹'}</p>
+          {recoveries.length > 0 && <div className="library-recovery" aria-label="검색 조건 완화">{recoveries.map((item, index) => <button type="button" className={index === 0 ? emptyStyles.primary : undefined} key={item.filter} data-recover-filter={item.filter} data-recover-count={item.count} onClick={() => recover(item.filter)}>{recoveryLabels[item.filter]}<span><GuideRecoveryCount locale="ko" count={item.count} /><ArrowUpRight size={16} aria-hidden="true" /></span></button>)}</div>}
+          <div className="library-empty-actions">
+            <button type="button" className={`button${recoveries.length ? ' secondary' : ` ${emptyStyles.primary}`}`} onClick={showAllResources}>전체 자료 보기</button>
+            {faqHref && <Link className="text-link" href={faqHref}>같은 질문으로 도움말 찾기<ArrowUpRight size={17} aria-hidden="true" /></Link>}
+          </div>
+        </div>}
         <div className="library-footer"><p>자료의 설명과 현재 서비스 적용 조건을 함께 확인하세요.</p><ShareButton /></div>
         <GuideListRestore ready={initialized} />
       </div>

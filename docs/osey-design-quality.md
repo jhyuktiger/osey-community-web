@@ -60,10 +60,23 @@
 
 문구 MCP와 Claude Code 검수의 실행 여부는 `AGENTS.md`의 사용자 지시를 따른다. 이 문서는 해당 검수를 자동으로 재개하지 않는다.
 
+## 시각적 정돈 점검 — 2026-11-25 추가
+
+사용자가 승인한 Refactoring UI 참고 범위는 기존 화면의 중요도·그룹 간격·가독성을 점검하는 것이다. 기존 오세이 기준과 사용자 승인 사항을 먼저 적용한다.
+
+- 중요도 → 배치와 그룹 간격 → 글자와 문단 → 색상과 대비 → 겹침과 깊이 → 이미지 → 마무리 순서로 확인한다. 간격과 중요도로 해결되는 문제에 장식을 추가하지 않는다.
+- 화면의 주된 행동, 보조 행동, 상태 설명을 구분한다. 보조 정보가 경쟁하면 기존 크기·굵기·색상 단계로 정리한다. 핵심 안전 안내와 정책 조건은 읽을 수 있게 유지한다.
+- 제목·설명·관련 상태 사이의 간격은 다른 그룹과의 간격보다 작게 한다. 가까운 정보끼리 묶되 학습 번호와 영상 회차처럼 의미가 다른 항목은 구분한다.
+- 검색 결과 없음·저장한 자료 없음·조건 불일치에서 가장 유용한 복구 행동이 먼저 보이는지 확인한다. 기존 검색어·필터·복귀·초점 처리는 유지한다.
+- 문제 기록에는 위치·현재 상태·이용자에게 미치는 영향·제안·실제 확인 범위를 적는다. 참고 규칙 번호는 판단의 출처이며 실제 오류를 입증하는 증거를 대신하지 않는다.
+- 영문 글자 수, 색상·굵기의 개수, 그림자 단계, Tailwind 예시 수치를 고정 기준으로 강제하지 않는다. 한글·7개 언어와 기존 CSS 변수에 맞춘다. 브랜드 색·글꼴·구분선·승인 이미지·움직임을 보존한다.
+- PC·모바일과 라이트·다크의 실제 화면을 비교한다. 코드에서만 추정한 사항은 미확인 후보로 표시하며, 이미 충분히 명확한 화면에는 변경을 만들지 않는다.
+
 ## 참고와 적용 범위
 
 - [ai-design-skills / landing-page-design](https://github.com/elayadesign/ai-design-skills/blob/main/skills/landing-page-design/SKILL.md): 행동의 명확성, 문구 위계, 간격과 상태 누락을 확인하는 관점을 참고했다.
 - [redesign-skill / redesign-existing-projects](https://github.com/elayadesign/redesign-skill/blob/main/skills/redesign-existing-projects/SKILL.md): 기존 기술과 기능을 유지하며 작은 변경부터 확인하는 관점을 참고했다.
+- [refactoring-ui-skill](https://github.com/edisonmbli/refactoring-ui-skill/blob/main/skills/refactoring-ui/SKILL.md), [점검 기준](https://github.com/edisonmbli/refactoring-ui-skill/blob/main/skills/refactoring-ui/references/13-audit-rubric.md): 기존 디자인을 우선하는 중요도·그룹 간격·실제 화면 확인 방식을 선별했다. 원저자 공식 프로젝트가 아닌 독립 참고 자료다.
 - 기존 `frontend-design`, `ui-ux-pro-max`, `polish` 지침과 함께 사용한다. 저장소에서 실제 재현된 문제와 사용자의 브랜드·기능 보존 요청을 우선한다.
 
 외부 스킬 전체를 설치하거나 상시 규칙으로 가져오지 않았다. 특정 영문 글꼴, Tailwind 수치 강제, 반투명 부유 헤더, 제목 그라데이션, 필수 스크롤 문구 연출은 이번 적용 범위에 포함하지 않는다.
