@@ -66,6 +66,8 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     if (!restore) clearReturn();
     if (!dialog.current || typeof dialog.current.showModal !== 'function') return false;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    composingEscape.current = null;
+    navigating.current = false;
     onOpen();
     setQuery(initialQuery);
     setActive(0);
@@ -227,7 +229,8 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     <button ref={toggle} type="button" className="icon-button global-search-toggle" hidden={!ready} aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
     <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onCancel={event => {
       if (composing.current || composingEscape.current) event.preventDefault();
-    }} onClose={() => {
+    }} onClose={event => {
+      if (event.currentTarget.open) return;
       composing.current = false;
       composingEscape.current = null;
       setOpen(false);

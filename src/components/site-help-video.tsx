@@ -179,7 +179,12 @@ export function SiteHelpVideo({ kind: requestedKind, locale = 'ko', children }: 
 
   return <HelpVideoContext.Provider value={{ kind, source: launcherSource, media: launcherMedia, entry, locale, id, open, openVideo }}>
     {children ?? <div className={styles.card} data-site-help-video={kind}><SiteHelpVideoLauncher /></div>}
-    <dialog ref={dialog} id={id} className={`${styles.dialog} ${!overview && seriesIndex >= 0 ? styles.seriesDialog : ''}`} data-help-video-dialog data-help-entry-view={open ? entryView : undefined} data-help-video-active-kind={open && !overview ? activeKind : undefined} aria-labelledby={`${id}-title`} aria-describedby={overview || guide ? `${id}-description` : `${id}-description ${id}-language`} onClose={() => { player.current?.pause(); setOpen(false); }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
+    <dialog ref={dialog} id={id} className={`${styles.dialog} ${!overview && seriesIndex >= 0 ? styles.seriesDialog : ''}`} data-help-video-dialog data-help-entry-view={open ? entryView : undefined} data-help-video-active-kind={open && !overview ? activeKind : undefined} aria-labelledby={`${id}-title`} aria-describedby={overview || guide ? `${id}-description` : `${id}-description ${id}-language`} onClose={event => {
+      // Native close events are queued and can arrive after a later opening.
+      if (event.currentTarget.open) return;
+      player.current?.pause();
+      setOpen(false);
+    }} onCancel={event => { event.preventDefault(); closeVideo(); }} onKeyDown={event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); event.stopPropagation(); }
     }} onClick={event => {
       if (event.target !== event.currentTarget) return;
