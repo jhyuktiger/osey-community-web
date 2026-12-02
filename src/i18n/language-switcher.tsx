@@ -126,7 +126,7 @@ export function LanguageSwitcher({ locale, onOpen }: { locale: SiteLocale; onOpe
     </details>
     <dialog ref={dialog} id="language-dialog" data-language-dialog className={styles.sheet}
       aria-labelledby="language-dialog-title" aria-modal="true"
-      onCancel={closeSheet} onClose={restoreTrigger}
+      onCancel={closeSheet} onClose={event => { if (!event.currentTarget.open) restoreTrigger(); }}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
         const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]');

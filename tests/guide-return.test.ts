@@ -27,6 +27,14 @@ test('guide detail links encode a validated return route once and reject unknown
   assert.equal(guideResultHref('../nodes', '/guides'), '/guides');
 });
 
+test('explicit full-library state survives canonical detail and list returns', () => {
+  assert.equal(getGuideReturnTarget('/guides?expanded=1&view=grid&q=wallet'), '/guides?q=wallet&view=grid&expanded=1');
+  assert.equal(guideListReturnTarget({ q: '', stage: 'all', topic: 'all', sort: 'recommended', recent: false, saved: false, view: 'list', expanded: true }), '/guides?expanded=1');
+  assert.equal(guideResultHref('node-basics', '/guides?expanded=1'), '/guides/node-basics?from=%2Fguides%3Fexpanded%3D1');
+  assert.equal(getGuideReturnTarget('/guides?expanded=true'), '/guides');
+  assert.equal(getGuideReturnTarget('/guides?expanded=0'), '/guides');
+});
+
 test('list position accepts only published guide IDs, canonical routes and finite bounded coordinates', () => {
   assert.deepEqual(parseGuideListPosition(JSON.stringify({ id: 'node-basics', target: '/guides?view=grid&q=node', scrollY: 960, offset: 120, extra: 'discard' })), { id: 'node-basics', target: '/guides?q=node&view=grid', scrollY: 960, offset: 120 });
   for (const record of [null, {}, { id: 'unknown', target: '/guides', scrollY: 0, offset: 0 }, { id: 'node-basics', target: 'https://example.com', scrollY: 0, offset: 0 }, { id: 'node-basics', target: '/guides', scrollY: -1, offset: 0 }, { id: 'node-basics', target: '/guides', scrollY: 100001, offset: 0 }, { id: 'node-basics', target: '/guides', scrollY: 1, offset: 10001 }, { id: 'node-basics', target: '/guides', scrollY: '1', offset: 0 }]) {

@@ -1,10 +1,8 @@
-import guides from '../data/guides.json' with { type: 'json' };
-import { addSearchOrigin, searchOriginTarget } from '../i18n/search-origin.ts';
+import { addSearchOrigin, isPublishedGuideId, searchOriginTarget } from '../i18n/search-origin.ts';
 
 // Only this added project reading has a return handoff. Existing library,
 // checklist and learning-path returns keep their own narrower contracts.
 const supportedGuideId = 'stockfi-overview';
-const guideIds = new Set(guides.map(guide => guide.id));
 const categories = { project: '프로젝트', participation: 'ODS·참여', vision: '사업 구상' } as const;
 type CategoryId = keyof typeof categories;
 export type ProjectGuideOrigin = 'home' | 'about' | 'academy' | 'lesson-08';
@@ -52,7 +50,7 @@ function academySearch(query: string, category?: CategoryId) {
 
 /** Encode known page kinds and bounded query state, never an arbitrary return URL. */
 export function projectGuideEntryHref(guideId: string, current?: string): string {
-  if (!guideIds.has(guideId)) return '/guides';
+  if (!isPublishedGuideId(guideId)) return '/guides';
   const destination = `/guides/${guideId}`;
   if (guideId !== supportedGuideId || !current) return destination;
   const url = exactURL(current);

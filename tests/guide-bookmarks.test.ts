@@ -89,6 +89,7 @@ async function harness(initial: string | null = null) {
     },
     blockRead() { blockedRead = true; },
     blockWrite() { blockedWrite = true; },
+    allowWrite() { blockedWrite = false; },
     remount() { unsubscribe(); unsubscribe = subscribe(() => {}); },
     unmount() { unsubscribe(); },
     listenerCount: () => listeners.size,
@@ -193,6 +194,26 @@ test('a persisted change after a failed write supersedes memory, including a rea
     assert.deepEqual(page.state().savedIds, raw === null ? [] : ['reading-sources']);
   }
 });
+
+for (const raw of [null, '["reading-sources"]']) {
+  test(`a missed ${raw === null ? 'clear' : 'replacement'} cannot resurrect failed-write bookmarks after remount`, async () => {
+    const page = await harness('["wallet-check"]');
+    page.blockWrite();
+    page.state().toggleSaved('node-basics');
+    assert.equal(page.state().storageAvailable, false);
+    page.unmount();
+    assert.equal(page.listenerCount(), 0);
+    page.externalWrite(raw);
+    page.event(raw, raw === null ? null : 'odyssey-osey-saved-guides-v1');
+    page.allowWrite();
+    page.remount();
+    assert.deepEqual(page.state().savedIds, raw === null ? [] : ['reading-sources']);
+    assert.equal(page.state().storageAvailable, true);
+
+    page.state().toggleSaved('signup-guide');
+    assert.equal(page.stored(), raw === null ? '["signup-guide"]' : '["signup-guide","reading-sources"]');
+  });
+}
 
 test('the store removes its storage event listener after the last subscriber leaves', async () => {
   const page = await harness('["wallet-check"]');

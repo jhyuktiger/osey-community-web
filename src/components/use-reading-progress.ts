@@ -56,9 +56,9 @@ function subscribe(listener: () => void) {
   const firstSubscriber = listeners.size === 0;
   listeners.add(listener);
   if (firstSubscriber) window.addEventListener('storage', onStorage);
-  // Failed writes stay in memory during same-tab navigation instead of being
-  // replaced by the older stored value when the Academy list mounts again.
-  if (!initialized || snapshot.storageAvailable) refreshFromStorage();
+  // Reconcile changes missed while another route had no subscribers. The
+  // baseline check preserves failed-write memory when storage is unchanged.
+  if (!initialized || firstSubscriber || snapshot.storageAvailable) refreshFromStorage();
   initialized = true;
   return () => {
     listeners.delete(listener);

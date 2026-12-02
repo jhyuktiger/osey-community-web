@@ -56,6 +56,8 @@ function harness(initial: string | null = null) {
     blockWrite() { blockedWrite = true; },
     allowWrite() { blockedWrite = false; },
     remount() { unsubscribe(); unsubscribe = subscribe(() => {}); },
+    unmount() { unsubscribe(); },
+    listenerCount: () => listeners.size,
   };
 }
 
@@ -169,6 +171,26 @@ test('genuine persisted changes still supersede failed-write reading memory', ()
     assert.equal(page.state().storageAvailable, true);
   }
 });
+
+for (const raw of [null, '["08"]']) {
+  test(`a missed ${raw === null ? 'clear' : 'replacement'} cannot resurrect failed-write reading checks after remount`, () => {
+    const page = harness('["01"]');
+    page.blockWrite();
+    page.state().toggleRead('02');
+    assert.equal(page.state().storageAvailable, false);
+    page.unmount();
+    assert.equal(page.listenerCount(), 0);
+    page.externalWrite(raw);
+    page.event(raw, raw === null ? null : progress.READING_PROGRESS_KEY);
+    page.allowWrite();
+    page.remount();
+    assert.deepEqual(page.state().readIds, raw === null ? [] : ['08']);
+    assert.equal(page.state().storageAvailable, true);
+
+    page.state().toggleRead('03');
+    assert.equal(page.stored(), raw === null ? '["03"]' : '["03","08"]');
+  });
+}
 
 test('a successful retry persists in-memory reading progress after a failed write', () => {
   const page = harness('["01"]');

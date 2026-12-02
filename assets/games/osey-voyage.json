@@ -127,7 +127,7 @@
   },
   "distributed": {
     "fileCount": 64,
-    "totalBytes": 8944976,
+    "totalBytes": 8951651,
     "files": [
       {
         "path": "public/game/audio/bgm_bangkok.mp3",
@@ -441,8 +441,8 @@
       },
       {
         "path": "public/game/player.html",
-        "bytes": 115425,
-        "sha256": "78e9458755738ce031204e7c4275b1bcf1460d28d36b063f5f46faf7131ce32b"
+        "bytes": 122100,
+        "sha256": "77b41cf680cef9efb697c12805a7e6ebf1c4b19f5d29930f827ae2b12f52aac2"
       },
       {
         "path": "public/game/runtime.js",
@@ -471,7 +471,8 @@
     "The standalone wrapper includes raw-head canonical/Open Graph/Twitter metadata and a versioned JPEG re-encoding of the approved wide title backdrop for link previews. No game/player/runtime/storage/media bytes are changed.",
     "Setting buttons expose their real pressed state and retain the approved34/38px track inside44px touch targets. Instructions add a seven-language internal game-title return using the existing safe home handler, with Escape and trigger focus restoration. Original media, audio, rule/state logic and share JPEG are preserved.",
     "Embedded approved image/video bytes are extracted into content-addressed /game/media paths; title/finale motion runs only while visible and not reduced; finale assets defer until needed. Critical decode failure uses the existing localized retry panel.",
-    "City backgrounds load on demand for the selected port. A later port failure offers a localized per-city retry or return to the game start, and stale loading completions cannot restart a cancelled voyage. Approved media, saved ports and stars remain intact."
+    "City backgrounds load on demand for the selected port. A later port failure offers a localized per-city retry or return to the game start, and stale loading completions cannot restart a cancelled voyage. Approved media, saved ports and stars remain intact.",
+    "The player permits menu pinch zoom and scrolling while only the live game canvas keeps touch-action:none. Seven-language keyboard help, labelled canvas and order/juice/hearts status support a visible arrow-key cursor; Space/Enter use the existing hitTest/slice path. Inactive menus, focus loss, IME, modifiers and parent exit decisions stop keyboard slicing. Escape pause/return, all rules, completed records and approved media remain preserved."
   ],
   "previousSources": [
     {

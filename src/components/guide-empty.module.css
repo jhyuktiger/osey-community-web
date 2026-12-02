@@ -1,0 +1,6 @@
+/* Refactoring UI §2.8/§3.6: one recovery leads; preserve the existing blue,
+   paper and ink tokens, with less outer space than the former 62px padding. */
+.empty:global(.library-empty) { padding-block: 40px; }
+.empty .primary { border-color: var(--blue); background: var(--blue); color: var(--paper); font-weight: 600; }
+.empty .primary span { color: inherit; }
+.empty .primary:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }

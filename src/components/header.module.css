@@ -126,6 +126,16 @@
   .mobileNavigationEntry { animation: none; }
 }
 
+@media (forced-colors: active) {
+  .projectNavigation[data-project-active="true"] > summary::after { border-bottom: 2px solid CanvasText; }
+  .inner :global(.desktop-nav) .projectLinks a[aria-current="page"],
+  .mobileGroup[data-project-active="true"] > summary {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+
 /* Zoom can constrain the header before the compact viewport breakpoint applies.
    Let the logo yield first; keep controls and the existing <=360px layout intact. */
 @media (min-width: 361px) and (max-width: 760px) {

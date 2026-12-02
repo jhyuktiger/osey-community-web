@@ -1,25 +1,20 @@
 'use client';
-import { bitcoinStudyGuides, bitcoinAllSources } from '@/data/bitcoin-study';
-
 import Link from '@/i18n/document-link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Compass, Gamepad2, GraduationCap, MessageCircle, Search, X } from 'lucide-react';
-import { faqs, guides } from '@/data/content';
-import { lessons } from '@/data/academy';
-import { bitcoinLessons } from '@/data/bitcoin-academy';
-import { SearchPreview } from '@/components/search-preview';
-import { SearchEmptyActions } from './search-empty-actions';
-import { SearchRelatedTopics } from './search-related-topics';
 import { isCompositionKey } from './use-search-form-composition';
 import { ResultCount, SearchAllResultsLabel } from '@/i18n/search-count-components';
-import { createSearchIndex, searchContent, relatedSearches, isStandaloneSearchResult, type SearchResult } from '@/lib/global-search';
+import type { SearchResult } from '@/lib/global-search';
+import { createDeferredModule } from '@/lib/deferred-module';
 import { parseSearchReturn, searchReturnState, SEARCH_RETURN_KEY } from '@/lib/global-search-return';
 import { siteHelpDestinationHref } from '@/lib/site-help-video-navigation';
 import { StandaloneGameLink } from '@/i18n/osey-game-link';
 import './global-search.css';
 
-const index = createSearchIndex({ guides, lessons, faqs, bitcoinLessons, bitcoinResources: bitcoinAllSources, bitcoinStudyGuides });
+type SearchCatalog = typeof import('./global-search-catalog');
+// A relative import also resolves to the generated catalog in each locale.
+const catalogLoader = createDeferredModule(() => import('./global-search-catalog'));
 const icons = { '페이지': Compass, '가이드': BookOpen, Academy: GraduationCap, FAQ: MessageCircle };
 
 export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
@@ -41,10 +36,27 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const allResults = searchContent(index, query, null);
+  const [catalog, setCatalog] = useState<SearchCatalog | null>(null);
+  const [catalogState, setCatalogState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  const allResults = open && catalog ? catalog.search(query) : [];
   const results = allResults.slice(0, 24);
   const selected = results[active];
-  const related = results.length ? [] : relatedSearches(index, query);
+  const related = open && catalog && !results.length ? catalog.related(query) : [];
+  const SearchPreview = catalog?.SearchPreview;
+  const SearchRelatedTopics = catalog?.SearchRelatedTopics;
+  const SearchEmptyActions = catalog?.SearchEmptyActions;
+
+  function loadCatalog() {
+    setCatalogState('loading');
+    return catalogLoader.load().then(loaded => {
+      setCatalog(loaded);
+      setCatalogState('ready');
+      return loaded;
+    }, () => {
+      setCatalogState('failed');
+      return null;
+    });
+  }
 
   function clearReturn() {
     generation.current++;
@@ -54,6 +66,8 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     if (!restore) clearReturn();
     if (!dialog.current || typeof dialog.current.showModal !== 'function') return false;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    composingEscape.current = null;
+    navigating.current = false;
     onOpen();
     setQuery(initialQuery);
     setActive(0);
@@ -61,6 +75,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
     dialog.current.dataset.searchKeyboard = 'false';
     dialog.current?.showModal();
     setOpen(true);
+    if (!catalog) void loadCatalog();
     input.current?.focus();
     resultsArea.current?.scrollTo({ top: 0 });
     return true;
@@ -120,7 +135,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
       window.removeEventListener('odyssey:open-search', requestedSearch);
     };
   });
-  useEffect(() => { setReady(true); }, []);
+  useEffect(() => { setReady(typeof dialog.current?.showModal === 'function'); }, []);
   useEffect(() => {
     if (previousPath.current === pathname) return;
     dialog.current?.close();
@@ -128,20 +143,31 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   }, [pathname]);
   useEffect(() => {
     let documentPending = false;
-    const restore = (event: Pick<PopStateEvent, 'state'>, documentReturn = false) => {
+    const restore = async (event: Pick<PopStateEvent, 'state'>, documentReturn = false) => {
       const ticket = ++generation.current;
       const url = window.location.pathname + window.location.search + window.location.hash;
       const value = event.state?.[SEARCH_RETURN_KEY];
+      // Ordinary history traversal must not warm search. Validate the shape
+      // before requesting its catalog, then validate the selected result below.
+      if (!value || typeof value.selectedId !== 'string' || !parseSearchReturn(value, url, [value.selectedId])) {
+        dialog.current?.close();
+        return;
+      }
       const candidateQuery = value && typeof value.query === 'string' && value.query.length <= 160 ? value.query : '';
-      const restoredResults = searchContent(index, candidateQuery);
-      const snapshot = parseSearchReturn(value, url, restoredResults.map(item => item.id));
-      // A standalone game unloads this component. Only its own native Back
-      // may bootstrap history; refresh and ordinary entry retain closed search.
-      if (documentReturn && !restoredResults.some(item => item.id === snapshot?.selectedId && isStandaloneSearchResult(item))) return;
-      if (!snapshot) { dialog.current?.close(); return; }
+      // A cold document return may need the catalog first. Reader intent must
+      // cancel that pending restore even while the import is still in flight.
       documentPending = documentReturn;
       const originalFocus = document.activeElement;
       const started = performance.now();
+      const loaded = await loadCatalog();
+      if (ticket !== generation.current || url !== window.location.pathname + window.location.search + window.location.hash) return;
+      if (!loaded) { documentPending = false; return; }
+      const restoredResults = loaded.search(candidateQuery, 24);
+      const snapshot = parseSearchReturn(value, url, restoredResults.map(item => item.id));
+      // A standalone game unloads this component. Only its own native Back
+      // may bootstrap history; refresh and ordinary entry retain closed search.
+      if (documentReturn && !restoredResults.some(item => item.id === snapshot?.selectedId && loaded.isStandaloneSearchResult(item))) { documentPending = false; return; }
+      if (!snapshot) { documentPending = false; dialog.current?.close(); return; }
       const settle = () => {
         if (ticket !== generation.current || url !== window.location.pathname + window.location.search + window.location.hash) return;
         if (documentReturn && document.activeElement !== originalFocus && document.activeElement !== document.body && document.activeElement !== document.documentElement && document.activeElement?.id !== 'main-content' && !dialog.current?.contains(document.activeElement)) {
@@ -199,10 +225,12 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
   }, [active, open, selected?.id]);
 
   return <>
-    <button ref={toggle} type="button" className="icon-button global-search-toggle" disabled={!ready} aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
+    <a href="/search" className="icon-button global-search-fallback" hidden={ready} aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)"><Search size={19} aria-hidden="true" /></a>
+    <button ref={toggle} type="button" className="icon-button global-search-toggle" hidden={!ready} aria-label="통합 검색 열기" title="통합 검색 (⌘ / Ctrl + K)" aria-haspopup="dialog" aria-expanded={open} aria-controls="global-search-dialog" onClick={event => { event.currentTarget.focus({ preventScroll: true }); showSearch(); }}><Search size={19} aria-hidden="true" /></button>
     <dialog ref={dialog} id="global-search-dialog" className="global-search-dialog" aria-labelledby="global-search-title" aria-describedby="global-search-help" onCancel={event => {
       if (composing.current || composingEscape.current) event.preventDefault();
-    }} onClose={() => {
+    }} onClose={event => {
+      if (event.currentTarget.open) return;
       composing.current = false;
       composingEscape.current = null;
       setOpen(false);
@@ -250,16 +278,20 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
           document.getElementById(`search-result-${selected.id}`)?.click();
         }
       }} />{query && <button type="button" className="icon-button" aria-label="통합 검색어 지우기" onClick={() => { clearReturn(); setQuery(''); setActive(0); input.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}</div>
-      <p className="global-search-count" role="status">{query.trim() ? <ResultCount locale="ko" count={results.length} top={allResults.length > results.length} /> : '처음이라면, 여기서 시작하세요.'}</p>
-      <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과">
+      <p className="global-search-count" role="status">{!catalog ? (catalogState === 'failed' ? '검색 자료를 불러오지 못했어요. 다시 시도하거나 전체 검색을 이용해 주세요.' : '검색 자료를 불러오는 중입니다.') : query.trim() ? <ResultCount locale="ko" count={results.length} top={allResults.length > results.length} /> : '처음이라면, 여기서 시작하세요.'}</p>
+      {!catalog && <div className="global-search-loading-actions">
+        {catalogState === 'failed' && <button type="button" className="button secondary small" onClick={() => { input.current?.focus(); void loadCatalog(); }}>검색 자료 다시 불러오기</button>}
+        <Link href={`/search?${new URLSearchParams({ q: query }).toString()}`} prefetch={false} data-search-load-fallback onNavigate={() => { clearReturn(); navigating.current = true; dialog.current?.close(); }}><SearchAllResultsLabel locale="ko" /><ArrowUpRight size={16} aria-hidden="true" /></Link>
+      </div>}
+      <div ref={resultsArea} className="global-search-results" id="global-search-results" role="listbox" tabIndex={-1} aria-label="통합 검색 결과" aria-busy={!catalog && catalogState === 'loading'}>
         {results.map(item => {
-          const standalone = isStandaloneSearchResult(item);
+          const standalone = catalog!.isStandaloneSearchResult(item);
           const Icon = standalone && item.id === 'page-game' ? Gamepad2 : icons[item.kind];
           const kind = item.courseLabel || (item.kind === 'Academy' ? '학습' : item.kind === 'FAQ' ? '질문' : item.kind);
           const destination = item.readingHref && item.href === item.readingHref ? '학습 요약 읽기' : item.videoHref ? '영상 보기' : null;
           const href = item.id === 'page-site-help-videos' ? siteHelpDestinationHref(pathname, item.href) : item.href;
-          if (standalone) return <StandaloneGameLink href={item.href} id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span> · {item.description}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></StandaloneGameLink>;
-          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small><SearchPreview result={item} query={query} /></span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
+          if (standalone) return <StandaloneGameLink href={item.href} id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span> · {item.description}</small>{SearchPreview && <SearchPreview result={item} query={query} />}</span><ArrowUpRight size={17} aria-hidden="true" /></StandaloneGameLink>;
+          return <Link id={`search-result-${item.id}`} role="option" aria-selected={selected?.id === item.id} tabIndex={-1} className="global-search-result" href={href} key={item.id} onNavigate={() => prepareNavigation(item)}><Icon size={19} aria-hidden="true" /><span><strong>{item.title}</strong><small><span className="global-search-kind">{kind}</span>{destination && <> · <span className="global-search-destination">{destination}</span></>}{item.kind !== 'Academy' && <> · {item.description}</>}</small>{SearchPreview && <SearchPreview result={item} query={query} />}</span><ArrowUpRight size={17} aria-hidden="true" /></Link>;
         })}
       </div>
       {allResults.length > results.length && <div className="global-search-all-results"><Link href={`/search?${new URLSearchParams({ q: query }).toString()}`} data-search-all-results onNavigate={() => { if (selected) prepareNavigation(selected); }}><SearchAllResultsLabel locale="ko" /><ArrowUpRight size={16} aria-hidden="true" /></Link></div>}
@@ -267,7 +299,7 @@ export function GlobalSearch({ onOpen }: { onOpen: () => void }) {
         <span>선택한 학습 자료</span>
         <div><Link href={selected.readingHref} onNavigate={() => prepareNavigation(selected)} data-search-reading-link="">학습 요약 읽기</Link><Link href={selected.videoHref} onNavigate={() => prepareNavigation(selected)} data-search-video-link="">영상 보기</Link></div>
       </nav>}
-      {!results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span><SearchRelatedTopics choices={related} onChoose={nextQuery => { clearReturn(); setQuery(nextQuery); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); input.current?.focus(); }} /><SearchEmptyActions query={query} onNavigate={prepareEmptyNavigation} /></div>}
+      {catalog && !results.length && <div className="global-search-empty"><BookOpen size={24} aria-hidden="true" /><p>일치하는 내용을 찾지 못했어요.</p><span>짧은 단어로 다시 검색해 보세요.</span>{SearchRelatedTopics && <SearchRelatedTopics choices={related} onChoose={nextQuery => { clearReturn(); setQuery(nextQuery); setActive(0); resultsArea.current?.scrollTo({ top: 0 }); input.current?.focus(); }} />}{SearchEmptyActions && <SearchEmptyActions query={query} onNavigate={prepareEmptyNavigation} />}</div>}
       <div className="global-search-footer" id="global-search-help"><span>↑ ↓ 선택 · Enter 이동 · Esc 닫기</span><span>가이드 · 학습 · 질문</span></div>
     </dialog>
   </>;

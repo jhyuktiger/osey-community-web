@@ -6,8 +6,11 @@ import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, wait
 
 // No application-readiness, font, load, or request-quiet wait precedes the first
 // click. The held-script variant also opens native Project before hydration.
-// A server-rendered disabled client button is allowed: Playwright waits for its
-// first enabled state while the script gate is released, then sends one real click.
+// A server-rendered unavailable enhancement is allowed: Playwright waits for its
+// first actionable state while the script gate is released, then sends one real click.
+// Held-script search first checks its usable native fallback, then releases JS
+// before waiting for the enhanced button. Native navigation itself is covered
+// by verify-global-search-loading.mjs with JavaScript disabled.
 // Example: TEST_BROWSER_ENGINE=webkit TEST_BASE_URL=http://127.0.0.1:3017
 // TEST_LOCALES=ko,en,zh-CN,ja,es,id,vi node scripts/verify-first-interaction.mjs
 const base = (process.env.TEST_BASE_URL || 'http://127.0.0.1:3017').replace(/\/$/, '');
@@ -200,6 +203,16 @@ async function runCase(locale, mode, scenario) {
   try {
     const destination = routeFor(locale, scenario.route);
     await assertDocumentResponse(await navigateDocument(page, base + destination, { waitUntil: 'commit' }), destination);
+    const heldSearch = mode === 'held-scripts' && scenario.kind === 'search';
+    if (heldSearch) {
+      const fallback = page.locator('a.global-search-fallback');
+      await fallback.waitFor({ state: 'visible' });
+      record.nativeFallback = { href: await fallback.getAttribute('href'), visible: true };
+      assert.equal(record.nativeFallback.href, routeFor(locale, '/search'), 'Search has a native current-language destination before enhancement');
+      assert.equal(await page.locator(scenario.selector).evaluate(element => element.hidden), true, 'The unavailable enhancement is hidden before hydration');
+      await page.evaluate(() => window.__firstInteractionTrace.push({ t: performance.now(), type: 'scripts-released' }));
+      releaseScripts();
+    }
     const control = page.locator(scenario.selector);
     await control.waitFor({ state: 'visible' });
     record.before = await control.evaluate(element => ({ t: performance.now(), readyState: document.readyState, disabled: element.matches(':disabled'), inert: Boolean(element.closest('[inert]')), box: element.getBoundingClientRect().toJSON() }));
@@ -208,13 +221,15 @@ async function runCase(locale, mode, scenario) {
     // Start native trusted input before releasing scripts. Disabled/inert controls
     // are intentionally allowed to become actionable as hydration completes.
     const clicked = control.click();
-    if (mode === 'held-scripts' && !waitsForReadiness) {
+    if (mode === 'held-scripts' && !heldSearch && !waitsForReadiness) {
       await clicked;
       record.beforeScriptRelease = await state(page);
       if (scenario.kind === 'project') assert.equal(record.beforeScriptRelease.projectOpen, true, 'Native Project opens before any application script is released');
     }
-    await page.evaluate(() => window.__firstInteractionTrace.push({ t: performance.now(), type: 'scripts-released' }));
-    releaseScripts();
+    if (!heldSearch) {
+      await page.evaluate(() => window.__firstInteractionTrace.push({ t: performance.now(), type: 'scripts-released' }));
+      releaseScripts();
+    }
     await clicked;
     if (mode === 'held-scripts') assert.ok(record.heldScripts.length, 'The delayed-hydration fixture must actually hold application scripts');
     // Only the post-click observation settles requests. No second click can rescue

@@ -31,3 +31,9 @@ html { scrollbar-gutter: stable; }
 
 /* Enlarged translated footer links can wrap within their existing columns. */
 @media(max-width:760px){.footer-links a{min-width:0;overflow-wrap:anywhere}}
+
+/* Keep the current page visible when forced colors replaces backgrounds. */
+@media (forced-colors: active) {
+  .desktop-nav a[aria-current="page"]::after { border-bottom: 2px solid CanvasText; }
+  .mobile-navigation a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+}
