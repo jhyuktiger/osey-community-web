@@ -228,7 +228,7 @@ export function GuideLibrary() {
       <GuideFiltersPanel locale="ko" activeCount={activeFilterCount} resultCount={results.length} desktopResultsAction={desktopResultsAction} onShowResults={() => setDesktopResultsAction(false)}>
         <div className="library-filter-head"><h2>자료 좁혀보기</h2><button type="button" className="library-reset" onClick={resetFilters} disabled={activeFilterCount === 0}><RotateCcw size={15} aria-hidden="true" />필터 초기화</button></div>
         <button type="button" className="library-saved" aria-label="저장한 가이드만" aria-pressed={state.saved} onClick={() => change({ saved: !state.saved }, true)}><Bookmark size={17} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} /><span>저장한 가이드만</span><strong>{savedIds.length}</strong></button>
-        <p className="library-saved-note">{storageAvailable ? '이 기기에만 저장됩니다.' : '브라우저 저장이 제한되어 이번 방문 동안만 유지됩니다.'}</p>
+        {storageAvailable && <p className="library-saved-note">이 기기에만 저장됩니다.</p>}
         <GuideFilterChoice name="stage" label="학습 단계" options={stages} value={state.stage} ready={initialized} onChange={stage => change({ stage }, true)} />
         <GuideFilterChoice name="topic" label="주제" options={topics} value={state.topic} ready={initialized} onChange={topic => change({ topic }, true)} />
         <button type="button" className="library-recent" aria-pressed={state.recent} onClick={() => change({ recent: !state.recent }, true)}>최근 수정 30일</button>
@@ -236,6 +236,7 @@ export function GuideLibrary() {
       </GuideFiltersPanel>
       <div className="library-results-area">
         <div className="library-toolbar"><p ref={resultCountRef} id="guide-results-count" tabIndex={-1} className="library-count" role="status" aria-live="polite"><GuideCountSummary locale="ko" count={results.length} total={guides.length} /></p><div className="library-result-tools"><label className="sr-only" htmlFor="guide-sort">가이드 정렬</label><select id="guide-sort" value={state.sort} onChange={event => change({ sort: event.target.value as LibraryState['sort'] })}><option value="recommended">추천 순서</option><option value="updated">최근 개정순</option><option value="title">가나다순</option></select><div className="library-view" role="group" aria-label="자료 보기 방식"><button type="button" aria-label="목록으로 보기" aria-pressed={state.view === 'list'} onClick={() => change({ view: 'list' })}><List size={20} aria-hidden="true" /></button><button type="button" aria-label="카드로 보기" aria-pressed={state.view === 'grid'} onClick={() => change({ view: 'grid' })}><LayoutGrid size={18} aria-hidden="true" /></button></div></div></div>
+        <div role="status" aria-live="polite" aria-atomic="true" data-guide-storage-status>{!storageAvailable && <p className="library-preview-note">브라우저 저장이 제한되어 이번 방문 동안만 유지됩니다.</p>}</div>
         {(state.q || activeFilterCount > 0) && <div className="library-context">
           {state.q && <p className="library-search-context">{`“${state.q}” 검색`}</p>}
           {bitcoinQuery && <p className="library-search-context">비트코인 기초는 별도 학습에서 볼 수 있어요. <Link className="text-link" href="/academy/bitcoin">비트코인 기초 학습 보기<ArrowUpRight size={17} aria-hidden="true" /></Link></p>}

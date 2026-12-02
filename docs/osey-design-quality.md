@@ -80,3 +80,14 @@
 - 기존 `frontend-design`, `ui-ux-pro-max`, `polish` 지침과 함께 사용한다. 저장소에서 실제 재현된 문제와 사용자의 브랜드·기능 보존 요청을 우선한다.
 
 외부 스킬 전체를 설치하거나 상시 규칙으로 가져오지 않았다. 특정 영문 글꼴, Tailwind 수치 강제, 반투명 부유 헤더, 제목 그라데이션, 필수 스크롤 문구 연출은 이번 적용 범위에 포함하지 않는다.
+
+## 접근성과 조작 상태 점검 — 2026-12-02 추가
+
+[Apple Design Skill](https://github.com/dickwu/apple-design-skill/blob/main/SKILL.md)은 Apple HIG를 정리한 비공식 참고 자료다. 웹에 적용 가능한 접근성·상태 전달·모션 원칙만 사용하며 기존 OSEY 기준을 우선한다.
+
+- 강제 색상 모드에서는 배경색과 그림자만으로 초점·검색 선택 결과·현재 메뉴를 표현하지 않는다. 시스템 색 outline이나 실제 밑줄·border로 구별하고, 기본 테마의 기존 색과 구분선은 보존한다.
+- 저장 실패와 같은 중요한 상태 안내는 접힌 도구 안에만 두지 않는다. 자료 목록과 함께 확인할 수 있는 상태 영역 하나를 유지하고, 정상 상태에는 불필요한 안내나 여백을 추가하지 않는다. 실제 저장 가능 여부와 안내를 일치시킨다.
+- 보조기술용 이름·역할·상태와 문구를 함께 확인한다. DOM 상태 영역 검증을 실제 화면 읽기 프로그램이나 참여자의 검증으로 표현하지 않는다.
+- 모션 감소·정지 제어·키보드 이동이 이미 충분하면 유지한다. 네이티브 앱의 탭 메뉴·글꼴·pt 수치·테마 선택 제한·Liquid Glass를 웹에 일괄 강제하지 않는다.
+
+공식 기준: [접근성](https://developer.apple.com/design/human-interface-guidelines/accessibility), [피드백](https://developer.apple.com/design/human-interface-guidelines/feedback), [모션](https://developer.apple.com/design/human-interface-guidelines/motion). 공개 원고의 MCP·Claude Code 검수 보류는 유지한다.
