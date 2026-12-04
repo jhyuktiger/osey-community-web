@@ -25,7 +25,7 @@ async function homeFixture(locale: SiteLocale = 'ko') {
     'latest-academy-video-link.tsx': ['LatestAcademyVideoLink'],
     'home-search.tsx': ['HomeSearch'], 'home-journey.tsx': ['HomeJourney', 'HomeJourneyWord'],
     'academy-video-shortcuts.tsx': ['AcademyRecentVideoLink'], 'presence-status.tsx': ['PresenceStatus'],
-    'content-library-summary.tsx': ['ContentLibrarySummary'], 'published-video-list.tsx': ['PublishedVideoList'],
+    'published-video-list.tsx': ['PublishedVideoList'],
     'community-contact.tsx': ['CommunityContact'],
     'site-help-video.tsx': ['SiteHelpVideo', 'SiteHelpVideoLauncher'],
   };
@@ -186,7 +186,11 @@ test('all seven generated homes keep native labels and exactly one locale prefix
   for (const [locale, introductory] of [['ko', '입문'], ['en', 'Introduction'], ['zh-CN', '入门'], ['ja', '入門'], ['es', 'Introducción'], ['id', 'Pengantar'], ['vi', 'Nhập môn']] as const) {
     const render = await homeFixture(locale);
     const prefix = locale === 'ko' ? '' : `/${locale}`;
-    const { feature, primary } = render({ lastVisitedId: '01', readIds: ['01'], context: { id: '01', topic: 'overview' } });
+    const { html, feature, primary } = render({ lastVisitedId: '01', readIds: ['01'], context: { id: '01', topic: 'overview' } });
+    const courseChoices = html.match(/<section id="home-learning"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(courseChoices, `${locale}: course choices and supporting links are rendered`);
+    const destinations = [...courseChoices.matchAll(/href="([^"]+)"/g)].map(link => link[1]);
+    assert.equal(destinations.filter(href => href === `${prefix}/academy`).length, 1, `${locale}: course choices offer one Academy link`);
     assert.ok(feature.includes(`href="${prefix}/academy/02?learning=overview#lesson-summary"`), locale);
     assert.ok(primary.includes(`href="${prefix}/academy/02?learning=overview#lesson-summary"`), locale);
     assert.ok(feature.includes(`${introductory} 2/3`), locale);

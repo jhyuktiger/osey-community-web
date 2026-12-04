@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { translateSource } from '../scripts/localize-source.mjs';
+import { lessons } from '../src/data/academy.ts';
 import type { SiteLocale } from '../src/i18n/locales.ts';
 
 const require = createRequire(import.meta.url);
@@ -61,6 +62,8 @@ test('Academy server output offers all reading guides before the complete public
   assert.ok(reading < videos, 'reading guides precede published videos');
   assert.equal((html.match(/data-lesson-id=/g) || []).length, 8);
   assert.equal((html.match(/data-video-key=/g) || []).length, 9);
+  const rowTopics = [...html.matchAll(/<p class="lesson-category">([^<]+)<\/p>/g)].map(row => row[1]);
+  assert.deepEqual(rowTopics, lessons.map(lesson => lesson.category), 'Each row shows its topic under the shared learning guide heading');
 });
 
 // Missing medium labels make the entry choices indistinguishable from a count;

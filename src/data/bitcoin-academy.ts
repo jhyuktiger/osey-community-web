@@ -7,7 +7,11 @@ export type BitcoinLesson = {
   aliases?: string[];
   summary: string;
   minutes: number;
-  sections: { heading: string; paragraphs: string[] }[];
+  sections: {
+    heading: string;
+    steps?: { title: string; description: string }[];
+    paragraphs: string[];
+  }[];
   example: string;
   check: { question: string; options: string[]; correct: number; explanation: string };
   sourceIds: string[];
@@ -99,7 +103,15 @@ export const bitcoinLessons: BitcoinLesson[] = [
     minutes: 4,
     sections: [
       { heading: '보내는 금액과 수수료는 다릅니다', paragraphs: ['온체인 거래는 비트코인의 기본 블록체인에 기록하는 거래입니다. 이전에 받은 금액을 사용하고 상대방에게 줄 금액과 거스름돈 등을 새로 지정합니다.', '수수료는 보내는 금액의 일정 비율로 정해지지 않습니다. 거래 데이터의 크기와 선택한 수수료율, 블록 공간의 수요에 영향을 받습니다.'] },
-      { heading: '전파됐다고 확인된 것은 아닙니다', paragraphs: ['네트워크에 전파된 거래가 블록에 포함되면 첫 확인이 생깁니다. 이후 블록이 이어지면 확인 수가 늘어납니다. 혼잡도와 수수료율 등에 따라 기다리는 시간이 달라지며, 특정 시간 안의 포함을 보장할 수 없습니다. 이미 확인된 거래를 고객센터가 취소해 주는 구조도 아닙니다.'] },
+      {
+        heading: '전파됐다고 확인된 것은 아닙니다',
+        steps: [
+          { title: '네트워크 전파', description: '거래는 아직 미확인 상태입니다.' },
+          { title: '첫 확인', description: '블록에 포함되면 확인 수가 1이 됩니다.' },
+          { title: '추가 확인', description: '후속 블록이 쌓이면 확인 수가 늘어납니다.' },
+        ],
+        paragraphs: ['혼잡도와 수수료율 등에 따라 기다리는 시간이 달라지며, 특정 시간 안의 포함을 보장할 수 없습니다. 이미 확인된 거래를 고객센터가 취소해 주는 구조도 아닙니다.'],
+      },
       { heading: 'vB와 sat/vB 읽는 법', paragraphs: ['vB(가상 바이트)는 수수료 계산에 쓰는 거래 데이터 크기의 단위입니다. 보내는 비트코인의 양을 뜻하지는 않습니다.', 'sat는 비트코인의 작은 금액 단위인 사토시를 뜻합니다. 1 BTC는 100,000,000사토시입니다. sat/vB는 거래 크기 1 vB당 내는 사토시 수입니다. 5 sat/vB라면 1 vB마다 5사토시를 냅니다.'] },
     ],
     example: '가상의 거래 크기가 200 vB이고 수수료율이 5 sat/vB라면 수수료는 1,000사토시입니다. 송금액 자체를 곱하는 계산이 아닙니다.',

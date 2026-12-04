@@ -75,7 +75,9 @@ function bitcoinSearchIndex(lessons: readonly BitcoinLesson[], resources: readon
     ...lessons.map((lesson, position) => {
       // A quiz distractor can be false by design. Search excerpts use only the
       // authored teaching text and public source descriptions, never quiz text.
-      const sources = [lesson.summary, ...lesson.sections.flatMap(section => [section.heading, ...section.paragraphs]), lesson.example,
+      const sources = [lesson.summary, ...lesson.sections.flatMap(section => [
+        section.heading, ...(section.steps?.map(step => `${step.title} ${step.description}`) ?? []), ...section.paragraphs,
+      ]), lesson.example,
         ...lesson.sourceIds.flatMap(id => { const resource = resourceById.get(id); return resource ? bitcoinSourceText(resource) : []; }),
       ];
       const readingHref = `/academy/bitcoin/${lesson.slug}#bitcoin-summary`;

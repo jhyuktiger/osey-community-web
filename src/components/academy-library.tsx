@@ -159,7 +159,7 @@ function AcademyCurriculum({ initialTarget = '/academy', readyOnMount = false }:
           <AcademyLessonIdentity id={lesson.id} part="number"><span className="lesson-index">{lesson.id}</span></AcademyLessonIdentity>
           <div className={styles.lessonCopy}>
             <div className="lesson-meta">
-              <p className="lesson-category"><span>학습 가이드</span> · {lesson.category}</p>
+              <p className="lesson-category">{lesson.category}</p>
               {readIds.some(id => id === lesson.id) && <span className="lesson-read-badge"><Check size={12} aria-hidden="true" />읽음</span>}
               {isResume && <span id={`lesson-resume-${lesson.id}`} className={styles.resumeBadge}><BookOpen size={13} aria-hidden="true" />최근 학습</span>}
             </div>

@@ -50,7 +50,13 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
     </header>
     <div className={styles.body}>
       <article className={`reading ${styles.article}`}>
-        {lesson.sections.map(section => <section key={section.heading}><h2 className={styles.sectionTitle}>{section.heading}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}
+        {lesson.sections.map(section => <section key={section.heading}>
+          <h2 id={section.steps ? 'bitcoin-confirmation-heading' : undefined} className={styles.sectionTitle}>{section.heading}</h2>
+          {section.steps && <ol className={styles.confirmationFlow} aria-labelledby="bitcoin-confirmation-heading" data-bitcoin-confirmation-flow>
+            {section.steps.map(step => <li key={step.title}><strong>{step.title}</strong><span>{step.description}</span></li>)}
+          </ol>}
+          {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        </section>)}
         <section className={styles.example}><h2 className={styles.sectionTitle}>예를 들어</h2><p>{lesson.example}</p></section>
         <BitcoinSelfCheck key={lesson.id} id={lesson.id} check={lesson.check} />
         <BitcoinReadToggle id={lesson.id} />

@@ -74,6 +74,8 @@
 
 ## 참고와 적용 범위
 
+사용자가 공유한 저장소의 원본 링크, 적용 이력, 다시 꺼내 쓸 조건은 [외부 저장소 활용 목록](osey-external-repositories.md)에 정리한다.
+
 - [ai-design-skills / landing-page-design](https://github.com/elayadesign/ai-design-skills/blob/main/skills/landing-page-design/SKILL.md): 행동의 명확성, 문구 위계, 간격과 상태 누락을 확인하는 관점을 참고했다.
 - [redesign-skill / redesign-existing-projects](https://github.com/elayadesign/redesign-skill/blob/main/skills/redesign-existing-projects/SKILL.md): 기존 기술과 기능을 유지하며 작은 변경부터 확인하는 관점을 참고했다.
 - [refactoring-ui-skill](https://github.com/edisonmbli/refactoring-ui-skill/blob/main/skills/refactoring-ui/SKILL.md), [점검 기준](https://github.com/edisonmbli/refactoring-ui-skill/blob/main/skills/refactoring-ui/references/13-audit-rubric.md): 기존 디자인을 우선하는 중요도·그룹 간격·실제 화면 확인 방식을 선별했다. 원저자 공식 프로젝트가 아닌 독립 참고 자료다.
@@ -91,3 +93,9 @@
 - 모션 감소·정지 제어·키보드 이동이 이미 충분하면 유지한다. 네이티브 앱의 탭 메뉴·글꼴·pt 수치·테마 선택 제한·Liquid Glass를 웹에 일괄 강제하지 않는다.
 
 공식 기준: [접근성](https://developer.apple.com/design/human-interface-guidelines/accessibility), [피드백](https://developer.apple.com/design/human-interface-guidelines/feedback), [모션](https://developer.apple.com/design/human-interface-guidelines/motion). 공개 원고의 MCP·Claude Code 검수 보류는 유지한다.
+
+## 학습 도식과 UI 상태 비교
+
+- 순서나 차이를 문단만으로 파악하기 어려울 때 핵심을 짧은 도식으로 보여준다. 인과·시간·확정 상태를 구분하고 필요한 예외 설명은 도식 가까이에 둔다. 일반 본문처럼 읽을 수 있는 텍스트로 구성해 모바일에서도 같은 순서로 읽히게 한다. [Diagram Design](https://github.com/cathrynlavery/diagram-design/blob/main/skills/diagram-design/SKILL.md)
+- UI를 고칠 때 같은 컴포넌트의 정상·빈 결과·실패 상태와 좁은 화면, 긴 번역을 비교한다. 통합 검색은 로컬 미리보기에서 `node scripts/verify-search-states.mjs`로 실행한다. 서로 다른 브라우저 결과를 남길 때 `TEST_BROWSER_ENGINE`과 `TEST_SCREENSHOT_DIR`을 지정한다. 결과 폴더의 `index.html`에서 상태별 화면을 비교한다. [Jakub break](https://github.com/jakubkrehel/skills/blob/main/skills/break/SKILL.md)
+- 같은 구역에서 링크가 같은 목적지와 같은 역할을 반복하거나, 섹션 제목이 모든 카드의 보조 라벨로 반복되는지 확인한다. 화면 읽기용 이름, 다음 행동, 영상·학습 구분처럼 맥락에 정보가 있는 라벨은 유지한다. [Hallmark](https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/SKILL.md)

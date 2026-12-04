@@ -8,6 +8,8 @@
 .global-search-heading, .global-search-field, .global-search-count { flex-shrink: 0; }
 .global-search-dialog::backdrop { background: color-mix(in srgb, #142337 45%, transparent); }
 .global-search-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 26px 18px; }
+.global-search-heading > div { min-width: 0; overflow-wrap: anywhere; }
+.global-search-heading .icon-button { flex-shrink: 0; }
 .global-search-heading .eyebrow { font-size: 10px; margin-bottom: 8px; }
 .global-search-heading h2 { font-size: 23px; letter-spacing: -.04em; margin: 0; }
 .global-search-field { margin: 0 26px; display: flex; align-items: center; gap: 12px; padding: 4px 14px; min-height: 54px; border: 1px solid var(--line); background: var(--surface); border-radius: 7px; }

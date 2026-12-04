@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { lessons } from '../src/data/academy.ts';
 import { sourcePublicationCopy } from '../src/i18n/source-publication.ts';
 import { assertDocumentResponse, launchBrowser, navigateDocument, pressKey, waitForDocumentRequests } from './browser-engine.mjs';
 
@@ -12,7 +11,6 @@ const output = path.resolve(process.env.TEST_SCREENSHOT_DIR || 'test-results/dis
 const guides = JSON.parse(await fs.readFile(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
 const destinations = [
   { label: '공식 자료·링크 확인', href: '/support#resources-title' },
-  { label: `ODYSSEY 학습 요약 ${lessons.length}편`, href: '/academy' },
   { label: `가이드 ${guides.length}개`, href: '/guides' },
 ];
 const privateAssets = [
@@ -36,7 +34,7 @@ async function check(name, run) {
 
 const browser = await launchBrowser();
 async function withPage(viewport, theme, run) {
-  const context = await browser.newContext({ viewport, extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' }, serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' }, serviceWorkers: 'block' });
   await context.addInitScript(value => localStorage.setItem('odyssey-concept-theme', value), theme);
   await context.route('**/*', route => {
     const request = route.request();
@@ -72,6 +70,7 @@ try {
             assert.equal(await summary.getByRole('link', { name: label, exact: true }).getAttribute('href'), href);
           }
           assert.equal(await summary.getByRole('link').count(), destinations.length);
+          assert.equal(await page.locator('#home-learning a[href="/academy"]').count(), 1);
           assert.equal(await summary.locator('img').count(), 0);
           await assertNoPrivateAssetLinks(page);
           const geometry = await summary.evaluate(element => ({
