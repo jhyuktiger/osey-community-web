@@ -68,4 +68,4 @@
 - [x] Implement smallest verified fit and compression/minification changes; retain original model fallback and disposal safety.
 - [x] Run full release plus offline/local two-guest journey/menu/return/race checks, compare resource totals with original sample, inspect images and console.
 - [x] Request one fresh whole-branch review; fix material findings with RED/GREEN regressions, verify final Korean copy once, commit.
-- [ ] Push authorized branch, wait for CI and compare public export bytes, authentication and homepage routes; verify actual public portrait/landscape UI.
+- [x] Push authorized branch, wait for CI and compare public export bytes, authentication and homepage routes; verify actual public portrait/landscape UI.

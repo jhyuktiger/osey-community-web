@@ -116,7 +116,8 @@
   #sea-app .sea-place-stack .sea-destination-nav button:focus-visible { outline-color: var(--sea-blue); }
   #sea-app .sea-place-stack .sea-destination-nav button:is([aria-current="true"], [aria-current="location"], .is-active) .sea-destination-icon { color: var(--sea-blue); }
   .sea-place-stack .sea-mine-view { margin-left: auto; border-radius: 9px; font-size: 14px; }
-  .sea-place-stack .sea-mining-card { width: 100%; max-width: 100%; margin-top: 4px; padding: 12px; border-radius: 12px; }
+  /* The place stack owns the frost; its reading card is a solid content layer. */
+  .sea-place-stack .sea-mining-card { width: 100%; max-width: 100%; margin-top: 4px; padding: 12px; border-color: var(--sea-line); border-radius: 12px; background: var(--sea-surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .sea-place-stack .sea-mining-heading h2 { font-size: 14px; }
   .sea-place-stack .sea-mining-explainer { font-size: 12px; }
   .sea-place-stack .sea-mining-action { font-size: 14px; }

@@ -88,6 +88,16 @@
   backdrop-filter: var(--sea-frost);
 }
 
+/* Waiting owns one glass surface; its actions must not filter it again. */
+.sea-sled-waiting .sea-sled-watch {
+  border-color: var(--sea-line);
+  background: var(--sea-surface);
+  color: var(--sea-ink);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 #sea-sheet-body .sea-sled-results { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
 #sea-sheet-body .sea-sled-results > li + li { margin-top: 0; }
 .sea-sled-result-row {

@@ -479,9 +479,10 @@ input.sea-readonly-link { font-size: 16px; }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --sea-glass-light: rgb(248 247 243 / .70);
+    /* Regular material: small brand-blue labels stay readable even over black. */
+    --sea-glass-light: rgb(248 247 243 / .92);
     --sea-glass-context: rgb(248 250 246 / .80);
-    --sea-glass-sheet: rgb(248 250 246 / .90);
+    --sea-glass-sheet: rgb(248 250 246 / .92);
     --sea-glass-dark: rgb(19 36 57 / .66);
     --sea-glass-inner: rgb(255 254 250 / .64);
     --sea-glass-muted: rgb(237 241 248 / .72);
@@ -504,7 +505,7 @@ input.sea-readonly-link { font-size: 16px; }
   #sea-walk-hint[data-controls="keyboard"] { display: none; }
 }
 
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
     --sea-glass-light: #f8f7f3;
     --sea-glass-context: #f8f7f3;
@@ -693,4 +694,24 @@ input.sea-readonly-link { font-size: 16px; }
 @media (max-width: 360px) {
   .sea-exit-dialog { padding: 22px; }
   .sea-exit-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Independent game controls also honor the shared material preferences. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .sea-joystick, .sea-joystick[data-active="true"], .sea-sky-exit, .sea-sky-footer button {
+    background: var(--sea-night-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sea-joystick-thumb { background: var(--sea-surface); }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --sea-line: #334155;
+    --sea-glass-edge: #334155;
+    --sea-glass-dark-edge: #d6e4ff;
+  }
+  .sea-joystick, .sea-joystick[data-active="true"], .sea-joystick-ring,
+  .sea-sky-exit, .sea-sky-footer button { border-color: var(--sea-glass-dark-edge); }
+  .sea-joystick-thumb { border-color: var(--sea-ink); }
 }
