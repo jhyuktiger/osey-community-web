@@ -8,6 +8,8 @@ import * as T from '../public/sea/vendor/three.module.js';
 // @ts-expect-error Exercise the production normalization and controller.
 import { createLibraryFromTemplates } from '../public/sea/avatar-library.js';
 import { emoteById } from '../public/sea/harbor-actions.js';
+// @ts-expect-error Exercise the same stride speed as the deployed controller.
+import { SEA_WALK_SPEED, SEA_RUN_SPEED } from '../public/sea/world.js';
 
 const EMOTES = ['wave', 'cheer', 'dance', 'laugh', 'heart', 'sad'];
 
@@ -138,6 +140,29 @@ for (const gender of ['male', 'female']) {
       }
       context.diagnostic(JSON.stringify(worst));
       assert.ok(worst.maximum < .004, 'A real skin intersection occurred during a gesture crossfade: ' + JSON.stringify(worst));
+    } finally { f.close(); }
+  });
+}
+
+for (const gender of ['male', 'female']) {
+  test(gender + ' walking, running, stopping, jumping and sitting keep weighted hands clear of the body', async () => {
+    const f = await fixture(gender);
+    try {
+      let time = 0;
+      for (const state of ['idle', 'walk', 'run', 'stop', 'jump', 'sit']) {
+        const speed = state === 'walk' ? SEA_WALK_SPEED : state === 'run' ? SEA_RUN_SPEED : 0;
+        for (let frame = 0; frame < 60; frame++) {
+          time += 1 / 60;
+          f.avatar.animate(time, speed > 0, false, {
+            dt: 1 / 60, distance: speed / 60, running: state === 'run',
+            action: state === 'jump' || state === 'sit' ? state : 'idle', actionProgress: frame / 59,
+          });
+          f.update();
+          for (const [region, result] of Object.entries(f.inspect())) {
+            assert.ok(result.maximum < .004, JSON.stringify({ state, frame, region, ...result }));
+          }
+        }
+      }
     } finally { f.close(); }
   });
 }

@@ -20,5 +20,6 @@ export function createRenderQuality(options?: {
   /** Returns true when the renderer's pixel ratio needs to change. */
   recordFrame(timestamp: number, workMs: number): boolean;
   getReport(): SeaQualityReport;
+  getMode(): SeaQualityMode;
   getPixelRatio(): number;
 };

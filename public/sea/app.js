@@ -562,7 +562,9 @@ function tell(message) {
     return;
   }
   const node = park ? parkFeedback : notice;
-  node.textContent = message;
+  const arrival=compactHud.matches && message===HARBOR_JOURNEY_COPY.invitationArrival;
+  node.dataset.arrival=String(arrival);
+  node.textContent = arrival ? '초대받은 해변에 도착했어요.' : message;
   node.hidden = false;
   toastTimer = setTimeout(() => { node.hidden = true; }, 4500);
 }

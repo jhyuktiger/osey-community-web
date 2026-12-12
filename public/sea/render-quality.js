@@ -133,5 +133,5 @@ export function createRenderQuality(options = {}) {
     publish();
     return false;
   }
-  return {setMode, setActive, recordFrame, getReport, getPixelRatio: () => pixelRatio};
+  return {setMode, setActive, recordFrame, getReport, getMode: () => mode, getPixelRatio: () => pixelRatio};
 }

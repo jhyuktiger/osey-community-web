@@ -1,5 +1,6 @@
 import { MINING_SITE, MINING_INSTALLATION } from './mining-rules.js';
 import { BLOCK_VERIFICATION_NODES } from './block-verification.js';
+import { createParkCraft } from './park-craft.js';
 import { createMuseumInstallation } from './museum-installation.js';
 
 const INFO_LABELS=Object.freeze({work:'채굴 체험',nodes:'네트워크 정원',chain:'블록 산책로',blocks:'블록 정보',history:'비트코인 역사'});
@@ -10,18 +11,18 @@ const BLUE=0x5da8ce,AMBER=0xf2ad45;
 export function createMineInstallation(THREE,{root,geometry,material,basic,groundHeightAt,terrainColor}) {
   const textures=new Set(),origin=root.position;
   // Shell stone, weathered wood and blue paint hold their contrast at night.
-  const limestone=material(0xeae0cb,{roughness:.90,emissive:0xa49d8a,emissiveIntensity:.14});
-  const deck=material(0xd4c4ad,{roughness:.90,emissive:0x928372,emissiveIntensity:.12});
+  const limestone=material(0xefdabe,{roughness:.90,emissive:0xa49d8a,emissiveIntensity:.14});
+  const deck=material(0xe2b989,{roughness:.90,emissive:0x9d7658,emissiveIntensity:.12});
   if(typeof document!=='undefined'){
     const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;
     const paint=canvas.getContext('2d');
     if(paint){
-      const shades=['#d5c6af','#e4d7c2','#cdbda5','#ddcdb5'];
+      const shades=['#dbac80','#ecc79b','#d4a37b','#e5b98a'];
       for(let row=0;row<4;row++){
         const x=row*32,seam=(row*71+38)%248;
         const grain=paint.createLinearGradient(x,0,x+32,0);
         if(grain){
-          grain.addColorStop(0,'#9a8b78');grain.addColorStop(.075,shades[row]);grain.addColorStop(.9,shades[row]);grain.addColorStop(1,'#b5a58d');
+          grain.addColorStop(0,'#926744');grain.addColorStop(.075,shades[row]);grain.addColorStop(.9,shades[row]);grain.addColorStop(1,'#a17a54');
         }
         paint.fillStyle=grain||shades[row];paint.fillRect(x,0,32,256);
         for(let streak=0;streak<8;streak++){
@@ -31,6 +32,10 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
         }
         paint.fillStyle='#84726065';paint.fillRect(x+1,seam,30,1);
         paint.fillStyle='#fff8e866';paint.fillRect(x+1,seam+1,30,1);
+        for(const peg of [x+5,x+27]){
+          paint.fillStyle='#7145298c';paint.fillRect(peg,seam+4,1.5,1.5);
+          paint.fillStyle='#fff0ca9e';paint.fillRect(peg,seam+5.5,1.5,1);
+        }
       }
       const texture=new THREE.CanvasTexture(canvas);
       texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
@@ -38,24 +43,24 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
     }
   }
   const porcelain=material(0xf9f1e0,{roughness:.68,emissive:0xc4bda8,emissiveIntensity:.19});
-  const seaBlue=material(0x65afc0,{roughness:.60,emissive:0x4897a8,emissiveIntensity:.23});
-  const driftwood=material(0xb6a082,{roughness:.88,emissive:0x89735e,emissiveIntensity:.10});
+  const seaBlue=material(0x359e9d,{roughness:.60,emissive:0x258f90,emissiveIntensity:.23});
+  const driftwood=material(0xc58d61,{roughness:.88,emissive:0x9f6238,emissiveIntensity:.10});
   const enamel=basic(0xfff5e4,{toneMapped:false});
-  const blueInk=basic(0x245467,{toneMapped:false});
+  const blueInk=basic(0x164f5a,{toneMapped:false});
   const woodInk=basic(0x79624d,{toneMapped:false});
   const gold=material(AMBER,{roughness:.42,metalness:.17,emissive:0xb86720,emissiveIntensity:.25});
-  const cyan=basic(0xa8e5ed,{toneMapped:false}),warmWhite=basic(0xffebc9,{toneMapped:false});
+  const cyan=basic(0xa8e5ed,{toneMapped:false}),warmWhite=basic(0xffdd94,{toneMapped:false});
   const blueLight=material(0x89c8da,{emissive:BLUE,emissiveIntensity:.28});
   const goldLight=material(0xedbc77,{emissive:AMBER,emissiveIntensity:.28});
   const unitBox=geometry(new THREE.BoxGeometry(1,1,1));
   const unitCylinder=geometry(new THREE.CylinderGeometry(1,1,1,16));
-  const unitSphere=geometry(new THREE.SphereGeometry(1,12,8));
-  const unitRing=geometry(new THREE.TorusGeometry(1,.017,6,64));
+  const unitSphere=geometry(new THREE.SphereGeometry(1,10,6));
+  const unitRing=geometry(new THREE.TorusGeometry(1,.017,5,48));
   const unitOctahedron=geometry(new THREE.OctahedronGeometry(1));
   const unitPlane=geometry(new THREE.PlaneGeometry(1,1));
   const roundedShape=new THREE.Shape();
   roundedShape.moveTo(-.40,-.48);roundedShape.lineTo(.40,-.48);roundedShape.quadraticCurveTo(.48,-.48,.48,-.40);roundedShape.lineTo(.48,.40);roundedShape.quadraticCurveTo(.48,.48,.40,.48);roundedShape.lineTo(-.40,.48);roundedShape.quadraticCurveTo(-.48,.48,-.48,.40);roundedShape.lineTo(-.48,-.40);roundedShape.quadraticCurveTo(-.48,-.48,-.40,-.48);
-  const unitRounded=geometry(new THREE.ExtrudeGeometry(roundedShape,{depth:.88,bevelEnabled:true,bevelThickness:.06,bevelSize:.025,bevelSegments:2,steps:1,curveSegments:5}));unitRounded.translate(0,0,-.44);
+  const unitRounded=geometry(new THREE.ExtrudeGeometry(roundedShape,{depth:.88,bevelEnabled:true,bevelThickness:.06,bevelSize:.025,bevelSegments:1,steps:1,curveSegments:3}));unitRounded.translate(0,0,-.44);
   function height(x,z){const value=typeof groundHeightAt==='function'?groundHeightAt(x,z):0;return Number.isFinite(value)?value:0;}
   function group(parent,name,x=0,y=0,z=0){const item=new THREE.Group();item.name=name;item.position.set(x,y,z);parent.add(item);return item;}
   function place(parent,name,x,z){const item=group(parent,name,x-origin.x,height(x,z)-origin.y,z-origin.z);item.userData.oseyParkGroundAnchor=true;return item;}
@@ -64,16 +69,17 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
   const rounded=(parent,name,mat,x,y,z,sx,sy,sz)=>mesh(parent,name,unitRounded,mat,x,y,z,sx,sy,sz);
   function board(parent,name,text,x,y,z,width=1.5,tall=.34,{doubleSided=false,subtitle='',depth=.045,dark=false}={}){
     const sign=group(parent,name,x,y,z);sign.userData.label=text;
-    box(sign,name+'Backing',dark?blueInk:enamel,0,0,0,width,tall,depth);
+    const backing=subtitle||doubleSided?rounded:box;
+    backing(sign,name+'Backing',dark?blueInk:enamel,0,0,0,width,tall,depth);
     if(typeof document!=='undefined'){
       const canvas=document.createElement('canvas');canvas.width=768;canvas.height=Math.ceil(768*tall/width);
       const context=canvas.getContext('2d');
       if(context){
         const h=canvas.height;
-        context.textAlign='center';context.textBaseline='middle';context.fillStyle=dark?'#fff9eb':'#245467';
-        context.font=`750 ${Math.round(h*(subtitle ? .43 : .62))}px system-ui, sans-serif`;
+        context.textAlign='center';context.textBaseline='middle';context.fillStyle=dark?'#fff9eb':'#164f5a';
+        context.font=`750 ${Math.round(h*(subtitle ? .455 : .62))}px system-ui, sans-serif`;
         context.fillText(text,384,h*(subtitle ? .39 : .51),700);
-        if(subtitle){context.fillStyle=dark?'#d8f3f4':'#79624d';context.font=`650 ${Math.round(h*.20)}px system-ui, sans-serif`;context.fillText(subtitle,384,h*.77,695);}
+        if(subtitle){context.fillStyle=dark?'#d8f3f4':'#79624d';context.font=`650 ${Math.round(h*.223)}px system-ui, sans-serif`;context.fillText(subtitle,384,h*.77,695);}
         const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);
         const faceMaterial=basic(0xffffff,{map:texture,transparent:true,toneMapped:false});
         mesh(sign,name+'Text',unitPlane,faceMaterial,0,0,depth/2+.002,width,tall,1);
@@ -113,7 +119,7 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
     return cover;
   }
   const beachColor=terrainColor?.isColor ? terrainColor : new THREE.Color(0xe8dbbc);
-  const sandTint=new THREE.Color(0xffffff),duneTint=new THREE.Color(0xc3d6bf),reedTint=new THREE.Color(0xd3dfc0),groundColor=new THREE.Color();
+  const sandTint=new THREE.Color(0xffffff),duneTint=new THREE.Color(0x87c9aa),reedTint=new THREE.Color(0xb5dfaf),groundColor=new THREE.Color();
   const lawnColors=[];
   for(let i=0;i<lawnPositions.length;i+=3){
     const x=lawnPositions[i]+origin.x,z=lawnPositions[i+2]+origin.z;
@@ -121,6 +127,11 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
     const grain=.5+.5*Math.sin(x*2.73+Math.sin(z*1.2))*Math.sin(z*2.31);
     const cover=plantingAt(x,z)*(1-THREE.MathUtils.smoothstep(edge,.66,1));
     groundColor.copy(sandTint).lerp(duneTint,cover).lerp(reedTint,cover*grain*.32);
+    // Soft soil below the raised beds is baked into the shared sand tint.
+    for(const bed of MINING_INSTALLATION.planters){
+      const distanceSquared=(x-bed.x)**2+(z-bed.z)**2;
+      if(distanceSquared<2)groundColor.multiplyScalar(.61+.39*THREE.MathUtils.smoothstep(distanceSquared,0,(bed.radius+.46)**2));
+    }
     lawnColors.push(groundColor.r,groundColor.g,groundColor.b);
   }
   const lawnGeometry=geometry(new THREE.BufferGeometry());lawnGeometry.setAttribute('position',new THREE.Float32BufferAttribute(lawnPositions,3));lawnGeometry.setAttribute('color',new THREE.Float32BufferAttribute(lawnColors,3));lawnGeometry.setIndex(lawnIndices);lawnGeometry.computeVertexNormals();
@@ -159,13 +170,10 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
   });
 
   const entrance=place(root,'OseyBitcoinParkEntrance',entry.x,entry.z);
-  const gateway=profile([[-2.92,-.04],[-2.92,3.28],[-2.10,3.96],[1.94,3.96],[2.92,3.49],[2.92,-.04],[2.68,-.04],[2.68,2.94],[1.87,3.22],[-1.95,3.22],[-2.68,2.63],[-2.68,-.04]],.19);
-  mesh(entrance,'OseyParkGatewayFrame',gateway,porcelain,0,0,0).castShadow=true;
-  const reveal=profile([[-2.87,.08],[-2.87,2.81],[-2.02,3.44],[1.95,3.44],[2.87,3.08],[2.87,.08],[2.82,.08],[2.82,3.04],[1.94,3.38],[-2,3.38],[-2.82,2.78],[-2.82,.08]],.022);
-  for(const side of [-1,1])mesh(entrance,'OseyParkGatewayReveal',reveal,seaBlue,0,0,side*.108);
+  const craft=createParkCraft(THREE,{mesh,profile,rounded,unitBox,unitCylinder,unitSphere,unitOctahedron,seaBlue,porcelain,gold,driftwood,warmWhite});
+  craft.portal(entrance);
   const parkSign=board(entrance,'OseyBitcoinParkSign','달빛파크',0,3.63,0,3.65,.55,{subtitle:'BITCOIN OBSERVATORY',doubleSided:true,depth:.25,dark:true});
   parkSign.rotation.y=Math.PI;
-  for(const z of [-.111,.111])box(entrance,'OseyParkEntryTimberBand',driftwood,0,3.29,z,3.46,.078,.035);
 
   const pavilionLayout=MINING_INSTALLATION.pavilion;
   const pavilion=place(root,'OseyMiningPavilion',pavilionLayout.x,pavilionLayout.z);
@@ -187,16 +195,15 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
     const post=place(root,'OseyMiningPavilionPost',point.x,point.z);
     const eaveTop=roofHeight(point.x-pavilionLayout.x)-.11;
     const postHeight=eaveTop+pavilionGround-height(point.x,point.z);
-    box(post,'OseyMiningPavilionPostShoe',driftwood,0,.09,0,.235,.18,.235);
+    mesh(post,'OseyMiningPavilionPostShoe',unitCylinder,seaBlue,0,.117,0,.17,.234,.17);
     box(post,'OseyMiningPavilionPostColumn',driftwood,0,postHeight/2,0,.145,postHeight,.16).castShadow=true;
-    box(post,'OseyMiningPavilionPostInset',woodInk,0,(postHeight+.16)/2,-.087,.025,postHeight-.24,.025);
+    craft.repeat(post,'OseyMiningPavilionPostInset',unitCylinder,gold,[.234,.302,postHeight-.207].map(y=>[0,y,0,.123,.041,.123]));
   }
   const canopy=mesh(pavilion,'OseyMiningPavilionCanopy',roofBand(0,-.145,3.36),porcelain,0,0,0);canopy.castShadow=true;canopy.userData.oseyParkRoof=true;
   const roofSkin=roofBand(.037,.003,3.39);
   mesh(pavilion,'OseyMiningPavilionRoofSkin',roofSkin,seaBlue,0,0,0).userData.oseyParkRoof=true;
   const fascia=roofBand(.048,-.014,.034);
-  for(const side of [-1,1])mesh(pavilion,'OseyMiningPavilionFascia',fascia,driftwood,0,0,side*1.698).userData.oseyParkRoof=true;
-  for(const z of [-1.39,-.84,-.28,.28,.84,1.39])mesh(pavilion,'OseyParkRoofSeam',fascia,porcelain,0,0,z).userData.oseyParkRoof=true;
+  craft.canopy(pavilion,fascia,roofHeight);
   const workSign=board(pavilion,'OseyMiningWorkSign','비트코인 박물관',0,2.65,-1.42,2.12,.44,{subtitle:'BITCOIN MUSEUM'});
   workSign.rotation.y=Math.PI;workSign.userData.oseyMiningInfo='work';
   workSign.traverse(object=>{if(object.isMesh)object.userData.oseyParkRoof=true;});
@@ -204,17 +211,23 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
   box(plinth,'OseyMiningPavilionWelcomePlinth',limestone,0,.27,0,.42,.54,.37);
   box(plinth,'OseyParkCabinetTop',seaBlue,0,.56,0,.46,.048,.40);
   board(plinth,'OseyMiningWorkEmblem','₿',0,.34,-.192,.24,.26,{depth:.02,dark:true}).rotation.y=Math.PI;
-  const museum=createMuseumInstallation(THREE,{root,place,group,mesh,box,board,unitCylinder,unitSphere,limestone,porcelain,seaBlue,driftwood,blueInk,woodInk,warmWhite});
+  const museum=createMuseumInstallation(THREE,{root,place,group,mesh,box,rounded,board,craft,gold,unitBox,unitCylinder,unitSphere,limestone,porcelain,seaBlue,driftwood,blueInk,woodInk,warmWhite});
 
   // Salt-tolerant dune grass softens the terrace edges. Leaves share one mesh.
   const bladePositions=[],bladeColors=[];
-  const bladeTip=new THREE.Color(),bladeBase=new THREE.Color(0x769880);
-  for(let i=0;i<16;i++){
-    const a=i*2.39996,x=Math.cos(a),z=Math.sin(a),reach=.48+(i%4)*.12,h=.46+(i%5)*.127;
-    const width=.066+i%3*.017;
-    bladePositions.push(x*.12-z*width,0,z*.12+x*width,x*.12+z*width,0,z*.12-x*width,x*reach,h,z*reach);
-    bladeTip.setHex(i%4===0?0xdccda2:0xb5c9a5);
-    bladeColors.push(bladeBase.r,bladeBase.g,bladeBase.b,bladeBase.r,bladeBase.g,bladeBase.b,bladeTip.r,bladeTip.g,bladeTip.b);
+  const bladeTip=new THREE.Color(),bladeBase=new THREE.Color(0x357d69),bladeMid=new THREE.Color();
+  for(let i=0;i<12;i++){
+    const a=i*2.39996,x=Math.cos(a),z=Math.sin(a),reach=.48+(i%4)*.128,h=.52+(i%5)*.115;
+    const width=.096+i%3*.021;
+    const leaf=(r,w,y)=>[x*r-z*w,y,z*r+x*w];
+    const base=leaf(.07,0,0),left=leaf(reach*.45,width,h*.78),right=leaf(reach*.45,-width,h*.78);
+    const crease=leaf(reach*.51,0,h*.92),tip=leaf(reach,0,h*.83);
+    bladePositions.push(...base,...left,...crease,...base,...crease,...right,...left,...tip,...crease,...crease,...tip,...right);
+    bladeTip.setHex([0xdae896,0xa8d992,0x75c39e,0xb3d787][i%4]);
+    bladeMid.copy(bladeBase).lerp(bladeTip,.53);
+    for(const color of [bladeBase,bladeMid,bladeTip,bladeBase,bladeTip,bladeMid,bladeMid,bladeTip,bladeTip,bladeTip,bladeTip,bladeMid]){
+      bladeColors.push(color.r,color.g,color.b);
+    }
   }
   const grassGeometry=geometry(new THREE.BufferGeometry());grassGeometry.setAttribute('position',new THREE.Float32BufferAttribute(bladePositions,3));grassGeometry.setAttribute('color',new THREE.Float32BufferAttribute(bladeColors,3));grassGeometry.computeVertexNormals();
   const grass=material(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:1,emissive:0x718c72,emissiveIntensity:.09});
@@ -229,38 +242,40 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
   const bloomGeometry=geometry(new THREE.BufferGeometry());
   bloomGeometry.setAttribute('position',new THREE.Float32BufferAttribute(bloomPositions,3));
   bloomGeometry.computeVertexNormals();
-  const blooms=new THREE.InstancedMesh(bloomGeometry,porcelain,MINING_INSTALLATION.planters.length*3);
-  blooms.name='OseyParkCoastalBlossoms';flowers.add(blooms);
-  const bloomTransform=new THREE.Object3D();
-  const bloomColors=[new THREE.Color(0xe8c6ba),new THREE.Color(0xf6ebd4),new THREE.Color(0xc4d6d2)];
+  const bloomColors=[0xff9471,0xfff8ea,0xffcc65,0xffada5];
+  const blooms=[],hearts=[],foliage=[],soil=[],stems=[];
   MINING_INSTALLATION.planters.forEach(({x,z,size},index)=>{
     const bed=place(flowers,'OseyBitcoinParkFlowerbed'+index,x,z);
-    mesh(bed,'OseyBitcoinParkBedRim',unitCylinder,limestone,0,.047,0,size+.08,.094,size*.78+.06);
-    mesh(bed,'OseyParkPlanterGrasses',grassGeometry,grass,0,.096,0,size,.30+size*.34,size*.72).rotation.y=index*.84;
-    for(let i=0;i<3;i++){
-      const angle=index*.84+i*Math.PI*2/3,radius=.05+size*.065;
-      bloomTransform.position.set(bed.position.x+Math.cos(angle)*size*.45,bed.position.y+.108,bed.position.z+Math.sin(angle)*size*.37);
-      bloomTransform.rotation.y=angle;
-      bloomTransform.scale.set(radius,.18+size*.12,radius);
-      bloomTransform.updateMatrix();
-      blooms.setMatrixAt(index*3+i,bloomTransform.matrix);
-      blooms.setColorAt(index*3+i,bloomColors[(index+i)%bloomColors.length]);
+    const {x:bx,y:by,z:bz}=bed.position;
+    mesh(bed,'OseyBitcoinParkBedRim',unitCylinder,limestone,0,.062,0,size+.08,.124,size*.78+.06);
+    soil.push([bx,by+.123,bz,size,.028,size*.78]);
+    foliage.push([bx,by+.134,bz,size,.23+size*.36,size*.75,[0,index*.84,0]]);
+    for(let i=0;i<5;i++){
+      const angle=index*.84+i*Math.PI/2,radius=.075+size*.092;
+      const reach=i===4?0:size*.46;
+      const flowerX=bx+Math.cos(angle)*reach,flowerZ=bz+Math.sin(angle)*reach*.75;
+      const h=.143+size*.237+(i===4 ? .12 : .037*((index+i)%3));
+      const base=by+.13+h;
+      stems.push([flowerX,by+.13+h/2,flowerZ,.015,h,.015,[0,angle,0]]);
+      blooms.push([flowerX,base,flowerZ,radius,radius*1.34,radius,[.21,angle,.16],bloomColors[(index+i)%4]]);
+      hearts.push([flowerX,base+radius*.52,flowerZ,radius*.32,radius*.29,radius*.32]);
     }
   });
+  craft.repeat(flowers,'OseyParkPlanterSoil',unitCylinder,driftwood,soil);
+  craft.repeat(flowers,'OseyParkPlanterGrasses',grassGeometry,grass,foliage);
+  craft.repeat(flowers,'OseyParkFlowerStems',unitBox,seaBlue,stems);
+  craft.repeat(flowers,'OseyParkCoastalBlossoms',bloomGeometry,porcelain,blooms);
+  craft.repeat(flowers,'OseyParkBlossomCenters',unitOctahedron,gold,hearts);
   const grassPatches=[[-23.6,27.95,1.35,.75],[-21.1,27.45,1.2,.50],[-23.7,32.3,.74,1.38],[-19.7,37.35,1.36,.53],[-13.05,38.0,1.22,.32],[-6.5,37.25,.88,.72],[-5.4,33.95,.52,.83],[-8.1,27.35,1.3,.48]];
-  const duneGrass=new THREE.InstancedMesh(grassGeometry,grass,grassPatches.length*8);
-  duneGrass.name='OseyParkDuneGrasses';root.add(duneGrass);
+  const tufts=[];
   grassPatches.forEach(([cx,cz,rx,rz],patch)=>{
     for(let i=0;i<8;i++){
       const angle=i*2.39996+patch,radius=Math.sqrt((i+.5)/8),x=cx+Math.cos(angle)*rx*radius,z=cz+Math.sin(angle)*rz*radius;
-      const width=.15+(i*7+patch*3)%8*.024;
-      bloomTransform.position.set(x-origin.x,height(x,z)-origin.y+.014,z-origin.z);
-      bloomTransform.rotation.y=angle;
-      bloomTransform.scale.set(width,.15+i%3*.064,width*.87);
-      bloomTransform.updateMatrix();
-      duneGrass.setMatrixAt(patch*8+i,bloomTransform.matrix);
+      const width=.24+(i*7+patch*3)%8*.049;
+      tufts.push([x-origin.x,height(x,z)-origin.y+.014,z-origin.z,width,.26+i%3*.105,width*.87,[0,angle,0]]);
     }
   });
+  craft.repeat(root,'OseyParkDuneGrasses',grassGeometry,grass,tufts);
 
   const network=group(root,'OseyMiningNetwork');network.userData.active=false;
   const courtPositions=[networkX-origin.x,height(networkX,networkZ)-origin.y+.047,networkZ-origin.z],courtIndices=[];
@@ -284,6 +299,7 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
   crownLip.rotation.x=-Math.PI/2;
   const crownLight=mesh(courtCrown,'OseyParkCourtCrownLight',unitRing,warmWhite,0,-.108,0,2.365,2.365,1.1);
   crownLight.rotation.x=-Math.PI/2;
+  craft.compass(courtCrown);
   // The raised frame uses existing node footprints, keeping all approaches open.
   for(const index of [0,2,4,6]){
     const point=nodePoints[index];
@@ -291,8 +307,8 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
     support.rotation.y=-index*Math.PI/4;
     const top=2.88+height(networkX,networkZ)-height(point.x,point.z);
     const lean=Math.atan2(.15,top),length=Math.hypot(.15,top);
-    box(support,'OseyParkCourtCrownPost',porcelain,.10,top/2,0,.083,length,.105).rotation.z=lean;
-    box(support,'OseyParkCourtCrownInlay',seaBlue,.054,top/2,0,.012,length-.16,.048).rotation.z=lean;
+    mesh(support,'OseyParkCourtCrownPost',unitCylinder,driftwood,.10,top/2,0,.069,length,.069).rotation.z=lean;
+    box(support,'OseyParkCourtCrownInlay',porcelain,.032,top/2,0,.012,length-.16,.044).rotation.z=lean;
   }
   const nodes=[],verificationTargets=[],verificationChecks=new Map();
   const checkShape=profile([[-.10,.006],[-.074,.037],[-.027,-.011],[.070,.091],[.101,.061],[-.027,-.074]],.012);
@@ -355,9 +371,12 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
   mesh(sculpture,'OseyParkBeaconFoundation',unitCylinder,driftwood,0,.34,0,.55,.040,.55);
   const pillar=box(sculpture,'OseyParkBeaconSupport',porcelain,0,1.225,0,.31,1.76,.31);pillar.rotation.y=Math.PI/4;
   mesh(sculpture,'OseyParkBeaconSupportInlay',unitRing,warmWhite,0,.372,0,.51,.51,.51).rotation.x=-Math.PI/2;
+  for(const [y,radius,thickness] of [[.418,.348,.112],[.515,.266,.082],[2.01,.272,.153]]){
+    mesh(sculpture,'OseyParkBeaconCollar',unitCylinder,seaBlue,0,y,0,radius,thickness,radius);
+  }
   const orbit=group(sculpture,'OseyParkBeaconOrbit',0,3.29,0);
   const mainOrbit=mesh(orbit,'OseyParkBeaconMeridian',unitRing,seaBlue,0,0,0,1.23,1.27,1.55);mainOrbit.rotation.y=-.41;mainOrbit.rotation.z=-.21;
-  const latitude=mesh(orbit,'OseyParkBeaconLatitude',unitRing,driftwood,0,.08,0,1.25,1.21,1.55);latitude.rotation.set(.52,.53,.22);
+  const latitude=mesh(orbit,'OseyParkBeaconLatitude',unitRing,gold,0,.08,0,1.25,1.21,1.55);latitude.rotation.set(.52,.53,.22);
   const inlay=mesh(orbit,'OseyParkBeaconOrbitLight',unitRing,warmWhite,0,0,.014,1.16,1.22,1.00);inlay.rotation.copy(mainOrbit.rotation);
   const kinetic=group(orbit,'OseyBitcoinParkKineticLogo');kinetic.rotation.y=Math.PI-.15;
   const bitcoinShape=new THREE.Shape();bitcoinShape.moveTo(-.38,-.55);bitcoinShape.lineTo(-.38,.55);bitcoinShape.lineTo(.05,.55);bitcoinShape.bezierCurveTo(.61,.55,.65,.08,.29,.02);bitcoinShape.bezierCurveTo(.76,-.03,.66,-.55,.06,-.55);bitcoinShape.closePath();
@@ -436,6 +455,6 @@ export function createMineInstallation(THREE,{root,geometry,material,basic,groun
       for(const point of MINING_INSTALLATION.info){const value=Math.hypot(position.x-point.x,position.z-point.z);if(value<=point.radius&&value<distance){nearest=point;distance=value;}}
       return nearest?{type:'mining-info',id:nearest.id,label:INFO_LABELS[nearest.id]}:null;
     },
-    dispose(){blooms.dispose();duneGrass.dispose();for(const texture of textures)texture.dispose();},
+    dispose(){craft.dispose();for(const texture of textures)texture.dispose();},
   };
 }

@@ -66,21 +66,34 @@ export function createCoastalShore(THREE) {
   const surfGeometry = attributes(surfPositions, surfSurfaces, surfAcross, surfStrengths, surfIndices);
   surfGeometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
   surfGeometry.attributes.aStrength.setUsage(THREE.DynamicDrawUsage);
-  const waveSample = {};
+  // Sample the last two crests in shore coordinates. No framebuffer history:
+  // a resumed tab, a late arrival and a reduced-motion frame see the same tide.
+  const wet = new THREE.BufferAttribute(new Float32Array(positions.length / 3), 1);
+  wet.setUsage(THREE.DynamicDrawUsage);
+  sandGeometry.setAttribute('aWetness', wet);
+  const waveSample = {}, recent = {}, previous = {};
+  function coverage(z, crest) { return smooth((crest.z - z + .13) / .2) * crest.strength; }
   function update(time) {
     const position = surfGeometry.attributes.position, strength = surfGeometry.attributes.aStrength;
     for (let lane = 0; lane < 2; lane++) for (let column = 0; column <= segments; column++) {
       const x = column / segments * width - width / 2, wave = coastalWashAt(x, time, lane, waveSample);
+      coastalWashAt(x, time - .85, lane, recent);
+      coastalWashAt(x, time - 1.8, lane, previous);
+      for (let row = 0; row <= rows; row++) {
+        const i = row * (segments + 1) + column, z = positions[i * 3 + 2];
+        wet.array[i] = Math.max(lane ? wet.array[i] : 0, coverage(z, wave),
+          .68 * coverage(z, recent), .32 * coverage(z, previous));
+      }
       for (let layer = 0; layer < 2; layer++) for (let edge = 0; edge < 2; edge++) {
         const index = (lane * 2 + layer) * (segments + 1) * 2 + column * 2 + edge;
-        const spread = layer === 0 ? 0.90 : 0.09 + Math.sin(x * 0.71 + lane) * 0.018;
+        const spread = layer === 0 ? 0.90 : 0.15 + Math.sin(x * 0.71 + lane) * 0.045;
         const z = wave.z - (1 - edge) * spread;
         // Above the reduced shallow swell, then conforming closely to the sand.
         const y = Math.max(-0.166, coastalApronY(x, z) + 0.012) + layer * 0.002;
         position.setXYZ(index, x, y, z); strength.setX(index, wave.strength);
       }
     }
-    position.needsUpdate = true; strength.needsUpdate = true;
+    wet.needsUpdate = true; position.needsUpdate = true; strength.needsUpdate = true;
   }
   update(0);
   return { sandGeometry, surfGeometry, update };

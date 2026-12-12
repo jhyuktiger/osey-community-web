@@ -1,6 +1,7 @@
 /** Standalone OSEY harbor. Camera-relative controls: +x right, +z down. */
 import { HARBOR_BENCHES, HARBOR_SEATS, BENCH_GEOMETRY, JUMP_DURATION, JUMP_TAKEOFF, JUMP_LANDING, SEAT_STEP_SPEED, jumpHeight, seatById, seatMotion, seatExitProgress, SEAT_ENTRY_DURATION, SEAT_EXIT_DURATION, emoteById } from './harbor-actions.js';
 import { BEACH_BOUNDS, BEACH_SURFACE, PLAYER_CLEARANCE, HARBOR_TREES, HARBOR_ROCKS, groundHeightAt, isOnHarborSurface, isStandable, projectToHarbor, benchApproach, findHarborPath, wadingDepthAt } from './harbor-layout.js';
+import { makeCoastalTextures, applySandUV, coastalBatch, dressCoast } from './coastal-craft.js';
 import { createCoastalAtmosphere } from './atmosphere.js';
 import { createHarborCameraRig } from './camera-rig.js';
 import { badgeById, badgeForGuest, phraseById } from './social-actions.js';
@@ -47,8 +48,24 @@ export function createOseyWorld(THREE, mount, callbacks) {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
   } catch (error) { throw new Error('The 3D harbor could not start: ' + error.message); }
-  var quality = createRenderQuality({ devicePixelRatio: window.devicePixelRatio, onReport: function(report) { notify('onQualityReport', report); } });
-  renderer.setPixelRatio(quality.getPixelRatio());
+  // Limit the physical drawing buffer on high-DPI monitors. The HUD stays at
+  // native resolution, and manual clarity mode can still use the full ratio.
+  const quality = createRenderQuality({
+    devicePixelRatio: window.devicePixelRatio,
+    onReport(report) { notify('onQualityReport', {...report,pixelRatio:renderRatio()}); }
+  });
+  function renderRatio() {
+    const requested = quality.getPixelRatio();
+    if (quality.getMode()==='clear') return requested;
+    const area = Math.max(1,(mount.clientWidth || 410)*(mount.clientHeight || 650));
+    return Math.min(requested, Math.sqrt((quality.getMode()==='save'? 1800000 : 3200000)/area));
+  }
+  let appliedRatio;
+  function applyRenderRatio() {
+    const ratio=renderRatio();
+    if(appliedRatio!==ratio){renderer.setPixelRatio(ratio);appliedRatio=ratio;}
+  }
+  applyRenderRatio();
   if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
   if (THREE.ACESFilmicToneMapping !== undefined) renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
@@ -71,7 +88,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
   var remotePlayers = new Map();
   var localIdentity = { id: null, nickname: '여행자', gender: 'male', color: '#1755e8' };
   var lastPoseAt = -Infinity, lastPublishedPose = null;
-  var groundTargets = [], boatMap = new Map(), lanterns = [], seaGlints = [], foliageCrowns = [], viewOccluders = [], lanternLights = [], legacySkyObjects = [];
+  var groundTargets = [], boatMap = new Map(), lanterns = [], foliageCrowns = [], viewOccluders = [], lanternLights = [];
   var disposed = false, paused = false, controlsLocked = false, reduced = false, raf = 0, lastTime = 0, elapsed = 0, inFrame = false;
   var input = { x: 0, z: 0 }, waypoints = [], wasMoving = false;
   var action = 'idle', actionProgress = 0, activeSeat = null, pendingBench = null, seatStart = null;
@@ -119,15 +136,45 @@ export function createOseyWorld(THREE, mount, callbacks) {
   function clearFocus(){var mine=focusedMine;focusedBoat=null;focusedMine=false;if(mine&&camera.view?.enabled)camera.clearViewOffset();if(mine)notify('onMineViewChange',false);stopWatchingSledRide();}
   function cameraGesture(){autoNavigationView=false;if(!focusedMine)clearFocus();}
   function notify(name, value) { if (typeof callbacks[name] === 'function') { try { callbacks[name](value); } catch (error) { console.error(error); } } }
-  var wood = material(0xa5835a), woodLight = material(0xb69266), woodDark = material(0x674c35);
-  var metal = material(0x2e4b4a), stone = material(0x687d7b), leaf = material(0x426c65), leafLight = material(0x58796b);
+  const surfaces = makeCoastalTextures(THREE, textures);
+  scene.environment = surfaces.environment;
+  scene.environmentIntensity = .28;
+  var wood = material(0xac7046), woodLight = material(0xe1a564), woodDark = material(0x724537);
+  var metal = material(0x285660,{metalness:.32,roughness:.51}), stone = material(0x687d7b);
   var sand = material(0xa9a98b), sandDark = material(0x939d85), ivory = material(0xf1dfad);
-  var lampGlow = basic(0xffd594), lampHalo = basic(0xffc875, { transparent: true, opacity: 0.12, depthWrite: false });
+  wood.map = woodLight.map = woodDark.map = surfaces.wood;
+  var lampGlow = basic(0xffe7aa,{toneMapped:false});
+  const brass=material(0xd19448,{metalness:.46,roughness:.46});
+  const bloomLights=[];
   var hemisphere = new THREE.HemisphereLight(0xa5d8e4, 0x786d51, 0.72); scene.add(hemisphere);
   var moonlight = new THREE.DirectionalLight(0xb7dce6, 0.85);
   moonlight.position.set(-14, 24, -13); scene.add(moonlight);
   var beachFill = new THREE.DirectionalLight(0xffce8d, 0.45);
   beachFill.position.set(5, 8, 12); scene.add(beachFill);
+
+  // One near-field sun. The hemisphere and the lanterns never render shadow passes.
+  const shadowDirection = new THREE.Vector3();
+  const shadowResolution = coarsePointer?.matches ? 512 : 1024;
+  if (renderer.shadowMap) {
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    scene.add(moonlight.target);
+    moonlight.shadow.mapSize.set(shadowResolution,shadowResolution);
+    Object.assign(moonlight.shadow.camera,{left:-11,right:11,bottom:-11,top:11,near:.5,far:68});
+    moonlight.shadow.camera.updateProjectionMatrix();
+    moonlight.shadow.normalBias=.023;
+    moonlight.shadow.bias=-.00022;
+  }
+  function updateSunShadow() {
+    if(!renderer.shadowMap)return;
+    const mode=quality.getMode();
+    const enabled=mode!=='save' && !(mode==='auto' && quality.getPixelRatio()<=1 && window.devicePixelRatio>1);
+    moonlight.castShadow=enabled;
+    shadowDirection.copy(atmosphere.keyOffset);
+    const step=22/shadowResolution;
+    moonlight.target.position.set(Math.round(position.x/step)*step, groundHeight(position.x,position.z),Math.round(position.z/step)*step);
+    moonlight.position.copy(moonlight.target.position).add(shadowDirection);
+  }
 
   // A deliberately low polygon ocean with slow, shallow swell.
   var waterGeometry = rememberGeometry(new THREE.PlaneGeometry(120, 115, 28, 28));
@@ -135,7 +182,8 @@ export function createOseyWorld(THREE, mount, callbacks) {
   var waterBase = Float32Array.from(waterGeometry.attributes.position.array);
   var water = new THREE.Mesh(waterGeometry, material(0x123a52, { roughness: 0.43, metalness: 0.17 }));
   water.position.set(0, -0.27, -40); scene.add(water);
-  box(BEACH_SURFACE.width,.55,BEACH_SURFACE.depth,sand,scene,0,-.31,BEACH_SURFACE.centerZ);
+  const underlay = box(BEACH_SURFACE.width,.55,BEACH_SURFACE.depth,sand,scene,0,-.31,BEACH_SURFACE.centerZ);
+  underlay.receiveShadow=true;
   // Add fine coordinates around the park's curved level patios. One continuous
   // grid keeps the coarse beach connected and every vertex on the shared field.
   var terrainGeometry=new THREE.BufferGeometry(),terrainVertices=[],terrainIndices=[];
@@ -153,7 +201,20 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   terrainGeometry.setAttribute('position',new THREE.Float32BufferAttribute(terrainVertices,3));terrainGeometry.setIndex(terrainIndices);
   terrainGeometry.computeVertexNormals();sand.flatShading=false;
-  var landTarget=mesh(terrainGeometry,sand,scene,0,0,BEACH_SURFACE.centerZ);landTarget.name='walkable-beach';groundTargets.push(landTarget);
+  // Preserve the collision field under the pier. Mask those raised vertices
+  // from the sand surface so the continuous deck always covers them.
+  const beachSurface = sand.clone();rememberMaterial(beachSurface);
+  beachSurface.color=sand.color;
+  beachSurface.map=surfaces.sand;
+  applySandUV(THREE,terrainGeometry,BEACH_SURFACE.centerZ);
+  const beachRenderPositions = terrainGeometry.attributes.position;
+  const deckMask = new Float32Array(beachRenderPositions.count);
+  for(let i=0;i<deckMask.length;i++) deckMask[i]=Math.abs(beachRenderPositions.getX(i))<1.42 && beachRenderPositions.getZ(i)+BEACH_SURFACE.centerZ<1.97 ? 1 : 0;
+  terrainGeometry.setAttribute('underPier',new THREE.BufferAttribute(deckMask,1));
+  beachSurface.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute float underPier;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y -= underPier * .201;');
+  };
+  var landTarget=mesh(terrainGeometry,beachSurface,scene,0,0,BEACH_SURFACE.centerZ);landTarget.name='walkable-beach';landTarget.receiveShadow=true;groundTargets.push(landTarget);
   // The rear dune shares both the beach's last row and the room's height field.
   const rearEdge = terrainZs[terrainZs.length - 1];
   const dunePositions = [], duneColors = [], duneIndices = [];
@@ -195,55 +256,69 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   const duneMaterial = material(0xffffff, { flatShading: false, vertexColors: true });
   duneMaterial.color = sand.color;
+  duneMaterial.map=surfaces.sand;
+  applySandUV(THREE,duneGeometry,0);
   const duneTarget = mesh(duneGeometry, duneMaterial);
-  duneTarget.name = 'coastal-inland-dunes'; groundTargets.push(duneTarget);
+  duneTarget.receiveShadow=true; duneTarget.name = 'coastal-inland-dunes'; groundTargets.push(duneTarget);
   const duneApron = new THREE.PlaneGeometry(210, 106);
   duneApron.rotateX(-Math.PI / 2);
   mesh(duneApron, sand, scene, 0, -.048, 71).name = 'coastal-dune-apron';
   const sledSite = createSledSite(THREE, { scene, mesh, box, cylinder, material, basic, groundHeightAt, sandColor: sand.color,
     registerTexture: function(texture) { textures.add(texture); return texture; } });
-  // Narrow foam ribbons hug the visible waterline.
-  for (var foamIndex = 0; foamIndex < 26; foamIndex++) {
-    var fx = -24 + foamIndex * 1.9;
-    var foam = box(1.15 + (foamIndex % 3) * 0.14, 0.013, 0.10, basic(0x9dc5bb, { transparent: true, opacity: 0.38 }), scene, fx, -0.012, 0.77 + Math.sin(fx * 0.65) * 0.09);
-    foam.rotation.y = Math.sin(fx) * 0.05;
-    legacySkyObjects.push(foam);
-  }
   var dockTarget = mesh(new THREE.PlaneGeometry(2.5, 9), basic(0xffffff, { visible: false }), scene, 0, 0.16, -2.5);
   dockTarget.rotation.x = -Math.PI / 2; groundTargets.push(dockTarget);
 
   // Planks, posts and rope railings give the pier a readable human scale.
   box(2.82, 0.18, 9.4, woodDark, scene, 0, -0.045, -2.45);
-  for (var plank = 0; plank < 29; plank++) {
-    box(2.72, 0.13, 0.305, plank % 4 === 0 ? woodLight : wood, scene, 0, 0.095, 1.91 - plank * 0.32);
-    if (plank % 3 === 0) {
-      cylinder(0.018, 0.018, 0.008, 5, metal, scene, -1.13, 0.165, 1.91 - plank * 0.32);
-      cylinder(0.018, 0.018, 0.008, 5, metal, scene, 1.13, 0.165, 1.91 - plank * 0.32);
-    }
+  const timber=rememberMaterial(new THREE.MeshStandardMaterial({map:surfaces.wood,roughness:.74}));
+  const deck=new THREE.InstancedMesh(rememberGeometry(new THREE.BoxGeometry(2.72,.13,.305)),timber,29);
+  const nails=new THREE.InstancedMesh(rememberGeometry(new THREE.CylinderGeometry(.021,.021,.008,6)),brass,20);
+  deck.position.y=.095;
+  const plankMatrix=new THREE.Matrix4();
+  for(let i=0;i<29;i++) {
+    const z=1.91-i*.32;
+    deck.setMatrixAt(i,plankMatrix.makeTranslation(0,0,z));
+    deck.setColorAt(i,new THREE.Color([0xd69c63,0xc68b5e,0xe4ac76,0xd39965,0xca905d][(i*7)%5]));
+    if(i%3===0)for(let edge=0;edge<2;edge++)
+      nails.setMatrixAt(i/3*2+edge,plankMatrix.makeTranslation(edge?1.13:-1.13,.165,z));
   }
+  deck.name='Harbor cedar deck'; deck.receiveShadow=true; scene.add(deck,nails);
   box(0.16, 0.23, 9.3, woodDark, scene, -1.32, -0.05, -2.5);
   box(0.16, 0.23, 9.3, woodDark, scene, 1.32, -0.05, -2.5);
   var postZs = [1.65, -0.5, -2.65, -4.8, -6.9];
+  const postTrim = coastalBatch(THREE,scene,'Pier rope and brass',rememberMaterial(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.67})),rememberGeometry);
   function ropeBetween(a, b) {
     var mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5); mid.y -= 0.12;
     var curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    mesh(new THREE.TubeGeometry(curve, 8, 0.022, 4, false), material(0xb4ae83));
+    postTrim.add(new THREE.TubeGeometry(curve, 12, .026, 6, false),0xf0ce92,0,0,0);
   }
   [-1, 1].forEach(function(side) {
     postZs.forEach(function(z, index) {
-      cylinder(0.09, 0.115, 1.5, 7, woodDark, scene, side * 1.39, -0.10, z);
+      cylinder(.092,.117,1.5,12,woodDark,scene,side*1.39,-.10,z).castShadow=true;
+      for(let i=0;i<3;i++)postTrim.add(new THREE.TorusGeometry(.097,.013,5,12),0xe7c186,side*1.39,.56+i*.029,z,1,1,1,Math.PI/2);
+      postTrim.add(new THREE.CylinderGeometry(.114,.123,.03,12),0xc18d4f,side*1.39,.735,z);
       cylinder(0.12, 0.12, 0.08, 7, woodLight, scene, side * 1.39, 0.69, z);
       if (index) ropeBetween(new THREE.Vector3(side * 1.39, 0.58, postZs[index - 1]), new THREE.Vector3(side * 1.39, 0.58, z));
     });
   });
+  postTrim.finish().receiveShadow=true;
   function lamp(x, z, height, strong) {
-    var group = new THREE.Group(); group.position.set(x, 0.13, z); scene.add(group);
+    var group = new THREE.Group(); group.position.set(x, groundHeightAt(x,z)-.01, z); scene.add(group);
     cylinder(0.035, 0.055, height, 7, metal, group, 0, height / 2, 0);
     cylinder(0.22, 0.22, 0.06, 6, metal, group, 0, height + 0.10, 0);
     cylinder(0.14, 0.14, 0.3, 6, lampGlow, group, 0, height - 0.08, 0);
     cylinder(0.23, 0.04, 0.16, 6, metal, group, 0, height + 0.21, 0);
     [-1, 1].forEach(function(a) { [-1, 1].forEach(function(b) { box(0.025, 0.36, 0.025, metal, group, a * 0.105, height - 0.07, b * 0.105); }); });
-    var halo = ico(0.42, 1, lampHalo, group, 0, height - 0.03, 0); lanterns.push(halo);
+    cylinder(.105,.145,.18,10,metal,group,0,.09,0);
+    cylinder(.065,.084,.08,10,brass,group,0,.23,0);
+    cylinder(.185,.165,.05,10,brass,group,0,height-.235,0);
+    cylinder(.04,.064,.08,8,brass,group,0,height+.32,0);
+    const halo = new THREE.Sprite(rememberMaterial(new THREE.SpriteMaterial({
+      map:surfaces.feather, color:0xffb256, blending:THREE.AdditiveBlending,
+      depthWrite:false, opacity:.42, toneMapped:false
+    })));
+    halo.position.set(0,height-.06,0);halo.scale.setScalar(1.54);
+    lanterns.push(halo);
     // Only these clones fade; shared metal, wood and light materials stay intact.
     var copies = new Map(), fadingMaterials = [];
     group.traverse(function(object) {
@@ -255,12 +330,16 @@ export function createOseyWorld(THREE, mount, callbacks) {
       }
       object.material = copy;
     });
-    viewOccluders.push({ object:group,bounds: new THREE.Box3().setFromObject(group).expandByScalar(0.08), materials: fadingMaterials, fade: 1 });
-    var light = new THREE.PointLight(0xffcc87, strong ? 6.5 : 4.8, strong ? 7.8 : 6.2, 2);
+    // Keep a shoulder's width around the post, even without its old halo mesh.
+    viewOccluders.push({ object:group,bounds: new THREE.Box3().setFromObject(group).expandByScalar(.29), materials: fadingMaterials, fade: 1 });
+    // Only the fixture belongs to the camera occlusion bounds.
+    group.add(halo);
+    bloomLights.push({halo,fixture:viewOccluders.at(-1)});
+    var light = new THREE.PointLight(0xffb365, strong ? 9.3 : 6.7, strong ? 7.8 : 6.2, 2);
     light.position.set(x, height + 0.05, z); scene.add(light);
     lanternLights.push(light);
-    var pool = mesh(new THREE.CircleGeometry(strong ? 1.5 : 1.15, 24), basic(0xffd394, { transparent: true, opacity: 0.095, depthWrite: false }), scene, x, z < 1 ? 0.172 : 0.022, z);
-    pool.rotation.x = -Math.PI / 2;
+    var pool = mesh(new THREE.CircleGeometry(strong ? 1.5 : 1.15, 24), basic(0xffc276, { map:surfaces.feather,transparent:true,opacity:.24,depthWrite:false,blending:THREE.AdditiveBlending }), scene, x, z < 1 ? 0.172 : 0.022, z);
+    pool.rotation.x = -Math.PI / 2; lanterns.push(pool);
   }
   lamp(-1.40, -6.8, 1.95, true);
   lamp(1.40, -2.6, 1.9, false);
@@ -286,7 +365,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     var group = new THREE.Group(); group.position.set(x, groundHeightAt(x,z), z); group.rotation.y = rotation || 0; scene.add(group);
     group.userData.oseyBenchId = id; benchTargets.push(group);
     var g=BENCH_GEOMETRY,seatY=g.seatSurface-group.position.y;
-    function part(w,h,d,mat,xp,yp,zp,type){var item=box(w,h,d,mat,group,xp,yp,zp);item.userData.oseyBenchPart=type;return item;}
+    function part(w,h,d,mat,xp,yp,zp,type){var item=box(w,h,d,mat,group,xp,yp,zp);item.castShadow=type!=='frame';item.receiveShadow=true;item.userData.oseyBenchPart=type;return item;}
     for (var slat = 0; slat < 4; slat++) {
       part(g.width,.055,g.seatDepth/4-.01,woodLight,0,seatY-.0275,g.seatCenterZ-g.seatDepth/2+(slat+.5)*g.seatDepth/4,'seat');
       part(g.width,.085,g.backDepth,wood,0,seatY+.16+slat*.105,g.backZ,'back');
@@ -299,20 +378,31 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   HARBOR_BENCHES.forEach(function(seat) { bench(seat.x, seat.z, seat.rotation, seat.id); });
   // A few coastal trees and boulders frame the sand without becoming invisible walls.
-  function tree(x, z, height, lean) {
-    var group = new THREE.Group(); group.position.set(x, 0, z); group.rotation.z = lean || 0; scene.add(group);
-    var trunk=cylinder(0.12, 0.19, height, 12, material(0x80674d, { flatShading: false,transparent:true }), group, 0, height / 2, 0);
+  function tree(x, z, height, lean, planter=false) {
+    var group = new THREE.Group(); group.position.set(x, groundHeightAt(x,z), z); group.rotation.z = lean || 0; scene.add(group);
+    var trunk=cylinder(planter ? .09 : .12, planter ? .135 : .19, height, 12, material(0x80674d, { flatShading: false,transparent:true }), group, 0, height / 2, 0);
+    trunk.castShadow=true;
+    trunk.material.map=surfaces.wood;
     group.updateWorldMatrix(true,true);
-    viewOccluders.push({bounds:new THREE.Box3().setFromObject(trunk).expandByScalar(.10),materials:[{material:trunk.material,opacity:1,depthWrite:true}],fade:1});
-    var crown = new THREE.Group(); crown.userData.oseyFoliageCrown = true; crown.position.y = height; group.add(crown); foliageCrowns.push(crown);
-    for (var frond = 0; frond < 7; frond++) {
-      var a = frond * Math.PI * 2 / 7;
+    viewOccluders.push({object:trunk,bounds:new THREE.Box3().setFromObject(trunk).expandByScalar(.10),materials:[{material:trunk.material,opacity:1,depthWrite:true}],fade:1});
+    var crown = new THREE.Group();
+    crown.userData.oseyFoliageCrown=true;
+    crown.position.y=height;
+    if(planter) {
+      group.name='Park planter palm';
+      crown.scale.setScalar(.81);
+    }
+    group.add(crown);
+    foliageCrowns.push(crown);
+    const leaves=coastalBatch(THREE,crown,'Folded palm leaves',rememberMaterial(new THREE.MeshStandardMaterial({side:THREE.DoubleSide,vertexColors:true,roughness:.91})),rememberGeometry);
+    for (var frond = 0; frond < 15; frond++) {
+      var a = frond * 2.39996 + x*.57;
       var frondGeo = new THREE.BufferGeometry();
-      var length = 1.45 + (frond % 3) * 0.16, segments = 9, vertices = [], indices = [];
+      var length = 1.92 - .045*frond + Math.sin(x+frond)*.18, segments = planter ? 11 : 18, vertices = [], indices = [];
       for (var segment = 0; segment <= segments; segment++) {
         var t = segment / segments, distance = length * t;
-        var width = Math.sin(Math.PI * Math.pow(t, 0.8)) * 0.21 * (1 - t * 0.25) + 0.004;
-        var arc = 0.07 + Math.sin(t * Math.PI) * 0.38 - t * t * (0.72 + (frond % 2) * 0.06);
+        var width = Math.sin(Math.PI * Math.pow(t, 0.8)) * 0.32 * (1 - t * 0.25) * (segment%4===2?.7:1) + 0.004;
+        var arc = .015 + Math.sin(t*Math.PI)*(.43+.12*Math.sin(a)) + t*(frond*.083-.28) - t*t*(.89+.17*Math.cos(a));
         var curve = a + Math.sin(t * Math.PI) * 0.055;
         var cx = Math.cos(curve) * distance, cz = Math.sin(curve) * distance;
         vertices.push(cx - Math.sin(curve) * width, arc, cz + Math.cos(curve) * width,
@@ -325,13 +415,22 @@ export function createOseyWorld(THREE, mount, callbacks) {
         }
       }
       frondGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3)); frondGeo.setIndex(indices);
-      frondGeo.computeVertexNormals(); mesh(frondGeo, material(frond % 2 ? 0x64836a : 0x456e5c, { side: THREE.DoubleSide, flatShading: false, roughness: 0.91 }), crown);
+      frondGeo.computeVertexNormals();
+      leaves.add(frondGeo,[0x247965,0x388465,0x4b9864,0x73aa57,0x9ab958][Math.floor(frond/3)],0,0,0);
     }
-    ico(0.22, 0, woodDark, crown, 0, -0.12, 0);
+    for(let k=0;k<3;k++)leaves.add(new THREE.IcosahedronGeometry(.17,1),0xb77a37,.17*Math.sin(k*2.09),-.13,.17*Math.cos(k*2.09));
+    leaves.finish().castShadow=true;
   }
   HARBOR_TREES.forEach(function(p){tree(p.x,p.z,p.height,p.lean);});
+  // The trunks grow inside existing planter colliders, clear of seats and
+  // navigation. Use the same near-camera crown and trunk fade as on the beach.
+  const parkPalms = [[2,3.96,.065],[4,3.31,-.058],[6,3.73,.053],[9,3.24,-.037],[11,3.85,.049]];
+  for(const [index,height,lean] of parkPalms) {
+    const bed=MINING_INSTALLATION.planters[index];
+    tree(bed.x,bed.z,height,lean,true);
+  }
   var rockLocations = HARBOR_ROCKS;
-  rockLocations.forEach(function(r, i) { var rock = ico(r[2], 0, stone, scene, r[0], r[2] * 0.34, r[1]); rock.scale.set(1.2, 0.7, 0.85); rock.rotation.y = i; });
+  rockLocations.forEach(function(r, i) { var rock = ico(r[2], 1, stone, scene, r[0], r[2] * 0.34, r[1]); rock.scale.set(1.2, 0.7, 0.85); rock.rotation.y = i;rock.castShadow=rock.receiveShadow=true; });
   // Small shells and soft path stones suggest destinations without billboard text.
   for (var shell = 0; shell < 27; shell++) {
     var sx = Math.sin(shell * 12.13) * 8.2, sz = 1.55 + ((shell * 2.27) % 8.0);
@@ -342,34 +441,12 @@ export function createOseyWorld(THREE, mount, callbacks) {
     pathStone.scale.z = 0.72; pathStone.rotation.y = paver;
   }
 
-  // Distant coastline, moon and restrained stars keep the portrait horizon alive.
-  var distant = material(0x1c414c);
-  for (var island = 0; island < 6; island++) {
-    var islandMesh = ico(1, 0, distant, scene, -39 + island * 15.0, -0.2, -49 - (island % 2) * 6);
-    islandMesh.scale.set(10 + island % 3, 2.6 + island % 2, 3.2);
-    legacySkyObjects.push(islandMesh);
-  }
-  var moon = ico(1.05, 2, basic(0xffe8b8), scene, -15, 6.0, -37);
-  var moonHalo = ico(1.35, 2, basic(0xfbe9bd, { transparent: true, opacity: 0.045, depthWrite: false }), scene, -15, 6.0, -37);
-  legacySkyObjects.push(moon,moonHalo);
-  var starVertices = [];
-  for (var star = 0; star < 70; star++) {
-    var starAngle = star * 2.3999632;
-    var starR = 38 + (star % 7) * 2.8;
-    starVertices.push(Math.cos(starAngle) * starR, 13 + (star * 7.13 % 23), Math.sin(starAngle) * starR - 20);
-  }
-  var starGeo = rememberGeometry(new THREE.BufferGeometry()); starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
-  var oldStars = new THREE.Points(starGeo, rememberMaterial(new THREE.PointsMaterial({ color: 0xd0e4dc, size: 0.065, transparent: true, opacity: 0.65, sizeAttenuation: true }))); scene.add(oldStars); legacySkyObjects.push(oldStars);
-  var glintMat = basic(0x9ccac3, { transparent: true, opacity: 0.22, depthWrite: false });
-  for (var glint = 0; glint < 44; glint++) {
-    var glintMesh = box(0.22 + (glint % 5) * 0.15, 0.008, 0.035, glintMat, scene, Math.sin(glint * 7.1) * 15, -0.12, -2.2 - (glint * 2.61 % 32));
-    seaGlints.push(glintMesh);
-    legacySkyObjects.push(glintMesh);
-  }
-  var atmosphere = createCoastalAtmosphere(THREE,{scene:scene,renderer:renderer,camera:camera,water:water,sandMaterials:[sand,sandDark],hemisphere:hemisphere,keyLight:moonlight,fillLight:beachFill,lanternLights:lanternLights,lampHalos:lanterns,legacySkyObjects:legacySkyObjects});
+  var atmosphere = createCoastalAtmosphere(THREE,{scene:scene,renderer:renderer,camera:camera,water:water,sandMaterials:[sand,sandDark],hemisphere:hemisphere,keyLight:moonlight,fillLight:beachFill,lanternLights:lanternLights,lampHalos:lanterns});
   var shallowTarget=scene.getObjectByName('coastal-wet-sand');if(shallowTarget)groundTargets.push(shallowTarget);
   var wadingRipples=createWadingRipples(THREE,{scene:scene});
   var beachLife=createBeachLife(THREE,{scene:scene,groundHeightAt:groundHeightAt,isStandable:isStandable});
+  const coast=dressCoast(THREE,{scene,materials:rememberMaterial,geometry:rememberGeometry,trees:HARBOR_TREES,rocks:HARBOR_ROCKS,
+    benchSeats:HARBOR_BENCHES,groundHeightAt,feather:surfaces.feather});
   var marineLife=createMarineLife(THREE,{scene:scene});
   var eveningScene=createEveningScene(THREE,{scene,camera,renderer,groundHeightAt});
   var eveningDisplay={showcase:null,preview:false,previewOccurrence:null};
@@ -394,6 +471,11 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if(fadingMaterials.length)viewOccluders.push({bounds:bounds.expandByScalar(.08),materials:fadingMaterials,fade:1,preciseObjects:precise?objects:null});
   }
   if(parkBranch){
+    const parkGround=parkBranch.getObjectByName('OseyBitcoinParkLawn');
+    if(parkGround) {
+      parkGround.material.map=surfaces.sand;
+      applySandUV(THREE,parkGround.geometry,parkBranch.position.z,parkBranch.position.x);
+    }
     var roofPieces=[];
     parkBranch.traverse(function(object){
       if(object.isMesh&&object.userData.oseyParkRoof===true)roofPieces.push(object);
@@ -453,8 +535,16 @@ export function createOseyWorld(THREE, mount, callbacks) {
   }
   function nameTag(identity, mine) {
     var label = (mine ? '나 · ' : '') + safeNickname(identity.nickname),accent=safeColor(identity.color),badge=badgeById(identity.badge)||badgeForGuest(identity.id);
+    // Size the badge to the displayed name. Keep the text height independent
+    // of the nickname length, especially on short landscape screens.
+    const nameUnits=Array.from(label).reduce((n,c)=>n+(c.charCodeAt(0)<128 ? .64 : 1),0);
+    const tagWidth=Math.min(512,Math.max(274,Math.ceil(132+nameUnits*38)));
     var texture = canvasTexture(function(ctx, w, h) {
-      ctx.fillStyle = 'rgba(15,30,46,0.78)';
+      // Keep the full reading area reserved for greetings and longer names.
+      // Trim only the painted backing, leaving the typographic scale intact.
+      ctx.translate((w-tagWidth)/2,0);
+      w=tagWidth;
+      ctx.fillStyle = 'rgba(15,30,46,0.84)';
       ctx.strokeStyle = accent; ctx.lineWidth = mine?5:3;
       var r = 44;
       ctx.beginPath(); ctx.moveTo(r, 3); ctx.lineTo(w-r, 3); ctx.quadraticCurveTo(w-3, 3, w-3, r);
@@ -462,12 +552,12 @@ export function createOseyWorld(THREE, mount, callbacks) {
       ctx.quadraticCurveTo(3, h-3, 3, h-r); ctx.lineTo(3, r); ctx.quadraticCurveTo(3, 3, r, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle=accent;ctx.beginPath();ctx.arc(49,h/2,31,0,Math.PI*2);ctx.fill();
       ctx.font='40px system-ui, Apple Color Emoji, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffefa';ctx.fillText(badge.emoji,49,h/2+1);
-      ctx.fillStyle = '#f8f7f3'; ctx.font = '500 36px system-ui, sans-serif';
+      ctx.fillStyle = '#f8f7f3'; ctx.font = '600 36px system-ui, sans-serif';
       // Participant-controlled names are canvas text, never HTML.
       ctx.fillText(label, (w+85)/2, h/2+1, w-112);
     }, 512, 92);
     if (!texture) return new THREE.Group();
-    var tag = new THREE.Sprite(rememberMaterial(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false })));
+    var tag = new THREE.Sprite(rememberMaterial(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false, toneMapped:false })));
     tag.name='name-tag';tag.position.set(0, nameTagHeight(identity.id), 0); tag.scale.set(1.60, 0.29, 1); tag.renderOrder = mine ? 20 : 15; return tag;
   }
   function showQuickChat(event){
@@ -504,7 +594,9 @@ export function createOseyWorld(THREE, mount, callbacks) {
       // Reserve the name and its greeting as one stack, so a neighboring name
       // cannot land in the small gap between them. Dimensions are CSS pixels.
       var spacing=(labelHeight+speechHeight)/2+7,stackHeight=labelHeight+(person.speech?speechHeight+7:0);
-      var stackY=y-(person.speech?(speechHeight+7)/2:0),lift=0;
+      var stackY=y-(person.speech?(speechHeight+7)/2:0);
+      // Keep the hairline clear when the camera backs off in landscape.
+      var lift=!sledRace && height<=500 && width>height ? 6 : 0;
       for(var attempt=0;attempt<=rectangles.length;attempt++){
         var blocked=rectangles.find(function(rect){return Math.abs(rect.x-x)<(rect.w+labelWidth)/2+5&&Math.abs(rect.y-(stackY-lift))<(rect.h+stackHeight)/2+5;});
         if(!blocked)break;lift=Math.max(lift,stackY-blocked.y+(blocked.h+stackHeight)/2+7);
@@ -535,7 +627,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
       var mats = Array.isArray(object.material) ? object.material : object.material ? [object.material] : [];
       mats.forEach(function(mat) {
         if (!materials.has(mat)) return;
-        if (mat.map && textures.has(mat.map)) { mat.map.dispose(); textures.delete(mat.map); }
+        if (mat.map && mat.map!==surfaces.feather && textures.has(mat.map)) { mat.map.dispose(); textures.delete(mat.map); }
         mat.dispose(); materials.delete(mat);
       });
     });
@@ -568,7 +660,8 @@ export function createOseyWorld(THREE, mount, callbacks) {
     var model = callbacks.createAvatar(identity);
     rig.add(model.root); avatarControllers.add(model); group.userData.oseyAvatarController = model;
     if (!virtual && identity.id !== null) wardrobeVisuals.attachAvatar(identity.id, model.root);
-    var shadow = mesh(new THREE.CircleGeometry(0.35, 28), basic(0x102f43, {transparent:true, opacity:0.23, depthWrite:false}), group, 0, 0.007, 0); shadow.rotation.x = -Math.PI/2;
+    var shadow = mesh(new THREE.PlaneGeometry(1.3,.95), basic(0x342943, {transparent:true, opacity:.59, depthWrite:false}), group, 0, 0.007, 0); shadow.rotation.x = -Math.PI/2;
+    shadow.material.map=surfaces.feather;
     // A chosen marker color distinguishes people without tinting their skin or clothes.
     var marker = mesh(new THREE.RingGeometry(0.33, 0.36, 40), basic(safeColor(identity.color), {transparent:true, opacity:0.68, depthWrite:false, side:THREE.DoubleSide}), group, 0, 0.010, 0); marker.rotation.x = -Math.PI/2;
     if (mine) {
@@ -583,6 +676,11 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (motion.action === 'jump' || motion.action === 'emote' || motion.action === 'mine') motion.actionId = person === localAvatar ? activeActionId : person.actionId;
     if (person === localAvatar) motion.onFootstep = localFootstep;
     person.model.animate(phase, moving, reduced, motion);
+    const source=person.model.root.children[0] || person.model.root;
+    if(source!==person.shadowSource){
+      source.traverse(node=>{if(node.isSkinnedMesh)node.castShadow=true;});
+      person.shadowSource=source;
+    }
   }
   function soundSurface() { return wadingDepthAt(position.x,position.z)>.04?'water':Math.abs(position.x) < 1.42 && position.z < 1.97 ? 'wood' : 'sand'; }
   function localFootstep(detail) {
@@ -902,7 +1000,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
       if (obj.name === 'paper-boat-body') return;
       if (obj.geometry && geometries.has(obj.geometry)) { obj.geometry.dispose(); geometries.delete(obj.geometry); }
       var mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
-      mats.forEach(function(mat) { if (materials.has(mat) && mat !== lampGlow) { if (mat.map && textures.has(mat.map)) { mat.map.dispose(); textures.delete(mat.map); } mat.dispose(); materials.delete(mat); } });
+      mats.forEach(function(mat) { if (materials.has(mat) && mat !== lampGlow) { if (mat.map && mat.map!==surfaces.feather && textures.has(mat.map)) { mat.map.dispose(); textures.delete(mat.map); } mat.dispose(); materials.delete(mat); } });
     });
     var bodyKey = boat.group.userData.boatBodyKey, body = boatBodies.get(bodyKey);
     if (body && --body.users === 0) {
@@ -1487,6 +1585,13 @@ export function createOseyWorld(THREE, mount, callbacks) {
     cameraTarget.lerp(desiredTarget, smooth);
     var horizontal = Math.cos(orbitElevation) * distance;
     desiredCamera.set(cameraTarget.x + Math.sin(orbitYaw) * horizontal, cameraTarget.y + Math.sin(orbitElevation) * distance, cameraTarget.z + Math.cos(orbitYaw) * horizontal);
+    // Keep the eye above the rising dune. Apply a soft approach across the last
+    // half metre, without changing the stored orbit or authored ride cameras.
+    if(!rider && !focus && !photoState && !skippingMode && view.skyBlend===0 && desiredCamera.z>26){
+      const clearance=groundHeight(desiredCamera.x,desiredCamera.z)+.42;
+      const gap=desiredCamera.y-clearance;
+      if(gap<.5)desiredCamera.y=clearance+.5*Math.exp((gap-.5)*2);
+    }
     // Cartesian interpolation cuts across the orbit and temporarily zooms into
     // the head. Follow the spherical orbit while the target itself eases.
     viewDirection.copy(cameraTarget).sub(desiredCamera).normalize();
@@ -1507,20 +1612,26 @@ export function createOseyWorld(THREE, mount, callbacks) {
     }else if(camera.view?.enabled)camera.clearViewOffset();
     // Foliage can surround a mobile camera during an orbit. Keep only the
     // intersecting crown out of the sightline; the coastal trees stay in place.
-    sightline.copy(focus ? desiredTarget : avatar.position).sub(camera.position);
-    if (!focus) sightline.y += 1;
-    var lineLength = sightline.lengthSq();
+    const visiblePeople=[avatar.position];
+    remotePlayers.forEach(function(person){if(person.group.position.distanceToSquared(avatar.position)<49)visiblePeople.push(person.group.position);});
     foliageCrowns.forEach(function(crown) {
       crown.getWorldPosition(foliagePoint);
       foliageOffset.copy(foliagePoint).sub(camera.position);
-      var along = lineLength ? Math.max(0, Math.min(1, foliageOffset.dot(sightline) / lineLength)) : 0;
-      closestSightPoint.copy(camera.position).addScaledVector(sightline, along);
-      crown.visible = foliagePoint.distanceToSquared(closestSightPoint) > 3.61;
+      crown.visible=true;
+      for(const point of visiblePeople){
+        sightline.copy(focus ? desiredTarget : point).sub(camera.position);
+        if (!focus) sightline.y += 1;
+        const length = sightline.lengthSq();
+        const along = length ? Math.max(0, Math.min(1, foliageOffset.dot(sightline) / length)) : 0;
+        closestSightPoint.copy(camera.position).addScaledVector(sightline, along);
+        if(foliagePoint.distanceToSquared(closestSightPoint)<=3.61){ crown.visible=false;break; }
+        if(focus)break;
+      }
     });
-    var visiblePeople=[avatar.position];
-    remotePlayers.forEach(function(person){if(person.group.position.distanceToSquared(avatar.position)<49)visiblePeople.push(person.group.position);});
+
     viewOccluders.forEach(function(lamp) {
-      if(lamp.object)lamp.object.visible=!(view.skyBlend>.85&&lamp.bounds.distanceToPoint(camera.position)<12);
+      // A pole right at the near plane can fill most of a phone screen.
+      const skyOccluder=view.skyBlend>.85&&lamp.bounds.distanceToPoint(camera.position)<12;
       var obscures = false;
       if (!focus) {
         var sightHeights=lamp.preciseObjects?parkSightHeights:bodySightHeights;
@@ -1540,8 +1651,10 @@ export function createOseyWorld(THREE, mount, callbacks) {
           }
         }
       }
+      if(lamp.object && lamp.bounds.distanceToPoint(camera.position)<.38) obscures=true;
       var targetFade = obscures ? 0.025 : 1;
       lamp.fade += (targetFade - lamp.fade) * (immediate ? 1 : 1 - Math.exp(-dt / 0.15));
+      if(lamp.object)lamp.object.visible=!skyOccluder && lamp.fade>.04;
       lamp.materials.forEach(function(entry) { entry.material.opacity = entry.opacity * lamp.fade; entry.material.depthWrite = lamp.fade > 0.985 && entry.depthWrite; });
     });
   }
@@ -1727,11 +1840,12 @@ export function createOseyWorld(THREE, mount, callbacks) {
         attr.array[vertex * 3 + 1] = Math.sin(vx * 0.28 + elapsed * 0.5) * 0.055 + Math.cos(vz * 0.33 + elapsed * 0.6) * 0.035;
       }
       attr.needsUpdate = true;
-      seaGlints.forEach(function(glintMesh, i) { glintMesh.scale.x = 0.7 + Math.sin(elapsed * 0.7 + i) * 0.3; });
-      lanterns.forEach(function(halo, i) { halo.scale.setScalar(1 + Math.sin(elapsed * 1.8 + i) * 0.03); });
+      bloomLights.forEach(({halo},i)=>halo.scale.setScalar(1.54+Math.sin(elapsed*1.8+i)*.036));
     }
     updateCamera(dt, false);
     atmosphere.update(elapsed,dt,reduced);
+    updateSunShadow();
+    for(const {halo,fixture} of bloomLights)halo.material.opacity=.52*atmosphere.lanternLevel()*fixture.fade;
     marineLife.update(elapsed,dt,{reduced:reduced,mode:getAtmosphere()});
     eveningScene.update(elapsed,{position,mode:getAtmosphere(),reduced,...eveningDisplay});
     var waders=[{id:localIdentity.id||'local',x:position.x,z:position.z,moving:wasMoving}];
@@ -1742,10 +1856,11 @@ export function createOseyWorld(THREE, mount, callbacks) {
     remotePlayers.forEach(function(person){if(person.action==='mine')miners.push({id:person.identity.id,position:person.group.position,actionProgress:Math.min(1,(person.actionClockProgress??person.actionProgress)+Math.max(0,actionNow-person.actionReceived)/(MINING_DURATION_MS/1000)),actionId:person.actionId});});
     miningSite.update(elapsed,dt,{reduced:reduced,miners:miners,viewer:position});
     beachLife.update(Date.now()/1000,dt,{mode:getAtmosphere(),reduced:reduced,playerPosition:position});
+    coast.update(elapsed,beachLife,atmosphere.lanternLevel(),reduced,position);
     skippingSite.update(Date.now()/1000,{reduced:reduced});
     updateIdentityLabels(dt);
     renderer.render(scene, camera);
-    if (quality.recordFrame(timestamp, Math.max(0, performance.now() - frameWorkStarted))) renderer.setPixelRatio(quality.getPixelRatio());
+    if (quality.recordFrame(timestamp, Math.max(0, performance.now() - frameWorkStarted))) applyRenderRatio();
     inFrame = false;
     raf = requestAnimationFrame(frame);
   }
@@ -1764,6 +1879,7 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (disposed) return;
     var width = Math.max(1, mount.clientWidth || 410), height = Math.max(1, mount.clientHeight || 650);
     parkViewportWidth=width;parkViewportHeight=height;
+    applyRenderRatio();
     renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); wake();
   }
   function resetView() { autoNavigationView=false;if(cameraRig.getState().stargazing)setStargazing(false);clearFocus();if(savedMiningView){cameraRig.frame(savedMiningView);savedMiningView=null;}else cameraRig.reset();publishView(); wake(); }
@@ -1785,12 +1901,11 @@ export function createOseyWorld(THREE, mount, callbacks) {
   function setReduced(value) { reduced = !!value; wake(); }
   function setQuality(mode) {
     if (disposed) return false;
-    var previousRatio = quality.getPixelRatio();
     if (!quality.setMode(mode)) return false;
-    if (previousRatio !== quality.getPixelRatio()) renderer.setPixelRatio(quality.getPixelRatio());
+    applyRenderRatio();
     wake(); return true;
   }
-  function getQualityReport() { return quality.getReport(); }
+  function getQualityReport() { return {...quality.getReport(),pixelRatio:renderRatio()}; }
   /** Reversible scene photography; the host owns the surrounding app input lock. */
   function beginPhoto(options={}) {
     if(disposed||paused||photoState||action==='mine'||action==='jump'||action==='sit'||isSledRider(localIdentity.id)||sledWatch||skippingMode)return false;
@@ -1925,12 +2040,13 @@ export function createOseyWorld(THREE, mount, callbacks) {
     if (resizeObserver) resizeObserver.disconnect(); if (connectionObserver) connectionObserver.disconnect();
     wardrobeVisuals.dispose();
     avatarControllers.forEach(function(controller) { controller.dispose(); }); avatarControllers.clear();
+    moonlight.shadow.dispose(); coast.dispose(); deck.dispose(); nails.dispose();
     atmosphere.dispose();marineLife.dispose();eveningScene.dispose();wadingRipples.dispose();beachLife.dispose();miningSite.dispose();skippingSite.dispose();petActions.clear();skippingActions.clear();
     geometries.forEach(function(geometry) { geometry.dispose(); }); materials.forEach(function(mat) { mat.dispose(); }); textures.forEach(function(texture) { texture.dispose(); });
     geometries.clear(); materials.clear(); textures.clear(); boatMap.clear(); boatBodies.clear(); remotePlayers.clear();
     renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss();
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
   }
-  resize(); updateCamera(0.016, true); renderer.render(scene, camera); publishZone(); publishPose(true); wake(); notify('onQualityReport', quality.getReport());
+  resize(); updateSunShadow(); updateCamera(0.016, true); renderer.render(scene, camera); publishZone(); publishPose(true); wake(); notify('onQualityReport', getQualityReport());
   return {setWardrobe,beginPhoto,setPhotoPose,isPhotoActive,endPhoto,capturePhoto,applySledRace,clearSledRace,watchSledRide,stopWatchingSledRide,routeToEveningLookout:routeToEveningLookout,focusEveningLookout:focusEveningLookout,setEveningDisplay:setEveningDisplay,routeToBlockNode:routeToBlockNode,setBlockVerification:setBlockVerification,setSkippingMode:setSkippingMode,setSkippingAim:setSkippingAim,applySkippingThrow:applySkippingThrow,celebrateMiningReward:celebrateMiningReward,focusMining:focusMining,setParkSafeRect:setParkSafeRect,readMiningInfo:readMiningInfo,requestMining:requestMining,beginMining:beginMining,cancelMining:cancelMining,interactBeachLife:interactBeachLife,applyBeachAction:applyBeachAction,applyCreatureMotion:applyCreatureMotion,showQuickChat:showQuickChat,clearQuickChat:clearQuickChat,setQuality:setQuality,getQualityReport:getQualityReport,setStargazing:setStargazing,adjustCamera:adjustCamera,getCameraState:cameraRig.getState, emote:emote,cancelEmote:cancelEmote,setRunning:setRunning,setAtmosphere:setAtmosphere, getAtmosphere:getAtmosphere, jump:jump, sitOnBench:sitOnBench, standUp:standUp, getInteraction:getInteraction, setLocalAvatar: setLocalAvatar, syncPlayers: syncPlayers, snapPlayer:snapPlayer, removePlayer: removePlayer, getPose: getPose, setPose: setPose, setInput: setInput, goToZone: goToZone, getPosition: getPosition, addBoat: addBoat, focusBoat: focusBoat, removeBoat: removeBoat, setPaused: setPaused, setControlsLocked: setControlsLocked, setReduced: setReduced, resetView: resetView, resize: resize, destroy: destroy };
 }

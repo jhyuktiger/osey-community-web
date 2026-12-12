@@ -53,3 +53,26 @@ test('shore animation updates owned buffers without allocating geometry or flatt
     assert.ok(shore.sandGeometry.attributes.position.count > 100, 'the curved slope is a surface rather than a flat ribbon');
   } finally { shore.sandGeometry.dispose(); shore.surfGeometry.dispose(); }
 });
+
+test('a retreating wave leaves a finite damp band that dries between arrivals', () => {
+  const shore = createCoastalShore(THREE);
+  try {
+    const sand = shore.sandGeometry.attributes;
+    const wet = sand.aWetness;
+    assert.ok(wet, 'wet sheen must follow the moving waterline');
+    const near = Array.from({length:sand.position.count}, (_,i)=>i)
+      .find(i=>Math.abs(sand.position.getX(i))<.01 && Math.abs(sand.position.getZ(i)-.085)<.04)!;
+    assert.ok(Number.isInteger(near));
+    let peak = 0, low = 1, trace = false;
+    for (let step=0;step<120;step++) {
+      const t=step*.25;
+      shore.update(t);
+      const v=wet.getX(near);
+      assert.ok(v>=0&&v<=1);
+      peak=Math.max(peak,v);low=Math.min(low,v);
+      if (v>.26 && [0,1].every(lane=>coastalWashAt(0,t,lane).z < sand.position.getZ(near)-.09)) trace=true;
+    }
+    assert.ok(peak>.8 && low<.1 && trace, 'peak, dry interval and receding damp trail');
+    assert.equal(wet.getX(wet.count-1),0,'no sheen on inland dry sand');
+  } finally { shore.sandGeometry.dispose(); shore.surfGeometry.dispose(); }
+});

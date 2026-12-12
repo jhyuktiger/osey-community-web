@@ -14,11 +14,18 @@ export function createMiningSite(THREE,{scene,groundHeightAt,terrainColor,bitcoi
   const sampledHeight=typeof groundHeightAt==='function'?groundHeightAt(MINING_SITE.x,MINING_SITE.z):0;
   const y=Number.isFinite(sampledHeight)?sampledHeight:0;
   root.position.set(MINING_SITE.x,y,MINING_SITE.z);root.userData.oseyMiningPhase='idle';scene.add(root);
-  const stone=material(0xd8c8ad,{emissive:0xa98c67,emissiveIntensity:.13});
-  const rock=new THREE.Mesh(geometry(new THREE.DodecahedronGeometry(.79,0)),stone);
+  const stone=material(0xe7c9a6,{emissive:0xa98c67,emissiveIntensity:.13,vertexColors:true});
+  const strata=geometry(new THREE.DodecahedronGeometry(.79,0));
+  const vertices=strata.attributes.position,tints=[];
+  for(let i=0;i<vertices.count;i++){
+    const exposure=THREE.MathUtils.smoothstep(vertices.getY(i),-.61,.51);
+    tints.push(.46+.54*exposure,.39+.61*exposure,.36+.64*exposure);
+  }
+  strata.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+  const rock=new THREE.Mesh(strata,stone);
   rock.name='OseyMiningRock';rock.position.y=.36;rock.scale.set(1,.50,.87);rock.rotation.y=.3;
   rock.castShadow=true;rock.receiveShadow=true;rock.userData.oseyMiningSite=true;root.add(rock);
-  const seam=material(0xdb993e,{emissive:0xc97923,emissiveIntensity:.24,roughness:.58});
+  const seam=material(0xffaf36,{emissive:0xdf7f24,emissiveIntensity:.24,roughness:.38,metalness:.2});
   const seamGeometry=geometry(new THREE.CylinderGeometry(.032,.032,1,5));
   function segment(a,b,name){
     const delta=b.clone().sub(a),part=new THREE.Mesh(seamGeometry,seam);part.name=name;

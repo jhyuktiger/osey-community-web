@@ -17,3 +17,35 @@
   #sea-app[data-mining-overview="true"] .sea-park-flow ol { height: 44px; }
   #sea-app[data-mining-overview="true"] .sea-park-flow li > button { height: 44px; padding: 0; }
 }
+
+/* A short phone screen only has room for two toolbar rows above the guests. */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape),
+       (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #sea-app:not([data-panel]) #sea-notice[data-arrival="true"] {
+    top:var(--sea-hud-top); left:calc(var(--sea-hud-left) + 103px);
+    right:calc(var(--sea-hud-right) + 195px); transform:none;
+    width:fit-content; max-width:calc(100vw - var(--sea-hud-left) - var(--sea-hud-right) - 298px);
+    margin-inline:auto; padding:4px 10px; min-height:44px; line-height:1.35;
+    align-content:center; font-size:12px;
+  }
+  #sea-app[data-zone="mine"]:not([data-mining-overview="true"]) :is(#sea-zone,.sea-location-dot,#sea-map-button > span) { display:none; }
+  #sea-app[data-zone="mine"] #sea-map-button { min-width:44px; width:44px; padding:0; justify-content:center; }
+  #sea-app[data-zone="mine"]:not([data-mining-overview="true"]) #sea-mine-overview { min-width:74px; width:74px; padding-inline:4px; }
+  #sea-app[data-zone="mine"]:not([data-mining-overview="true"]) .sea-park-flow {
+    top:0; left:132px; right:134px; width:auto; height:44px;
+    padding:0 4px; flex-wrap:nowrap; gap:4px; border:0;
+  }
+  #sea-app[data-zone="mine"] .sea-park-flow ol { flex:1 1 auto; min-width:0; }
+  #sea-app[data-zone="mine"] .sea-park-flow li > button { height:44px; padding:0; gap:1px; }
+  #sea-app[data-zone="mine"] .sea-block-shortcut { flex:none; gap:2px; }
+  #sea-app[data-zone="mine"] .sea-block-open { white-space:nowrap; padding-inline:6px; }
+  #sea-app[data-zone="mine"] .sea-block-progress { padding:0 3px; white-space:nowrap; }
+}
+@media (max-width:790px) and (max-height:500px) and (orientation:landscape) {
+  #sea-app[data-zone="mine"] .sea-block-progress { display:none; }
+}
+@media (max-width:705px) and (max-height:500px) and (orientation:landscape) {
+  #sea-app[data-zone="mine"]:not([data-mining-overview="true"]) .sea-block-shortcut {
+    position:absolute; top:-52px; left:0; background:var(--sea-glass-sheet); border-radius:14px;
+  }
+}

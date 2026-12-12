@@ -3,7 +3,7 @@ const defaultCopy = {
   eyebrow: '내 해변을 열고, 친구를 초대해요',
   title: ['별빛 아래,', '친구와 쉬어가요'],
   description: ['나만의 해변에서 시작해 초대 링크로 친구를 불러요.', '먼저 종이배 한 척에 오늘의 마음을 담아 보세요.'],
-  enterLabel: '내 해변 열기',
+  enterLabel: '달빛별모래 들어가기',
   note,
 };
 

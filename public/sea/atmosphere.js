@@ -11,6 +11,7 @@ export function createCoastalAtmosphere(THREE, options) {
   var geometries = new Set(), materials = new Set(), disposed = false;
   var mode = 'sunset', transition = null, animationTime = 0;
   var stargazing = false, gazeAmount = 0;
+  const savedEnvironmentIntensity=scene.environmentIntensity;
   var savedBackground = scene.background, savedFog = scene.fog;
   var savedFogColor = savedFog && savedFog.color && savedFog.color.clone();
   var savedFogDensity = savedFog && savedFog.density;
@@ -43,37 +44,37 @@ export function createCoastalAtmosphere(THREE, options) {
   }
   var palettes = {
     day: {
-      top: '#6da8d7', horizon: '#d4e2dc', haze: '#f4ead2', cloud: '#fff8e5',
+      top: '#3188d4', horizon: '#a3e3fc', haze: '#f4ead2', cloud: '#fff8e5',
       sun: '#fff4d1', sunDirection: [-0.34, 0.49, -0.81], sunStrength: 0.85, moon: 0,
-      deep: '#15597e', shallow: '#65a8a5', reflection: '#f7edca', reflectionStrength: 0.48,
-      sand: '#e8dbbc', sandDark: '#d5c8a9', foam: '#eaf3df',
-      farCoast: '#a3b8b2', midCoast: '#718e88', nearCoast: '#52756d',
+      deep: '#096c99', shallow: '#2fcbba', reflection: '#f7edca', reflectionStrength: 0.48,
+      sand: '#f6dfb2', sandDark: '#cfaa7c', foam: '#eaf3df',
+      farCoast: '#93c5cf', midCoast: '#609da2', nearCoast: '#317e7f',
       ambient: '#d7e7ef', ground: '#c3b89a', ambientIntensity: 1.65,
       key: '#fff1d1', keyIntensity: 2.7, fill: '#c7e0f2', fillIntensity: 0.9,
       fog: '#c9dbd8', fogDensity: 0.006, exposure: 1.08, stars: 0, lantern: 0.07, halo: 0.1,
-      cloudOpacity: 0.63, shoreOpacity: 0.42,
+      cloudOpacity: 0.63, shoreOpacity: 0.72,
     },
     sunset: {
-      top: '#55799f', horizon: '#e8bba1', haze: '#ffddad', cloud: '#f8d4bd',
-      sun: '#fff1c7', sunDirection: [-0.34, 0.115, -0.934], sunStrength: 1.0, moon: 0,
-      deep: '#235b76', shallow: '#6b9c9b', reflection: '#ffdc9f', reflectionStrength: 1.1,
-      sand: '#e5d4b5', sandDark: '#c9baa0', foam: '#ecdebf',
-      farCoast: '#a7aca9', midCoast: '#778b88', nearCoast: '#4e706d',
+      top: '#5b65a9', horizon: '#ff996d', haze: '#ffe4a5', cloud: '#ffcfb9',
+      sun: '#fff1c7', sunDirection: [-0.34, 0.093, -0.934], sunStrength: 1.0, moon: 0,
+      deep: '#265885', shallow: '#43b9ae', reflection: '#ffd283', reflectionStrength: 1.1,
+      sand: '#ffddac', sandDark: '#cb986c', foam: '#fff2d3',
+      farCoast: '#af8696', midCoast: '#8a798e', nearCoast: '#596586',
       ambient: '#d4dee6', ground: '#b7a286', ambientIntensity: 1.24,
-      key: '#ffcc96', keyIntensity: 2.0, fill: '#c7dced', fillIntensity: 0.8,
-      fog: '#b8c4c4', fogDensity: 0.007, exposure: 1.0, stars: 0, lantern: 0.68, halo: 0.8,
-      cloudOpacity: 0.58, shoreOpacity: 0.34,
+      key: '#ffbd77', keyIntensity: 2.65, fill: '#c7dced', fillIntensity: 0.8,
+      fog: '#f0ad8c', fogDensity: 0.007, exposure: 1.0, stars: 0, lantern: 0.86, halo: 0.8,
+      cloudOpacity: 0.58, shoreOpacity: 0.62,
     },
     night: {
-      top: '#122442', horizon: '#455e78', haze: '#99a9b1', cloud: '#738599',
-      sun: '#fff0ce', sunDirection: [-0.35, 0.16, -0.923], sunStrength: 0.6, moon: 1,
-      deep: '#15384f', shallow: '#446f78', reflection: '#d3e1dc', reflectionStrength: 0.64,
-      sand: '#b4b8b0', sandDark: '#929f9a', foam: '#a5c4c7',
-      farCoast: '#485b70', midCoast: '#344b5d', nearCoast: '#2b4752',
-      ambient: '#afc5dd', ground: '#7e8e8d', ambientIntensity: 0.95,
-      key: '#cadde8', keyIntensity: 1.45, fill: '#b4cbdc', fillIntensity: 0.68,
-      fog: '#425b70', fogDensity: 0.0085, exposure: 0.94, stars: 0.8, lantern: 1.15, halo: 1.1,
-      cloudOpacity: 0.28, shoreOpacity: 0.24,
+      top: '#090f38', horizon: '#465caa', haze: '#859bdb', cloud: '#9d9be2',
+      sun: '#fff0ce', sunDirection: [-0.35, 0.121, -0.923], sunStrength: 0.6, moon: 1,
+      deep: '#102855', shallow: '#196885', reflection: '#d3e1dc', reflectionStrength: 0.64,
+      sand: '#b1b8cf', sandDark: '#747eab', foam: '#b4e4ff',
+      farCoast: '#403f7c', midCoast: '#242e62', nearCoast: '#192a4e',
+      ambient: '#b9caff', ground: '#7e8e8d', ambientIntensity: 0.95,
+      key: '#a4c1ff', keyIntensity: 1.45, fill: '#b4cbdc', fillIntensity: 0.68,
+      fog: '#384380', fogDensity: 0.0085, exposure: 0.94, stars: 0.8, lantern: 1.48, halo: 1.1,
+      cloudOpacity: 0.28, shoreOpacity: 0.5,
     },
   };
   var colorKeys = ['top', 'horizon', 'haze', 'cloud', 'sun', 'deep', 'shallow', 'reflection', 'sand', 'sandDark', 'foam',
@@ -107,7 +108,7 @@ export function createCoastalAtmosphere(THREE, options) {
     uSunStrength: { value: current.sunStrength }, uMoon: { value: 0 }, uCloudOpacity: { value: current.cloudOpacity }, uTime: { value: 0 },
   };
   var skyMaterial = material(new THREE.ShaderMaterial({
-    uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: skyUniforms, toneMapped: false, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: `varying vec3 vDirection;
       void main() { vDirection = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
@@ -118,25 +119,25 @@ export function createCoastalAtmosphere(THREE, options) {
       void main() {
         vec3 direction = normalize(vDirection);
         float elevation = direction.y;
-        vec3 sky = mix(uHorizon, uTop, smoothstep(-0.035, 0.69, elevation));
+        vec3 sky = mix(uHorizon, uTop, smoothstep(-0.016, 0.36, elevation));
         float sunDistance = length(direction - uSunDirection);
         float warmAir = exp(-sunDistance * 4.0) * exp(-abs(elevation - uSunDirection.y) * 2.0);
-        sky = mix(sky, uHaze, warmAir * mix(0.52, 0.12, uMoon));
+        sky = mix(sky, uHaze, warmAir * mix(0.79, 0.16, uMoon));
         float horizonMist = exp(-abs(elevation + 0.015) * 18.0);
         sky = mix(sky, uHaze, horizonMist * mix(0.22, 0.06, uMoon));
         // Wind-stretched cloud banks sit above the horizon, with a clear upper sky.
         vec2 cloudPoint = direction.xz / max(0.12, elevation + 0.17);
-        cloudPoint = cloudPoint * vec2(1.6, 6.0) + vec2(uTime * 0.0014, 0.0);
+        cloudPoint = cloudPoint * vec2(2.4, 6.2) + vec2(uTime * 0.003, 0.0);
         float n = noise21(cloudPoint) * 0.62 + noise21(cloudPoint * 2.1 + 17.0) * 0.27 + noise21(cloudPoint * 4.2) * 0.11;
-        float cloudBank = smoothstep(0.52, 0.79, n) * smoothstep(0.035, 0.14, elevation) * (1.0 - smoothstep(0.40, 0.68, elevation));
+        float cloudBank = smoothstep(0.45, 0.68, n) * smoothstep(0.035, 0.14, elevation) * (1.0 - smoothstep(0.40, 0.68, elevation));
         sky = mix(sky, uCloud, cloudBank * uCloudOpacity);
         float halo = exp(-sunDistance * 19.0) * 0.18 + exp(-sunDistance * 64.0) * 0.20;
-        float diskRadius = mix(0.019, 0.015, uMoon);
+        float diskRadius = mix(0.036, 0.030, uMoon);
         float disk = 1.0 - smoothstep(diskRadius * 0.90, diskRadius, sunDistance);
         // A tiny tonal variation gives the moon a quiet surface rather than a bulb.
         float lunarTone = 0.90 + 0.10 * noise21(direction.xz * 430.0);
-        sky += uSun * halo * uSunStrength;
-        sky = mix(sky, uSun * mix(1.08, lunarTone, uMoon), disk * (1.0 - cloudBank * 0.58));
+        sky += uSun * halo * uSunStrength * 1.65;
+        sky = mix(sky, uSun * mix(1.85, lunarTone * 1.6, uMoon), disk * (1.0 - cloudBank * 0.58));
         gl_FragColor = vec4(sky, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -146,11 +147,11 @@ export function createCoastalAtmosphere(THREE, options) {
   sky.frustumCulled = false; sky.renderOrder = -100;
 
   var starPositions = [], starSizes = [], starPhases = [], starTints = [];
-  for (var i = 0; i < 285; i++) {
+  for (var i = 0; i < 920; i++) {
     var angle = i * 2.399963229728653;
     // Independent height strata avoid correlating golden-angle azimuth with
     // its complementary fraction, which puts every star on one visible arc.
-    var height = 0.07 + ((i + .5) / 285) * 0.91;
+    var height = 0.07 + ((i + .5) / 920) * 0.91;
     var radius = Math.sqrt(1 - height * height) * 106;
     starPositions.push(Math.cos(angle) * radius, height * 106, Math.sin(angle) * radius);
     starSizes.push(2.0 + Math.pow((i * 0.754877666) % 1, 3) * 1.8);
@@ -213,7 +214,7 @@ export function createCoastalAtmosphere(THREE, options) {
     uDeep: { value: current.deep.clone() }, uShallow: { value: current.shallow.clone() },
     uHorizon: { value: current.horizon.clone() }, uReflection: { value: current.reflection.clone() },
     uSunDirection: { value: current.sunDirection.clone() }, uReflectionStrength: { value: current.reflectionStrength },
-    uTime: { value: 0 }, uFogDensity: { value: current.fogDensity },
+    uTime: { value: 0 }, uFogDensity: { value: current.fogDensity }, uLantern: { value: current.lantern },
   };
   var waterMaterial = material(new THREE.ShaderMaterial({
     uniforms: waterUniforms, side: THREE.DoubleSide, transparent:true, depthWrite:false, forceSinglePass:true,
@@ -228,7 +229,7 @@ export function createCoastalAtmosphere(THREE, options) {
       }`,
     fragmentShader: `
       uniform vec3 uDeep, uShallow, uHorizon, uReflection, uSunDirection;
-      uniform float uTime, uReflectionStrength, uFogDensity;
+      uniform float uTime, uReflectionStrength, uFogDensity, uLantern;
       varying vec3 vWorldPosition;
       ${commonNoise}
       ${COASTAL_SHORE_GLSL}
@@ -236,8 +237,11 @@ export function createCoastalAtmosphere(THREE, options) {
         vec2 p = vWorldPosition.xz;
         float t = uTime;
         // Analytic surface normals remain smooth even with the caller's coarse swell mesh.
-        float nx = cos(p.x * 1.17 + p.y * 0.43 + t * 0.43) * 0.028 + sin(p.x * 2.6 - p.y * 1.2 + t * 0.32) * 0.012;
-        float nz = sin(p.y * 1.34 + p.x * 0.18 + t * 0.37) * 0.032 + cos(p.y * 3.1 - p.x * 0.9 - t * 0.24) * 0.014;
+        float nx = cos(p.x * 1.17 + p.y * 0.43 + t * 0.43) * 0.040 + sin(p.x * 2.6 - p.y * 1.2 + t * 0.32) * 0.012;
+        float nz = sin(p.y * 1.34 + p.x * 0.18 + t * 0.37) * 0.048 + cos(p.y * 3.1 - p.x * 0.9 - t * 0.24) * 0.014;
+        // Short, wind-driven ripples break up the long swell at grazing angles.
+        float gust = noise21(p * vec2(.42, 1.95) + vec2(-t*.24, t*.33));
+        nz += (gust-.5)*.092;
         vec3 normal = normalize(vec3(nx, 1.0, nz));
         vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
         float fresnel = pow(1.0 - max(dot(viewDirection, normal), 0.0), 3.0);
@@ -245,20 +249,44 @@ export function createCoastalAtmosphere(THREE, options) {
         float shallows = exp(-shoreDistance * 0.23);
         float sandRipples = sin(p.y * 3.6 + sin(p.x * 0.44) * 0.7 - t * 0.11) * 0.015;
         vec3 sea = mix(uDeep, uShallow, shallows * (0.84 + sandRipples));
-        sea = mix(sea, uHorizon, fresnel * 0.55);
+        // At grazing angles the upper sky remains visible between bright waves.
+        float crest = noise21(p * vec2(1.6, 8.) + vec2(t*.17, t*.45));
+        float streak = smoothstep(.56,.98,crest) * smoothstep(.15,.55,shallows);
+        sea = mix(sea, uHorizon, fresnel * .36);
+        sea += uShallow * (.13 * streak + .08 * sin(p.y*3.1 + nx*22. + t*.36) * shallows);
+        // Warm broken reflections align with the two real pier lanterns.
+        vec2 delta = p - vec2(-1.4,-6.8);
+        float trail = exp(-abs(delta.x+nx*6.0)*3.3-abs(delta.y)*.8);
+        delta = p - vec2(1.4,-2.6);
+        trail += exp(-abs(delta.x+nx*4.0)*3.5-abs(delta.y)*1.35);
+        // Stretch reflections toward the viewer, even when orbiting the pier.
+        vec2 bearing = normalize(cameraPosition.xz-p + vec2(.0001));
+        vec2 across = vec2(-bearing.y,bearing.x);
+        vec2 cape = p - vec2(-16.9,-24.);
+        float lateral = abs(dot(cape,across) + (crest-.5)*1.26);
+        float reach = max(0.,dot(cape,bearing));
+        float behind = smoothstep(-.8,.3,dot(cape,bearing));
+        sea *= 1. - .33*behind*exp(-.11*lateral*lateral - .49*reach);
+        trail += 1.6 * exp(-lateral*2.9 - reach*.24)*behind;
+        vec2 hull = p - vec2(2.8,-19.);
+        float wake = abs(dot(hull,across) + (crest-.5)*.66);
+        sea *= 1. - .57*exp(-1.5*wake*wake-abs(dot(hull,bearing))*1.42);
+        sea += vec3(1.,.52,.15) * trail * crest * uLantern;
         float swell = sin(p.y * 1.2 + p.x * 0.22 - t * 0.29) * 0.5 + 0.5;
-        float ribbons = pow(swell, 10.0) * (0.45 + 0.55 * noise21(p * vec2(0.45, 2.3)));
-        sea += uShallow * ribbons * 0.045;
+        float ribbons = pow(swell, 7.0) * (0.45 + 0.55 * noise21(p * vec2(0.45, 2.3)));
+        sea += uShallow * ribbons * 0.13;
         vec3 reflectedLight = reflect(-uSunDirection, normal);
         float specular = pow(max(dot(reflectedLight, viewDirection), 0.0), 145.0);
         float broadReflection = pow(max(dot(reflectedLight, viewDirection), 0.0), 12.0) * 0.10;
-        float brokenLight = 0.30 + 0.70 * smoothstep(0.3, 0.8, noise21(p * vec2(1.8, 7.5) + vec2(0.0, t * 0.11)));
+        float brokenLight = 0.17 + 0.83 * smoothstep(0.3, 0.8, noise21(p * vec2(1.8, 7.5) + vec2(0.0, t * 0.11)));
         sea += uReflection * (specular * 1.8 + broadReflection) * brokenLight * uReflectionStrength;
+        float sparkle = smoothstep(.84, .97, crest) * smoothstep(.62, .89, gust);
+        sea += uReflection * sparkle * (.30 + fresnel) * (1.0 - .66 * uLantern);
         float distanceToCamera = length(cameraPosition - vWorldPosition);
         float fog = 1.0 - exp(-uFogDensity * uFogDensity * distanceToCamera * distanceToCamera);
         sea = mix(sea, uHorizon, fog * 0.62);
         // Nearshore water admits a little submerged color; the distant ocean remains opaque.
-        float waterAlpha = mix(1.0, 0.58, exp(-shoreDistance * 0.10) * (1.0 - fresnel));
+        float waterAlpha = mix(1.0, 0.68, exp(-shoreDistance * 0.10) * (1.0 - fresnel));
         gl_FragColor = vec4(sea, waterAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -290,16 +318,16 @@ export function createCoastalAtmosphere(THREE, options) {
     uSand: { value: current.sand.clone() }, uSandWet: { value: current.sandDark.clone() }, uShallow: { value: current.shallow.clone() } };
   var surfMaterial = material(new THREE.ShaderMaterial({
     uniforms: surfUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: `attribute float aSurface, aAcross, aStrength;
-      varying vec2 vShorePosition; varying float vSurface, vAcross, vStrength;
+    vertexShader: `attribute float aSurface, aAcross, aStrength, aWetness;
+      varying vec2 vShorePosition; varying float vSurface, vAcross, vStrength, vWetness;
       void main() {
         vec4 p = modelMatrix * vec4(position, 1.0); vShorePosition = p.xz;
-        vSurface = aSurface; vAcross = aAcross; vStrength = aStrength;
+        vWetness = aWetness; vSurface = aSurface; vAcross = aAcross; vStrength = aStrength;
         gl_Position = projectionMatrix * viewMatrix * p;
       }`,
     fragmentShader: `
       uniform float uTime, uOpacity; uniform vec3 uColor, uSand, uSandWet, uShallow;
-      varying vec2 vShorePosition; varying float vSurface, vAcross, vStrength;
+      varying vec2 vShorePosition; varying float vSurface, vAcross, vStrength, vWetness;
       ${commonNoise}
       ${COASTAL_SHORE_GLSL}
       void main() {
@@ -307,21 +335,29 @@ export function createCoastalAtmosphere(THREE, options) {
         float shore = coastalShoreZ(p.x);
         vec3 surfaceColor; float alpha;
         if (vSurface < 0.5) {
-          float dry = smoothstep(shore + 0.14, 1.23, p.y);
+          float dry = smoothstep(shore - .12, 1.2, p.y);
           float grain = noise21(p * 26.0) * 0.025 - 0.0125;
-          surfaceColor = mix(uSandWet * 0.78, uSand, dry) * (1.0 + grain);
+          float damp = clamp(vWetness, 0., 1.);
+          float facets = noise21(p * vec2(6.0, 19.0) + vec2(0.,uTime*.12));
+          float skim = 1.0 - smoothstep(.0, .52, abs(damp - .77));
+          surfaceColor = mix(uSandWet * .57, uSand, dry) * (1.0 + grain);
+          surfaceColor *= 1.0 - .32 * damp;
+          surfaceColor += mix(uShallow, uColor, .53) * skim * (.08 + .21 * facets);
+          float bottom = 1.0 - smoothstep(shore-1.65, shore-.1, p.y);
+          float ripple = noise21(p*vec2(3.1,4.9) + vec2(uTime*.15, uTime*.22));
+          surfaceColor += uShallow * bottom * smoothstep(.36,.5,ripple) * (1.0-smoothstep(.5,.62,ripple)) * .24;
           // Feather on top of the existing sand, beyond the covered box edge.
           alpha = 1.0 - smoothstep(0.87, 1.37, p.y);
         } else {
           float edge = smoothstep(0.0, 0.14, vAcross) * (1.0 - smoothstep(0.70, 1.0, vAcross));
-          float lace = noise21(vec2(p.x * 1.3, p.y * 6.0 - uTime * 0.035));
+          float lace = noise21(vec2(p.x * 1.3, p.y * 6.0 - uTime * 0.18));
           if (vSurface < 1.5) {
             surfaceColor = mix(uShallow, uColor, 0.08);
-            alpha = edge * vStrength * (0.11 + lace * 0.09);
+            alpha = edge * vStrength * (.16 + lace * .31);
           } else {
             surfaceColor = uColor;
-            float gaps = smoothstep(0.29, 0.66, lace + sin(p.x * 0.41 + uTime * 0.035) * 0.08);
-            alpha = edge * gaps * vStrength * uOpacity * 1.2;
+            float gaps = smoothstep(0.29, 0.66, lace + sin(p.x * 0.41 + uTime * 0.18) * 0.08);
+            alpha = edge * (.36 + .64 * gaps) * vStrength * uOpacity * 1.25;
           }
         }
         gl_FragColor = vec4(surfaceColor, alpha);
@@ -330,6 +366,7 @@ export function createCoastalAtmosphere(THREE, options) {
       }`,
   }));
   var shore = createCoastalShore(THREE);
+  shore.surfGeometry.setAttribute('aWetness',new THREE.BufferAttribute(new Float32Array(shore.surfGeometry.attributes.position.count),1));
   var lastShoreTime = 0;
   var seabedMaterial=material(surfMaterial.clone());seabedMaterial.uniforms=surfUniforms;seabedMaterial.depthWrite=true;seabedMaterial.forceSinglePass=true;
   var wetSand = mesh('coastal-wet-sand', shore.sandGeometry, seabedMaterial); wetSand.renderOrder = -2;
@@ -344,6 +381,7 @@ export function createCoastalAtmosphere(THREE, options) {
     dipperGuide.visible = nightGaze > .001;
   }
 
+  const keyOffset = new THREE.Vector3();
   function apply() {
     var p = current;
     skyUniforms.uTop.value.copy(p.top); skyUniforms.uHorizon.value.copy(p.horizon); skyUniforms.uHaze.value.copy(p.haze);
@@ -351,7 +389,7 @@ export function createCoastalAtmosphere(THREE, options) {
     skyUniforms.uSunStrength.value = p.sunStrength; skyUniforms.uMoon.value = p.moon; skyUniforms.uCloudOpacity.value = p.cloudOpacity;
     waterUniforms.uDeep.value.copy(p.deep); waterUniforms.uShallow.value.copy(p.shallow); waterUniforms.uHorizon.value.copy(p.horizon);
     waterUniforms.uReflection.value.copy(p.reflection); waterUniforms.uSunDirection.value.copy(p.sunDirection);
-    waterUniforms.uReflectionStrength.value = p.reflectionStrength; waterUniforms.uFogDensity.value = p.fogDensity;
+    waterUniforms.uReflectionStrength.value = p.reflectionStrength; waterUniforms.uFogDensity.value = p.fogDensity; waterUniforms.uLantern.value = p.lantern;
     surfUniforms.uColor.value.copy(p.foam); surfUniforms.uOpacity.value = p.shoreOpacity;
     surfUniforms.uSand.value.copy(p.sand); surfUniforms.uSandWet.value.copy(p.sandDark); surfUniforms.uShallow.value.copy(p.shallow);
     farCoast.color.copy(p.farCoast); midCoast.color.copy(p.midCoast); nearCoast.color.copy(p.nearCoast);
@@ -359,6 +397,7 @@ export function createCoastalAtmosphere(THREE, options) {
     dipper.visible = stars.visible;
     applyViewing();
     scene.background.copy(p.horizon);
+    if(scene.environment)scene.environmentIntensity=.32-.23*p.moon;
     if (scene.fog && scene.fog.color) { scene.fog.color.copy(p.fog); if ('density' in scene.fog) scene.fog.density = p.fogDensity; }
     if (renderer) renderer.toneMappingExposure = p.exposure;
     sand.forEach(function(record, index) { record.material.color.copy(index === 0 ? p.sand : p.sandDark); });
@@ -369,6 +408,7 @@ export function createCoastalAtmosphere(THREE, options) {
       options.keyLight.color.copy(p.key); options.keyLight.intensity = p.keyIntensity;
       options.keyLight.position.copy(p.sunDirection).multiplyScalar(35); options.keyLight.position.y = Math.max(10, options.keyLight.position.y);
     }
+    if(options.keyLight) keyOffset.copy(options.keyLight.position);
     if (options.fillLight) { options.fillLight.color.copy(p.fill); options.fillLight.intensity = p.fillIntensity; }
     lanternLights.forEach(function(record) { record.light.intensity = record.intensity * p.lantern; });
     haloMaterials.forEach(function(opacity, value) { value.opacity = opacity * p.halo; });
@@ -404,6 +444,7 @@ export function createCoastalAtmosphere(THREE, options) {
     if (!reduced && Number.isFinite(elapsed)) animationTime = Math.max(0, elapsed);
     skyUniforms.uTime.value = animationTime; waterUniforms.uTime.value = animationTime; surfUniforms.uTime.value = animationTime;
     starMaterial.uniforms.uTime.value = animationTime;
+    if (renderer?.getPixelRatio) starMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
     if (animationTime !== lastShoreTime) { shore.update(animationTime); lastShoreTime = animationTime; }
     sky.position.copy(camera.position); stars.position.copy(camera.position);dipper.position.copy(camera.position);dipperGuide.position.copy(camera.position);
   }
@@ -419,6 +460,7 @@ export function createCoastalAtmosphere(THREE, options) {
     });
     lanternLights.forEach(function(record) { record.light.intensity = record.intensity; });
     haloMaterials.forEach(function(opacity, value) { value.opacity = opacity; });
+    scene.environmentIntensity=savedEnvironmentIntensity;
     scene.background = savedBackground; scene.fog = savedFog;
     if (savedFog) { if (savedFogColor) savedFog.color.copy(savedFogColor); if (savedFogDensity !== undefined) savedFog.density = savedFogDensity; }
     if (renderer) renderer.toneMappingExposure = savedExposure;
@@ -426,5 +468,5 @@ export function createCoastalAtmosphere(THREE, options) {
     geometries.clear(); materials.clear();
   }
   apply(); update(0, 0, true);
-  return { setMode: setMode, getMode: function() { return mode; }, setStargazing: setStargazing, update: update, dispose: dispose };
+  return { keyOffset, lanternLevel:()=>current.lantern, setMode: setMode, getMode: function() { return mode; }, setStargazing: setStargazing, update: update, dispose: dispose };
 }

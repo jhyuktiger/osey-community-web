@@ -1,20 +1,22 @@
 import { MINING_INSTALLATION } from './mining-rules.js';
 
 /** Three exhibit bays share one narrow rear wall and a clear reading aisle. */
-export function createMuseumInstallation(THREE,{root,place,group,mesh,box,board,unitCylinder,unitSphere,limestone,porcelain,seaBlue,driftwood,blueInk,woodInk,warmWhite}) {
+export function createMuseumInstallation(THREE,{root,place,group,mesh,box,rounded,board,craft,gold,unitBox,unitCylinder,unitSphere,limestone,porcelain,seaBlue,driftwood,blueInk,woodInk,warmWhite}) {
   const layout=MINING_INSTALLATION.museum;
   const wall=place(root,'OseyBitcoinMuseumWall',layout.x,layout.z);wall.rotation.y=Math.PI;
   box(wall,'OseyMuseumWallShell',limestone,0,.965,0,layout.width,layout.height+.19,layout.depth);
   box(wall,'OseyMuseumDisplayBacking',blueInk,0,1.10,.092,3.18,1.65,.022);
-  box(wall,'OseyMuseumWallCrown',seaBlue,0,1.984,0,3.30,.132,.21);
+  rounded(wall,'OseyMuseumWallCrown',seaBlue,0,1.984,0,3.34,.158,.293);
+  craft.repeat(wall,'OseyMuseumBrassRails',unitCylinder,gold,[-1.592,-.515,.515,1.592].map(x=>[x,1.095,.109,.022,1.645,.022]));
+  craft.repeat(wall,'OseyMuseumWallLights',unitSphere,warmWhite,[-1.03,0,1.03].map(x=>[x,1.98,.148,.062,.035,.018]));
   box(wall,'OseyMuseumCopperReveal',driftwood,0,.261,.102,3.18,.028,.036);
   box(wall,'OseyMuseumReadingLight',warmWhite,0,1.905,.106,3.12,.016,.027);
   const targets=[];
   for(const [index,entry] of layout.panels.entries()){
     const panel=group(wall,'OseyMuseumPanel'+entry.id[0].toUpperCase()+entry.id.slice(1),(index-1)*1.03,1.10,.105);
     panel.userData.oseyMiningInfo=entry.id;panel.userData.oseyMuseumPanel=true;
-    box(panel,'OseyMuseumPanelFrame',seaBlue,0,0,0,.972,1.56,.033);
-    box(panel,'OseyMuseumPanelFace',porcelain,0,0,.024,.904,1.476,.025);
+    rounded(panel,'OseyMuseumPanelFrame',seaBlue,0,0,0,.972,1.56,.033);
+    rounded(panel,'OseyMuseumPanelFace',porcelain,0,0,.024,.904,1.476,.025);
     box(panel,'OseyMuseumPanelRule',woodInk,0,.348,.043,.752,.014,.012);
     board(panel,'OseyMuseumTitle'+index,entry.title,0,.531,.043,.80,.246,{depth:.019});
     targets.push(panel);
@@ -37,9 +39,11 @@ export function createMuseumInstallation(THREE,{root,place,group,mesh,box,board,
 
   box(targets[1],'OseyMuseumHeaderOutline',driftwood,0,-.035,.072,.666,.56,.045);
   box(targets[1],'OseyMuseumHeaderInterior',blueInk,0,-.035,.099,.606,.50,.029);
+  const cells=[];
   for(let row=0;row<3;row++)for(let column=0;column<3;column++){
-    box(targets[1],'OseyMuseumHashCell',row===column?warmWhite:porcelain,(column-1)*.171,.122-row*.157,.122,.126,.105,.019);
+    cells.push([(column-1)*.171,.122-row*.157,.122,.126,.105,.019,[],row===column?0xffc76d:0xffffff]);
   }
+  craft.repeat(targets[1],'OseyMuseumHashCell',unitBox,porcelain,cells);
   for(let index=0;index<3;index++)box(targets[1],'OseyMuseumTransactionLine',index===0?woodInk:blueInk,-index*.035,-.382-index*.079,.071,.62-index*.07,.024,.019);
 
   line(targets[2],'OseyMuseumHistorySpine',[-.25,.214],[-.25,-.48],blueInk,.016);

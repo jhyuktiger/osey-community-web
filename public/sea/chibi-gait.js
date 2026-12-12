@@ -1,6 +1,7 @@
 import { Object3D, Quaternion, Vector3 } from './vendor/three.module.js';
 import { JUMP_TAKEOFF, JUMP_LANDING, sampleJumpPose, emoteById } from './harbor-actions.js';
 import { sampleChibiEmote, resolveEmoteProgress, blendChibiEmotes } from './chibi-emotes.js';
+import { createChibiMotion } from './chibi-motion.js';
 import { createChibiMining, sampleChibiMining } from './chibi-mining.js';
 import { sampleChibiPickup } from './chibi-pickup.js';
 import { sampleChibiPet } from './chibi-pet.js';
@@ -21,6 +22,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 /** Distance drives the planted feet; the caller owns actor translation and jump height. */
 export function createChibiGait(root, visual) {
+  const clips = createChibiMotion();
   const bones = [];
   visual.traverse(node => { if (node.isBone) bones.push(node); });
   const rest = bones.map(node => ({ node, position: node.position.clone(), quaternion: node.quaternion.clone(), scale: node.scale.clone() }));
@@ -51,8 +53,8 @@ export function createChibiGait(root, visual) {
     const upper = named(side + 'Arm'), lower = named(side + 'ForeArm'), hand = named(side + 'Hand');
     if (!upper || !lower) return null;
     const sign = index ? -1 : 1;
-    return { upper, lower, hand, shoulder: named(side + 'Shoulder'), sign, offset: index * .5,
-      seatedUpper: new Vector3(sign * .10, -.98, .17).normalize(), seatedLower: new Vector3(-sign * .12, -.77, .63).normalize() };
+    return { upper, lower, hand, shoulder: named(side + 'Shoulder'), sign,
+      seatedUpper: new Vector3(sign * .60, -.96, .28).normalize(), seatedLower: new Vector3(sign * .23, -.66, .83).normalize() };
   }).filter(Boolean);
   const shortest = legs.length ? Math.min(...legs.map(leg => leg.upperLength + leg.lowerLength)) : .4;
   // Preserve the small, measured bench approach; normal travel uses a longer
@@ -255,23 +257,31 @@ export function createChibiGait(root, visual) {
     // planted. Returning both ankles by fading the stride slides both shoes.
     const order = [...legs].sort((a, b) => Number(a.grounded) - Number(b.grounded)
       || b.phase - a.phase);
-    const simultaneous = order.every(leg => !leg.grounded);
+    const inFlight = order.every(leg => !leg.grounded);
     const duration = .18;
     return {
-      elapsed: 0, duration, recoverTime: duration * (simultaneous ? 1 : order.length),
+      elapsed: 0, recoverTime: inFlight ? .22 : duration * order.length,
+      intensity: weight * mix(.48, 1, runWeight),
       position: hips.position.clone(), quaternion: hips.quaternion.clone(),
-      legs: order.map((leg, index) => ({ leg, start: localPosition(leg.foot), pitch: leg.pitch || 0, delay: simultaneous ? 0 : index * duration })),
+      // During a running flight, shorten the recovery arc and bring the
+      // leading shoe down first while its partner is still clearing the sand.
+      legs: order.map((leg, index) => ({
+        leg, start: localPosition(leg.foot), pitch: leg.pitch || 0,
+        duration: inFlight && !index ? .105 : duration,
+        delay: index * (inFlight ? .04 : duration),
+        lift: Math.min(inFlight ? .018 : .035, shortest * .085),
+      })),
     };
   }
   function placeRecoveringLeg(item) {
     const { leg } = item;
-    const t = clamp((stop.elapsed - item.delay) / stop.duration, 0, 1);
+    const t = clamp((stop.elapsed - item.delay) / item.duration, 0, 1);
     const ease = t * t * t * (t * (t * 6 - 15) + 10);
     const pitch = mix(item.pitch, 0, ease);
     leg.target.copy(item.start).lerp(leg.a, ease);
     // A short recovery step has a clear airborne arc; the other shoe remains
     // at its captured contact until it is this shoe's turn to recover.
-    leg.target.y += Math.sin(Math.PI * t) ** 2 * Math.min(.035, shortest * .085);
+    leg.target.y += Math.sin(Math.PI * t) ** 2 * item.lift;
     const cosine = Math.cos(pitch), sine = Math.sin(pitch);
     let supportY = Infinity;
     for (const point of leg.sole) supportY = Math.min(supportY, point.y * cosine - point.z * sine);
@@ -279,31 +289,35 @@ export function createChibiGait(root, visual) {
     const release = smooth((stop.elapsed - stop.recoverTime) / STOP_RELEASE);
     solveLeg(leg, 1 - release, pitch, leg.maxStretch || 1);
   }
-  function poseArms(walk, sit, jump, anticipation, landing, breath, run, travelSign, jumpCurve) {
+  function poseArms({
+    walk = 0, sit = 0, jump = 0, run = 0, jumpCurve, armSwing = 0, forearmSwing = 0,
+    breath = 0, follow, brake = 0,
+  } = {}) {
     for (const arm of arms) {
-      const swing = Math.cos((phase + arm.offset) * TAU) * travelSign;
-      // The generated mittens are wider than the hand bones: a vertical
-      // resting chain puts the real palms through the shorts. Keep a small
-      // A-stance at rest; retain the authored walking, jump and seat targets.
       const resting = (1 - walk) * (1 - sit) * (1 - jump);
-      rotate(arm.shoulder, UP, swing * arm.sign * mix(.045, .075, run) * walk);
+      const swing = armSwing * arm.sign;
+      rotate(arm.shoulder, UP, -armSwing * .11 * walk);
       rotate(arm.shoulder, FORWARD, arm.sign * (.016 * breath - .035 * jump));
-      // Relax from the bind A-pose; opposite arm and thigh swing together in counterphase.
-      const armZ = -mix(.36, .68, run) * swing * walk + (jumpCurve ? .85 * jumpCurve.armSwing : 0);
-      direction.set(arm.sign * mix(.13, .68, resting), -1 + jump * .35, armZ).normalize();
+      // Allow the mittens to pass outside the wide shirt and shorts. The
+      // forearm folds inward only once the hand has swung ahead of the body.
+      const armZ = swing * walk + .85 * (jumpCurve?.armSwing || 0) + brake;
+      const reach = smooth((armZ - .15) / .64);
+      direction.set(arm.sign * (.68 + .10 * run - .20 * reach), -1 + jump * .35, armZ + .035 * breath).normalize();
       direction.lerp(arm.seatedUpper, sit).normalize();
       root.worldToLocal(arm.upper.getWorldPosition(base));
       desired.copy(base).add(direction);
       pointBoneAt(arm.upper, arm.lower, desired);
       if (arm.hand) {
-        // A changing elbow angle keeps the hands from swinging as rigid sticks.
         const lift = Math.max(0, jumpCurve?.armSwing || 0);
-        direction.set(arm.sign * mix(.055, .45, resting), mix(-.95, -.35, run) + lift * .75, mix(.25, .8, run) - swing * mix(.18, .38, run) * walk + lift * .95).normalize();
+        const armY = mix(-.95, -.35, run) + lift * .75;
+        const elbowZ = mix(.25, .8, run) + forearmSwing * arm.sign * walk + lift * .95
+          + (follow?.elbow || 0) + .05 * breath * resting + .55 * brake;
+        direction.set(arm.sign * (.45 - .30 * reach), armY, elbowZ).normalize();
         direction.lerp(arm.seatedLower, sit).normalize();
         root.worldToLocal(arm.lower.getWorldPosition(base));
         desired.copy(base).add(direction);
         pointBoneAt(arm.lower, arm.hand, desired);
-        rotate(arm.hand, SIDE, -.07 * sit - .05 * jump);
+        rotate(arm.hand, SIDE, -.07 * sit - .05 * jump + (follow?.wrist || 0) - .12 * arm.sign * forearmSwing * walk);
       }
     }
   }
@@ -334,7 +348,7 @@ export function createChibiGait(root, visual) {
       leg.target.y += SLED_DECK_HEIGHT * feetOnDeck * (1 - pushing) + leg.soleFloor - rocker;
       solveLeg(leg, Math.max(sit, feetOnDeck), pitch, 1.015);
     }
-    poseArms(0, 0, 0, 0, 0, 0, 0, 1, null);
+    poseArms();
     for (const arm of arms) {
       if (!arm.hand || !pose.handsOnGrips) continue;
       const shoulder = localPosition(arm.upper), elbow = localPosition(arm.lower), hand = localPosition(arm.hand);
@@ -619,53 +633,71 @@ export function createChibiGait(root, visual) {
       // impact; the rig's splayed bind plane is used only at straight rest.
       const jumpCurve = action === 'jump' ? sampleJumpPose(progress) : null;
       if (jumpCurve && receivingWeight < 1) for (const key of Object.keys(jumpCurve)) jumpCurve[key] *= receivingWeight;
-      const anticipation = jumpCurve && progress < JUMP_TAKEOFF ? jumpCurve.compression : 0;
       const airborne = jumpCurve ? clamp(jumpCurve.tuck / .65, 0, 1) : 0;
-      const landing = jumpCurve && progress >= JUMP_LANDING ? jumpCurve.compression : 0;
       const walk = locomotion * (1 - airborne);
-      const stride = Math.sin(phase * TAU) * travelSign, doubleStride = Math.cos(phase * TAU * 2);
-      const breath = reduced || moving || action !== 'idle' ? 0 : Math.sin(now * 1.7) * .35;
+      const stroll = clips.walk(phase), run = clips.run(phase);
+      const shift = mix(stroll.shift, run.shift, runWeight);
+      const pelvis = mix(stroll.pelvis, run.pelvis, runWeight) * travelSign;
+      const chest = mix(stroll.chest, run.chest, runWeight) * travelSign;
+      const armSwing = mix(stroll.arm, run.arm, runWeight) * travelSign;
+      const forearmSwing = mix(stroll.forearm, run.forearm, runWeight) * travelSign;
+      // Fade a glance through the first step and through the edges of a hop.
+      // Cutting idle on the input event turns the head in a single frame.
+      const idleEnvelope = action === 'idle' || action === 'sit' ? 1
+        : action === 'jump' ? 1 - smooth(Math.min(progress, 1 - progress) / .12) : 0;
+      const release = stop ? smooth((stop.elapsed - stop.recoverTime) / STOP_RELEASE) : 1;
+      const idleWeight = reduced ? 0 : idleEnvelope * (1 - locomotion) * (1 - sit) * receivingWeight * release;
+      const idle = idleWeight > 0 ? clips.idle(now) : null;
+      const breath = (idle?.breath || 0) * idleWeight;
+      const look = (idle?.look || 0) * idleWeight;
+      const follow = jumpCurve && !reduced ? clips.jump(progress, receivingWeight) : null;
+      const settle = stop ? clips.stop(stop.elapsed / (stop.recoverTime + STOP_RELEASE)) : null;
+      const braking = stop ? stop.intensity * receivingWeight : 0;
+      const brakeLean = (settle?.lean || 0) * braking;
       restore(); root.updateWorldMatrix(true, true);
       if (!hips || !hipRest) return;
       const seat = Number.isFinite(motion.seatHeight) ? clamp(motion.seatHeight, .2, .9) : .28;
       const sitPelvis = seat + .24;
-      const halfPhase = phase % .5;
-      const runBob = halfPhase < RUN_STANCE
-        ? -.007 * Math.sin(Math.PI * halfPhase / RUN_STANCE) ** 2
-        : .045 * Math.sin(Math.PI * (halfPhase - RUN_STANCE) / (.5 - RUN_STANCE)) ** 2;
-      const walkDrop = careful ? -hipDrop + bobHeight * doubleStride : .002 - .020 * (1 + doubleStride) / 2;
+      const walkDrop = careful ? -hipDrop + bobHeight * Math.cos(phase * TAU * 2) : stroll.height;
       let launchRise = 0;
       if (jumpCurve?.extension) {
         const c = Math.cos(jumpCurve.toePitch), s = Math.sin(jumpCurve.toePitch);
         for (const leg of legs) launchRise += leg.soleFloor - Math.min(...leg.sole.map(point => point.y * c - point.z * s));
         launchRise = launchRise / Math.max(1, legs.length) + shortest * .015;
       }
-      const drop = mix(walkDrop, -.020 + runBob, runWeight) * walk
+      const drop = mix(walkDrop, run.height, runWeight) * walk
         + (jumpCurve ? -shortest * .23 * jumpCurve.compression + launchRise * jumpCurve.extension : 0);
-      moveHips(.004 * stride * walk, mix(drop, sitPelvis - hipRest.y, sit), 0);
-      rotate(hips, UP, mix(.040, .065, runWeight) * stride * walk);
-      rotate(hips, FORWARD, .012 * stride * walk - turnWeight * .016 * walk);
-      rotate(hips, SIDE, mix(.025, .13, runWeight) * walk * travelSign + .35 * (jumpCurve?.torsoLean || 0) - .045 * sit + .015 * seatTransfer);
-      if (stop) {
+      if (!stop) {
+        moveHips(shift * walk, mix(drop, sitPelvis - hipRest.y, sit), 0);
+        rotate(hips, UP, pelvis * walk);
+        rotate(hips, FORWARD, (1.7 * shift - turnWeight * .016) * walk);
+        rotate(hips, SIDE, mix(.025, .13, runWeight) * walk * travelSign + .35 * (jumpCurve?.torsoLean || 0) - .045 * sit + .015 * seatTransfer);
+      } else {
         // Hold the support height through the steps; rising early would put
         // a captured ankle beyond the short leg's reach and drag its sole.
-        const release = smooth((stop.elapsed - stop.recoverTime) / STOP_RELEASE);
         hips.position.copy(stop.position).lerp(hipBind.position, release);
         hips.quaternion.copy(stop.quaternion).slerp(hipBind.quaternion, release);
         hips.updateWorldMatrix(false, true);
       }
-      for (let i = 0; i < spine.length; i++) {
-        rotate(spine[i], UP, -.038 * stride * walk);
-        rotate(spine[i], FORWARD, -.014 * stride * walk - turnWeight * .012 * walk);
-        rotate(spine[i], SIDE, -.012 * walk - .018 * breath + .22 * (jumpCurve?.torsoLean || 0) + .04 * sit + .025 * seatTransfer);
+      // Counter-rotate the rib cage relative to the pelvis. Distribute
+      // over the actual spine chain (the fallback only has one joint).
+      for (const bone of spine) {
+        rotate(bone, UP, ((chest - pelvis) * walk + .18 * look) / spine.length);
+        rotate(bone, FORWARD, ((-4.6 * shift - turnWeight * .036) * walk + (idle?.tilt || 0) * idleWeight) / spine.length);
+        rotate(bone, SIDE, (-.036 * walk - .054 * breath + .66 * (jumpCurve?.torsoLean || 0)
+          + .12 * sit + .075 * seatTransfer + brakeLean) / spine.length);
       }
-      rotate(neck, UP, .017 * stride * walk + turnWeight * .02);
-      rotate(head, UP, .018 * stride * walk + turnWeight * .025);
-      rotate(head, SIDE, .012 * doubleStride * walk + .018 * breath - .35 * (jumpCurve?.torsoLean || 0) + .025 * sit);
-      rotate(head, FORWARD, -.012 * stride * walk);
+      rotate(neck, UP, -.30 * chest * walk + turnWeight * .02 + .32 * look);
+      rotate(head, UP, -.45 * chest * walk + turnWeight * .025 + .5 * look);
+      rotate(head, SIDE, mix(stroll.nod, run.nod, runWeight) * walk + .018 * breath - .35 * (jumpCurve?.torsoLean || 0)
+        + .025 * sit + (idle?.chin || 0) * idleWeight + (follow?.chin || 0) + (settle?.chin || 0) * braking);
+      rotate(head, FORWARD, 1.8 * shift * walk);
       if (stop) for (const item of stop.legs) placeRecoveringLeg(item);
       else for (const leg of legs) placeWalkingLeg(leg, walk, sit, airborne, runWeight, travelSign, careful, jumpCurve, jumpCurve && (progress <= JUMP_TAKEOFF || progress >= JUMP_LANDING));
-      poseArms(walk, armSit, airborne, anticipation, landing, breath, runWeight, travelSign, jumpCurve);
+      poseArms({
+        walk, sit: armSit, jump: airborne, run: runWeight, jumpCurve, armSwing, forearmSwing,
+        breath, follow, brake: (settle?.arm || 0) * braking,
+      });
       if (displayedEmote) applyEmote(displayedEmote, displayedEmote.weight * receivingWeight, action === 'emote');
       if (displayedPet) applyEmote(displayedPet, petWeight, false);
       if (displayedSkipping) applyEmote(displayedSkipping, skippingWeight, false);

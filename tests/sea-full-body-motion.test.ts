@@ -537,3 +537,42 @@ for (const gender of ['male', 'female']) {
     } finally { f.library.dispose(); }
   });
 }
+
+for (const gender of ['male', 'female']) {
+  test(gender + ' a resting glance eases into movement without disturbing foot contact or reduced motion', async () => {
+    const f = await fixture(gender);
+    try {
+      const head = () => f.node('Head').getWorldQuaternion(new T.Quaternion());
+      const first = head(), sole = f.position('LeftFoot');
+      for (let i = 0; i < 225; i++) f.tick();
+      const looking = head();
+      assert.ok(looking.angleTo(first) > .065, 'The gaze should turn subtly during the long idle');
+      assert.ok(sole.distanceTo(f.position('LeftFoot')) < .0001, 'Resting weight shifts must not move the shoe');
+      f.tick(true);
+      assert.ok(looking.angleTo(head()) < .025, 'Starting a walk cannot cut the idle turn in one frame');
+      f.avatar.animate(5, false, true, { dt: .1 });
+      const fixed = head();
+      f.avatar.animate(12, false, true, { dt: .1 });
+      assert.ok(fixed.angleTo(head()) < .0001, 'Reduced motion must suppress idle turns and breathing');
+    } finally { f.library.dispose(); }
+  });
+
+  test(gender + ' stopping mid-flight lands on one shoe before the other recovers', async () => {
+    const f = await fixture(gender);
+    try {
+      const probe = shoeProbe(f), floor = probe();
+      const heights = () => probe().map((y: number, side: number) => y - floor[side]);
+      let found = false;
+      for (let i = 0; i < 100; i++) {
+        f.tick(true, { distance: SEA_RUN_SPEED / 60, running: true, speed: SEA_RUN_SPEED });
+        if (i > 60 && Math.min(...heights()) > .015) { found = true; break; }
+      }
+      assert.ok(found, 'Exercise a real running flight');
+      for (let i = 0; i < 7; i++) f.tick();
+      const [front, rear] = heights().sort((a: number, b: number) => a - b);
+      assert.ok(Math.abs(front) < .005 && rear > .01, 'One weighted sole should already carry the body');
+      for (let i = 0; i < 12; i++) f.tick();
+      assert.ok(heights().every((h: number) => Math.abs(h) < .005), 'Both shoes must settle');
+    } finally { f.library.dispose(); }
+  });
+}

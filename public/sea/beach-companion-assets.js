@@ -27,8 +27,8 @@ const crabProfile={joints:[
  {name:'leg7',parent:'body',pivot:[.14,.12,-.145],inner:[[.10,-.01,-.245],[.21,.07,-.11]],outer:[[.085,-.015,-.25],[.22,.115,-.10]],limits:[.02,.02,.12]},
 ]};
 export const COMPANION_ASSETS=Object.freeze({
- dog:Object.freeze({kind:'corgi',url:'/sea/assets/companions/corgi-v1.glb',rotation:[0,-.8847,0],profile:corgiProfile}),
- crab:Object.freeze({kind:'crab',url:'/sea/assets/companions/crab-v1.glb',rotation:[0,-Math.PI/2,0],profile:crabProfile}),
+ dog:Object.freeze({kind:'corgi',url:'/sea/assets/companions/corgi-v2.glb',rotation:[0,-.8847,0],profile:corgiProfile}),
+ crab:Object.freeze({kind:'crab',url:'/sea/assets/companions/crab-v2.glb',rotation:[0,-Math.PI/2,0],profile:crabProfile}),
  volleyball:Object.freeze({kind:'ball',url:'/sea/assets/companions/ball-v1.glb',rotation:[0,0,0]}),
 });
 export const COMPANION_TARGETS=Object.freeze({
@@ -55,31 +55,104 @@ function boxWeight(point,inner,outer){
  }
  return 1-smooth(distance);
 }
-/** Consumes an exclusively owned static GLTF; explicit inspected regions are optional.
+// Authored v2 files are already in canonical space. Sample paused actions at
+// absolute room times. Rejoining, tab suspension and different render rates
+// must never advance an animal's stride independently of its public route.
+function installClips(THREE,root,gltf,kind,joints){
+ const required=kind==='corgi'?['Idle','Walk','Trot','Pet']:['Idle','SideStep','Greet'];
+ const clips=required.map(name=>gltf.animations?.find(clip=>clip.name===name));
+ if(clips.some(clip=>!clip||!(clip.duration>0)||!clip.tracks.length))throw Error('invalid_companion_clips');
+ const mixer=new THREE.AnimationMixer(root);
+ const actions=clips.map(clip=>mixer.clipAction(clip));
+ const head=joints.get('head')?.bone,base=new THREE.Quaternion();
+ const unit=value=>Math.max(0,Math.min(1,Number.isFinite(value)?value:0));
+ let active=false;
+ function drive(index,progress,weight){
+  const action=actions[index];
+  action.time=unit(progress)*clips[index].duration;
+  action.setEffectiveWeight(weight);
+ }
+ function stop(){
+  if(active){mixer.stopAllAction();active=false;}
+ }
+ return {names:required,stop,dispose(){stop();mixer.uncacheRoot(root);},
+  sample(time,pose){
+   if(!active){
+    for(const joint of joints.values()){
+     joint.bone.position.copy(joint.rest);joint.bone.quaternion.identity();
+    }
+    for(const action of actions){action.play();action.paused=true;}
+    active=true;
+   }else if(head)head.quaternion.copy(base);
+   const {gait,pet,greet}=pose.motion;
+   const age=kind==='corgi'?pet:greet;
+   const responding=Number.isFinite(age)&&age>=0;
+   const strength=responding?0:unit(gait?.amount),trot=unit(gait?.trot);
+   const phase=(gait?.phase||0)/(2*Math.PI)%1;
+   drive(0,(time/clips[0].duration)%1,responding?0:1-strength);
+   if(kind==='corgi'){
+    drive(1,phase,strength*(1-trot));drive(2,phase,strength*trot);
+    drive(3,age/clips[3].duration,responding?1:0);
+   }else{
+    drive(1,phase,strength);drive(2,age/clips[2].duration,responding?1:0);
+   }
+   mixer.update(0);
+   if(head){
+    base.copy(head.quaternion);
+    const gaze=clamp(pose.joints?.head?.rotation?.[1],.30);
+    head.rotation.y=clamp(head.rotation.y+gaze,.30);
+   }
+  },
+ };
+}
+/** Consumes an exclusively owned GLTF. v2 uses its embedded skin and clips.
+ * Static legacy assets and test fixtures can still supply inspected regions.
  * Profiles use canonical normalized coordinates. No anatomy is inferred from a mesh.
  */
 export function createCompanionAssetRig(THREE,gltf,{kind,rotation=[0,0,0],profile=null,targetSize,maxTriangles,maxTextureSize=1024}={}){
  const source=gltf?.scene||gltf,owned=resourceOwner(source),root=new THREE.Group();
- const joints=new Map();let disposed=false,skeleton=null;
+ const joints=new Map();let disposed=false,skeleton=null,animation=null;
  try {
   const target=COMPANION_TARGETS[kind];if(!target||!source?.isObject3D||!finite3(rotation))throw Error('invalid_companion_asset');
   root.name='OseyCompanion-'+kind;source.updateWorldMatrix(true,true);
   const meshes=[];source.traverse(node=>{if(node.isMesh)meshes.push(node);});
-  if(!meshes.length||meshes.some(mesh=>mesh.isSkinnedMesh||Object.keys(mesh.geometry?.morphAttributes||{}).length))throw Error('companion_static_mesh_required');
+  const baked=meshes.length===1&&meshes[0].isSkinnedMesh===true;
+  if(baked)skeleton=meshes[0].skeleton;
+  if(!meshes.length||meshes.some(mesh=>(mesh.isSkinnedMesh&&!baked)||Object.keys(mesh.geometry?.morphAttributes||{}).length))throw Error('invalid_companion_mesh');
   const triangles=meshes.reduce((sum,mesh)=>sum+(mesh.geometry.index?.count??mesh.geometry.attributes.position?.count??0)/3,0);
   if(!Number.isFinite(triangles)||triangles<=0||triangles>(maxTriangles??target.triangles))throw Error('companion_triangle_budget');
   const textureSizes=[...owned.textures].map(texture=>{const image=texture.source?.data||texture.image;return{width:image?.width||0,height:image?.height||0};});
   if(textureSizes.some(size=>size.width>maxTextureSize||size.height>maxTextureSize))throw Error('companion_texture_budget');
+  let scale=1,normalizedBounds;
+  if(baked){
+   const mesh=meshes[0],a=mesh.geometry.attributes;
+   if(!profile||!skeleton||!a.skinIndex||!a.skinWeight||a.skinWeight.count!==a.position.count||a.skinIndex.count!==a.position.count||skeleton.bones.length>32)throw Error('invalid_companion_skin');
+   normalizedBounds=new THREE.Box3().setFromBufferAttribute(a.position);
+   const size=normalizedBounds.getSize(new THREE.Vector3());
+   if(Math.abs(normalizedBounds.min.y)>.0001||Object.entries(targetSize||target.size).some(([key,v])=>!Number.isFinite(size[key])||size[key]>v+.0001))throw Error('invalid_companion_dimensions');
+   for(const bone of skeleton.bones){
+    const name=bone.name.replace(/^Companion-/,'');
+    if(name==='root')continue;
+    const definition=profile.joints.find(d=>d.name===name);
+    if(!definition&&!/^paw[0-3]$/.test(name))throw Error('invalid_companion_skin');
+    joints.set(name,{bone,definition:definition||{},rest:bone.position.clone()});
+   }
+   if(!profile.joints.every(def=>joints.has(def.name))||
+      kind==='corgi'&&![0,1,2,3].every(index=>joints.has('paw'+index)))throw Error('invalid_companion_skin');
+   root.add(...source.children);
+   mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;
+   animation=installClips(THREE,root,gltf,kind,joints);
+  }else{
   const orientation=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rotation));
   const inverse=source.matrixWorld.clone().invert(),rawBounds=new THREE.Box3(),point=new THREE.Vector3();
   const sourceMatrices=meshes.map(mesh=>new THREE.Matrix4().multiplyMatrices(orientation,new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld)));
   meshes.forEach((mesh,index)=>{const positions=mesh.geometry.attributes.position;if(!positions)throw Error('invalid_companion_geometry');for(let i=0;i<positions.count;i++)rawBounds.expandByPoint(point.fromBufferAttribute(positions,i).applyMatrix4(sourceMatrices[index]));});
   const rawSize=rawBounds.getSize(new THREE.Vector3()),fit=targetSize||target.size;
   const scales=Object.entries(fit).map(([axis,size])=>{if(!['x','y','z'].includes(axis)||!Number.isFinite(size)||size<=0||rawSize[axis]<=1e-6)throw Error('invalid_companion_dimensions');return size/rawSize[axis];});
-  const scale=Math.min(...scales);if(!Number.isFinite(scale)||scale<=0)throw Error('invalid_companion_dimensions');
+  scale=Math.min(...scales);if(!Number.isFinite(scale)||scale<=0)throw Error('invalid_companion_dimensions');
   const center=rawBounds.getCenter(new THREE.Vector3()),offset=new THREE.Vector3(-center.x,target.pivot==='center'?-center.y:-rawBounds.min.y,-center.z);
   const normalization=new THREE.Matrix4().makeScale(scale,scale,scale).multiply(new THREE.Matrix4().makeTranslation(offset.x,offset.y,offset.z));
-  const normalizedBounds=rawBounds.clone().translate(offset);normalizedBounds.min.multiplyScalar(scale);normalizedBounds.max.multiplyScalar(scale);
+  normalizedBounds=rawBounds.clone().translate(offset);normalizedBounds.min.multiplyScalar(scale);normalizedBounds.max.multiplyScalar(scale);
   const definitions=profile?.joints||[];if(!Array.isArray(definitions)||definitions.length>32)throw Error('invalid_companion_profile');
   const rootBone=definitions.length?new THREE.Bone():null;
   if(rootBone){rootBone.name='CompanionRoot';root.add(rootBone);}
@@ -116,20 +189,30 @@ export function createCompanionAssetRig(THREE,gltf,{kind,rotation=[0,0,0],profil
    }else{visual=new THREE.Mesh(geometry,mesh.material);root.add(visual);}
    visual.name=mesh.name||'CompanionSurface';visual.castShadow=true;visual.receiveShadow=true;geometry.computeBoundingBox();geometry.computeBoundingSphere();
   });
-  const metadata=Object.freeze({kind,triangles,meshCount:meshes.length,textureSizes,scale,rotation:rotation.slice(),bounds:{min:normalizedBounds.min.toArray(),max:normalizedBounds.max.toArray(),size:normalizedBounds.getSize(new THREE.Vector3()).toArray()},jointNames:[...joints.keys()],rigged:!!skeleton});
-  function update(pose={}){
+  }
+  const metadata=Object.freeze({
+   kind,triangles,embeddedSkin:baked,clipNames:animation?.names||[],meshCount:meshes.length,textureSizes,
+   scale,rotation:rotation.slice(),jointNames:[...joints.keys()],rigged:!!skeleton,
+   bounds:{min:normalizedBounds.min.toArray(),max:normalizedBounds.max.toArray(),size:normalizedBounds.getSize(new THREE.Vector3()).toArray()},
+  });
+  function update(pose={},time=0,reduced=false){
    if(disposed)return;const position=finite3(pose.position)?pose.position:[0,0,0],angles=finite3(pose.rotation)?pose.rotation:[0,0,0];
    root.position.set(...position.map(value=>clamp(value,5)));root.rotation.set(...angles.map(value=>clamp(value,1e6)));
-   for(const [name,joint]of joints){
-    const value=pose.joints?.[name],limits=joint.definition.limits||[.35,.35,.35];joint.bone.position.copy(joint.rest);joint.bone.rotation.set(0,0,0);
-    if(finite3(value?.position))joint.bone.position.add(new THREE.Vector3(...value.position.map(v=>clamp(v,.08))));
-    if(finite3(value?.rotation))joint.bone.rotation.set(...value.rotation.map((v,i)=>clamp(v,Math.abs(limits[i]))));
+   if(animation&&pose.motion&&!reduced)animation.sample(time,pose);
+   else{
+    animation?.stop();
+    for(const [name,joint]of joints){
+     const value=pose.joints?.[name],limits=joint.definition.limits||[.35,.35,.35];
+     joint.bone.position.copy(joint.rest);joint.bone.rotation.set(0,0,0);
+     if(finite3(value?.position))joint.bone.position.add(new THREE.Vector3(...value.position.map(v=>clamp(v,.08))));
+     if(finite3(value?.rotation))joint.bone.rotation.set(...value.rotation.map((v,i)=>clamp(v,Math.abs(limits[i]))));
+    }
    }
    root.updateMatrixWorld(true);skeleton?.update();
   }
-  function dispose(){if(disposed)return;disposed=true;root.removeFromParent();root.clear();skeleton?.dispose();owned.dispose();}
+  function dispose(){if(disposed)return;disposed=true;animation?.dispose();root.removeFromParent();root.clear();skeleton?.dispose();owned.dispose();}
   update();return{root,metadata,update,dispose};
- }catch(error){root.removeFromParent();root.clear();skeleton?.dispose();owned.dispose();throw error;}
+ }catch(error){animation?.dispose();root.removeFromParent();root.clear();skeleton?.dispose();owned.dispose();throw error;}
 }
 /** Keeps procedural fallbacks intact until a fully normalized asset is installed. */
 export function createBeachCompanionAssets(THREE,{parents={},assets=COMPANION_ASSETS,loadAsset,onReady=()=>{},onError=()=>{}}={}){
@@ -145,5 +228,5 @@ export function createBeachCompanionAssets(THREE,{parents={},assets=COMPANION_AS
    rigs.set(id,rig);parents[id].add(rig.root);onReady(id,rig);
   }catch(error){if(!disposed)onError(id,error);}
  })).then(()=>undefined);
- return{ready,get:id=>disposed?null:rigs.get(id)||null,update(_time,_dt,{states={}}={}){if(!disposed)for(const[id,rig]of rigs)rig.update(states[id]||{});},dispose(){if(disposed)return;disposed=true;abort?.abort();for(const rig of rigs.values())rig.dispose();rigs.clear();}};
+ return{ready,get:id=>disposed?null:rigs.get(id)||null,update(time,_dt,{reduced=false,states={}}={}){if(!disposed)for(const[id,rig]of rigs)rig.update(states[id]||{},time,reduced);},dispose(){if(disposed)return;disposed=true;abort?.abort();for(const rig of rigs.values())rig.dispose();rigs.clear();}};
 }

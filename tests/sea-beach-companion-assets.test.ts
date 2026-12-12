@@ -72,7 +72,8 @@ test('without a browser or an injected loader the companion module remains a ser
 });
 
 async function productionAsset(kind:string){
- const bytes=await readFile(new URL('../public/sea/assets/companions/'+kind+'-v1.glb',import.meta.url));
+ const asset=Object.values(COMPANION_ASSETS).find(spec=>spec?.kind===kind);assert.ok(asset);
+ const bytes=await readFile(new URL('../public'+asset.url,import.meta.url));
  const loader=new GLTFLoader();loader.register(()=>({name:'NODE_COMPANION_TEXTURE',loadTexture:()=>Promise.resolve(new T.Texture())}));
  return loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
 }
@@ -150,5 +151,118 @@ test('all companion manifest entries load at their intended ground or sphere piv
    if(id==='volleyball'){assert.equal(rig.metadata.rigged,false);assert.ok(Math.abs(Math.max(...rig.metadata.bounds.size)-.56)<1e-6);assert.ok(rig.metadata.bounds.min.every((value,axis)=>Math.abs(value+rig.metadata.bounds.max[axis])<1e-6));}
    else assert.ok(Math.abs(rig.metadata.bounds.min[1])<1e-6);
   }finally{rig.dispose();}
+ }
+});
+
+test('authored GLBs store normalized skin weights, one draw surface and all seven clips',async()=>{
+ for(const id of ['dog','crab'] as const){
+  const entry=COMPANION_ASSETS[id];assert.ok(entry?.kind);
+  const source=await productionAsset(entry.kind);
+  const mesh=source.scene.children.find((node:any)=>node.isSkinnedMesh);
+  assert.ok(mesh,'the delivered GLB is skinned before runtime setup');
+  const rig=createCompanionAssetRig(T,source,{...entry,kind:entry.kind});
+  try{
+   assert.equal(rig.metadata.embeddedSkin,true);
+   assert.equal(rig.root.children.find((n:any)=>n.isSkinnedMesh),mesh,'the runtime uses the authored mesh unchanged');
+   assert.deepEqual(rig.metadata.clipNames,id==='dog'?['Idle','Walk','Trot','Pet']:['Idle','SideStep','Greet']);
+   const {skinIndex:index,skinWeight:w}=mesh.geometry.attributes;
+   const used=new Set<string>();
+   for(let i=0;i<w.count;i++){
+    let sum=0;
+    for(let j=0;j<4;j++){
+     const k=index.getComponent(i,j),weight=w.getComponent(i,j);
+     assert.ok(k<mesh.skeleton.bones.length&&weight>=0);
+     if(weight>0)used.add(mesh.skeleton.bones[k].name);
+     sum+=weight;
+    }
+    assert.ok(Math.abs(sum-1)<1e-6);
+   }
+   for(const name of rig.metadata.jointNames)assert.ok(used.has('Companion-'+name),name+' deforms actual vertices');
+  }finally{rig.dispose();}
+ }
+});
+
+test('planted corgi paws and lateral crab toes cancel distance travelled, then lift on recovery',async()=>{
+ for(const id of ['dog','crab'] as const){
+  const entry=COMPANION_ASSETS[id];assert.ok(entry?.kind);
+  const rig=createCompanionAssetRig(T,await productionAsset(entry.kind),{...entry,kind:entry.kind});
+  try{
+   const dog=id==='dog',mesh=rig.root.children.find((node:any)=>node.isSkinnedMesh);
+   const a=mesh.geometry.attributes;
+   const anchor=mesh.skeleton.bones.findIndex((b:any)=>b.name===(dog?'Companion-paw0':'Companion-leg0'));
+   let lowest=Infinity,index=-1;
+   for(let i=0;i<a.position.count;i++)if(a.skinIndex.getX(i)===anchor&&a.skinWeight.getX(i)>.99&&a.position.getY(i)<lowest){
+    lowest=a.position.getY(i);index=i;
+   }
+   assert.ok(index>=0);
+   for(const trot of dog?[0,1]:[0]){
+    function sample(phase:number){
+     rig.update({motion:{gait:{phase:phase*2*Math.PI,amount:1,trot}}},phase);
+     const p=mesh.getVertexPosition(index,new T.Vector3());
+     if(dog)p.z+=.29*phase;else p.x+=.16*phase;
+     return p;
+    }
+    const touchdown=sample(0);
+    const slip=Math.max(...Array.from({length:24},(_,i)=>sample((i+1)/48).distanceTo(touchdown)));
+    assert.ok(slip<.002,id+' contact slipped '+slip+' from '+touchdown.toArray());
+    assert.ok(sample(.75).y>touchdown.y+(dog&&trot?.035:.015),'clear the sand on the return stroke');
+   }
+  }finally{rig.dispose();}
+ }
+});
+
+test('the beach drives baked idle, walk, trot, scuttle, pet and greeting, and suppresses cycles for reduced motion',async()=>{
+ const {createBeachLife}=await import('../public/sea/beach-life.js');
+ const scene=new T.Scene(),life=createBeachLife(T,{scene,
+  companionAssets:{dog:COMPANION_ASSETS.dog,crab:COMPANION_ASSETS.crab},
+  loadCompanionAsset:async(_url,id)=>productionAsset(COMPANION_ASSETS[id]!.kind!),
+ });
+ try{
+  await life.assetsReady;
+  const joint=(id:string,name:string)=>scene.getObjectByName('beach-life-'+id).getObjectByName('Companion-'+name);
+  const paw=joint('dog','paw0'),toe=joint('crab','leg0');
+  assert.ok(paw&&toe);
+  const peak=(start:number,end:number)=>{
+   let angle=0;
+   for(let t=start;t<=end;t+=.01){life.update(t,.01,{});angle=Math.max(angle,Math.abs(paw.rotation.x));}
+   return angle;
+  };
+  const walk=peak(3,4),trot=peak(19.5,20.1);
+  assert.ok(walk>.17&&trot>walk*1.35);
+  life.update(3,.016,{});assert.ok(Math.abs(toe.rotation.z)>.05);
+  const stride=paw.position.clone(),angle=paw.rotation.x;
+  life.update(3,.016,{reduced:true});assert.equal(paw.rotation.x,0);assert.equal(toe.rotation.z,0);
+  life.update(3,.25,{});assert.ok(Math.abs(paw.rotation.x-angle)<1e-6&&paw.position.distanceTo(stride)<1e-6);
+  life.update(9,.016,{});const breathing=joint('dog','body').position.y;
+  life.update(9.6,.016,{});assert.ok(Math.abs(joint('dog','body').position.y-breathing)>.0001);
+  for(const id of ['dog','crab']){
+   const p=life.getPosition(id)!;
+   assert.ok(life.interact(id,{position:{x:p.x,z:p.z+.8},at:9.6}));
+  }
+  life.update(10.3,.016,{});
+  const ear=joint('dog','ear0'),claw=joint('crab','claw0');
+  assert.ok(ear.rotation.z>.06&&joint('dog','head').rotation.x<-.05);
+  assert.ok(claw.rotation.z>.2&&joint('crab','claw1').rotation.z<-.12);
+  assert.ok(Math.abs(paw.rotation.x)<1e-6&&Math.abs(toe.rotation.z)<1e-6);
+  life.update(10.3,.016,{reduced:true});assert.equal(claw.rotation.z,0);
+  assert.ok(ear.rotation.z>0,'a quiet pet response remains available');
+ }finally{life.dispose();}
+});
+
+test('baking is reproducible and preserves approved UVs and all material textures',async()=>{
+ // @ts-expect-error The offline GLB baker is plain ESM.
+ const {bakeCompanion}=await import('../scripts/bake-sea-companions.mjs');
+ // @ts-expect-error The local GLB reader is plain ESM.
+ const {readGlb}=await import('../scripts/recompress-sea-glb.mjs');
+ for(const id of ['dog','crab'] as const){
+  const entry=COMPANION_ASSETS[id];assert.ok(entry?.kind);
+  const before=readGlb(await readFile(new URL('../public/sea/assets/companions/'+entry.kind+'-v1.glb',import.meta.url)));
+  const bytes=await readFile(new URL('../public'+entry.url,import.meta.url)),after=readGlb(bytes);
+  assert.ok(bytes.equals(await bakeCompanion(id)),'regenerate v2 assets after changing the authored weights or tracks');
+  assert.ok(bytes.length<before.bytes.length*1.02,'the live mesh stays within two percent of the original download');
+  assert.deepEqual(after.model.materials,before.model.materials);
+  assert.deepEqual(after.model.images,before.model.images);
+  const uv=before.model.accessors[before.model.meshes[0].primitives[0].attributes.TEXCOORD_0].bufferView;
+  for(const view of [uv,...before.model.images.map((image:any)=>image.bufferView)])assert.ok(before.view(view).equals(after.view(view)));
  }
 });

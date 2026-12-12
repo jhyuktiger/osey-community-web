@@ -8,6 +8,7 @@ export function creatureHeading(id:CreatureId,time:number):number;
 export function creatureWalking(id:CreatureId,time:number):boolean;
 export function creaturePosition(id:CreatureId,time:number):{x:number;z:number};
 export function dogGait(time:number):{phase:number;amount:number;trot:number};
+export function crabGait(time:number):{phase:number;amount:number};
 export function readCreatureMotion(value:unknown,afterRevision?:number):CreatureMotion|null;
 export function creatureClock(state:CreatureMotion|null|undefined,now:number):number;
 export function creatureMoving(state:CreatureMotion|null|undefined,now:number):boolean;

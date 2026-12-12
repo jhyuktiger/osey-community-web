@@ -1,5 +1,5 @@
 import { createBeachCompanionAssets } from './beach-companion-assets.js';
-import { CREATURE_IDS, creaturePosition, creatureClock, creatureMoving, creatureHeading, creatureWalking, dogGait, readCreatureMotion } from './creature-motion.js';
+import { CREATURE_IDS, creaturePosition, creatureClock, creatureMoving, creatureHeading, crabGait, dogGait, readCreatureMotion } from './creature-motion.js';
 /** Small public beach activities. Time and action timestamps are seconds on the same clock. */
 export const BEACH_LIFE_COPY = Object.freeze({
   volleyball: Object.freeze({ label: '공 굴리기', caption: '공을 톡 차서 모래 위로 굴려 보세요.' }),
@@ -338,8 +338,8 @@ export function createBeachLife(THREE, options) {
   // loader owns only model resources; procedural fallback resources stay here.
   const companionStates = {
     volleyball:{position:[0,.28,0],rotation:[0,0,0]},
-    dog:{position:[0,0,0],joints:{body:{position:[0,0,0],rotation:[0,0,0]},head:{rotation:[0,0,0]},tail:{rotation:[0,0,0]},ear0:{rotation:[0,0,0]},ear1:{rotation:[0,0,0]}}},
-    crab:{position:[0,0,0],joints:{body:{position:[0,0,0]},claw0:{rotation:[0,0,0]},claw1:{rotation:[0,0,0]}}},
+    dog:{motion:{gait:null,pet:-1},position:[0,0,0],joints:{body:{position:[0,0,0],rotation:[0,0,0]},head:{rotation:[0,0,0]},tail:{rotation:[0,0,0]},ear0:{rotation:[0,0,0]},ear1:{rotation:[0,0,0]}}},
+    crab:{motion:{gait:null,greet:-1},position:[0,0,0],joints:{body:{position:[0,0,0]},claw0:{rotation:[0,0,0]},claw1:{rotation:[0,0,0]}}},
   };
   for(let i=0;i<4;i++)companionStates.dog.joints['leg'+i]={rotation:[0,0,0]};
   for(let i=0;i<8;i++)companionStates.crab.joints['leg'+i]={rotation:[0,0,0]};
@@ -424,6 +424,11 @@ export function createBeachLife(THREE, options) {
     const pet = elapsed(dog, 3.2), greet = elapsed(crab, 2.5);
     const dogTime=pathTime('dog'),crabTime=pathTime('crab');
     const gait = !reduced && pet < 0 && creatureMoving(motion.dog,currentTime) ? dogGait(dogTime) : null;
+    const scuttle = !reduced && greet < 0 && creatureMoving(motion.crab,currentTime) ? crabGait(crabTime) : null;
+    companionStates.dog.motion.gait = gait;
+    companionStates.dog.motion.pet = pet;
+    companionStates.crab.motion.gait = scuttle;
+    companionStates.crab.motion.greet = greet;
     if (pet >= 0) safePlace(dog, dog.event.x, dog.event.z);
     else {
       const p = beachLifePosition('dog', currentTime, dog.event, sampleOptions('dog'));
@@ -462,7 +467,7 @@ export function createBeachLife(THREE, options) {
       safePlace(crab, p.x, p.z);
     }
     crab.root.rotation.y = creatureHeading('crab',crabTime);
-    const crabStep = !reduced && greet < 0 && creatureMoving(motion.crab,currentTime) && creatureWalking('crab',crabTime) ? Math.sin(crabTime*11) : 0;
+    const crabStep = scuttle ? Math.sin(scuttle.phase)*scuttle.amount : 0;
     crab.parts.body.position.y = .13 + Math.abs(crabStep)*.009;
     for (let i = 0; i < crab.parts.legs.length; i++) crab.parts.legs[i].rotation.z = crabStep*(i%2?-1:1)*.18;
     for (let i = 0; i < 8; i++) companionStates.crab.joints['leg'+i].rotation[2] = crabStep*((i+Math.floor(i/4))%2?-1:1)*.12;

@@ -58,6 +58,7 @@ function fixture(options: {devicePixelRatio?: number; width?:number; height?:num
   setGlobal('requestAnimationFrame', (callback: (time: number) => void) => { frames.set(++frameId, callback); return frameId; });
   setGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
   class Renderer {
+    shadowMap={enabled:false};
     domElement = canvas;
     setPixelRatio(value: number) { pixelRatios.push(value); } setClearColor() {} setSize() {} dispose() {} forceContextLoss() {}
     render(value: unknown, view: unknown) { scene = value; camera = view; }
@@ -413,6 +414,30 @@ test('a camera-only control lock preserves an advancing emote while movement rem
     assert.equal(unlocked.actionId,before.actionId);assert.ok(unlocked.actionProgress>locked.actionProgress);
     f.world.setControlsLocked(true);assert.equal(f.world.getPose().action,undefined,'ordinary panels retain their default gesture cancellation');
     assert.ok(f.poses.some((pose:any)=>pose.action===undefined));
+  }finally{f.close();}
+});
+
+test('coastal shadows follow the avatar and the quality budget keeps its real buffer ratio',()=>{
+  const f=fixture({width:3840,height:2160,devicePixelRatio:2});
+  try{
+    const sun=f.scene().children.find((obj:any)=>obj.isDirectionalLight&&obj.castShadow);
+    assert.ok(sun);
+    const area=3840*2160;
+    const actual=()=>f.world.getQualityReport().pixelRatio;
+    assert.ok(actual()**2*area<=3200001);
+    assert.equal(f.pixelRatios.at(-1),actual());
+    assert.ok(f.scene().getObjectByName('walkable-beach').receiveShadow);
+    assert.equal(f.scene().getObjectByName('Harbor cedar deck').count,29);
+    assert.ok(f.scene().environment?.isDataTexture);
+    f.world.setPose({x:-7,z:5,rotation:0});f.tick(12);
+    assert.ok(Math.abs(sun.target.position.x+7)<.03 && Math.abs(sun.target.position.z-5)<.03);
+    f.world.setQuality('save');f.tick(2);
+    assert.ok(!sun.castShadow && actual()**2*area<=1800001);
+    assert.ok(f.scene().getObjectByName('Ground contact').visible);
+    f.world.setQuality('clear');f.tick(2);
+    assert.ok(sun.castShadow);assert.equal(actual(),1.6);
+    f.world.setQuality('auto');f.resize(390,844);
+    assert.equal(f.pixelRatios.at(-1),1.6);
   }finally{f.close();}
 });
 
@@ -1180,7 +1205,13 @@ test('foreground palm foliage clears the default character sightline and returns
     f.scene().traverse((node: any) => {
       if (node.isGroup && node.userData.oseyFoliageCrown === true) crowns.push(node);
     });
-    assert.equal(crowns.length, 4);
+    const newCrowns=crowns.filter(crown=>crown.parent.name==='Park planter palm');
+    assert.equal(crowns.length-newCrowns.length, 4, 'the four existing beach palms remain');
+    assert.equal(newCrowns.length,5);
+    for(const crown of newCrowns){
+      const anchor=crown.parent.position;
+      assert.ok(MINING_INSTALLATION.planters.some(bed=>Math.hypot(bed.x-anchor.x,bed.z-anchor.z)<.01));
+    }
     const foreground = crowns.find(crown => crown.parent.position.x === 4.6 && crown.parent.position.z === 11);
     assert.ok(foreground, 'the real palm from the reported view is present');
     assert.equal(foreground.visible, false, 'near-camera palm leaves must not cover the player');

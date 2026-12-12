@@ -60,6 +60,12 @@ export function dogGait(time){
   const {distance,speed} = routeSample('dog',time);
   return {phase:distance/.29*2*Math.PI,amount:unit(speed/.28),trot:smooth(unit((speed-.52)/.32))};
 }
+// The crab travels along local +X. Drive alternating support legs by the
+// distance covered, so a stopped route never shuffles in place.
+export function crabGait(time){
+  const {distance,speed} = routeSample('crab',time);
+  return {phase:distance/.16*2*Math.PI,amount:unit(speed/.24)};
+}
 export function readCreatureMotion(value, afterRevision = -1) {
   if (!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).some(key=>!['revision','phaseAt','clockAt','stopAt'].includes(key))) return null;
   const {revision,phaseAt,clockAt,stopAt}=value;

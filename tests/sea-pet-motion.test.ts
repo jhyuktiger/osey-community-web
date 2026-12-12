@@ -81,9 +81,9 @@ for (const gender of ['male', 'female']) test(`${gender} weighted petting palm r
     });
     assert.ok(count>20); const palm=sum.divideScalar(count); const forehead=new T.Vector3(-.10,.65,.60);
     assert.ok(palm.distanceTo(forehead)<.13, `weighted palm ${palm.toArray()} misses forehead ${forehead.toArray()}`);
-    const dogBytes=fs.readFileSync(new URL('../public/sea/assets/companions/corgi-v1.glb',import.meta.url));
-    const dogAsset=await loader.parseAsync(dogBytes.buffer.slice(dogBytes.byteOffset,dogBytes.byteOffset+dogBytes.byteLength),'');
     const dogEntry=COMPANION_ASSETS.dog;assert.ok(dogEntry);
+    const dogBytes=fs.readFileSync(new URL('../public'+dogEntry.url,import.meta.url));
+    const dogAsset=await loader.parseAsync(dogBytes.buffer.slice(dogBytes.byteOffset,dogBytes.byteOffset+dogBytes.byteLength),'');
     const dog=createCompanionAssetRig(T,dogAsset,{...dogEntry,kind:dogEntry.kind||'corgi'});
     try {
       let distance=Infinity, countHead=0;

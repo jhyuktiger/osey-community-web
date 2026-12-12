@@ -19,7 +19,7 @@ function hasPngColorMetadata(bytes) {
   return false;
 }
 
-function readGlb(input) {
+export function readGlb(input) {
   assert.ok(Buffer.isBuffer(input) || input instanceof Uint8Array, 'Supply local GLB bytes');
   const bytes = Buffer.from(input);
   assert.ok(bytes.length >= 28, 'Incomplete GLB header');
@@ -61,7 +61,7 @@ function readGlb(input) {
   } };
 }
 
-function writeGlb(model, views) {
+export function writeGlb(model, views) {
   const parts = []; let offset = 0;
   for (const [index, view] of model.bufferViews.entries()) {
     const data = views[index];
