@@ -1,10 +1,11 @@
 .featureColumn { position: relative; min-width: 0; grid-area: feature; }
 .heroCopy { min-width: 0; grid-area: copy; }
 .home .heroGrid:global(.home-hero) {
-  grid-template-areas: "copy feature" "copy play";
-  grid-template-rows: min-content 1fr;
-  row-gap: 24px;
+  grid-template-areas: "copy feature" "tools feature" "tools play";
+  grid-template-rows: max-content auto 1fr;
+  row-gap: 0;
 }
+.tools { min-width: 0; grid-area: tools; }
 .helpMobile { display: none; }
 .helpVideos { display: none; }
 .helpDesktop { min-width: 0; }
@@ -167,10 +168,12 @@
 
 .learningFeature :global(.feature-image) {
   grid-area: portrait;
+  aspect-ratio: 1.6;
 }
 
 .learningFeature :global(.feature-caption) {
   grid-area: caption;
+  margin-top: 6%;
 }
 
 .learningFeature :global(.feature-status) {
@@ -235,7 +238,13 @@
 }
 
 @media (max-width: 760px) {
-  .home :global(.home-hero) { padding-top: 32px; }
+  .home :global(.home-hero) { padding-top: 24px; }
+  .home :global(.hero-copy h1) { margin-bottom: 14px; }
+  .home :global(.hero-lead) { margin-bottom: 16px; }
+  .featureColumn :global([data-presence-slot]) { margin-bottom: 6px; }
+  .heroCopy .heroControls { margin-bottom: 6px; }
+  .learningFeature :global(.feature-caption h2) { font-size: clamp(20px, 5.6vw, 25px); text-wrap: balance; }
+  .learningFeature :global(.feature-caption p) { text-wrap: pretty; }
   .home :global(.quick-paths) { gap: 0; padding-block: 8px; }
   .home :global(.quick-paths > a),
   .home :global(.quick-paths > a + a) { padding-block: 16px; }
@@ -275,11 +284,7 @@
   }
 
   .learningFeature :global(.feature-caption) {
-    padding-block: 18px;
-  }
-
-  .learningFeature {
-    grid-template-areas: "topline" "caption" "status" "portrait";
+    padding-block: 14px;
   }
 
   .learningFeature :global(.feature-status) {
@@ -296,7 +301,7 @@
 }
 
 /* Primary reading actions precede optional activities without altering their state. */
-.playArea { grid-area: play; width: 100%; min-width: 0; margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.playArea { grid-area: play; width: 100%; min-width: 0; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .playArea > :global([data-moonlight-entry="home"]) { max-width: none; }
 .playHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .playHeading h2 { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; letter-spacing: -.02em; }
@@ -311,22 +316,21 @@
 
 @media (max-width: 1000px) {
   :global(html:not([lang="ko"])) .home .heroGrid:global(.home-hero) {
-    grid-template-areas: "copy" "feature" "play";
-    grid-template-rows: auto auto auto;
+    grid-template-areas: "copy" "feature" "tools" "play";
+    grid-template-rows: repeat(4,auto);
     row-gap: 0;
   }
-  :global(html:not([lang="ko"])) .featureColumn { margin-top: 32px; }
+  :global(html:not([lang="ko"])) .featureColumn { margin-bottom: 24px; }
   :global(html:not([lang="ko"])) .playArea { max-width: 492px; margin-top: 24px; }
 }
 
 @media (max-width: 760px) {
   .home .heroGrid:global(.home-hero) {
-    grid-template-areas: "copy" "feature" "play";
-    grid-template-rows: auto auto auto;
+    grid-template-areas: "copy" "feature" "tools" "play";
+    grid-template-rows: repeat(4,auto);
     row-gap: 0;
   }
-  .featureColumn { margin-top: 36px; }
-  :global(html:not([lang="ko"])) .featureColumn { margin-top: 36px; }
+  .featureColumn { margin-bottom: 16px; }
   .playArea { max-width: 492px; }
   :global(html:not([lang="ko"])) .playArea { margin-top: 20px; }
   .helpDesktop { display: none; }

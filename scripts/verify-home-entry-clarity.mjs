@@ -242,6 +242,12 @@ try {
       const link = page.locator('.hero-actions a[href="#home-learning"]');
       await link.focus();
       await pressKey(page, 'Tab');
+      assert.ok(await page.locator('.hero-feature').evaluate(node => node === document.activeElement && node.matches(':focus-visible')), 'The featured lesson follows the learning actions');
+      for (const control of await page.locator('[data-home-help="desktop"] :is(button,a):visible').all()) {
+        await pressKey(page, 'Tab');
+        assert.ok(await control.evaluate(node => node === document.activeElement && node.matches(':focus-visible')), 'Desktop help follows the featured lesson');
+      }
+      await pressKey(page, 'Tab');
       const summary = page.locator('[data-home-journey-details] > summary');
       assert.equal(await summary.evaluate(node => node === document.activeElement && node.matches(':focus-visible')), true, 'Keyboard users can reach the closed optional reading order');
       await pressKey(page, 'Enter');

@@ -16,3 +16,15 @@
   .heading { display: block; margin-bottom: 18px; }
   .heading > p { max-width: none; margin-top: 10px; font-size: 15px; }
 }
+
+/* Folded yellow ribbon echoes the bookmark without covering the coin. */
+.portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0 6% auto auto;
+  width: 6%;
+  aspect-ratio: 1 / 1.8;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+  background: linear-gradient(95deg, #d4a124, #ffe596 37%, var(--bitcoin-accent) 70%, #c28a22);
+  pointer-events: none;
+}

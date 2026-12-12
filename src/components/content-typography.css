@@ -20,3 +20,19 @@
 .academy-hero .lead {
   text-wrap: pretty;
 }
+
+/* A small folded page mark ties library, search and reading headers together.
+   Inline placement lets long translated labels wrap without reserving a column. */
+:is(.lesson-page-intro, .guide-heading, .global-search-heading, [data-voyage-index]) .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: .78em;
+  height: 1.22em;
+  vertical-align: -.18em;
+  margin-inline-end: .7em;
+  background: linear-gradient(100deg, var(--blue) 42%, color-mix(in srgb, var(--blue) 64%, var(--surface)) 44%, var(--blue));
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);
+}
+[data-bitcoin-article] .lesson-page-intro .eyebrow::before {
+  background: linear-gradient(100deg, var(--bitcoin-border) 42%, var(--bitcoin-accent) 44%);
+}

@@ -18,6 +18,7 @@ import { bitcoinLessonConnections } from '@/data/bitcoin-lesson-connections';
 import { bitcoinStudyGuides } from '@/data/bitcoin-study';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { sharedOpenGraph } from '@/lib/site-metadata';
+import { ConfirmationArt } from './confirmation-art';
 import styles from './page.module.css';
 
 export function generateStaticParams() { return bitcoinLessons.map(({ slug }) => ({ slug })); }
@@ -53,7 +54,7 @@ export default async function BitcoinLessonPage({ params }: { params: Promise<{ 
         {lesson.sections.map(section => <section key={section.heading}>
           <h2 id={section.steps ? 'bitcoin-confirmation-heading' : undefined} className={styles.sectionTitle}>{section.heading}</h2>
           {section.steps && <ol className={styles.confirmationFlow} aria-labelledby="bitcoin-confirmation-heading" data-bitcoin-confirmation-flow>
-            {section.steps.map(step => <li key={step.title}><strong>{step.title}</strong><span>{step.description}</span></li>)}
+            {section.steps.map((step, index) => <li key={step.title}><ConfirmationArt index={index} /><strong>{step.title}</strong><span>{step.description}</span></li>)}
           </ol>}
           {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         </section>)}

@@ -6,9 +6,9 @@ import { AcademyBrowse } from '@/i18n/academy-browse';
 import type { Metadata } from 'next';
 import { indexingMetadata } from '@/lib/indexing-policy';
 import { sharedOpenGraph } from '@/lib/site-metadata';
-import { OseyPortraitImage } from '@/components/osey-feature-image';
 import { AcademyLibrary } from '@/components/academy-library';
 import { SiteHelpVideo } from '@/components/site-help-video';
+import { AcademyAtlas } from '@/components/academy-atlas';
 import { AcademyResume } from '@/components/academy-resume';
 import { BitcoinCourseNav } from '@/components/bitcoin-course-nav';
 import { PublishedVideoList } from '@/components/published-video-list';
@@ -34,11 +34,11 @@ export default function Academy() {
           <LatestAcademyVideoLink />
         </AcademyResume>
       </div>
-      <div className="academy-brand-visual"><OseyPortraitImage sizes="(max-width: 760px) 100vw, 510px" /></div>
+      <AcademyAtlas locale="ko" />
     </section>
-    <SiteHelpVideo kind="academy-learning" locale="ko" />
-    <ProjectReadingUpdate update={stockfiReadingUpdate} compact />
     <AcademyLibrary />
+    <ProjectReadingUpdate update={stockfiReadingUpdate} compact />
+    <SiteHelpVideo kind="academy-learning" locale="ko" />
     <ContentDisclosure title="공개 영상" headingId="academy-published-videos-title" count={getPublishedVideos(lessons).length} className={styles.publishedVideos}>
       <PublishedVideoList id="academy-published-videos" showHeading={false} showLatest channelUrl={participation.youtubeChannelUrl} />
     </ContentDisclosure>

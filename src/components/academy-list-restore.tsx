@@ -3,6 +3,39 @@
 import { useLayoutEffect, useRef } from 'react';
 import { getAcademyReturnTarget, takeAcademyListRestore, type AcademyListPosition } from '@/lib/academy-return';
 
+// The update follows the filtered rows. On Forward, WebKit can restore its
+// focused heading at y=0 after the static list shrinks to the search results.
+// Leave history and focus alone unless the sticky bar actually covers it.
+function keepUpdateVisible() {
+  const href = window.location.href;
+  let frame = 0;
+  const settle = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (window.location.href !== href) return;
+        const section = document.getElementById('stockfi-update');
+        if (!section || document.activeElement !== section) return;
+        const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        const top = section.getBoundingClientRect().top;
+        if (top >= -2 && top < header) section.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    });
+  };
+  const cancelOn = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide', 'hashchange'] as const;
+  const cancel = () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener('pageshow', settle);
+    window.removeEventListener('popstate', settle);
+    for (const event of cancelOn) window.removeEventListener(event, cancel, true);
+  };
+  window.addEventListener('pageshow', settle);
+  window.addEventListener('popstate', settle);
+  for (const event of cancelOn) window.addEventListener(event, cancel, { capture: true, passive: true });
+  settle();
+  return cancel;
+}
+
 export function AcademyListRestore({ ready, alignInitialFragment = false }: { ready: boolean; alignInitialFragment?: boolean }) {
   const position = useRef<AcademyListPosition | null>(null);
   useLayoutEffect(() => {
@@ -27,8 +60,11 @@ export function AcademyListRestore({ ready, alignInitialFragment = false }: { re
     } else {
       const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
       // The document timing remains back_forward during later client links.
-      if (alignInitialFragment && navigation?.type === 'back_forward') return;
-      if (hash !== '#curriculum-title' && hash !== '#academy-published-videos-title') return;
+      if (alignInitialFragment && navigation?.type === 'back_forward') {
+        if (hash === '#stockfi-update') return keepUpdateVisible();
+        return;
+      }
+      if (hash !== '#curriculum-title' && hash !== '#academy-published-videos-title' && hash !== '#stockfi-update') return;
       if (focusedAtNavigation?.matches(controls)) return;
       focusTarget = document.getElementById(hash.slice(1));
       // Static HTML starts with all readings. URL filters can shorten the list

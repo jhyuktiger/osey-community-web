@@ -11,6 +11,7 @@ import { MediaLanguageLabel } from '@/i18n/media-language';
 import { LucianIcon } from '@/i18n/lucian-icon';
 import { useAcademyResume } from './use-academy-resume';
 import { useReadingProgress } from './use-reading-progress';
+import { LearningBook, bookStop } from '@/i18n/voyage/learning-book';
 import { OseyFeatureImage } from './osey-feature-image';
 import { HomePortraitMotionControl, useHomePortraitMotion } from './home-portrait-motion';
 import portraitStyles from './osey-feature-image.module.css';
@@ -57,6 +58,7 @@ export function HomeAcademyFeature({ locale = 'ko', guideSummaries }: { locale?:
       </span>}
     </div>
     <OseyFeatureImage motion={portraitMotion} />
+    <LearningBook stage={bookStop(path,selection.mode)} paused={portraitMotion.paused} />
   </Link>
   <HomePortraitMotionControl motion={portraitMotion} locale={locale} />
   </div>;

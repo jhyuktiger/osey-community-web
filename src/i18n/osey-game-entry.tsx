@@ -14,7 +14,6 @@ export function OseyGameHeroLink({ locale }: { locale: SiteLocale }) {
 export function OseyGameEntry({ locale }: { locale: SiteLocale }) {
   const text = oseyGameCopy(locale);
   return <section className={styles.card} data-osey-game-entry="card" aria-labelledby="osey-game-title">
-    <Gamepad2 size={24} aria-hidden="true" />
     <div className={styles.copy}><p>{text.category}</p><h2 id="osey-game-title">{text.title}</h2><p>{text.description}</p></div>
     <OseyGameLink locale={locale} className="button secondary small">{text.play}<ArrowUpRight size={17} aria-hidden="true" /></OseyGameLink>
   </section>;

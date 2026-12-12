@@ -51,12 +51,12 @@ try {
           assert.equal(await portrait.count(), 1, 'One approved portrait');
           assert.equal(await portrait.evaluate(image => getComputedStyle(image).objectFit), 'contain', 'Guide image retains the whole generated canvas');
           assert.match(await portrait.evaluate(image => image.currentSrc), /osey-home-academy-v3/);
-          assert.equal(await page.locator('.hero-feature').getAttribute('href'), '/academy/01');
+          assert.equal(await page.locator('.hero-feature').getAttribute('href'), '/academy/01?learning=overview#lesson-summary');
           assert.equal(await page.locator('.hero-feature h2').count(), 1, 'One lesson title');
           if (width <= 760) {
-            if (home.caption.bottom > home.portrait.y + 1) failures.push('Mobile title and description must precede the portrait');
-            if (home.status.bottom > home.portrait.y + 1) failures.push('Mobile reading cue must precede the portrait');
-            assert.ok(home.start.bottom <= home.card.y && home.search.bottom <= home.card.y, 'Start CTA and search stay before the card');
+            assert.ok(home.portrait.y < page.viewportSize().height, 'The guide is visible on the first screen');
+            assert.ok(home.portrait.bottom <= home.caption.y + 1 && home.caption.bottom <= home.status.y + 1, 'Mobile presents the approved image, then the lesson and reading cue');
+            assert.ok(home.start.bottom <= home.card.y && home.card.bottom <= home.search.y, 'Start CTA, featured lesson and search retain their mobile order');
           } else {
             assert.ok(home.portrait.bottom <= home.caption.y + 1, 'Desktop retains image then caption');
             assert.ok(home.caption.bottom <= home.status.y + 1, 'Desktop retains bottom reading cue');
@@ -66,13 +66,15 @@ try {
 
           await assertDocumentResponse(await navigateDocument(page, `${base}/academy`, { waitUntil: 'networkidle' }), '/academy');
           await assetsAndOverflow(page);
+          const closedRow = await page.locator('.lesson-list article').first().boundingBox();
+          await page.locator('[data-academy-entry-options] summary').click();
           const academy = await geometry(page, { intro: '.academy-hero', brand: '.academy-brand-visual', row: '.lesson-list article', title: '.lesson-list h3', primary: '.academy-resume .button', shortcut: 'nav[data-academy-browse] a[href="#curriculum-title"]' });
           measurements.push({ route: '/academy', width, theme, ...academy });
           assert.equal(await page.locator('.academy-brand-visual img').count(), 1, 'One approved Academy portrait');
           assert.match(new URL(await page.locator('.academy-brand-visual img').evaluate(image => image.currentSrc)).pathname, /\/brand\/(?:static\/)?osey-academy-guide-seal-v2(?:-\d+)?\.webp$/);
           assert.ok(academy.brand.height >= 130, 'Branding remains visible');
           assert.ok(academy.shortcut.height >= 44 && academy.primary.height >= 44, 'Reading and list links remain touch accessible');
-          if (width <= 760 && academy.row.y >= 1200) failures.push(`First Academy row must precede the 1230px baseline with at least 30px gained; got ${academy.row.y}`);
+          if (width <= 760 && closedRow.y >= 1200) failures.push(`First Academy row must precede the 1230px baseline with at least 30px gained; got ${closedRow.y}`);
           await page.screenshot({ path: `${output}/academy-${width}-${theme}.png`, fullPage: true });
           await page.locator('.academy-hero').screenshot({ path: `${output}/academy-intro-${width}-${theme}.png` });
           const jump = page.locator('nav[data-academy-browse] a[href="#curriculum-title"]');
@@ -95,9 +97,10 @@ try {
       try {
         await page.goto(`${base}/`, { waitUntil: 'networkidle' });
         const home = await geometry(page, { caption: '.feature-caption', portrait: '.feature-image', status: '.feature-status' });
-        assert.ok(home.caption.bottom <= home.portrait.y + 1 && home.status.bottom <= home.portrait.y + 1, 'SSR mobile reading copy comes before portrait');
+        assert.ok(home.portrait.bottom <= home.caption.y + 1 && home.caption.bottom <= home.status.y + 1, 'SSR presents the same portrait and reading order');
         await page.goto(`${base}/academy`, { waitUntil: 'networkidle' });
-        assert.equal(await page.locator('.academy-resume .button').getAttribute('href'), '/academy/01#lesson-summary');
+        assert.equal(await page.locator('.academy-resume .button').getAttribute('href'), '/academy/01?learning=overview#lesson-summary');
+        await page.locator('[data-academy-entry-options] summary').click();
         await page.locator('nav[data-academy-browse] a[href="#curriculum-title"]').click();
         await page.waitForURL(url => url.hash === '#curriculum-title');
         assert.equal(await page.locator('.lesson-list article').count(), 8);

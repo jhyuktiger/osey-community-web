@@ -211,3 +211,28 @@ test('all seven generated homes keep native labels and exactly one locale prefix
     }
   }
 });
+
+test('learning miniatures and intro links use real destinations and saved readings in every locale', async () => {
+  for (const locale of ['ko', 'en', 'zh-CN', 'ja', 'es', 'id', 'vi'] as const) {
+    const render = await homeFixture(locale);
+    const prefix = locale === 'ko' ? '' : '/' + locale;
+    const atlas = () => render.renderComponent('src/components/academy-atlas.tsx', 'AcademyAtlas', { locale });
+    for (const [index, id] of ['01','02','05'].entries()) {
+      const { feature } = render({ lastVisitedId: id, context: { id, topic: 'overview' }, readIds: ['01','02'].slice(0,index) });
+      const view = atlas();
+      assert.ok(feature.includes('/voyage/book-' + (index+1) + '.webp'));
+      assert.ok(view.includes('/voyage/atlas-' + (index+1) + '.webp'));
+      assert.equal((view.match(/data-read="true"/g) ?? []).length,index);
+      const steps = [...view.matchAll(/<a [^>]*data-route-stop="(\d)"[^>]*>/g)];
+      assert.deepEqual(steps.map(([tag]) => tag.match(/href="([^"]+)"/)?.[1]),
+        ['01','02','05'].map(target => prefix + '/academy/' + target + '?learning=overview#lesson-summary'));
+      assert.ok(steps[index][0].includes('aria-current="step"'));
+      assert.equal(steps.filter(([tag]) => tag.includes('aria-current=')).length,1);
+      if (locale !== 'ko') assert.doesNotMatch(view, /[가-힣]/u);
+    }
+    render({ lastVisitedId:'05', context:{ id:'05',topic:'nodes' }, readIds:['05'] });
+    assert.doesNotMatch(atlas(), /data-intro-route/);
+    render({ lastVisitedId:'05', context:{ id:'05',topic:'overview' }, readIds:['01','02','05'] });
+    assert.doesNotMatch(atlas(), /data-intro-route/);
+  }
+});

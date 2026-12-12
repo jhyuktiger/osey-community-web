@@ -20,3 +20,7 @@ The theme switch, saved guides, successful copy feedback, mobile menu, and Acade
 - Upstream files are copied verbatim into `src/vendor/lucian-icons/`; source URLs and SHA-256 hashes are recorded in `provenance.json` in that directory.
 
 The local React wrapper uses the site's color tokens and a static fallback while the optional browser modules load. No external CDN or additional package is required.
+
+## Three.js
+
+The optional interactive learning illustration uses Three.js 0.183.2 (MIT). See the [full license](public/licenses/three-MIT.txt). The models and surface shaders for the learning illustration are authored in this repository.

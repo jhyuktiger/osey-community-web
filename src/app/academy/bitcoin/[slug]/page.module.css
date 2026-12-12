@@ -14,6 +14,7 @@
 .confirmationFlow li { min-width: 0; padding-inline-start: 4px; line-height: 1.6; overflow-wrap: anywhere; }
 .confirmationFlow li + li { padding-block-start: 12px; border-block-start: 1px solid var(--line); }
 .confirmationFlow li::marker { color: var(--muted); font-weight: 650; }
+.art { display: block; margin: 0 0 6px; color: var(--bitcoin-link); }
 .confirmationFlow strong { display: block; font-weight: 650; }
 .confirmationFlow li:nth-child(2) strong { color: var(--bitcoin-link); }
 .confirmationFlow span { display: block; margin-block-start: 2px; color: var(--muted); font-size: 0.9375rem; }
@@ -22,7 +23,7 @@
   .confirmationFlow li + li { position: relative; padding-block-start: 0; border-block-start: 0; }
   .confirmationFlow li + li::before {
     position: absolute;
-    inset-block-start: 9px;
+    inset-block-start: 26px;
     inset-inline-start: -33px;
     width: 6px;
     height: 6px;
@@ -63,4 +64,12 @@
   .example { padding: 20px; }
   .sources { padding-top: 24px; border-top: 1px solid var(--line); }
   .source p { font-size: 14px; }
+}
+
+@media (min-width: 440px) and (max-width: 1079px) {
+  .art { float: right; margin: 0 0 6px 12px; }
+  .confirmationFlow li { display: flow-root list-item; }
+}
+@media (max-width: 439px) {
+  .art { width: 80px; height: 45px; }
 }

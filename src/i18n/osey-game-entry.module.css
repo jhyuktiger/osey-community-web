@@ -68,14 +68,26 @@
   padding-block: 24px;
   border-block: 1px solid var(--line);
 }
-.card > svg { color: var(--blue); }
 .copy { flex: 1; min-width: 0; }
 .copy h2 { margin: 4px 0 6px; font-size: 22px; overflow-wrap: anywhere; }
 .copy p { margin: 0; font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; }
 .copy > p:first-child { font-size: 12px; }
 .card > a { flex-shrink: 0; }
 @media (max-width: 760px) {
-  .card { flex-wrap: wrap; gap: 14px; margin-top: 32px; padding-block: 22px; }
-  .copy { flex-basis: calc(100% - 40px); }
-  .card > a { margin-left: 38px; max-width: calc(100% - 38px); flex-shrink: 1; }
+  .card { margin-top: 32px; padding-block: 22px; }
+}
+
+/* Academy preview only. No request to the standalone game before entry. */
+.card::before {
+  content: '';
+  flex: 0 0 clamp(130px, 18vw, 208px);
+  aspect-ratio: 232 / 128;
+  border-radius: 8px;
+  background: url('/voyage/harbour.svg') center / cover;
+}
+@media (max-width: 760px) {
+  .card { display: grid; grid-template-columns: minmax(0,1fr) 30%; gap: 12px; }
+  .card::before { grid-column: 2; grid-row: 1; width: 100%; }
+  .card .copy { grid-column: 1; grid-row: 1; }
+  .card > a { grid-column: 1 / -1; margin-left: 0; max-width: 100%; justify-self: start; }
 }

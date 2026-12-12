@@ -29,7 +29,7 @@ function fixture(options: { hash?: string; pathname?: string; search?: string; r
   const videoRow = '[data-published-videos] [data-video-key="06-1"]';
   const pageDocument = { body, activeElement: options.editing ? new FixtureElement('academy-search', true) : main,
     getElementById: (id: string) => headings.get(id) ?? null,
-    querySelector: (selector: string) => rows.get(selector) ?? null,
+    querySelector: (selector: string) => selector === '.site-header' ? { getBoundingClientRect: () => ({ bottom: 74 }) } : rows.get(selector) ?? null,
     addEventListener: (name: string, listener: () => void) => browser.addEventListener(name, listener),
     removeEventListener: (name: string, listener: () => void) => browser.removeEventListener(name, listener),
   };
@@ -40,7 +40,7 @@ function fixture(options: { hash?: string; pathname?: string; search?: string; r
     });
     return element;
   };
-  const headings = new Map(['curriculum-title', 'academy-published-videos-title'].map(id => [id, focusable(id)] as const));
+  const headings = new Map(['curriculum-title', 'academy-published-videos-title', 'stockfi-update'].map(id => [id, focusable(id)] as const));
   const rows = new Map(options.missingRow ? [] : [[readingRow, 'reading-05'], [videoRow, 'video-06-1']].map(([selector, id]) => {
     const link = focusable(id);
     return [selector, { getBoundingClientRect: () => ({ top: 312 }), querySelector: (selector: string) => selector === 'a[href]' ? link : null }] as const;
@@ -78,6 +78,25 @@ test('direct filtered published-video entry aligns synchronously then focuses it
   page.flush();
   assert.equal(page.pageDocument.activeElement.id, 'academy-published-videos-title');
   assert.equal(page.scrolls.length, 1);
+});
+
+test('a filtered Academy update clears the sticky header without taking over native history', () => {
+  const options = { hash: '#stockfi-update', search: '?q=StockFi', align: true };
+  const direct = fixture(options);
+  direct.flush();
+  assert.equal(direct.pageDocument.activeElement.id, 'stockfi-update');
+  assert.equal(direct.scrolls.length, 1);
+  for (const [top, event, correction] of [[-.74, 'pageshow', 1], [36, 'popstate', 1], [90, 'pageshow', 0], [-310, 'pageshow', 0], [0, 'wheel', 0], [0, 'keydown', 0]] as const) {
+    const page = fixture({ ...options, navigation: 'back_forward' });
+    const section = page.pageDocument.getElementById('stockfi-update')!;
+    page.pageDocument.activeElement = Object.assign(section, { getBoundingClientRect: () => ({ top }) });
+    page.event(event);
+    page.flush();
+    assert.equal(page.scrolls.length, correction, event);
+    assert.deepEqual(page.focuses, []);
+    page.close();
+    assert.equal(page.listening(), 0);
+  }
 });
 
 test('the existing heading IDs work on all seven localized Academy paths', () => {
